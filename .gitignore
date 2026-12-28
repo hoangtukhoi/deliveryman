@@ -1,0 +1,43 @@
+# Chỉ đưa lên những gì liệt kê ở đây
+/*
+!/.gitignore
+!/README.md
+!/unity/
+!/tools/
+!/data/
+!/art/
+# Không bao giờ đưa lên: khoá ký
+*.keystore
+*.jks
+matkhau*
+*.reg
+*.apk
+*.aab
+# art: chỉ mã nguồn dựng hình
+/art/*
+!/art/src/
+!/art/STYLE.md
+!/art/palette.json
+# Unity
+/unity/*
+!/unity/ShipperSaiGon/
+/unity/ShipperSaiGon/*
+!/unity/ShipperSaiGon/Assets/
+!/unity/ShipperSaiGon/Packages/
+!/unity/ShipperSaiGon/ProjectSettings/
+# Hình LimeZu và nhạc: giấy phép không cho phân phối lại
+/unity/ShipperSaiGon/Assets/Resources/Art/
+/unity/ShipperSaiGon/Assets/Resources/Art.meta
+/unity/ShipperSaiGon/Assets/Resources/Music/
+/unity/ShipperSaiGon/Assets/Resources/Music.meta
+*.png
+*.jpg
+*.gif
+*.ogg
+*.wav
+*.mp3
+*.log
+__pycache__/
+*.pyc
+desktop.ini
+*.png.meta

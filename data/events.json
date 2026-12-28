@@ -1,0 +1,4959 @@
+{
+  "version": 1,
+  "_doc": {
+    "trigger.type": "order = xuất hiện như một đơn hàng trong app | delivery = xảy ra ở cửa nhà khách khi giao một đơn THƯỜNG (không cần khối order, speaker random = chính khách đó) | scheduled = chỉ xuất hiện khi event khác gọi qua 'schedule'",
+    "trigger.who": "Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được",
+    "trigger.weight": "Trọng số random. Đơn thường ~100, sự kiện nhỏ 10-30, sự kiện cốt truyện 1-5. Riêng loại delivery: 2-4 (cùng thang với các sự kiện có sẵn trong Orders.cs)",
+    "trigger.items": "Chỉ cho loại delivery: danh sách món được phép (tea, com, pho, cake, flower, pizza, med, parcel). Bỏ trống = món nào cũng được",
+    "trigger.once": "true = cả game chỉ xảy ra 1 lần. Loại order mà lặp lại (once = false) thì thẻ đơn hiện như đơn thường, tới nơi mới biết",
+    "trigger.disguise": "true = chuyện một lần nhưng thẻ đơn cũng giấu tên, hiện như đơn thường",
+    "trigger.requires_flags / excludes_flags": "Event chỉ xuất hiện khi người chơi có / không có các flag này",
+    "trigger.time_of_day": "morning | noon | afternoon | evening | night",
+    "trigger.weather": "any | clear | rain | storm",
+    "order": "Thông tin đơn hàng. money tính bằng VND, time_limit tính bằng giây trong game",
+    "cargo": "Thuộc tính hàng: fragile (vỡ khi va chạm), spill (đổ khi phanh gấp), melt_seconds (tan sau N giây), special (hành vi riêng)",
+    "dialogue": "Danh sách câu thoại hiển thị trước khi chọn. speaker = 'system' là lời dẫn",
+    "choices[].requires": "Điều kiện để lựa chọn hiện ra / bấm được, ví dụ money_min",
+    "choices[].minigame": "Nếu có: chạy minigame trước, outcome dùng condition 'success' / 'fail'",
+    "outcomes[].chance": "Xác suất (0-1). Các outcome cùng condition cộng lại = 1",
+    "outcomes[].condition": "success / fail (theo minigame) | cargo_ok / cargo_bad (hàng còn từ 60% trở lên / dưới 60%) | on_time / late (còn giờ / đã trễ)",
+    "outcomes[].next_minigame": "chase_escape: kết quả kéo theo màn rượt đuổi. chaser = tên người đuổi (mặc định Anh Tuấn)",
+    "effects": "money, rating (sao đơn này, 1-5 hoặc delta), conscience (lương tâm), reputation (danh tiếng), time (giây cộng thêm), fuel, bike_hp, relationship {npc_id: delta}",
+    "portrait / pickup_portrait": "Ở sự kiện: ảnh lúc mở đầu / lúc lấy hàng. Ở outcome: ảnh từ đoạn đó trở đi. Giá trị = tên file art/final/people/portraits/portrait-<tên>.png. Bỏ trống = mặt người nói đầu tiên; kết cục xấu tự dùng bản -sad nếu có, trừ khi chính outcome đó đã ghi portrait",
+    "chat": "true = nhân vật đang nhắn tin chứ không đứng trước mặt (hiện chữ nhắn tin cạnh tên)",
+    "choices[].text": "Ghi chú trong ngoặc ở cuối, ví dụ (15k) hay (mất 5 phút), tự chuyển sang mép phải của nút",
+    "set_flags / clear_flags": "Ghi nhớ trạng thái để dùng cho event sau và cho ending",
+    "schedule": "Gọi event khác sau delay_days ngày (0 = ngay trong ngày)"
+  },
+  "npcs": {
+    "chi_hang": {
+      "name": "Chị Hằng",
+      "avatar": "chi_hang.png"
+    },
+    "anh_tuan": {
+      "name": "Anh Tuấn",
+      "avatar": "anh_tuan.png"
+    },
+    "ba_tu": {
+      "name": "Bà Tư",
+      "avatar": "ba_tu.png"
+    },
+    "me_be_na": {
+      "name": "Mẹ bé Na"
+    },
+    "be_na": {
+      "name": "Bé Na",
+      "avatar": "be_na.png"
+    },
+    "minh_cupid": {
+      "name": "Minh",
+      "avatar": "minh.png"
+    },
+    "lan_nguoi_yeu": {
+      "name": "Lan",
+      "avatar": "lan.png"
+    },
+    "khach_an_danh": {
+      "name": "Khách ẩn danh",
+      "avatar": "unknown.png"
+    },
+    "chi_mai_chung_cu": {
+      "name": "Chị Mai",
+      "avatar": "chi_mai.png"
+    },
+    "chu_nam_ga": {
+      "name": "Chú Năm",
+      "avatar": "chu_nam.png"
+    },
+    "nguoi_ao_den": {
+      "name": "Người áo đen",
+      "avatar": "unknown.png"
+    },
+    "anh_cong_an": {
+      "name": "Anh công an",
+      "avatar": "khach_nam.png"
+    },
+    "ngoc": {
+      "name": "Ngọc",
+      "avatar": "co_gai.png"
+    },
+    "ong_tam": {
+      "name": "Ông Tám",
+      "avatar": "ong_cu.png"
+    },
+    "khang": {
+      "name": "Khang",
+      "avatar": "con_trai.png"
+    },
+    "tram": {
+      "name": "Trâm",
+      "avatar": "co_gai.png"
+    },
+    "chu_bay_mai": {
+      "name": "Chú Bảy",
+      "avatar": "khach_nam.png"
+    }
+  },
+  "events": [
+    {
+      "id": "bat_ghen_quan_cafe",
+      "chat": true,
+      "title": "Đơn bắt ghen",
+      "category": "detective",
+      "trigger": {
+        "type": "order",
+        "weight": 5,
+        "once": true,
+        "min_day": 3,
+        "time_of_day": [
+          "afternoon",
+          "evening"
+        ],
+        "weather": "any"
+      },
+      "order": {
+        "customer": "chi_hang",
+        "pickup": "cafe_district_3",
+        "dropoff": "none",
+        "base_pay": 0,
+        "tip": 200000,
+        "time_limit": 600
+      },
+      "dialogue": [
+        {
+          "speaker": "chi_hang",
+          "text": "e ơi c không đặt đồ gì đâu"
+        },
+        {
+          "speaker": "chi_hang",
+          "text": "e qua quán cf Mây Chiều chụp giúp c tấm hình ông chồng c ngồi với con bé tóc vàng trong quán nha"
+        },
+        {
+          "speaker": "chi_hang",
+          "text": "chụp rõ mặt, c tip 200k. đừng để ổng thấy 🙏"
+        }
+      ],
+      "choices": [
+        {
+          "id": "chup_len",
+          "text": "Nhận đơn, chụp lén",
+          "minigame": "stealth_photo",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 0.6,
+              "text": "Hình rõ nét. Chị Hằng chuyển khoản liền, nhắn thêm: 'c biết mà...'",
+              "effects": {
+                "money": 200000,
+                "rating": 5,
+                "conscience": -5,
+                "relationship": {
+                  "chi_hang": 10
+                }
+              },
+              "set_flags": [
+                "chup_anh_anh_tuan"
+              ],
+              "schedule": [
+                {
+                  "event": "anh_tuan_chan_duong",
+                  "delay_days": 3
+                }
+              ]
+            },
+            {
+              "condition": "success",
+              "chance": 0.4,
+              "text": "Gửi hình xong 10 phút, chị Hằng nhắn: 'đó là em gái ổng mà e 😑'. Vẫn trả tiền nhưng cho 1 sao vì 'chụp không có gì'.",
+              "effects": {
+                "money": 200000,
+                "rating": 1
+              },
+              "set_flags": [
+                "bat_ghen_nham"
+              ]
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Đèn flash nháy một cái. Cả quán quay lại nhìn bạn. Bạn bỏ chạy.",
+              "effects": {
+                "reputation": -5,
+                "rating": 2
+              },
+              "set_flags": [
+                "chup_anh_anh_tuan",
+                "bi_anh_tuan_thay_mat"
+              ],
+              "schedule": [
+                {
+                  "event": "anh_tuan_chan_duong",
+                  "delay_days": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tu_choi",
+          "text": "Dạ em chỉ giao hàng thôi chị ơi",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Chị Hằng thả 1 cái 😒 rồi huỷ đơn.",
+              "effects": {
+                "conscience": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anh_tuan_chan_duong",
+      "title": "Người đàn ông chặn đầu xe",
+      "category": "consequence",
+      "trigger": {
+        "type": "scheduled",
+        "requires_flags": [
+          "chup_anh_anh_tuan"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Một chiếc SH đậu chắn ngang đầu hẻm. Người ngồi trên xe là người trong tấm hình hôm trước."
+        },
+        {
+          "speaker": "anh_tuan",
+          "text": "Mày là thằng shipper chụp hình tao đúng không?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "noi_that",
+          "text": "Nói thật: vợ anh thuê em",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "Anh Tuấn thở dài, ngồi bệt xuống lề kể cả tiếng chuyện vợ chồng. Bạn trễ hết đơn chiều nay.",
+              "effects": {
+                "time": 3600,
+                "conscience": 2
+              },
+              "set_flags": [
+                "nghe_anh_tuan_tam_su"
+              ]
+            },
+            {
+              "chance": 0.5,
+              "text": "Anh Tuấn đập vỡ gương chiếu hậu rồi phóng đi.",
+              "effects": {
+                "bike_hp": -20,
+                "money": -80000
+              }
+            }
+          ]
+        },
+        {
+          "id": "chui",
+          "text": "Chối: 'Em không biết anh là ai'",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "'Tao thấy mặt mày rồi.' Anh ta gọi thêm 2 người. Bạn phải bỏ chạy.",
+              "effects": {
+                "bike_hp": -30,
+                "reputation": -5
+              },
+              "next_minigame": "chase_escape"
+            },
+            {
+              "chance": 0.3,
+              "text": "Anh ta nhìn bạn một lúc rồi bỏ đi. Lần này thoát.",
+              "effects": {}
+            }
+          ]
+        },
+        {
+          "id": "quay_dau",
+          "text": "Quay đầu xe chạy luôn",
+          "minigame": "chase_escape",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 1.0,
+              "text": "Cắt đuôi thành công qua 3 con hẻm.",
+              "effects": {
+                "fuel": -10
+              }
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Bị đuổi kịp. Xe bị đạp ngã.",
+              "effects": {
+                "bike_hp": -40,
+                "money": -150000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ba_tu_pho_1",
+      "title": "Tô phở cho bà cụ",
+      "category": "heartwarming",
+      "trigger": {
+        "type": "order",
+        "weight": 8,
+        "once": true,
+        "min_day": 2,
+        "time_of_day": [
+          "morning",
+          "noon"
+        ]
+      },
+      "order": {
+        "customer": "ba_tu",
+        "pickup": "pho_hoa",
+        "dropoff": "hem_ba_tu",
+        "base_pay": 15000,
+        "tip": 0,
+        "time_limit": 900
+      },
+      "cargo": {
+        "type": "soup",
+        "spill": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Bà cụ tóc bạc ra mở cổng, hai tay run run đỡ lấy tô phở."
+        },
+        {
+          "speaker": "ba_tu",
+          "text": "Con vô uống miếng nước đã con. Lâu lắm rồi mới có người tới nhà."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ngoi_lai",
+          "text": "Ngồi lại uống ly trà (mất 5 phút)",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bà kể con trai đi làm bên Úc, 3 năm chưa về. Lúc bạn đứng dậy, bà dúi vào tay gói bánh in.",
+              "effects": {
+                "time": 300,
+                "conscience": 5,
+                "relationship": {
+                  "ba_tu": 20
+                }
+              },
+              "set_flags": [
+                "quen_ba_tu"
+              ],
+              "schedule": [
+                {
+                  "event": "ba_tu_pho_2",
+                  "delay_days": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "di_luon",
+          "text": "Dạ con còn đơn, con đi nha bà",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bà gật đầu, đứng nhìn theo tới cuối hẻm.",
+              "effects": {
+                "rating": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ba_tu_pho_2",
+      "title": "Bà Tư đặt đơn, chỉ định shipper",
+      "category": "heartwarming",
+      "trigger": {
+        "type": "scheduled",
+        "requires_flags": [
+          "quen_ba_tu"
+        ]
+      },
+      "order": {
+        "customer": "ba_tu",
+        "pickup": "tiem_thuoc_bac",
+        "dropoff": "hem_ba_tu",
+        "base_pay": 15000,
+        "tip": 0,
+        "time_limit": 1200
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Đơn ghi chú: 'Cho bà xin cậu shipper hôm trước.'"
+        },
+        {
+          "speaker": "ba_tu",
+          "text": "Bà nhờ con lấy thuốc. Mà con chỉ bà gọi video cho thằng Hai được không? Cái điện thoại này bà bấm hoài không được."
+        }
+      ],
+      "choices": [
+        {
+          "id": "chi_goi_video",
+          "text": "Chỉ bà gọi video",
+          "minigame": "teach_grandma_phone",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 1.0,
+              "text": "Màn hình hiện lên mặt một người đàn ông. Bà Tư khóc. Anh ta nói: 'Cảm ơn em nhiều lắm.'",
+              "effects": {
+                "time": 600,
+                "conscience": 10,
+                "reputation": 10,
+                "relationship": {
+                  "ba_tu": 30
+                }
+              },
+              "set_flags": [
+                "ba_tu_goi_duoc_con"
+              ]
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Gọi hoài không được, chắc bên kia đang ngủ. Bà nói: 'Thôi để bữa khác, con về đi kẻo trễ.'",
+              "effects": {
+                "time": 600,
+                "relationship": {
+                  "ba_tu": 10
+                }
+              },
+              "schedule": [
+                {
+                  "event": "ba_tu_pho_2",
+                  "delay_days": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ban_qua",
+          "text": "Con bận quá, để bữa khác nha bà",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Ừ, con đi đi.' Bà không đặt đơn nữa.",
+              "effects": {
+                "relationship": {
+                  "ba_tu": -30
+                }
+              },
+              "clear_flags": [
+                "quen_ba_tu"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "be_na_banh_sinh_nhat",
+      "title": "Bánh sinh nhật của bé Na",
+      "category": "heartwarming",
+      "trigger": {
+        "type": "order",
+        "weight": 6,
+        "once": true,
+        "time_of_day": [
+          "afternoon",
+          "evening"
+        ]
+      },
+      "order": {
+        "customer": "be_na",
+        "pickup": "tiem_banh_ngot",
+        "dropoff": "khu_tap_the",
+        "base_pay": 20000,
+        "tip": 0,
+        "time_limit": 900,
+        "cod_amount": 250000
+      },
+      "cargo": {
+        "type": "cake",
+        "fragile": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Ra nhận bánh là một bé gái chừng 8 tuổi, ôm con heo đất đã đập bể."
+        },
+        {
+          "speaker": "be_na",
+          "text": "Chú ơi, con đếm được có 200 ngàn à... Bánh này sinh nhật mẹ con. Chú bán cho con nha?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "bu_tien",
+          "text": "Bù tiền túi cho bé (50k)",
+          "requires": {
+            "money_min": 50000
+          },
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bé Na cúi đầu cảm ơn. Qua cửa sổ, bạn thấy bé cắm nến lên bánh.",
+              "effects": {
+                "money": -50000,
+                "conscience": 10,
+                "reputation": 5
+              },
+              "set_flags": [
+                "giup_be_na"
+              ],
+              "schedule": [
+                {
+                  "event": "me_be_na_cam_on",
+                  "delay_days": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "goi_shop",
+          "text": "Gọi shop xin giảm giá",
+          "outcomes": [
+            {
+              "chance": 0.4,
+              "text": "Chủ tiệm bánh mềm lòng: 'Thôi giảm cho bé đi.'",
+              "effects": {
+                "conscience": 5,
+                "time": 120
+              }
+            },
+            {
+              "chance": 0.6,
+              "text": "'Giảm thì em chịu nha.' Bạn vẫn phải tự bù tiền.",
+              "effects": {
+                "money": -50000,
+                "conscience": 8,
+                "time": 120
+              }
+            }
+          ]
+        },
+        {
+          "id": "mang_ve",
+          "text": "Xin lỗi bé, chú phải mang bánh về shop",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bé Na đứng ở cửa, không khóc, chỉ nhìn theo.",
+              "effects": {
+                "conscience": -10,
+                "fuel": -5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "me_be_na_cam_on",
+      "chat": true,
+      "title": "Lời cảm ơn từ mẹ bé Na",
+      "portrait": "me-be-na",
+      "category": "consequence",
+      "trigger": {
+        "type": "scheduled",
+        "requires_flags": [
+          "giup_be_na"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "me_be_na",
+          "text": "Chào em, chị là mẹ bé Na. Hôm đó chị đi làm về trễ, bé kể có chú shipper bù tiền mua bánh cho bé."
+        },
+        {
+          "speaker": "me_be_na",
+          "text": "Chị làm ở một chuỗi cà phê. Để chị nói quán ưu tiên gọi em giao nha."
+        }
+      ],
+      "choices": [
+        {
+          "id": "nhan_loi",
+          "text": "Dạ em cảm ơn chị",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Mở khóa đơn VIP: giao hàng cho chuỗi cà phê, tip cao hơn.",
+              "effects": {
+                "money": 50000,
+                "reputation": 10
+              },
+              "set_flags": [
+                "unlock_vip_chuoi_cafe"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goi_hang_dang_ngo",
+      "title": "Gói hàng không được mở",
+      "category": "moral",
+      "portrait": "an-danh",
+      "trigger": {
+        "type": "order",
+        "weight": 4,
+        "once": true,
+        "min_day": 5,
+        "time_of_day": [
+          "night"
+        ],
+        "disguise": true
+      },
+      "order": {
+        "customer": "khach_an_danh",
+        "pickup": "nha_kho_ven_song",
+        "dropoff": "hem_cut",
+        "base_pay": 30000,
+        "tip": 1000000,
+        "time_limit": 1200
+      },
+      "cargo": {
+        "type": "sealed_box",
+        "fragile": false,
+        "special": "suspicious"
+      },
+      "pickup_dialogue": [
+        {
+          "speaker": "khach_an_danh",
+          "text": "Giao gói này tới hẻm cụt. Có người áo đen đứng đợi."
+        },
+        {
+          "speaker": "khach_an_danh",
+          "text": "Đừng mở. Đừng hỏi. Tip 1 triệu."
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Đầu hẻm không có đèn. Cuối hẻm có người áo đen đứng đợi. Gói hàng dán ba bốn lớp băng keo, lắc nghe sột soạt."
+        }
+      ],
+      "choices": [
+        {
+          "id": "giao_luon",
+          "text": "Không hỏi, giao luôn",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "portrait": "an-danh",
+              "text": "Người áo đen nhận gói, gật đầu, rồi đi mất. Tiền về tài khoản.",
+              "effects": {
+                "money": 1000000,
+                "conscience": -10
+              },
+              "set_flags": [
+                "giao_hang_mo_am"
+              ],
+              "schedule": [
+                {
+                  "event": "nguoi_ao_den_quay_lai",
+                  "delay_days": 4
+                }
+              ]
+            },
+            {
+              "chance": 0.3,
+              "portrait": "cong-an-sad",
+              "text": "Vừa đưa gói hàng thì công an ập tới. Bạn bị giữ lại làm việc tới sáng.",
+              "effects": {
+                "money": -500000,
+                "reputation": -30,
+                "time": 28800
+              },
+              "set_flags": [
+                "bi_cong_an_giu"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mo_ra_xem",
+          "text": "Dừng xe, mở ra xem",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "portrait": "banh-giau",
+              "text": "Một hộp bánh quy. Dưới lớp bánh là mấy bịch nhỏ hàn kín, bột trắng tinh. Ma tuý. Tay bạn lạnh ngắt.",
+              "set_flags": [
+                "biet_goi_ma_tuy"
+              ],
+              "follow_up_choices": [
+                {
+                  "id": "dan_lai_giao",
+                  "text": "Dán lại, vẫn giao",
+                  "outcomes": [
+                    {
+                      "chance": 1.0,
+                      "portrait": "an-danh-sad",
+                      "text": "Người áo đen cầm gói, lật qua lật lại miếng băng keo. 'Em không thấy gì hết, đúng không?' Tiền về tài khoản.",
+                      "effects": {
+                        "money": 1000000,
+                        "conscience": -15
+                      },
+                      "schedule": [
+                        {
+                          "event": "giay_moi_len_phuong",
+                          "delay_days": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "dem_len_cong_an",
+                  "text": "Quay xe, đem lên công an",
+                  "outcomes": [
+                    {
+                      "chance": 1.0,
+                      "portrait": "cong-an",
+                      "text": "Anh công an mở hộp bánh, đứng bật dậy khoá cửa phòng. Tới khuya người áo đen bị bắt trong hẻm. Tên bạn lên báo phường.",
+                      "effects": {
+                        "money": 500000,
+                        "reputation": 20,
+                        "conscience": 12,
+                        "time": 1800
+                      },
+                      "set_flags": [
+                        "anh_hung_phuong"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "tra_lai_kho",
+                  "text": "Hoảng quá, mang trả lại kho",
+                  "outcomes": [
+                    {
+                      "chance": 1.0,
+                      "portrait": "shipper",
+                      "text": "Bạn để gói hàng trước cửa kho rồi chạy một mạch. Cả tuần sau thấy ai mặc áo đen cũng giật mình.",
+                      "effects": {
+                        "fuel": -10,
+                        "rating": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bao_cong_an",
+          "text": "Không mở, chở thẳng tới đồn công an",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "portrait": "cong-an",
+              "text": "Công an rạch gói hàng ra: ma tuý giấu trong hộp bánh quy. Bạn được khen thưởng, lên báo phường.",
+              "effects": {
+                "money": 500000,
+                "reputation": 20,
+                "conscience": 10,
+                "time": 1800
+              },
+              "set_flags": [
+                "anh_hung_phuong"
+              ]
+            },
+            {
+              "chance": 0.5,
+              "portrait": "cong-an",
+              "text": "Công an giữ gói hàng lại để xác minh. Bạn ngồi viết tường trình tới khuya, còn khách thì chấm 1 sao.",
+              "effects": {
+                "rating": 1,
+                "conscience": 5,
+                "time": 3600
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khach_dua_nham_tien",
+      "title": "Tờ 500 hay tờ 50?",
+      "category": "moral",
+      "trigger": {
+        "type": "order",
+        "weight": 15,
+        "once": false,
+        "cooldown_days": 7
+      },
+      "order": {
+        "customer": "random",
+        "pickup": "random_food",
+        "dropoff": "random_house",
+        "base_pay": 18000,
+        "tip": 0,
+        "time_limit": 900,
+        "cod_amount": 50000
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Khách vội dúi vô tay bạn một tờ tiền rồi đóng cửa. Nhìn lại thì là tờ 500 ngàn, không phải 50."
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_cua_tra",
+          "text": "Gõ cửa trả lại",
+          "outcomes": [
+            {
+              "chance": 0.8,
+              "text": "'Trời ơi cảm ơn em!' Khách cho thêm 50k.",
+              "effects": {
+                "money": 50000,
+                "conscience": 5,
+                "rating": 5,
+                "time": 60
+              }
+            },
+            {
+              "chance": 0.2,
+              "text": "Khách cầm lại tiền, không nói câu nào, đóng cửa cái rầm.",
+              "effects": {
+                "conscience": 5,
+                "time": 60
+              }
+            }
+          ]
+        },
+        {
+          "id": "giu_luon",
+          "text": "Lặng lẽ đi luôn",
+          "outcomes": [
+            {
+              "chance": 0.75,
+              "text": "Không ai phát hiện ra.",
+              "effects": {
+                "money": 450000,
+                "conscience": -15
+              }
+            },
+            {
+              "chance": 0.25,
+              "text": "Tối đó khách đăng lên group khu phố, kèm ảnh chụp bạn từ camera cổng.",
+              "effects": {
+                "money": 450000,
+                "conscience": -15,
+                "reputation": -25
+              },
+              "set_flags": [
+                "bi_boc_phot"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cupid_doc_tho",
+      "chat": true,
+      "title": "Shipper Cupid",
+      "category": "romance",
+      "trigger": {
+        "type": "order",
+        "weight": 6,
+        "once": true,
+        "time_of_day": [
+          "evening"
+        ]
+      },
+      "order": {
+        "customer": "minh_cupid",
+        "pickup": "tiem_hoa",
+        "dropoff": "nha_lan",
+        "base_pay": 25000,
+        "tip": 300000,
+        "time_limit": 1200
+      },
+      "cargo": {
+        "type": "flowers",
+        "fragile": true
+      },
+      "pickup_dialogue": [
+        {
+          "speaker": "minh_cupid",
+          "text": "anh ơi giao bó hoa rồi đứng trước cửa đọc bài thơ này giùm em"
+        },
+        {
+          "speaker": "minh_cupid",
+          "text": "'Em là nắng sớm sân trường / Anh là cơn gió lạc đường tìm em...'"
+        },
+        {
+          "speaker": "minh_cupid",
+          "text": "đọc xong em tip 300k. em run quá không dám tự đọc 😭"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Lan ra mở cửa, nhìn bó hoa rồi nhìn bạn. Tờ giấy chép bài thơ của Minh nằm trong túi áo."
+        }
+      ],
+      "choices": [
+        {
+          "id": "doc_cam_dong",
+          "text": "Đọc thật cảm động",
+          "minigame": "poem_rhythm",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 0.6,
+              "text": "Lan đỏ mặt, cầm hoa: 'Kêu Minh tự qua mà nói.'",
+              "effects": {
+                "money": 300000,
+                "rating": 5
+              },
+              "set_flags": [
+                "minh_lan_thanh_doi"
+              ],
+              "schedule": [
+                {
+                  "event": "dam_cuoi_minh_lan",
+                  "delay_days": 10
+                }
+              ]
+            },
+            {
+              "condition": "success",
+              "chance": 0.4,
+              "text": "Lan nghe xong, lắc đầu: 'Anh nói Minh là em có người yêu rồi.'",
+              "effects": {
+                "money": 300000,
+                "rating": 4
+              }
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Bạn đọc vấp 3 lần. Lan cười sặc, hàng xóm quay video.",
+              "effects": {
+                "money": 150000,
+                "rating": 3,
+                "reputation": 5
+              },
+              "set_flags": [
+                "video_shipper_doc_tho_viral"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "doc_hai_huoc",
+          "text": "Đọc kiểu MC đám cưới",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "Lan cười không ngừng, nhận hoa: 'Ít ra cũng vui.'",
+              "effects": {
+                "money": 300000,
+                "rating": 4
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "Lan ném bó hoa vào mặt bạn rồi đóng cửa.",
+              "effects": {
+                "money": 0,
+                "rating": 1,
+                "reputation": -2
+              }
+            }
+          ]
+        },
+        {
+          "id": "chi_giao_hoa",
+          "text": "Chỉ giao hoa, không đọc",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Minh nhắn: 'thôi cũng được 😔' Không có tip.",
+              "effects": {
+                "rating": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dam_cuoi_minh_lan",
+      "chat": true,
+      "title": "Thiệp cưới",
+      "category": "consequence",
+      "trigger": {
+        "type": "scheduled",
+        "requires_flags": [
+          "minh_lan_thanh_doi"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Bạn nhận được một đơn giao cho chính mình. Bên trong là tấm thiệp cưới."
+        },
+        {
+          "speaker": "minh_cupid",
+          "text": "anh nhất định phải tới nha, anh là ông mai đó 🥹"
+        }
+      ],
+      "choices": [
+        {
+          "id": "di_dam_cuoi",
+          "text": "Nghỉ một buổi đi đám cưới",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn được xếp ngồi bàn đầu. MC giới thiệu: 'Đây là anh shipper làm mai cho cô dâu chú rể!'",
+              "effects": {
+                "money": -300000,
+                "reputation": 20,
+                "conscience": 5,
+                "time": 14400
+              },
+              "set_flags": [
+                "ong_mai_shipper"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gui_phong_bi",
+          "text": "Gửi phong bì, vẫn đi làm",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Minh gửi ảnh cưới kèm lời cảm ơn.",
+              "effects": {
+                "money": -200000,
+                "reputation": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khach_doi_dia_chi",
+      "title": "Chị ơi chị đang ở đâu?",
+      "category": "annoying",
+      "trigger": {
+        "type": "order",
+        "weight": 25,
+        "once": false
+      },
+      "order": {
+        "customer": "random",
+        "pickup": "random_food",
+        "dropoff": "random_house",
+        "base_pay": 18000,
+        "tip": 0,
+        "time_limit": 900
+      },
+      "dynamic": {
+        "type": "dropoff_changes",
+        "times": {
+          "min": 2,
+          "max": 4
+        },
+        "messages": [
+          "e ơi c ra quán cf rồi, e giao qua đây nha",
+          "thôi c về nhà rồi e",
+          "c đang ở cty, tầng 12 nha e",
+          "e đứng đó đợi c xíu, c xuống liền"
+        ]
+      },
+      "choices": [
+        {
+          "id": "chieu_khach",
+          "text": "Chạy theo từng địa chỉ",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "Cuối cùng cũng giao được. Khách tip 20k 'cho em uống nước'.",
+              "effects": {
+                "money": 20000,
+                "rating": 5,
+                "fuel": -15
+              }
+            },
+            {
+              "chance": 0.3,
+              "text": "Tới nơi cuối cùng, khách nhắn: 'thôi c không lấy nữa nha'.",
+              "effects": {
+                "rating": 0,
+                "fuel": -15,
+                "money": -18000
+              }
+            }
+          ]
+        },
+        {
+          "id": "doi_giu_nguyen",
+          "text": "Nhắn: 'Chị ơi em giao theo địa chỉ ban đầu ạ'",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "'ok e'. Hên ghê.",
+              "effects": {
+                "rating": 4
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "Khách cho 1 sao: 'shipper thái độ'.",
+              "effects": {
+                "rating": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pizza_tra_thu",
+      "title": "20 cái pizza không ai đặt",
+      "category": "absurd",
+      "portrait": "pizza-20",
+      "pickup_portrait": "pizza-20",
+      "trigger": {
+        "type": "order",
+        "weight": 3,
+        "once": true,
+        "min_day": 4,
+        "disguise": true
+      },
+      "order": {
+        "customer": "random",
+        "pickup": "pizza_shop",
+        "dropoff": "random_house",
+        "base_pay": 40000,
+        "tip": 0,
+        "time_limit": 1500,
+        "cod_amount": 2400000
+      },
+      "cargo": {
+        "type": "pizza_stack",
+        "count": 20,
+        "spill": true,
+        "special": "heavy_slow"
+      },
+      "pickup_dialogue": [
+        {
+          "speaker": "system",
+          "text": "Chủ quán bưng ra một hộp, rồi hộp nữa, rồi cả chồng. 'Đơn này 20 hộp nha em, tiền hàng em ứng trước, tới nơi khách trả.'"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Bạn chở 20 hộp pizza chồng cao quá đầu. Người mở cửa nhìn bạn ngơ ngác."
+        },
+        {
+          "speaker": "system",
+          "text": "'Tui có đặt gì đâu?' Số người đặt: thuê bao tạm thời không liên lạc được."
+        }
+      ],
+      "choices": [
+        {
+          "id": "nan_ni",
+          "text": "Năn nỉ họ mua giùm vài hộp",
+          "minigame": "persuade_dialogue",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 1.0,
+              "text": "Họ mua 5 hộp, còn kêu hàng xóm ra mua thêm 6 hộp.",
+              "effects": {
+                "money": -1080000,
+                "reputation": 3
+              }
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Cửa đóng sập.",
+              "effects": {
+                "money": -2400000
+              }
+            }
+          ]
+        },
+        {
+          "id": "ban_ngoai_duong",
+          "text": "Dựng xe bán pizza ven đường",
+          "minigame": "street_sell",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 1.0,
+              "text": "Hết sạch 20 hộp trong 40 phút, lời được 100k.",
+              "effects": {
+                "money": 100000,
+                "time": 2400
+              },
+              "set_flags": [
+                "vua_pizza_le_duong"
+              ]
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Bị trật tự đô thị nhắc nhở. Bán được 7 hộp.",
+              "effects": {
+                "money": -1560000,
+                "time": 2400
+              }
+            }
+          ]
+        },
+        {
+          "id": "phat_cho_ve_chai",
+          "text": "Mang ra phát cho mấy cô chú bán vé số",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Cả góc phố được bữa no. Một cô bán vé số tặng bạn tờ vé số.",
+              "effects": {
+                "money": -2400000,
+                "conscience": 15,
+                "reputation": 10
+              },
+              "set_flags": [
+                "co_ve_so_bi_an"
+              ],
+              "schedule": [
+                {
+                  "event": "to_ve_so_trung",
+                  "delay_days": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chung_cu_thang_may_hong",
+      "chat": true,
+      "title": "Tầng 25, thang máy hỏng",
+      "category": "annoying",
+      "trigger": {
+        "type": "order",
+        "weight": 15,
+        "once": false,
+        "cooldown_days": 3
+      },
+      "order": {
+        "customer": "chi_mai_chung_cu",
+        "pickup": "random_food",
+        "dropoff": "chung_cu_cao_tang",
+        "base_pay": 20000,
+        "tip": 0,
+        "time_limit": 900,
+        "floor": 25
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Bảng thông báo: THANG MÁY ĐANG BẢO TRÌ."
+        },
+        {
+          "speaker": "chi_mai_chung_cu",
+          "text": "e lên giúp c nha, c đang họp online không xuống được 🥲"
+        }
+      ],
+      "choices": [
+        {
+          "id": "leo_thang",
+          "text": "Leo 25 tầng",
+          "minigame": "stair_climb",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 1.0,
+              "text": "Chị Mai mở cửa, thấy bạn mồ hôi nhễ nhại, tip 50k kèm chai nước.",
+              "effects": {
+                "money": 50000,
+                "rating": 5,
+                "time": 600
+              }
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Tới tầng 17 thì bạn ngồi bệt xuống. Chị Mai phải tự đi xuống lấy.",
+              "effects": {
+                "rating": 3,
+                "time": 900
+              }
+            }
+          ]
+        },
+        {
+          "id": "gui_bao_ve",
+          "text": "Gửi bảo vệ dưới sảnh",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Chị Mai đồng ý.",
+              "effects": {
+                "rating": 4
+              }
+            },
+            {
+              "chance": 0.4,
+              "text": "'c nói rồi mà, giao tận tay chứ'. 2 sao.",
+              "effects": {
+                "rating": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dai_ban_doanh_66b",
+      "title": "Đến là đón",
+      "category": "trend",
+      "trigger": {
+        "type": "order",
+        "weight": 10,
+        "once": false,
+        "cooldown_days": 5,
+        "location": "dai_ban_doanh_66b"
+      },
+      "order": {
+        "customer": "random",
+        "pickup": "random_food",
+        "dropoff": "dai_ban_doanh_66b",
+        "base_pay": 25000,
+        "tip": 0,
+        "time_limit": 900
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Đơn ghi chú: 'Giao tới đại bản doanh 66B. Đến là đón.'"
+        },
+        {
+          "speaker": "system",
+          "text": "Đầu hẻm có chục người đang quay TikTok. Thấy bạn, cả đám quay camera về phía bạn."
+        }
+      ],
+      "choices": [
+        {
+          "id": "hoa_minh_vao_trend",
+          "text": "Chào camera, hô to 'Đến là đón!'",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Cả hẻm hò reo. Clip bạn lên xu hướng, hôm sau có thêm khách đặt đơn chỉ định 'shipper 66B'.",
+              "effects": {
+                "reputation": 10,
+                "rating": 5,
+                "time": 180
+              },
+              "set_flags": [
+                "shipper_66b_viral"
+              ]
+            },
+            {
+              "chance": 0.4,
+              "text": "Không ai hưởng ứng. Một người hỏi nhỏ: 'Ai vậy?' Khách ngại, không ra nhận.",
+              "effects": {
+                "rating": 3,
+                "time": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "giao_lang_le",
+          "text": "Cúi đầu len qua đám đông, giao cho nhanh",
+          "minigame": "crowd_weave",
+          "outcomes": [
+            {
+              "condition": "success",
+              "chance": 1.0,
+              "text": "Giao xong trong 30 giây, không ai kịp quay trúng mặt bạn.",
+              "effects": {
+                "rating": 5
+              }
+            },
+            {
+              "condition": "fail",
+              "chance": 1.0,
+              "text": "Kẹt giữa đám đông 10 phút, đồ ăn nguội ngắt.",
+              "effects": {
+                "rating": 2,
+                "time": 600
+              }
+            }
+          ]
+        },
+        {
+          "id": "o_lai_an_com",
+          "text": "Được mời 'vô ăn cơm đã', ngồi luôn",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bữa cơm vui nhất tuần. Trễ 2 đơn sau nhưng no căng bụng.",
+              "effects": {
+                "time": 1800,
+                "reputation": 5,
+                "fuel": 0
+              },
+              "set_flags": [
+                "an_com_66b"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "che_cau_nguyet_lien_tinh",
+      "title": "Chè Cầu Nguyệt chính gốc",
+      "category": "trend",
+      "trigger": {
+        "type": "order",
+        "weight": 4,
+        "once": true,
+        "min_day": 4
+      },
+      "order": {
+        "customer": "random",
+        "pickup": "che_cau_nguyet_fake",
+        "dropoff": "random_house",
+        "base_pay": 20000,
+        "tip": 100000,
+        "time_limit": 900
+      },
+      "cargo": {
+        "type": "che",
+        "spill": true,
+        "melt_seconds": 600
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Đơn ghi chú: 'e ơi mua giùm c ly chè Cầu Nguyệt nha, đang trend quá 🤤 nhớ CHÍNH GỐC nha'"
+        },
+        {
+          "speaker": "system",
+          "text": "Cầu Nguyệt chính gốc ở tận Hải Phòng, cách đây 1.700 km. Gần đây chỉ có 'Chè Cầu Nguyệt chi nhánh Sài Gòn' mới mở tuần trước."
+        }
+      ],
+      "choose_at": "pickup",
+      "choices": [
+        {
+          "id": "mua_ban_sai_gon",
+          "text": "Mua đại quán chi nhánh Sài Gòn",
+          "resolve_at": "dropoff",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "Khách ăn ngon lành: 'đúng vị Hải Phòng luôn e ơi!'",
+              "effects": {
+                "money": 100000,
+                "rating": 5,
+                "conscience": -2
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "Khách lật đáy ly: 'Made in Gò Vấp'. 1 sao kèm review: 'shipper lừa đảo'.",
+              "effects": {
+                "rating": 1,
+                "reputation": -3
+              }
+            }
+          ]
+        },
+        {
+          "id": "noi_that_khach",
+          "text": "Nhắn khách: 'Chị ơi chính gốc ở Hải Phòng ạ'",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "'ủa vậy hả, thôi lấy ly gần đó cũng được e'. Vẫn được tip một nửa.",
+              "effects": {
+                "money": 50000,
+                "rating": 5,
+                "conscience": 3
+              },
+              "continue_delivery": true
+            },
+            {
+              "chance": 0.3,
+              "text": "'vậy e chạy ra Hải Phòng lấy đi, c trả thêm ship'. Khách huỷ đơn khi thấy phí ship 2 triệu.",
+              "effects": {
+                "rating": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "nhan_ban_xe_khach",
+          "text": "Nhờ bạn ở Hải Phòng gửi xe khách vào",
+          "requires": {
+            "money_min": 150000
+          },
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "2 ngày sau ly chè tới nơi, đá đã tan hết. Khách vẫn cảm động, tip gấp đôi và kể cho cả công ty.",
+              "effects": {
+                "money": 50000,
+                "rating": 5,
+                "reputation": 15
+              },
+              "set_flags": [
+                "huyen_thoai_che_cau_nguyet"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "con_ga_song",
+      "title": "Hàng là một con gà sống",
+      "category": "absurd",
+      "trigger": {
+        "type": "order",
+        "weight": 8,
+        "once": false,
+        "cooldown_days": 10
+      },
+      "order": {
+        "customer": "chu_nam_ga",
+        "pickup": "cho_ba_chieu",
+        "dropoff": "random_house",
+        "base_pay": 30000,
+        "tip": 20000,
+        "time_limit": 1200
+      },
+      "cargo": {
+        "type": "live_chicken",
+        "special": "escape",
+        "escape_rule": "Mỗi lần đi qua ổ gà hoặc phanh gấp có 15% gà sổng chuồng → minigame bắt gà"
+      },
+      "dialogue": [
+        {
+          "speaker": "chu_nam_ga",
+          "text": "Con gà này đá hay lắm nghen, cột kỹ vô. Nó sổng là đi tong 500 ngàn đó."
+        }
+      ],
+      "choose_at": "pickup",
+      "choices": [
+        {
+          "id": "nhan_don",
+          "text": "Nhận, cột gà sau xe",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Con gà đứng sau xe gáy inh ỏi, ai đi ngang cũng ngoái nhìn. Chạy êm thôi: ổ gà với thắng gấp là nó sổng đó!",
+              "effects": {
+                "money": 20000
+              },
+              "set_flags": [
+                "dang_cho_ga"
+              ],
+              "continue_delivery": true
+            }
+          ]
+        },
+        {
+          "id": "tu_choi_ga",
+          "text": "Thôi chú ơi, con sợ gà",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Chú Năm lắc đầu: 'Shipper gì mà sợ gà.'",
+              "effects": {
+                "rating": 0,
+                "relationship": {
+                  "chu_nam_ga": -5
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nguoi_ao_den_quay_lai",
+      "title": "Người áo đen quay lại",
+      "category": "consequence",
+      "trigger": {
+        "type": "scheduled",
+        "once": true,
+        "requires_flags": [
+          "giao_hang_mo_am"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Đèn đỏ. Một chiếc SH trờ tới sát bên. Vẫn cái áo đen ở hẻm cụt hôm trước."
+        },
+        {
+          "speaker": "nguoi_ao_den",
+          "text": "Bữa trước em không hỏi câu nào. Anh thích. Chuyến này triệu rưỡi, đi liền."
+        }
+      ],
+      "choices": [
+        {
+          "id": "nhan_chuyen_hai",
+          "text": "Nhận chuyến thứ hai",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "Bạn giao xong trong 20 phút. Tiền về đủ, nhưng tối đó bạn nằm mãi không ngủ được.",
+              "effects": {
+                "money": 1500000,
+                "conscience": -15,
+                "time": 1200
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "Chạy được hai ngã tư, nhìn kiếng thấy một chiếc SH lạ bám sát đuôi. Thằng ngồi sau chỉ vô gói hàng trên xe bạn: nó tính cướp.",
+              "follow_up_choices": [
+                {
+                  "id": "om_goi_chay",
+                  "text": "Rồ ga chạy!",
+                  "minigame": "chase_escape",
+                  "chaser": "Thằng đi SH",
+                  "outcomes": [
+                    {
+                      "condition": "success",
+                      "chance": 1.0,
+                      "text": "Cắt đuôi được nó, bạn giao gói hàng mà tay còn run. Người áo đen đếm đủ triệu rưỡi, không hỏi gì.",
+                      "effects": {
+                        "money": 1500000,
+                        "conscience": -15
+                      }
+                    },
+                    {
+                      "condition": "fail",
+                      "chance": 1.0,
+                      "text": "Nó đạp ngã xe bạn, giật gói hàng rồi vọt mất. Người áo đen nhắn đúng một chữ: 'Thôi.'",
+                      "effects": {
+                        "bike_hp": -40,
+                        "conscience": -5
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tu_choi_chuyen_hai",
+          "text": "Thôi anh, em giao cơm tấm quen rồi",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Anh ta nhìn bạn một lúc rồi cười: 'Khôn đó em.' Đèn xanh, chiếc SH chạy mất.",
+              "effects": {
+                "conscience": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "bao_cong_an_bien_so",
+          "text": "Nhớ biển số, ghé đồn báo công an",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "portrait": "cong-an",
+              "text": "Hai hôm sau phường gọi: nhờ biển số đó mà bắt được cả nhóm. Bạn được thưởng nóng, kèm cái nón bảo hiểm mới.",
+              "effects": {
+                "money": 500000,
+                "reputation": 15,
+                "conscience": 10,
+                "time": 1800
+              }
+            },
+            {
+              "chance": 0.4,
+              "portrait": "cong-an",
+              "text": "Biển số giả. Anh công an ghi lại rồi dặn: 'Lần sau đừng nhận hàng kiểu đó nữa.'",
+              "effects": {
+                "conscience": 10,
+                "time": 1800
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giay_moi_len_phuong",
+      "title": "Giấy mời lên phường",
+      "category": "consequence",
+      "trigger": {
+        "type": "scheduled",
+        "once": true,
+        "requires_flags": [
+          "biet_goi_ma_tuy"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Người áo đen bị bắt tối qua. Trong điện thoại của hắn có số của bạn."
+        },
+        {
+          "speaker": "anh_cong_an",
+          "text": "Em chở gói hàng ra hẻm cụt đúng không? Em có biết trong đó là gì không?"
+        },
+        {
+          "speaker": "system",
+          "text": "Trên bàn là hộp bánh quy bữa trước. Miếng băng keo bạn dán lại vẫn còn lệch."
+        }
+      ],
+      "choices": [
+        {
+          "id": "khai_that",
+          "text": "Khai thật: em có mở ra, em biết",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Anh công an im lặng ghi hết hai trang giấy. Bạn nộp lại tiền tip, bị phạt thêm, rồi dẫn họ tới cái nhà kho. Nhờ vậy mà bắt được luôn người gửi.",
+              "effects": {
+                "money": -1500000,
+                "conscience": 20,
+                "reputation": -5,
+                "time": 7200
+              }
+            }
+          ]
+        },
+        {
+          "id": "choi_khong_biet",
+          "text": "Dạ em chỉ giao hàng, em không biết gì hết",
+          "outcomes": [
+            {
+              "chance": 0.4,
+              "text": "Anh công an nhìn miếng băng keo, rồi nhìn bạn. 'Thôi em về. Cần thì anh gọi.' Từ đó nghe chuông điện thoại là bạn giật mình.",
+              "effects": {
+                "conscience": -15,
+                "time": 1800
+              }
+            },
+            {
+              "chance": 0.6,
+              "text": "Anh công an xoay màn hình lại: camera đầu hẻm quay rõ cảnh bạn ngồi dán băng keo. Bạn bị phạt nặng, cả khu ai cũng biết chuyện.",
+              "effects": {
+                "money": -2500000,
+                "conscience": -10,
+                "reputation": -25,
+                "time": 14400
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_ve_so_trung",
+      "title": "Tờ vé số của cô Sáu",
+      "category": "consequence",
+      "trigger": {
+        "type": "scheduled",
+        "once": true,
+        "requires_flags": [
+          "co_ve_so_bi_an"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Lục cốp xe thấy tờ vé số cô bán vé số tặng hôm phát pizza. Bạn dò thử, rồi dò lại, rồi nhờ người kế bên dò giùm."
+        },
+        {
+          "speaker": "system",
+          "text": "TRÚNG. 2 triệu đồng."
+        }
+      ],
+      "choices": [
+        {
+          "id": "giu_het_ve_so",
+          "text": "Bỏ túi, coi như trời trả tiền pizza",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Đổi thưởng xong, bạn ăn một tô phở thiệt bự. Chạy ngang góc phố cũ thì tự nhiên vặn ga.",
+              "effects": {
+                "money": 2000000,
+                "conscience": -5
+              }
+            }
+          ]
+        },
+        {
+          "id": "chia_doi_ve_so",
+          "text": "Quay lại góc phố, chia đôi với cô Sáu",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Cô Sáu xua tay: 'Cho con rồi mà, lấy lại kỳ lắm.' Nói qua nói lại một hồi cô mới chịu cầm, còn dúi thêm cho bạn tờ vé chiều xổ. Tờ đó trật.",
+              "effects": {
+                "money": 1000000,
+                "conscience": 12,
+                "reputation": 10,
+                "time": 600
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cho_chan_cua",
+      "title": "Chó chặn cửa",
+      "category": "annoying",
+      "portrait": "cho-gam",
+      "trigger": {
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 2
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Một con chó vàng nằm chắn ngay cổng. Nó nhìn túi hàng, rồi nhìn bắp chân bạn."
+        },
+        {
+          "speaker": "random",
+          "text": "vô đi, nó hiền lắm, không cắn đâu"
+        },
+        {
+          "speaker": "system",
+          "text": "Con chó nhe răng."
+        }
+      ],
+      "choices": [
+        {
+          "id": "xuc_xich",
+          "text": "Mua cây xúc xích dụ nó (15k)",
+          "requires": {
+            "money_min": 15000
+          },
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "portrait": "cho-vui",
+              "text": "Nó ngậm cây xúc xích, nằm ngửa ra đòi gãi bụng. Khách quay clip: 'Nó chưa thương ai nhanh vậy luôn!'",
+              "effects": {
+                "money": -15000,
+                "rating": 5,
+                "conscience": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "dung_ngoai_keu",
+          "text": "Đứng ngoài cổng kêu khách ra",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Khách ra bồng con chó vô: 'Xin lỗi nha, nó nhát người lạ.'",
+              "effects": {
+                "rating": 4,
+                "time": 600
+              }
+            },
+            {
+              "chance": 0.4,
+              "text": "Khách vừa lấy đồ vừa lầm bầm: 'Có con chó mà cũng sợ.'",
+              "effects": {
+                "rating": 3,
+                "time": 600
+              }
+            }
+          ]
+        },
+        {
+          "id": "di_dai_vo",
+          "text": "Tin lời khách, bước đại vô",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "portrait": "cho-vui",
+              "text": "Nó hít hít ống quần bạn rồi vẫy đuôi. Hiền thiệt!",
+              "effects": {
+                "rating": 5
+              }
+            },
+            {
+              "chance": 0.5,
+              "portrait": "cho-gam",
+              "text": "Rẹt! Đi tong ống quần. 'Ủa kỳ ta, bình thường nó hiền lắm mà.'",
+              "effects": {
+                "money": -60000,
+                "rating": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac_ca_phi_ship",
+      "title": "Bớt chút đi mà",
+      "category": "annoying",
+      "trigger": {
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 2
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "ủa phí ship gì mắc dữ vậy? có mấy bước chân à"
+        },
+        {
+          "speaker": "random",
+          "text": "bớt 10 ngàn đi, lần sau đặt tiếp cho"
+        }
+      ],
+      "choices": [
+        {
+          "id": "bot_10k",
+          "text": "Thôi bớt 10k cho vui vẻ",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "Khách cười, bấm liền 5 sao.",
+              "effects": {
+                "money": -10000,
+                "rating": 5
+              }
+            },
+            {
+              "chance": 0.3,
+              "text": "Khách thấy dễ quá: 'Biết vậy xin bớt 20.'",
+              "effects": {
+                "money": -10000,
+                "rating": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "giai_thich_phi",
+          "text": "Dạ phí app tính, em không bớt được",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "'Ừ thì thôi.' Khách trả đủ, mặt hơi xị.",
+              "effects": {
+                "rating": 4
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "Khách đếm từng tờ 2 ngàn cho đủ. Rồi chấm 2 sao.",
+              "effects": {
+                "rating": 2,
+                "time": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "ke_kho",
+          "text": "Kể khổ: nắng, mưa, ngập, chó rượt",
+          "outcomes": [
+            {
+              "chance": 0.4,
+              "text": "Khách xua tay: 'Thôi thôi, trả đủ, nghe mà mệt giùm.'",
+              "effects": {
+                "rating": 4,
+                "time": 300
+              }
+            },
+            {
+              "chance": 0.6,
+              "text": "Khách nghe hết, gật gù: 'Ừ, cực ha. Rồi bớt được nhiêu?' Bạn nói không bớt được. Khách trả đủ rồi chấm 2 sao.",
+              "effects": {
+                "rating": 2,
+                "time": 300
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boom_hang_tai_cua",
+      "title": "Ủa, đâu có đặt?",
+      "category": "annoying",
+      "trigger": {
+        "who": ["nut", "nat", "chi", "anh"],
+        "type": "delivery",
+        "weight": 3,
+        "min_day": 2,
+        "cooldown_days": 2,
+        "items": [
+          "tea",
+          "com",
+          "pho",
+          "pizza",
+          "cake"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "à... nãy đói quá nên đặt hai app, bên kia giao tới trước rồi"
+        },
+        {
+          "speaker": "random",
+          "text": "thôi không lấy nữa nha, thông cảm"
+        },
+        {
+          "speaker": "system",
+          "text": "Sau lưng khách, tivi đang mở, hộp đồ ăn còn bốc khói."
+        }
+      ],
+      "choices": [
+        {
+          "id": "nan_ni_lay_gium",
+          "text": "Năn nỉ: để dành tối ăn khuya cũng ngon",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "'Ừ ha, tối coi đá banh.' Khách lấy luôn.",
+              "effects": {
+                "rating": 4
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "Cửa đóng. Trong nhà vọng ra tiếng nhai.",
+              "effects": {
+                "rating": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "mang_ve_quan",
+          "text": "Mang về trả quán",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Quán nhận lại. Mất công chạy một vòng không có tiền ship.",
+              "effects": {
+                "rating": 0,
+                "fuel": -5
+              }
+            }
+          ]
+        },
+        {
+          "id": "tang_co_lao_cong",
+          "text": "Tự trả tiền, tặng cô lao công đầu hẻm (40k)",
+          "requires": {
+            "money_min": 40000
+          },
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Cô lao công dựng chổi, ngồi xuống lề ăn: 'Nay hên ghê ta.' Bạn thấy cũng đáng.",
+              "effects": {
+                "rating": 0,
+                "money": -40000,
+                "conscience": 8,
+                "reputation": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giao_nham_nha",
+      "title": "Giao nhầm nhà",
+      "category": "annoying",
+      "trigger": {
+        "type": "delivery",
+        "weight": 9,
+        "min_day": 2,
+        "cooldown_days": 3,
+        "items": [
+          "tea"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Đưa hàng xong, vừa đề máy thì điện thoại reo."
+        },
+        {
+          "speaker": "random",
+          "text": "alo, trà sữa tới đâu rồi? nãy giờ chờ hoài không thấy"
+        },
+        {
+          "speaker": "system",
+          "text": "Số nhà 12 với 12A. Bạn quay lại nhìn. Bà cô nhà 12A cắm ống hút rồi, đang đứng ngay cổng uống ngon lành."
+        }
+      ],
+      "choices": [
+        {
+          "id": "mua_den_phan_khac",
+          "text": "Xin lỗi, chạy mua đền ly khác (35k)",
+          "requires": {
+            "money_min": 35000
+          },
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Mười phút sau bạn quay lại, lần này đọc số nhà ba lần mới bấm chuông. Khách thấy vậy cũng hết giận.",
+              "effects": {
+                "money": -35000,
+                "rating": 5,
+                "conscience": 3,
+                "time": 600
+              }
+            }
+          ]
+        },
+        {
+          "id": "go_cua_12a",
+          "text": "Quay lại nói chuyện với bà cô 12A",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "'Trời, tui tưởng con gái đặt cho!' Bà cô đỏ mặt, móc tiền cho bạn chạy mua ly khác.",
+              "effects": {
+                "rating": 4,
+                "reputation": 3,
+                "time": 600
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "'Cậu đưa tận tay thì tui uống chớ.' Bà uống nốt. Bạn tự bỏ tiền mua ly khác.",
+              "effects": {
+                "money": -35000,
+                "rating": 3,
+                "time": 600
+              }
+            }
+          ]
+        },
+        {
+          "id": "cai_da_giao",
+          "text": "Cãi qua điện thoại: app báo giao rồi mà",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "'Giao cho ai? Nãy giờ có ai bấm chuông đâu!' Khách cúp máy, báo app chưa nhận được hàng. 1 sao, bạn phải đền.",
+              "effects": {
+                "money": -35000,
+                "rating": 1,
+                "conscience": -6
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "'Ủa, bà cô 12A đang uống trà sữa kìa. Giao nhầm nhà bên cạnh rồi.' Bạn cứng họng. 1 sao.",
+              "effects": {
+                "rating": 1,
+                "conscience": -6,
+                "reputation": -4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dong_gia_ban_trai",
+      "title": "Trà sữa cho Ngọc",
+      "category": "absurd",
+      "portrait": "ngoc-sad",
+      "trigger": {
+        "type": "order",
+        "weight": 6,
+        "once": true,
+        "min_day": 3,
+        "time_of_day": [
+          "afternoon",
+          "evening"
+        ]
+      },
+      "order": {
+        "customer": "ngoc",
+        "pickup": "cafe_district_3",
+        "dropoff": "random_house",
+        "base_pay": 25000,
+        "tip": 200000,
+        "time_limit": 900
+      },
+      "cargo": {
+        "type": "tea",
+        "spill": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Ngọc ra cổng lấy ly trà sữa, mặt hậm hực."
+        },
+        {
+          "speaker": "ngoc",
+          "text": "Mẹ em lại hối cưới nữa anh ơi. Em 28 rồi, ngày nào cũng hỏi người yêu đâu."
+        },
+        {
+          "speaker": "system",
+          "text": "Ngọc hút một hơi trà sữa. Rồi khựng lại, nhìn bạn từ đầu tới chân."
+        },
+        {
+          "speaker": "ngoc",
+          "text": "Khoan... hay anh giả làm bạn trai em đi? Vô ngồi 10 phút thôi, em gửi anh 200k!"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nhan_vai",
+          "text": "Nhận lời, bước vô nhà",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "portrait": "me-ngoc",
+              "text": "Mẹ Ngọc rót trà, nhìn bạn từ đầu xuống chân: 'Con làm nghề gì?'",
+              "effects": {
+                "time": 600
+              },
+              "follow_up_choices": [
+                {
+                  "id": "noi_that_shipper",
+                  "text": "Dạ con chạy giao hàng",
+                  "outcomes": [
+                    {
+                      "chance": 1.0,
+                      "text": "Bà gật gù: 'Nghề tay chân mà đàng hoàng. Rồi hai đứa quen nhau sao?'",
+                      "follow_up_choices": [
+                        {
+                          "id": "quen_vi_tra_sua",
+                          "text": "Con giao trà sữa hoài rồi quen mặt",
+                          "outcomes": [
+                            {
+                              "chance": 1.0,
+                              "text": "Bà cười tít mắt, gói cho bạn bịch chả giò. Ngọc tip đủ, nhắn thêm: 'mẹ em hỏi chừng nào anh ghé nữa'",
+                              "effects": {
+                                "money": 200000,
+                                "rating": 5,
+                                "reputation": 5
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "quen_ba_nam",
+                          "text": "Dạ tụi con quen ba năm rồi",
+                          "outcomes": [
+                            {
+                              "chance": 1.0,
+                              "portrait": "me-ngoc-sad",
+                              "text": "'Ba năm? Năm ngoái nó còn dắt thằng khác về mà?' Ngọc ho sặc trà sữa. Bà giả bộ không nghe, vẫn đưa bạn bịch chả giò.",
+                              "effects": {
+                                "money": 100000,
+                                "rating": 4
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "giam_doc",
+                  "text": "Dạ con làm giám đốc logistics",
+                  "outcomes": [
+                    {
+                      "chance": 1.0,
+                      "text": "Mắt bà sáng rỡ: 'Giám đốc hả? Vậy công ty con có mấy xe?'",
+                      "follow_up_choices": [
+                        {
+                          "id": "mot_xe",
+                          "text": "Dạ... một chiếc, đậu ngoài cổng",
+                          "outcomes": [
+                            {
+                              "chance": 0.6,
+                              "text": "Bà nhìn ra chiếc xe máy, im một chút rồi cười: 'Thằng này được, biết giỡn!'",
+                              "effects": {
+                                "money": 200000,
+                                "rating": 5
+                              }
+                            },
+                            {
+                              "chance": 0.4,
+                              "text": "Bà quay sang Ngọc: 'Con thuê nó bao nhiêu?' Ngọc trả bạn nửa tiền.",
+                              "effects": {
+                                "money": 100000,
+                                "rating": 3
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hai_muoi_xe",
+                          "text": "Dạ hai chục chiếc xe tải",
+                          "outcomes": [
+                            {
+                              "chance": 1.0,
+                              "text": "'Hay quá, cậu Út nhà bác cũng chạy xe tải, để bác gọi qua nói chuyện!' Bạn xin đi vệ sinh rồi leo cửa sau về.",
+                              "effects": {
+                                "money": 50000,
+                                "rating": 2,
+                                "conscience": -4
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chi_giao_tra_sua",
+          "text": "Thôi em, anh còn đơn phải chạy",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "portrait": "ngoc-sad",
+              "text": "'Dạ, em nói đại vậy thôi.' Ngọc thở dài, xách ly trà sữa vô nhà.",
+              "effects": {
+                "rating": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "don_thuoc_trong_mua",
+      "title": "Đơn thuốc khẩn trong mưa",
+      "category": "heartwarming",
+      "trigger": {
+        "type": "order",
+        "weight": 30,
+        "once": true,
+        "min_day": 2,
+        "weather": "rain"
+      },
+      "order": {
+        "customer": "ong_tam",
+        "pickup": "nha_thuoc",
+        "dropoff": "random_house",
+        "base_pay": 30000,
+        "tip": 0,
+        "time_limit": 600
+      },
+      "cargo": {
+        "type": "medicine",
+        "fragile": false
+      },
+      "pickup_dialogue": [
+        {
+          "speaker": "ong_tam",
+          "text": "Con ơi bà nhà tui lên cơn suyễn, ống xịt hết trơn rồi. Mưa vầy không ai chịu chạy. Con ráng giùm ông nghe con."
+        },
+        {
+          "speaker": "system",
+          "text": "Đơn này trễ là có chuyện. Chạy lẹ, mà đừng té."
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Ông Tám đứng chờ ngoài hiên, ướt hết nửa người, tay cầm cái đèn pin rọi ra đường cho bạn thấy."
+        },
+        {
+          "speaker": "ong_tam",
+          "text": "Đây nè con, nhà ông đây nè!"
+        }
+      ],
+      "choices": [
+        {
+          "id": "vo_phu_ong",
+          "text": "Chạy vô phụ ông một tay",
+          "outcomes": [
+            {
+              "condition": "on_time",
+              "chance": 1.0,
+              "text": "Bà xịt hai hơi, thở lại được. Ông Tám ngồi phịch xuống, nắm tay bạn không nói gì. Lát sau ông dúi cho bạn cái áo mưa mới tinh.",
+              "effects": {
+                "rating": 5,
+                "conscience": 12,
+                "reputation": 5,
+                "time": 600
+              }
+            },
+            {
+              "condition": "late",
+              "chance": 1.0,
+              "text": "Bà tím tái rồi. Bạn cõng bà ra đầu hẻm đón xe cấp cứu. Tới khuya ông Tám nhắn: 'Bà qua rồi con. Cảm ơn con.'",
+              "effects": {
+                "rating": 4,
+                "conscience": 10,
+                "time": 2400
+              }
+            }
+          ]
+        },
+        {
+          "id": "khong_lay_tien",
+          "text": "Đưa thuốc, không lấy tiền (bù 40k)",
+          "requires": {
+            "money_min": 40000
+          },
+          "outcomes": [
+            {
+              "condition": "on_time",
+              "chance": 1.0,
+              "text": "'Giữ tiền mua thêm ống dự phòng nha ông.' Hôm sau cả hẻm biết chuyện bạn chạy mưa giao thuốc.",
+              "effects": {
+                "money": -40000,
+                "rating": 5,
+                "conscience": 10,
+                "reputation": 8
+              }
+            },
+            {
+              "condition": "late",
+              "chance": 1.0,
+              "text": "Ông cầm ống thuốc chạy vô nhà, không kịp nghe bạn nói. Đèn trong nhà sáng tới khuya. Bà không sao.",
+              "effects": {
+                "money": -40000,
+                "rating": 4,
+                "conscience": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "giao_roi_di",
+          "text": "Đưa thuốc rồi chạy đơn khác",
+          "outcomes": [
+            {
+              "condition": "on_time",
+              "chance": 1.0,
+              "text": "Ông Tám cầm thuốc chạy vô, nói với ra: 'Cảm ơn con, chạy chậm thôi nghe con!'",
+              "effects": {
+                "rating": 5,
+                "conscience": 3
+              }
+            },
+            {
+              "condition": "late",
+              "chance": 1.0,
+              "text": "Ông cầm thuốc, không trách gì. Phía sau có tiếng xe cấp cứu chạy vô hẻm.",
+              "effects": {
+                "rating": 3,
+                "conscience": -8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thung_do_nguoi_yeu_cu",
+      "title": "Thùng đồ người yêu cũ",
+      "category": "romance",
+      "trigger": {
+        "type": "order",
+        "weight": 6,
+        "once": true,
+        "min_day": 2
+      },
+      "order": {
+        "customer": "tram",
+        "pickup": "tap_hoa_bay",
+        "dropoff": "random_house",
+        "base_pay": 25000,
+        "tip": 0,
+        "time_limit": 900
+      },
+      "cargo": {
+        "type": "box",
+        "fragile": true
+      },
+      "pickup_dialogue": [
+        {
+          "speaker": "khang",
+          "text": "anh đưa thùng này cho Trâm giùm em. đồ của bả hết á, gấu bông, áo khoác, cái nón bảo hiểm cặp"
+        },
+        {
+          "speaker": "khang",
+          "text": "bả có hỏi gì thì... anh nói em khoẻ nha"
+        },
+        {
+          "speaker": "system",
+          "text": "Khang ốm nhom, mắt đỏ hoe. Nhìn không khoẻ chút nào."
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "tram",
+          "text": "Cái nón này... ảnh còn giữ hả?"
+        },
+        {
+          "speaker": "system",
+          "text": "Trâm ôm cái nón bảo hiểm, đứng tần ngần ở cửa."
+        },
+        {
+          "speaker": "tram",
+          "text": "Anh gặp Khang rồi đúng không? Ảnh... sao rồi anh?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "noi_khoe",
+          "text": "Khang nhờ nói là Khang khoẻ",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Trâm cười buồn: 'Ảnh kêu khoẻ là đang không khoẻ đó.' Cô ký nhận, ôm thùng đồ vô nhà.",
+              "effects": {
+                "rating": 5,
+                "conscience": 2
+              }
+            },
+            {
+              "chance": 0.4,
+              "text": "'Vậy thì tốt.' Cửa khép lại rất nhẹ.",
+              "effects": {
+                "rating": 4,
+                "conscience": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "noi_that_mat_do",
+          "text": "Khang trông ốm lắm",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "Trâm đội luôn cái nón lên đầu: 'Anh chở em qua nhà ảnh được không?' Tối đó hai người chuyển khoản cảm ơn bạn.",
+              "effects": {
+                "money": 120000,
+                "rating": 5,
+                "conscience": 6,
+                "reputation": 3,
+                "time": 900,
+                "fuel": -5
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "'Lại bỏ bữa chứ gì. Nói hoài không nghe.' Trâm lấy điện thoại ra, gõ gì đó rồi xoá. 'Cảm ơn anh nha.'",
+              "effects": {
+                "rating": 5,
+                "conscience": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "them_mam_muoi",
+          "text": "Nói quá lên: Khang bỏ ăn ba ngày nay rồi",
+          "outcomes": [
+            {
+              "chance": 0.4,
+              "portrait": "tram",
+              "text": "Trâm gọi liền. Đầu dây bên kia đang nhai: 'Alo? Anh đang ăn lẩu.' Trâm lườm bạn một cái.",
+              "effects": {
+                "rating": 4,
+                "conscience": -2
+              }
+            },
+            {
+              "chance": 0.6,
+              "text": "Trâm gọi hỏi thẳng. Lát sau Khang nhắn cho bạn: 'anh nói gì kỳ vậy, em mới ăn hai tô bún bò xong'. 2 sao.",
+              "effects": {
+                "rating": 2,
+                "conscience": -4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cay_mai_ngay_tet",
+      "title": "Cây mai ngày Tết",
+      "category": "absurd",
+      "pickup_portrait": "mai-dep",
+      "trigger": {
+        "type": "order",
+        "weight": 10,
+        "once": true,
+        "min_day": 1,
+        "fest": "tet"
+      },
+      "order": {
+        "customer": "chu_bay_mai",
+        "pickup": "tiem_hoa",
+        "dropoff": "random_house",
+        "base_pay": 60000,
+        "tip": 200000,
+        "time_limit": 1200
+      },
+      "cargo": {
+        "type": "flowers",
+        "fragile": true
+      },
+      "pickup_dialogue": [
+        {
+          "speaker": "chu_bay_mai",
+          "text": "Gốc mai này chú lặt lá canh đúng ngày nở. Một nụ là một cái lộc đó nghe con."
+        },
+        {
+          "speaker": "system",
+          "text": "Chậu mai cao hơn đầu bạn, cột sau xe bằng ba sợi ràng. Né ổ gà, đừng đụng ai: rụng nụ là chú biết liền."
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "chu_bay_mai",
+          "text": "Tới rồi hả? Đứng yên đó, để chú đếm nụ."
+        },
+        {
+          "speaker": "system",
+          "text": "Chú Bảy đeo kính lão, bắt đầu đếm thiệt."
+        }
+      ],
+      "choices": [
+        {
+          "id": "cho_chu_dem",
+          "text": "Nín thở chờ chú đếm",
+          "outcomes": [
+            {
+              "condition": "cargo_ok",
+              "chance": 1.0,
+              "text": "'Một trăm lẻ tám. Đủ!' Chú vỗ vai bạn cái bốp, lì xì trước Tết 200k.",
+              "effects": {
+                "money": 200000,
+                "rating": 5,
+                "reputation": 3,
+                "time": 600
+              }
+            },
+            {
+              "condition": "cargo_bad",
+              "chance": 1.0,
+              "portrait": "mai-trui",
+              "text": "'Bốn mươi mốt...' Chú tháo kính, nhìn cái gốc trụi lủi. 'Con chở mai hay chở củi vậy?'",
+              "effects": {
+                "money": -150000,
+                "rating": 2,
+                "time": 600
+              }
+            }
+          ]
+        },
+        {
+          "id": "nhan_loi_truoc",
+          "text": "Nói trước: đường xóc, chắc rụng vài nụ",
+          "outcomes": [
+            {
+              "condition": "cargo_ok",
+              "chance": 1.0,
+              "text": "Chú xua tay: 'Rụng có mấy nụ, nhằm nhò gì. Thiệt thà vậy là quý.' Lì xì 150k, mời ăn miếng mứt.",
+              "effects": {
+                "money": 150000,
+                "rating": 5,
+                "conscience": 4
+              }
+            },
+            {
+              "condition": "cargo_bad",
+              "chance": 1.0,
+              "text": "Chú thở dài: 'Thôi, lỡ rồi. Nói thiệt thì chú bớt cho, đền nửa thôi.'",
+              "effects": {
+                "money": -75000,
+                "rating": 3,
+                "conscience": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "dan_nu_gia",
+          "text": "Lén cắm thêm mấy nụ mai nhựa",
+          "outcomes": [
+            {
+              "chance": 0.35,
+              "portrait": "chu-bay",
+              "text": "'Một trăm mười lăm? Ủa dư!' Chú mừng quá lì xì luôn 200k.",
+              "effects": {
+                "money": 200000,
+                "rating": 5,
+                "conscience": -8
+              }
+            },
+            {
+              "chance": 0.65,
+              "text": "Chú bứt một nụ, lật lại: 'Mai nhựa hả con?' Cả xóm ra coi.",
+              "effects": {
+                "money": -100000,
+                "rating": 1,
+                "conscience": -8,
+                "reputation": -5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_ba_tu_1",
+      "title": "Hai phần cơm",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Bàn ăn nhà Bà Tư dọn sẵn hai cái chén, hai đôi đũa. Mà nhà chỉ có một mình bà."
+        },
+        {
+          "speaker": "ba_tu",
+          "text": "Cái chén kia của thằng Hiếu. Nó đi ba năm rồi mà tới bữa tay bà cứ lấy dư một cái. Quen tay đó con."
+        },
+        {
+          "speaker": "ba_tu",
+          "text": "Con đừng có nhìn bà kiểu đó. Bà đâu có buồn. Dư chén thì rửa thêm, có sao đâu."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ngoi",
+          "text": "Kéo ghế ngồi vô chỗ dư",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bà khựng lại một chút, rồi xới cho bạn chén cơm đầy. Bữa đó cá kho hơi mặn. Bà nói tại bà quên, mà bà cười suốt bữa.",
+              "effects": {
+                "conscience": 5,
+                "relationship": {
+                  "ba_tu": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "hoi",
+          "text": "Hỏi bà hồi nhỏ anh Hiếu ra sao",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bà kể một mạch: anh Hiếu hồi nhỏ trốn ngủ trưa, té xuống mương, về nói dối là cá kéo xuống. Kể xong bà cất cái chén kia vô tủ.",
+              "effects": {
+                "conscience": 3,
+                "relationship": {
+                  "ba_tu": 5
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_ba_tu_2",
+      "title": "Nhớ giùm bà",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "ba_tu",
+          "text": "Con vô đây, bà chỉ cho món này. Phở bò nhà mình, thằng Hiếu ăn ba tô còn đòi nữa."
+        },
+        {
+          "speaker": "ba_tu",
+          "text": "Gừng phải nướng cho cháy vỏ. Nước hầm thì canh lửa riu riu. Bà ghi ra giấy rồi mà giờ để đâu không nhớ."
+        },
+        {
+          "speaker": "ba_tu",
+          "text": "Dạo này bà hay quên. Lỡ mai mốt bà quên món này, con nhớ giùm bà nghen."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ghi",
+          "text": "Lấy điện thoại ghi từng bước",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn ghi đủ mười hai bước. Bà đọc lại, gật đầu: 'Vậy là món này không mất được rồi.'",
+              "effects": {
+                "conscience": 4,
+                "relationship": {
+                  "ba_tu": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "nau",
+          "text": "Xắn tay nấu chung với bà luôn",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn nướng gừng cháy thành than. Bà cười: 'Y chang thằng Hiếu!' Nồi phở vẫn ngon, tại bà lén vớt cục than ra.",
+              "effects": {
+                "conscience": 4,
+                "time": 1800,
+                "relationship": {
+                  "ba_tu": 7
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_ba_tu_3",
+      "title": "Phần cơm thứ ba",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Trước cổng nhà Bà Tư có một cái vali to. Trong nhà có tiếng đàn ông cười."
+        },
+        {
+          "speaker": "ba_tu",
+          "text": "Con! Vô đây, vô đây lẹ! Thằng Hiếu nó về rồi nè! Nó đứng ngoài cửa mà bà tưởng người ta giao hàng!"
+        },
+        {
+          "speaker": "system",
+          "text": "Anh Hiếu bắt tay bạn thật chặt: 'Em là người chỉ má anh gọi video đúng không? Tháng nào má cũng kể về em.'"
+        },
+        {
+          "speaker": "system",
+          "text": "Trên bàn có ba cái chén. Bà Tư chỉ vô cái thứ ba."
+        }
+      ],
+      "choices": [
+        {
+          "id": "an",
+          "text": "Ngồi xuống ăn cơm",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Anh Hiếu ăn một lúc ba tô phở. Ăn xong anh khoe đã xin chuyển về làm trong nước, đầu năm sau là ở hẳn. Bà Tư tháo cái đồng hồ quả lắc trên tường đưa bạn: 'Hồi đó bà canh nó đợi thằng Hiếu. Giờ khỏi đợi nữa.'",
+              "effects": {
+                "conscience": 10,
+                "reputation": 3,
+                "relationship": {
+                  "ba_tu": 10
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_be_na_1",
+      "title": "Người hùng của em",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "be_na",
+          "text": "Chú ơi! Cô giáo cho vẽ người hùng của em! Bạn Bin vẽ siêu nhân, bạn Su vẽ khủng long, con vẽ chú nè!"
+        },
+        {
+          "speaker": "system",
+          "text": "Trong tranh là một người đội mũ bảo hiểm xanh, cầm bánh kem, có áo choàng. Xe máy thì có sáu bánh."
+        },
+        {
+          "speaker": "be_na",
+          "text": "Cô hỏi sao xe sáu bánh, con nói tại chú chạy nhanh quá con đếm không kịp."
+        }
+      ],
+      "choices": [
+        {
+          "id": "khen",
+          "text": "Khen đẹp, xin chụp lại để dành",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bé đứng thẳng lưng cho bạn chụp. Bạn đặt hình đó làm hình nền điện thoại, khách nào thấy cũng hỏi.",
+              "effects": {
+                "conscience": 4,
+                "relationship": {
+                  "be_na": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "bay",
+          "text": "Khoác áo mưa chạy một vòng cho giống tranh",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn quấn áo mưa làm áo choàng, chạy vòng quanh sân. Cả khu tập thể ló đầu ra coi. Bé Na la lớn: 'Con nói rồi mà! Chú biết bay!'",
+              "effects": {
+                "conscience": 4,
+                "reputation": 2,
+                "relationship": {
+                  "be_na": 7
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_be_na_2",
+      "title": "Ca đêm của mẹ",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "me_be_na",
+          "text": "Em ơi, tối nay quán thiếu người chị phải đứng ca đêm. Em ghé coi chừng bé Na giùm chị một chút được không? Cơm chị để trong nồi."
+        },
+        {
+          "speaker": "be_na",
+          "text": "Con tự lo được mà! Con lớn rồi! Mà... chú chỉ con chiên trứng đi. Mai mẹ về con chiên cho mẹ ăn."
+        }
+      ],
+      "choices": [
+        {
+          "id": "day",
+          "text": "Dạy bé chiên trứng, mình cầm chảo",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bé đập trứng: hai trái vô tô, một trái xuống sàn, một trái dính tay áo bạn. Bé ăn thử, gật gù: 'Ngon hơn ngoài tiệm.' Lúc mẹ về, bé ngủ gục trên bàn.",
+              "effects": {
+                "conscience": 6,
+                "time": 1800,
+                "relationship": {
+                  "be_na": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ke",
+          "text": "Kể chuyện đi giao hàng cho bé nghe tới ngủ",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn kể chuyện con gà sổng giữa chợ. Bé cười, hỏi con gà giờ vui không. Kể tới đơn thứ bảy thì bé ngáy. Mẹ bé về, nói nhỏ cảm ơn.",
+              "effects": {
+                "conscience": 5,
+                "time": 1800,
+                "relationship": {
+                  "be_na": 6
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_be_na_3",
+      "title": "Bữa cơm hơi khét",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Cửa nhà bé Na mở toang, khói bay ra từng cuộn. Bạn tính la cháy thì bé chạy ra, mặt dính lọ nghẹ."
+        },
+        {
+          "speaker": "be_na",
+          "text": "Không có cháy! Con nấu cơm! Con làm hết một mình! Chú vô ăn chung, mẹ con sắp về rồi!"
+        },
+        {
+          "speaker": "me_be_na",
+          "text": "Trời ơi nhà mình... Na? Con nấu hết mớ này hả?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "an",
+          "text": "Gắp miếng trứng khét nhất, khen ngon",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Mẹ bé ăn một miếng rồi quay mặt đi, nói khói cay mắt. Ba người ăn sạch dĩa trứng. Mẹ bé khoe mới được lên quản lý, tháng sau hết ca đêm. Bé Na tặng bạn bức tranh mới: lần này có ba người, xe đủ hai bánh.",
+              "effects": {
+                "conscience": 9,
+                "reputation": 2,
+                "relationship": {
+                  "be_na": 10
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_lan_1",
+      "title": "Tập thơ trong ngăn bàn",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "lan_nguoi_yeu",
+          "text": "Nói cái này đừng cười nha. Từ hồi cấp ba tới giờ tui cũng làm thơ. Giấu dưới ngăn bàn, dưới ba lớp giấy báo."
+        },
+        {
+          "speaker": "lan_nguoi_yeu",
+          "text": "Không ai biết hết. Có lần má tìm được, má tưởng là giấy nợ."
+        },
+        {
+          "speaker": "system",
+          "text": "Lan đưa bạn một tập vở cũ, bìa dán hình con mèo."
+        }
+      ],
+      "choices": [
+        {
+          "id": "doc",
+          "text": "Đọc thử một bài, nói thật cảm nhận",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bài thơ kể tiếng xe máy chạy ngang lúc nửa đêm. Bạn nói: 'Đêm nào tui cũng nghe mà chưa nghĩ nó buồn vậy.' Lan im một hồi rồi lấy lại tập vở: 'Vậy là hiểu đúng rồi đó.'",
+              "effects": {
+                "conscience": 3,
+                "relationship": {
+                  "lan_nguoi_yeu": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "khich",
+          "text": "Nói Lan nên cho người khác đọc",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Lan đứng hình. Lúc bạn lên xe, Lan nói với theo: 'Một người thôi nha! Để tui nghĩ coi là ai!'",
+              "effects": {
+                "conscience": 2,
+                "relationship": {
+                  "lan_nguoi_yeu": 5
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_lan_2",
+      "title": "Quán vắng sáu người",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "lan_nguoi_yeu",
+          "text": "Tui đăng ký đọc thơ ở quán cà phê rồi. Quán có sáu người. Tui tính trốn về mà lỡ kêu ly nước."
+        },
+        {
+          "speaker": "lan_nguoi_yeu",
+          "text": "Anh nghe tui đọc thử trước đi. Nghe xong làm ơn đừng vỗ tay kiểu lịch sự."
+        }
+      ],
+      "choices": [
+        {
+          "id": "nghe",
+          "text": "Ngồi xuống nghe cho hết",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Lan đọc, run ở câu đầu, tới câu thứ ba thì hết run. Tối đó quán có sáu người nghe. Bảy, tính luôn anh giữ xe đứng ngoài cửa.",
+              "effects": {
+                "conscience": 4,
+                "time": 900,
+                "relationship": {
+                  "lan_nguoi_yeu": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "meo",
+          "text": "Chỉ mẹo: cứ coi khán giả là đơn hàng",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Mỗi người một đơn, đọc là giao, giao xong thì về.' Lan cười nghiêng ngả. Sau bữa đó Lan nhắn: 'Giao xong sáu đơn, không ai boom.'",
+              "effects": {
+                "conscience": 3,
+                "reputation": 1,
+                "relationship": {
+                  "lan_nguoi_yeu": 7
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_lan_3",
+      "title": "Đêm thơ",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Quán cà phê hôm nay phải kê thêm ghế. Trên tường dán tờ giấy: 'Đêm thơ của Lan. Vào cửa tự do, ra cửa nhớ trả tiền nước.'"
+        },
+        {
+          "speaker": "lan_nguoi_yeu",
+          "text": "Đông quá anh ơi. Bài cuối tui viết về một người đi giao thơ giùm người khác. Tui muốn anh lên đọc chung."
+        }
+      ],
+      "choices": [
+        {
+          "id": "len",
+          "text": "Lên đọc chung bài cuối",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Cả quán vỗ tay rần rần. Lan ký tặng bạn cuốn thơ in đầu tiên, kèm cái kệ sách nhỏ để có chỗ mà cất.",
+              "condition": "success",
+              "effects": {
+                "conscience": 6,
+                "reputation": 5,
+                "relationship": {
+                  "lan_nguoi_yeu": 10
+                }
+              }
+            },
+            {
+              "chance": 1.0,
+              "text": "Bạn đọc vấp ngay chữ đầu, Lan đọc đỡ chữ thứ hai. Cả quán vừa cười vừa vỗ tay. Lan ký tặng bạn cuốn thơ in đầu tiên, kèm cái kệ sách nhỏ để có chỗ mà cất.",
+              "condition": "fail",
+              "effects": {
+                "conscience": 6,
+                "reputation": 3,
+                "relationship": {
+                  "lan_nguoi_yeu": 10
+                }
+              }
+            }
+          ],
+          "minigame": "poem_rhythm"
+        },
+        {
+          "id": "ngoi",
+          "text": "Ngồi dưới làm khán giả số một",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Lan đọc một mình, không run chữ nào. Đọc xong nhìn xuống chỗ bạn ngồi, gật đầu một cái. Lan ký tặng bạn cuốn thơ in đầu tiên, kèm cái kệ sách nhỏ để có chỗ mà cất.",
+              "effects": {
+                "conscience": 6,
+                "reputation": 2,
+                "relationship": {
+                  "lan_nguoi_yeu": 10
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_chu_nam_1",
+      "title": "Đại Ca về hưu",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "chu_nam_ga",
+          "text": "Con coi, con Đại Ca nè. Hồi đó nó đá mười trận thắng chín. Trận thứ mười nó bỏ chạy, chui vô áo chú."
+        },
+        {
+          "speaker": "chu_nam_ga",
+          "text": "Bữa đó chú ẵm nó về, tim nó đập thình thịch. Chú nghĩ bụng: mình thua tiền thì kiếm lại, chớ nó thua là hết. Từ đó chú nghỉ, hổng đá đấm gì nữa."
+        },
+        {
+          "speaker": "system",
+          "text": "Con Đại Ca nhìn bạn từ đầu tới chân, kêu một tiếng 'cục' rất nghiêm."
+        }
+      ],
+      "choices": [
+        {
+          "id": "chao",
+          "text": "Cúi chào Đại Ca",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Con gà gật đầu một cái. Chú Năm trợn mắt: 'Nó chưa chào ai bao giờ! Con có số làm ăn rồi đó!'",
+              "effects": {
+                "conscience": 3,
+                "relationship": {
+                  "chu_nam_ga": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "vuot",
+          "text": "Đưa tay vuốt lông nó",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Nó mổ bạn một cái, nhẹ thôi, kiểu nhắc nhở. Chú Năm nói vậy là nó mến, không mến thì nó mổ mắt.",
+              "effects": {
+                "conscience": 3,
+                "relationship": {
+                  "chu_nam_ga": 6
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_chu_nam_2",
+      "title": "Đại Ca mất tích",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "chu_nam_ga",
+          "text": "Con ơi! Đại Ca đi đâu mất tiêu rồi! Chú kêu từ sáng giờ khan cổ luôn! Nó mà lạc chắc chú bỏ cơm!"
+        },
+        {
+          "speaker": "chu_nam_ga",
+          "text": "Hồi sáng nó còn đứng ngó theo xe con mà..."
+        }
+      ],
+      "choices": [
+        {
+          "id": "thung",
+          "text": "Khoan đã... mở thử thùng hàng của mình",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Đại Ca nằm ngủ trong thùng giao hàng, bên cạnh có một cái lông với một hột bắp. Nó đi ké xe bạn cả buổi sáng, giao hết ba đơn. Chú Năm vừa la vừa khóc: 'Con trốn đi làm hả con?'",
+              "effects": {
+                "conscience": 5,
+                "reputation": 1,
+                "relationship": {
+                  "chu_nam_ga": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "tim",
+          "text": "Chia nhau đi tìm quanh xóm",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Hai chú cháu đi hết bốn con hẻm, hỏi từng nhà. Về tới nơi thì nghe tiếng gáy trong thùng xe của bạn. Nó ngủ trưa trong đó, không biết gì hết.",
+              "effects": {
+                "conscience": 5,
+                "reputation": 3,
+                "time": 1800,
+                "relationship": {
+                  "chu_nam_ga": 7
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_chu_nam_3",
+      "title": "Quán chay Đại Ca",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Trước nhà chú Năm treo tấm bảng gỗ sơn tay: 'QUÁN CHAY ĐẠI CA. Không bán gà.'"
+        },
+        {
+          "speaker": "chu_nam_ga",
+          "text": "Nuôi nó riết, chú hết ăn thịt gà được. Mà vợ chú nấu chay ngon lắm, nên mở quán luôn. Bữa nay khai trương, con là khách đầu tiên."
+        },
+        {
+          "speaker": "system",
+          "text": "Đại Ca đứng trên quầy thu ngân."
+        }
+      ],
+      "choices": [
+        {
+          "id": "an",
+          "text": "Ăn sạch ba món, đăng hình giùm quán",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Tấm hình con gà đứng quầy lên mạng buổi trưa, tới chiều xe đậu kín hẻm. Chú Năm đưa bạn cái cúp vô địch cuối cùng: 'Đồ đời cũ, chú gửi con giữ.'",
+              "effects": {
+                "conscience": 6,
+                "reputation": 6,
+                "relationship": {
+                  "chu_nam_ga": 10
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_chi_mai_1",
+      "title": "Tám tháng đi bộ",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "chi_mai_chung_cu",
+          "text": "Em biết thang máy hư bao lâu rồi không? Tám tháng. Ban quản lý nói chờ linh kiện, chờ hoài tới giờ."
+        },
+        {
+          "speaker": "chi_mai_chung_cu",
+          "text": "Chị làm thiết kế, ngồi nhà suốt, cũng ráng được. Mà bác Sáu tầng 19 đi khám bệnh, phải nghỉ bốn lần mới tới nơi."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ban",
+          "text": "Bàn với chị làm đơn cho cả chung cư ký",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Chị Mai bật dậy mở máy tính gõ lia lịa. Mười phút sau có lá đơn đẹp như quảng cáo. 'Chị chạy deadline cho khách hoài, nay chạy cho mình một bữa.'",
+              "effects": {
+                "conscience": 4,
+                "relationship": {
+                  "chi_mai_chung_cu": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "vac",
+          "text": "Phụ xách đồ chợ lên cho bác Sáu",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn xách hai túi đồ lên tầng 19. Bác Sáu mời ly nước, nói: 'Ở đây tám tháng mới có người gõ cửa mà không phải thu tiền điện.' Chị Mai nghe kể lại, quyết làm đơn kiến nghị.",
+              "effects": {
+                "conscience": 6,
+                "time": 1200,
+                "relationship": {
+                  "chi_mai_chung_cu": 7
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_chi_mai_2",
+      "title": "Một trăm hai mươi chữ ký",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "chi_mai_chung_cu",
+          "text": "Cần một trăm hai mươi chữ ký, chị mới xin được có ba mươi. Ai cũng ủng hộ mà không ai mở cửa, tưởng chị bán bảo hiểm."
+        },
+        {
+          "speaker": "chi_mai_chung_cu",
+          "text": "Mà em thì nhà nào cũng mở cửa cho em..."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ky",
+          "text": "Vừa giao hàng vừa xin chữ ký giùm",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Dạ giao hàng ạ, với ký giùm chị Mai cái này.' Ba ngày sau đủ một trăm ba mươi mốt chữ ký, có cả chữ ký hình con mèo của bé tầng 7.",
+              "effects": {
+                "conscience": 5,
+                "reputation": 4,
+                "relationship": {
+                  "chi_mai_chung_cu": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "loa",
+          "text": "Rủ chị mở loa dưới sân gọi cả tòa",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Hai chị em đứng dưới sân, chị Mai cầm loa đọc đơn. Đọc xong cả tòa mở cửa sổ vỗ tay. Có người thả giỏ dây xuống lấy giấy lên ký.",
+              "effects": {
+                "conscience": 5,
+                "reputation": 3,
+                "relationship": {
+                  "chi_mai_chung_cu": 8
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kq_chi_mai_3",
+      "title": "Thang máy chạy rồi",
+      "category": "friend",
+      "trigger": {
+        "type": "friend",
+        "once": true
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Sảnh chung cư treo băng rôn. Cửa thang máy bóng loáng. Cả tòa nhà đứng chờ, ai cũng mặc đồ đẹp."
+        },
+        {
+          "speaker": "chi_mai_chung_cu",
+          "text": "Chị xin cho em đi chuyến đầu tiên. Người leo bộ nhiều nhất tòa này là em chớ ai."
+        },
+        {
+          "speaker": "system",
+          "text": "Cửa đóng. Thang đi lên tới tầng 12. Rồi dừng. Đèn chớp một cái."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ke",
+          "text": "Kể chuyện cười cho mọi người đỡ sợ",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Kẹt đúng mười phút. Bác Sáu hát hai bài cải lương, bạn kể chuyện con gà đi ké xe. Chị Mai tặng bạn chậu cây: 'Nó sống tám tháng không cần thang máy. Giống em.'",
+              "effects": {
+                "conscience": 7,
+                "reputation": 4,
+                "time": 600,
+                "relationship": {
+                  "chi_mai_chung_cu": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "chuong",
+          "text": "Bấm chuông báo, trấn an mọi người",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn bấm chuông, đọc số thang cho kỹ thuật viên. Mười phút sau cửa mở. Bác Sáu bắt tay bạn: 'Cậu này bình tĩnh ghê.' Chị Mai tặng bạn chậu cây: 'Nó sống tám tháng không cần thang máy. Giống em.'",
+              "effects": {
+                "conscience": 6,
+                "reputation": 5,
+                "time": 600,
+                "relationship": {
+                  "chi_mai_chung_cu": 10
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_hoi_chieu_mua",
+      "title": "Hồi chiều trời mưa",
+      "category": "trend",
+      "trigger": {
+        "who": ["nat", "anh"],
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Hồi chiều trời mưa."
+        },
+        {
+          "speaker": "system",
+          "text": "Trời đang nắng chang chang. Khách nhìn bạn, chờ trả lời."
+        },
+        {
+          "speaker": "random",
+          "text": "Hồi chiều... trời mưa..."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ung",
+          "text": "\"Dạ, em cũng ướt hết trơn\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách vỗ đùi cái đét: 'Đúng bài rồi!' Tip liền 20k, còn xin chụp hình chung.",
+              "effects": {
+                "money": 20000,
+                "rating": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "that",
+          "text": "\"Dạ trời nắng mà anh?\"",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Khách thở dài, cầm hàng vô nhà: 'Thôi, hết hy vọng rồi.'",
+              "effects": {
+                "rating": 4
+              }
+            },
+            {
+              "chance": 0.4,
+              "text": "Đúng lúc đó mây kéo tới thiệt. Khách chỉ lên trời: 'Thấy chưa!' rồi đóng cửa, mặt đắc thắng.",
+              "effects": {
+                "rating": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_aura",
+      "title": "Buổi quay farm aura",
+      "category": "trend",
+      "trigger": {
+        "who": ["nat"],
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Một cậu đứng khoanh tay trên thềm nhà, áo khoác bay phấp phới. Phía sau có người cầm quạt máy."
+        },
+        {
+          "speaker": "random",
+          "text": "Anh để hàng xuống, đi lùi ba bước, đừng nói gì hết. Em đang farm aura."
+        }
+      ],
+      "choices": [
+        {
+          "id": "phoi",
+          "text": "Đi lùi ba bước, mặt lạnh tanh",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "Bạn lùi ba bước, tháo nón thật chậm. Cậu kia há miệng: 'Anh shipper ngầu quá!' Clip đăng lên, ai cũng khen bạn.",
+              "effects": {
+                "rating": 5,
+                "reputation": 4
+              }
+            },
+            {
+              "chance": 0.3,
+              "text": "Bước thứ ba đạp trúng dép, ngã ngồi vô chậu kiểng. 'Trừ một ngàn aura!' Cả nhà cười lăn, mà khách vẫn cho 5 sao.",
+              "effects": {
+                "rating": 5,
+                "money": -20000
+              }
+            }
+          ]
+        },
+        {
+          "id": "quat",
+          "text": "Cầm quạt giùm cho gió mạnh hơn",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn chỉnh quạt lên số ba. Áo khoác bay trùm kín mặt cậu ta. 'Đúng ý em rồi!' cậu nói từ trong áo.",
+              "effects": {
+                "rating": 5,
+                "money": 10000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_mo_hon",
+      "title": "Công chúa phòng trọ",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut"],
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Đơn của bổn cung tới rồi hả? Sao trễ mười giây?"
+        },
+        {
+          "speaker": "system",
+          "text": "Khách mặc đồ ngủ, đội vương miện nhựa, đứng trên bậc thềm cao đúng một gang tay."
+        }
+      ],
+      "choices": [
+        {
+          "id": "quy",
+          "text": "\"Dạ bẩm công chúa, đường kẹt xe ngự\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách phất tay: 'Miễn lễ. Ban cho khanh mười lăm ngàn.' Bạn cùng phòng trong nhà la vọng ra: 'Công chúa ơi tới phiên rửa chén kìa!'",
+              "effects": {
+                "rating": 5,
+                "money": 15000
+              }
+            }
+          ]
+        },
+        {
+          "id": "mo",
+          "text": "\"Dạ công chúa ký nhận giùm, em còn giao cho hoàng hậu\"",
+          "outcomes": [
+            {
+              "chance": 0.65,
+              "text": "Khách cười sặc, rớt luôn vương miện: 'Mỏ hỗn mà duyên! Năm sao!'",
+              "effects": {
+                "rating": 5,
+                "reputation": 1
+              }
+            },
+            {
+              "chance": 0.35,
+              "text": "Khách đứng hình ba giây: 'Ta sẽ nhớ mặt ngươi.' Rồi cho bốn sao, kèm chữ 'hơi láo'.",
+              "effects": {
+                "rating": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_go_xa_cu",
+      "title": "Dạ gỗ xà cừ ạ",
+      "category": "trend",
+      "trigger": {
+        "who": ["anh"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Khoan về em! Vô coi giùm anh bộ bàn ghế mới. Em đoán coi gỗ gì?"
+        },
+        {
+          "speaker": "system",
+          "text": "Bộ ghế to chiếm hết phòng khách. Muốn vô nhà phải leo qua nó."
+        }
+      ],
+      "choices": [
+        {
+          "id": "xacu",
+          "text": "\"Dạ gỗ xà cừ ạ\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách bật dậy bắt tay bạn: 'Người hiểu chuyện đây rồi!' Bạn ngồi nghe kể chuyện bộ ghế hết mười phút mới được về.",
+              "effects": {
+                "rating": 5,
+                "money": 20000,
+                "time": 600
+              }
+            }
+          ]
+        },
+        {
+          "id": "nhua",
+          "text": "\"Dạ cái này HDPE thì ngon luôn anh\"",
+          "outcomes": [
+            {
+              "chance": 0.5,
+              "text": "Khách gõ gõ cái ghế, đăm chiêu: 'Nhựa hả? Ừ ha... bền thiệt...'",
+              "effects": {
+                "rating": 4
+              }
+            },
+            {
+              "chance": 0.5,
+              "text": "'Nói bậy! Ghế này tám tạ!' Khách bắt bạn bưng thử. Không nhúc nhích. Sáng mai bạn đau lưng.",
+              "effects": {
+                "rating": 4,
+                "time": 300
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_server",
+      "title": "Dữ liệu không khớp",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat"],
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 3,
+        "items": [
+          "tea"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Khách cầm ly lên nhìn, đặt xuống, rồi nhìn bạn không chớp mắt."
+        },
+        {
+          "speaker": "random",
+          "text": "Cảnh báo. Dữ liệu không khớp với máy chủ gốc. Trong ảnh ly này đầy hơn hai phân."
+        }
+      ],
+      "choices": [
+        {
+          "id": "robot",
+          "text": "Trả lời bằng giọng robot",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Xin. Chào. Đá. Đã. Tan.' Hai người nói giọng máy với nhau năm phút. Khách cho 5 sao, ghi: 'đã đồng bộ'.",
+              "effects": {
+                "rating": 5,
+                "reputation": 1,
+                "time": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "giai",
+          "text": "Giải thích: đá tan nên nhìn vơi",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "Khách gật đầu: 'Đã cập nhật bản vá.' Rồi uống một hơi cạn ly trước mặt bạn để kiểm tra.",
+              "effects": {
+                "rating": 5
+              }
+            },
+            {
+              "chance": 0.3,
+              "text": "'Lỗi 404: không tìm thấy niềm tin.' Bốn sao.",
+              "effects": {
+                "rating": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_khong_ai_hoi",
+      "title": "Không ai hỏi nhưng xin phép kể",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat", "chi", "anh"],
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Không ai hỏi nhưng tôi xin phép kể. Sáng nay tôi dậy sớm. Dậy xong tôi ngủ lại. Câu chuyện tới đây là bắt đầu."
+        },
+        {
+          "speaker": "system",
+          "text": "Khách đã kéo sẵn hai cái ghế nhựa ra hiên."
+        }
+      ],
+      "choices": [
+        {
+          "id": "nghe",
+          "text": "Ngồi nghe cho trót",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Câu chuyện kéo dài mười lăm phút, nhân vật phản diện là cái đồng hồ báo thức. Khách kể xong nhẹ lòng, dúi cho bạn 30k.",
+              "effects": {
+                "rating": 5,
+                "money": 30000,
+                "conscience": 2,
+                "time": 900
+              }
+            }
+          ]
+        },
+        {
+          "id": "chot",
+          "text": "\"Dạ hay quá, mà em có đơn gấp, hẹn tập hai\"",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "Khách gật gù: 'Được, tập hai có đánh nhau.' Nhận hàng, 5 sao, còn lưu số bạn là 'khán giả'.",
+              "effects": {
+                "rating": 5
+              }
+            },
+            {
+              "chance": 0.3,
+              "text": "'Ờ, ai cũng bận...' Khách ngồi lại một mình trên cái ghế nhựa.",
+              "effects": {
+                "rating": 4,
+                "conscience": -1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_ua_alo",
+      "title": "Ủa alo?",
+      "category": "trend",
+      "trigger": {
+        "who": ["chi"],
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Bạn bấm chuông. Điện thoại reo. Trong nhà cũng có tiếng chuông điện thoại."
+        },
+        {
+          "speaker": "random",
+          "text": "Ủa alo? Alo? Shipper hả? Em tới đâu rồi?"
+        },
+        {
+          "speaker": "system",
+          "text": "Khách đang đứng đối diện bạn, cách nửa mét, vẫn áp điện thoại vô tai."
+        }
+      ],
+      "choices": [
+        {
+          "id": "noi",
+          "text": "Cũng nói qua điện thoại luôn",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Dạ em đang đứng trước mặt chị.' 'Vậy em đứng yên đó chị ra liền!' Chị quay lưng đi vô nhà. Hai phút sau quay ra cười quá trời, tip 15k.",
+              "effects": {
+                "rating": 5,
+                "money": 15000
+              }
+            }
+          ]
+        },
+        {
+          "id": "vay",
+          "text": "Vẫy tay trước mặt khách",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "Khách giật mình rớt điện thoại. Bạn chụp được bằng một tay. 'Trời, phản xạ ghê!' Năm sao.",
+              "effects": {
+                "rating": 5,
+                "reputation": 1
+              }
+            },
+            {
+              "chance": 0.3,
+              "text": "Khách giật mình la lớn, cả hẻm chạy ra. Giải thích hết năm phút.",
+              "effects": {
+                "rating": 4,
+                "time": 300
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_da_tan",
+      "title": "Học tới khi đá tan",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 3,
+        "items": [
+          "tea"
+        ],
+        "time_of_day": [
+          "afternoon",
+          "evening",
+          "night"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Một bạn sinh viên mở cửa, sau lưng là chồng sách cao tới cổ."
+        },
+        {
+          "speaker": "random",
+          "text": "Em hứa học tới khi nào đá trong ly này tan hết mới nghỉ. Mà anh giao nhanh quá, đá còn nguyên. Giờ sao đây anh?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hoc",
+          "text": "\"Vậy thì học chớ sao\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn ấy ngồi xuống học tiếp. Ba ngày sau nhắn: 'Em qua môn rồi! Nhờ anh giao nhanh đó!'",
+              "effects": {
+                "rating": 5,
+                "conscience": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "boc",
+          "text": "Lén lấy bớt đá giùm",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn ấy mừng quá trời. Tối đó đi ngủ sớm, hôm sau thi được năm điểm rưỡi. 'Vừa đủ. Cảm ơn anh.'",
+              "effects": {
+                "rating": 5,
+                "conscience": -1,
+                "money": 10000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_tui_mu",
+      "title": "Đơn hàng túi mù",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat"],
+        "type": "delivery",
+        "weight": 4,
+        "cooldown_days": 3,
+        "items": [
+          "parcel"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Đứng đó làm chứng giùm em! Em xé túi mù quay clip. Trúng secret tỉ lệ một phần trăm đó anh!"
+        },
+        {
+          "speaker": "system",
+          "text": "Khách đưa túi lên sát tai lắc lắc, mắt nhắm nghiền, miệng đọc thần chú."
+        }
+      ],
+      "choices": [
+        {
+          "id": "tay",
+          "text": "\"Đưa em xé cho, tay em hên\"",
+          "outcomes": [
+            {
+              "chance": 0.35,
+              "text": "Xoẹt. Con secret màu vàng. Khách hét to tới mức chó cả hẻm sủa theo. Tip liền 50k.",
+              "effects": {
+                "rating": 5,
+                "money": 50000,
+                "reputation": 1
+              }
+            },
+            {
+              "chance": 0.65,
+              "text": "Xoẹt. Con ếch thứ mười bốn của khách. Hai người im lặng.",
+              "effects": {
+                "rating": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "chung",
+          "text": "Đứng làm chứng thôi",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách xé ra con gấu trúc. 'Không phải secret mà cũng cưng.' Khách cho bạn luôn cái túi rỗng làm kỷ niệm.",
+              "effects": {
+                "rating": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_lo_vi_song",
+      "title": "Cái lò vi sóng",
+      "category": "trend",
+      "trigger": {
+        "who": ["chi"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Trong lúc chờ em, chị hâm đồ ăn bằng cái... mi-cờ-rô... mi-cơ-rô-quao... cái đó đó."
+        },
+        {
+          "speaker": "system",
+          "text": "Khách quay sang cái lò. Cái lò kêu 'ting' một tiếng."
+        }
+      ],
+      "choices": [
+        {
+          "id": "giup",
+          "text": "\"Dạ lò vi sóng\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Đúng rồi! Nói tiếng mình có phải nhanh không!' Chị cắt cho bạn miếng bánh vừa hâm.",
+              "effects": {
+                "rating": 5,
+                "conscience": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "choi",
+          "text": "\"Dạ, mai-cờ-rô-queo\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Hai người luyện phát âm năm phút trước cửa, càng luyện càng xa. Cái lò ting thêm cái nữa.",
+              "effects": {
+                "rating": 5,
+                "reputation": 1,
+                "time": 300
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_nieu_keo",
+      "title": "Níu kéo anh shipper",
+      "category": "trend",
+      "trigger": {
+        "fest": "tet",
+        "who": ["nut"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 5
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Khách không cầm hàng mà nắm luôn tay áo bạn."
+        },
+        {
+          "speaker": "random",
+          "text": "Anh ơi đừng nghỉ Tết sớm! Em còn mười bốn đơn đang chờ lấy hàng! Anh mà nghỉ là em mặc đồ cũ đó!"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hua",
+          "text": "\"Còn đơn là còn anh\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách rưng rưng: 'Câu này em in ra dán tủ lạnh.' Năm sao. Mười bốn đơn sau ai cũng kêu đúng tên bạn.",
+              "effects": {
+                "rating": 5,
+                "reputation": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "that",
+          "text": "\"Anh cũng phải về với má chớ\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách buông tay ra, im một chút: 'Ờ ha. Vậy anh về sớm đi. Đồ cũ em còn đẹp chán.' Dúi cho bạn 20k tiền xe.",
+              "effects": {
+                "rating": 5,
+                "money": 20000,
+                "conscience": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_xoai_van_don",
+      "title": "Trái xoài dán mã vận đơn",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 3,
+        "items": [
+          "parcel"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Cái 'gói hàng' bạn đang cầm là một trái xoài. Không hộp, không túi. Mã vận đơn dán thẳng lên vỏ."
+        },
+        {
+          "speaker": "random",
+          "text": "Đúng rồi đó! Em đặt thử coi người ta có giao thiệt không. Trời ơi có thiệt kìa!"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quay",
+          "text": "Giao trịnh trọng bằng hai tay",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách nhận trái xoài bằng hai tay, cúi đầu. Clip 'lễ trao xoài' được mấy trăm ngàn view. Khách xẻ mời bạn nửa trái.",
+              "effects": {
+                "rating": 5,
+                "reputation": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "khuyen",
+          "text": "\"Lần sau bỏ hộp giùm em, em lo cho nó muốn chết\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách cười: 'Lo dữ vậy! Lần sau em bỏ hộp.' Tip 15k.",
+              "effects": {
+                "rating": 5,
+                "money": 15000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_ferrari",
+      "title": "Xe cũ vẫn là xe",
+      "category": "trend",
+      "trigger": {
+        "who": ["anh"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Xe em đi lâu chưa? Nhìn cũ mà anh thấy khí chất lắm nha."
+        },
+        {
+          "speaker": "system",
+          "text": "Khách đi một vòng quanh xe bạn, tay chắp sau lưng."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ferrari",
+          "text": "\"Ferrari cũ vẫn là Ferrari anh ơi\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách cười ha hả, vỗ yên xe cái bộp. Cái kiếng chiếu hậu rớt xuống. 'Để anh đền!' Khách đưa 40k, còn gắn lại giùm.",
+              "effects": {
+                "rating": 5,
+                "money": 40000
+              }
+            }
+          ]
+        },
+        {
+          "id": "that",
+          "text": "\"Dạ nó còn chạy là em mừng\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Nói vậy mới là người yêu xe.' Khách lấy chai nhớt còn dư trong nhà ra tra sên giùm bạn.",
+              "effects": {
+                "rating": 5,
+                "fuel": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_cau_tai",
+      "title": "Kết ấn cầu tài trước cửa",
+      "category": "trend",
+      "trigger": {
+        "who": ["anh"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Khách đứng trước cửa, hai tay bắt một thế rất khó, mắt nhắm."
+        },
+        {
+          "speaker": "random",
+          "text": "Suỵt. Em đứng hướng đông nam giùm anh. Tiền đang tới."
+        }
+      ],
+      "choices": [
+        {
+          "id": "dung",
+          "text": "Đứng qua hướng đông nam",
+          "outcomes": [
+            {
+              "chance": 0.4,
+              "text": "Gió thổi tờ 10 ngàn bay trúng mặt khách. Hai người nhìn nhau. Khách chia đôi với bạn.",
+              "effects": {
+                "rating": 5,
+                "money": 5000,
+                "reputation": 1
+              }
+            },
+            {
+              "chance": 0.6,
+              "text": "Đứng ba phút không có gì hết. 'Chắc tại em đội nón.' Khách nhận hàng, vẫn năm sao.",
+              "effects": {
+                "rating": 5,
+                "time": 180
+              }
+            }
+          ]
+        },
+        {
+          "id": "tien",
+          "text": "\"Dạ tiền tới rồi đây, mà là tiền ship anh trả em\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách mở mắt, thở dài: 'Linh thiệt, mà ngược chiều.' Trả đủ, cho thêm 10k.",
+              "effects": {
+                "rating": 5,
+                "money": 10000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_len_nguoc_l_n",
+      "title": "Lớp chữa ngọng",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat"],
+        "type": "delivery",
+        "weight": 3,
+        "cooldown_days": 3
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Anh giao hàng cho em hỏi, hôm lay chời lắng hay chời mưa ạ? À không... hôm nay... trời... nắng! Được rồi! Em nói được rồi!"
+        },
+        {
+          "speaker": "system",
+          "text": "Sau lưng khách, cả nhà sáu người cùng vỗ tay."
+        }
+      ],
+      "choices": [
+        {
+          "id": "khen",
+          "text": "Vỗ tay theo, khen tiến bộ",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách đọc luôn một lèo: 'Lúa nếp là lúa nếp làng.' Không sai chữ nào. Cả nhà cho bạn một bịch bánh mang về.",
+              "effects": {
+                "rating": 5,
+                "conscience": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "do",
+          "text": "Đố thêm: 'Lan nói năng lanh lảnh'",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách hít sâu: 'Lan lói... Nan nói...' rồi ngồi sụp xuống. 'Mai em luyện tiếp.' Cả nhà cười, mời bạn mai ghé nghe kết quả.",
+              "effects": {
+                "rating": 5,
+                "reputation": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr_2016",
+      "title": "Năm 2016 nhắn năm 2026",
+      "category": "trend",
+      "trigger": {
+        "who": ["anh"],
+        "type": "delivery",
+        "weight": 2,
+        "cooldown_days": 8,
+        "time_of_day": [
+          "evening",
+          "night"
+        ]
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Khách chỉ vô tấm hình cũ dán trên cửa: mười năm trước, mái tóc che một bên mắt."
+        },
+        {
+          "speaker": "random",
+          "text": "Nếu gặp lại mình của mười năm trước, em sẽ nói gì?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dung",
+          "text": "\"Cắt tóc đi\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách cười quá trời: 'Anh cũng tính nói vậy!' Hai người đập tay một cái.",
+              "effects": {
+                "rating": 5,
+                "money": 10000
+              }
+            }
+          ]
+        },
+        {
+          "id": "that",
+          "text": "\"Ráng lên, rồi cũng quen đường\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách im một lúc rồi gật đầu: 'Ừ. Rồi cũng quen đường.'",
+              "effects": {
+                "rating": 5,
+                "conscience": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_tt_mooncake",
+      "title": "Hộp bánh đi vòng",
+      "category": "trend",
+      "trigger": {
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "tt"
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Ủa, hộp bánh này... chữ ký này... là hộp tui tặng sếp tuần trước mà!"
+        },
+        {
+          "speaker": "system",
+          "text": "Khách lật đáy hộp. Có chữ 'Kính tặng' của sáu người khác nhau, gạch bỏ lần lượt."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ky",
+          "text": "Đưa bút cho khách ký tiếp",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách ký tên thứ bảy, dán lại, đặt ship cho người thứ tám.",
+              "effects": {
+                "rating": 5,
+                "money": 25000
+              }
+            }
+          ]
+        },
+        {
+          "id": "an",
+          "text": "\"Hay mình ăn luôn cho nó nghỉ hưu?\"",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Hai người mở hộp. Bên trong là tờ giấy: 'Ai mở là người tử tế. Bánh tui ăn rồi.' Khách cười chảy nước mắt.",
+              "effects": {
+                "rating": 5,
+                "conscience": 2
+              }
+            },
+            {
+              "chance": 0.4,
+              "text": "Bánh còn nguyên, nhân thập cẩm, ngon bất ngờ. Khách cắt cho bạn miếng có cái trứng.",
+              "effects": {
+                "rating": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_tt_concept",
+      "title": "Chụp ảnh với đèn lồng",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut"],
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "tt"
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Hẻm kẹt cứng: ba mươi người mặc áo dài xếp hàng chụp hình với đúng một cái lồng đèn."
+        },
+        {
+          "speaker": "random",
+          "text": "Anh đứng im đó! Đừng nhúc nhích! Anh với cái xe đang đúng tông màu em cần!"
+        }
+      ],
+      "choices": [
+        {
+          "id": "mau",
+          "text": "Đứng làm mẫu",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Một trăm hai mươi tấm, bạn nháy mắt hết một trăm mười chín. Tấm còn lại được ba ngàn tim.",
+              "effects": {
+                "rating": 5,
+                "reputation": 4,
+                "time": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "cam",
+          "text": "Cầm đèn soi cho khách chụp",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn soi từ dưới cằm lên, ra hình phim ma. Khách coi lại: 'Để dành tháng mười đăng.'",
+              "effects": {
+                "rating": 5,
+                "money": 15000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_hw_dau_bi",
+      "title": "Người đầu bí",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat"],
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "hw"
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Người mở cửa đội nguyên trái bí ngô trên đầu."
+        },
+        {
+          "speaker": "random",
+          "text": "Anh cứ đưa hàng bình thường. Em đang quay. Mà em không thấy đường nên anh đưa trúng tay giùm."
+        }
+      ],
+      "choices": [
+        {
+          "id": "bat_tay",
+          "text": "Nhét hàng vô tay, bắt tay trái bí",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Trái bí gật đầu cảm ơn rồi rớt xuống đất cái bịch. Bên trong là một bạn sinh viên tóc dính đầy ruột bí. Clip đó lên xu hướng.",
+              "effects": {
+                "rating": 5,
+                "reputation": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "la",
+          "text": "La làng",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Bạn la. Trái bí cũng la. Hàng xóm mở cửa ra, thấy, la tiếp.",
+              "effects": {
+                "rating": 5,
+                "time": 180
+              }
+            },
+            {
+              "chance": 0.4,
+              "text": "Trái bí quay qua dỗ bạn, cho bạn viên kẹo. Trong túi bí còn mười bảy viên.",
+              "effects": {
+                "rating": 5,
+                "money": 10000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_hw_ma_that",
+      "title": "Hóa trang thành shipper",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat", "chi", "anh"],
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "hw"
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Trời ơi đồ hóa trang đẹp dữ! Nón cũ, áo phai, mặt mệt y như thiệt! Mua ở đâu vậy?"
+        },
+        {
+          "speaker": "system",
+          "text": "Trong nhà là tiệc hóa trang. Có hai người khác cũng đang mặc đồ shipper."
+        }
+      ],
+      "choices": [
+        {
+          "id": "thi",
+          "text": "Vô thi luôn",
+          "outcomes": [
+            {
+              "chance": 0.7,
+              "text": "Bạn được giải ba. Giải nhất là người mặc đồ shipper mới tinh. Ban giám khảo nói bạn 'diễn hơi lố'.",
+              "effects": {
+                "money": 40000,
+                "rating": 5,
+                "time": 300
+              }
+            },
+            {
+              "chance": 0.3,
+              "text": "Bạn được giải nhất. Bài phát biểu nhận giải của bạn là: 'Dạ còn ba đơn nữa em xin phép.'",
+              "effects": {
+                "money": 80000,
+                "rating": 5,
+                "reputation": 3,
+                "time": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "that",
+          "text": "\"Dạ đồ này em mặc bốn năm rồi\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Cả nhà im lặng một chút rồi vỗ tay. Bạn được mời ly nước dâu đỏ lòm.",
+              "effects": {
+                "rating": 5,
+                "conscience": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_xm_gau",
+      "title": "Hẹn hò mùa lạnh",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut", "nat"],
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "xm"
+      },
+      "dialogue": [
+        {
+          "speaker": "random",
+          "text": "Anh ơi gói cái này lại giùm em. Em tự tặng em. Mà em muốn lúc mở ra phải bất ngờ."
+        },
+        {
+          "speaker": "system",
+          "text": "Trời ba mươi ba độ. Khách choàng khăn len, đội nón len, mồ hôi chảy ròng ròng."
+        }
+      ],
+      "choices": [
+        {
+          "id": "goi",
+          "text": "Gói thật kỹ, thắt nơ",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Khách nhận lại, lắc lắc: 'Không biết trong này là gì ta?' rồi mở ra, hét lên thiệt.",
+              "effects": {
+                "rating": 5,
+                "conscience": 3,
+                "time": 180
+              }
+            }
+          ]
+        },
+        {
+          "id": "them",
+          "text": "Viết thêm tấm thiệp giấu bên trong",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Gửi người biết tự thương mình. Ký tên: ông già Noel chạy xe số.' Tối đó khách đăng hình, tip bạn 30k.",
+              "effects": {
+                "rating": 5,
+                "money": 30000,
+                "reputation": 1,
+                "time": 180
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_xm_tuyet",
+      "title": "Tuyết rơi trong hẻm",
+      "category": "trend",
+      "trigger": {
+        "who": ["chu"],
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "xm"
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Giữa hẻm có tuyết rơi. Nhìn kỹ là một ông chú đứng trên lầu rải thùng xốp bào vụn."
+        },
+        {
+          "speaker": "random",
+          "text": "Đứng xích vô giữa chút con! Con trai chú ở xa về, nó nói thèm thấy tuyết ở nhà mình."
+        }
+      ],
+      "choices": [
+        {
+          "id": "dung",
+          "text": "Đứng hứng tuyết, ngửa mặt lên trời",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Một hột xốp bay vô miệng. Thằng nhỏ trên thềm cười tít mắt, chú quay mặt đi dụi mắt.",
+              "effects": {
+                "rating": 5,
+                "conscience": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "quet",
+          "text": "Đứng hứng xong quét giùm",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Quét được hai bao. Chú dặn để dành sang năm rải tiếp. Dúi cho bạn bịch trà đá với 20k.",
+              "effects": {
+                "rating": 5,
+                "money": 20000,
+                "conscience": 4,
+                "time": 300
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_tet_linh_vat",
+      "title": "Linh vật hơi lạ",
+      "category": "trend",
+      "trigger": {
+        "who": ["anh", "chi"],
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "tet"
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Đầu hẻm mới dựng một linh vật năm mới. Không ai chắc nó là con gì."
+        },
+        {
+          "speaker": "random",
+          "text": "Em làm chứng giùm: nó là con rồng đúng không? Cả xóm nói là con cá sấu đội nón!"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rong",
+          "text": "\"Dạ rồng, nhìn cái râu là biết\"",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "'Râu đó là cọng kẽm bung ra.' Khách buồn chút rồi gọi nó là rồng kẽm luôn. Tới chiều người ta kéo tới chụp hình nườm nượp.",
+              "effects": {
+                "rating": 5,
+                "reputation": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "sau",
+          "text": "\"Dạ... cá sấu cũng được mà\"",
+          "outcomes": [
+            {
+              "chance": 0.6,
+              "text": "Khách suy nghĩ: 'Cá sấu hả... miệng lớn, ăn nên làm ra!' Sáng sau linh vật có thêm tấm bảng: CÁ SẤU PHÁT TÀI.",
+              "effects": {
+                "rating": 5,
+                "money": 20000
+              }
+            },
+            {
+              "chance": 0.4,
+              "text": "Người làm bức tượng bước ra: 'Tui làm con mèo mà.'",
+              "effects": {
+                "rating": 4,
+                "conscience": -1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le_tet_mut",
+      "title": "Làm mứt cùng bà",
+      "category": "trend",
+      "trigger": {
+        "who": ["nut"],
+        "type": "delivery",
+        "weight": 12,
+        "cooldown_days": 2,
+        "fest": "tet"
+      },
+      "dialogue": [
+        {
+          "speaker": "system",
+          "text": "Trong bếp, một cô bé giơ điện thoại quay bà đảo chảo mứt dừa. Trên bếp dán kịch bản ba trang."
+        },
+        {
+          "speaker": "random",
+          "text": "Anh shipper vô khung hình đi! Tới đoạn 'bất ngờ có khách'. Nội ơi, diễn lại, đừng nhìn máy!"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dien",
+          "text": "Diễn vai khách tới chơi",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bạn nói có một câu mà quên lời chín lần. Bà nhịn không nổi, cười khục khục. Bà cho bạn một hũ mứt.",
+              "effects": {
+                "rating": 5,
+                "reputation": 3,
+                "money": 10000,
+                "time": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "dao",
+          "text": "Cầm đũa đảo mứt giùm bà",
+          "outcomes": [
+            {
+              "chance": 1.0,
+              "text": "Bà ngồi xuống được một lát, xoa xoa cổ tay. Cô bé nhìn, rồi cất điện thoại, xắn tay áo vô đảo chung.",
+              "effects": {
+                "rating": 5,
+                "conscience": 4,
+                "time": 300
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

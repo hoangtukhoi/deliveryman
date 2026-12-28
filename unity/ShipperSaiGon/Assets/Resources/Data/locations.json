@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "_doc": {
+    "id": "Mã địa điểm, dùng trong events.json (pickup / dropoff / trigger.location)",
+    "name": "Tên hiển thị trong game (nên nhại lại, không dùng nguyên tên thật)",
+    "inspired_by": "Ghi chú nội bộ: lấy cảm hứng từ trend nào (không hiển thị trong game)",
+    "type": "restaurant | cafe | house | landmark | park | walking_street | seasonal",
+    "district": "Quận trong game",
+    "trend.is_trending": "true = đang hot: tăng tỉ lệ đơn, có phụ phí, gây kẹt xe xung quanh",
+    "trend.order_weight_bonus": "Hệ số nhân tỉ lệ đơn tới/từ địa điểm khi đang hot",
+    "trend.surge_pay": "Phụ phí cộng thêm mỗi đơn (VND)",
+    "trend.traffic_radius": "Bán kính kẹt xe quanh địa điểm (ô tile)",
+    "trend.duration_days": "Số ngày trend kéo dài trước khi hạ nhiệt",
+    "pickup_wait_seconds": "Thời gian chờ lấy hàng [min, max]",
+    "rules": "Luật riêng: no_motorbike (phải gửi xe đi bộ), crowd (đám đông cản đường), find_customer (phải tìm khách)...",
+    "events": "Danh sách id sự kiện trong events.json gắn với địa điểm này",
+    "seasonal": "Chỉ xuất hiện theo mùa, ví dụ 'tet'. Bỏ trống = quanh năm",
+    "game_use": "Trong game: mỗi sáng 1-2 địa điểm (ở quận đã mở) lên trend. Đơn có thể giao tới đó (xác suất theo order_weight_bonus), cộng surge_pay, xe NPC chậm lại trong traffic_radius ô. Vị trí nhà gắn cố định theo id (trùng với dropoff cùng tên trong events.json). trigger.location trong events.json chỉ xảy ra khi địa điểm đó đang hot."
+  },
+  "locations": [
+    {
+      "id": "dai_ban_doanh_66b",
+      "name": "Đại bản doanh 66B",
+      "inspired_by": "Trend nhà có câu cửa miệng 'đến là đón' (nhại, không dùng tên/địa chỉ thật)",
+      "type": "house",
+      "district": "quan_1",
+      "trend": {
+        "is_trending": false,
+        "order_weight_bonus": 3.0,
+        "surge_pay": 10000,
+        "traffic_radius": 5,
+        "duration_days": 4
+      },
+      "pickup_wait_seconds": [
+        0,
+        0
+      ],
+      "rules": [
+        "crowd",
+        "find_customer"
+      ],
+      "events": [
+        "dai_ban_doanh_66b"
+      ],
+      "seasonal": null
+    },
+    {
+      "id": "cafe_song_ao",
+      "name": "Cà phê Sống Ảo Tầng Thượng",
+      "inspired_by": "Quán cà phê rooftop check-in",
+      "type": "cafe",
+      "district": "quan_3",
+      "trend": {
+        "is_trending": false,
+        "order_weight_bonus": 2.5,
+        "surge_pay": 8000,
+        "traffic_radius": 4,
+        "duration_days": 3
+      },
+      "pickup_wait_seconds": [
+        30,
+        90
+      ],
+      "rules": [
+        "crowd"
+      ],
+      "events": [],
+      "seasonal": null
+    },
+    {
+      "id": "banh_trang_co_ut",
+      "name": "Bánh tráng trộn Cô Út",
+      "inspired_by": "Xe bánh tráng trộn xếp hàng dài",
+      "type": "restaurant",
+      "district": "quan_1",
+      "trend": {
+        "is_trending": false,
+        "order_weight_bonus": 3.0,
+        "surge_pay": 7000,
+        "traffic_radius": 4,
+        "duration_days": 3
+      },
+      "pickup_wait_seconds": [
+        60,
+        180
+      ],
+      "rules": [
+        "crowd"
+      ],
+      "events": [],
+      "seasonal": null
+    },
+    {
+      "id": "tra_chanh_gia_tay",
+      "name": "Trà chanh Giã Mỏi Tay",
+      "inspired_by": "Trend trà chanh giã tay",
+      "type": "cafe",
+      "district": "binh_thanh",
+      "trend": {
+        "is_trending": false,
+        "order_weight_bonus": 2.5,
+        "surge_pay": 8000,
+        "traffic_radius": 4,
+        "duration_days": 3
+      },
+      "pickup_wait_seconds": [
+        30,
+        120
+      ],
+      "rules": [],
+      "events": [],
+      "seasonal": null
+    },
+    {
+      "id": "oc_vu_tru",
+      "name": "Quán Ốc Vũ Trụ",
+      "inspired_by": "Quán ốc đông khách buổi tối",
+      "type": "restaurant",
+      "district": "quan_3",
+      "trend": {
+        "is_trending": false,
+        "order_weight_bonus": 2.0,
+        "surge_pay": 6000,
+        "traffic_radius": 3,
+        "duration_days": 4
+      },
+      "pickup_wait_seconds": [
+        60,
+        150
+      ],
+      "rules": [],
+      "events": [],
+      "seasonal": null
+    },
+    {
+      "id": "banh_mi_xep_hang",
+      "name": "Bánh mì Xếp Hàng Dài",
+      "inspired_by": "Tiệm bánh mì nổi tiếng nhờ clip review",
+      "type": "restaurant",
+      "district": "binh_thanh",
+      "trend": {
+        "is_trending": false,
+        "order_weight_bonus": 3.0,
+        "surge_pay": 10000,
+        "traffic_radius": 5,
+        "duration_days": 3
+      },
+      "pickup_wait_seconds": [
+        90,
+        240
+      ],
+      "rules": [
+        "crowd"
+      ],
+      "events": [],
+      "seasonal": null
+    },
+    {
+      "id": "pho_di_bo_dem",
+      "name": "Phố đi bộ buổi tối",
+      "inspired_by": "Phố đi bộ cuối tuần",
+      "type": "walking_street",
+      "district": "quan_1",
+      "trend": {
+        "is_trending": false,
+        "order_weight_bonus": 2.0,
+        "surge_pay": 12000,
+        "traffic_radius": 6,
+        "duration_days": 2
+      },
+      "pickup_wait_seconds": [
+        0,
+        0
+      ],
+      "rules": [
+        "no_motorbike",
+        "crowd"
+      ],
+      "events": [],
+      "seasonal": null
+    }
+  ]
+}

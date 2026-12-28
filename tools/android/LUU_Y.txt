@@ -1,0 +1,2 @@
+shipper.keystore và matkhau.txt là chìa khoá ký bản Android. Giữ kỹ, chép thêm một bản ra chỗ khác, đừng gửi ai, đừng đưa lên mạng.
+Mất chìa khoá thì không ra được bản cập nhật cài đè lên bản cũ.

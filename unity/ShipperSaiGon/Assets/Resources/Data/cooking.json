@@ -1,0 +1,567 @@
+{
+ "_doc": "Công thức nấu ăn (PLAN_DOISONG.md mục 8). items = đúng bộ nguyên liệu (mã trong Bag.Defs, không tính thứ tự, mỗi thứ 1 lần). Bộ không có trong danh sách = món thất bại. 1 nồi = 2 phần. full/hp tính cho 1 phần, buff như food.json. Thêm món: thêm 1 dòng.",
+ "recipes": [
+  {
+   "id": "com-trang",
+   "name": "Cơm trắng",
+   "type": "Luộc",
+   "items": [
+    "gao"
+   ],
+   "full": 30
+  },
+  {
+   "id": "trung-luoc",
+   "name": "Trứng luộc",
+   "type": "Luộc",
+   "items": [
+    "trung"
+   ],
+   "full": 20
+  },
+  {
+   "id": "rau-muong-luoc",
+   "name": "Rau muống luộc",
+   "type": "Luộc",
+   "items": [
+    "rau-muong"
+   ],
+   "full": 15,
+   "hp": 5
+  },
+  {
+   "id": "cai-luoc",
+   "name": "Cải luộc",
+   "type": "Luộc",
+   "items": [
+    "cai"
+   ],
+   "full": 15,
+   "hp": 5
+  },
+  {
+   "id": "tom-luoc",
+   "name": "Tôm luộc",
+   "type": "Luộc",
+   "items": [
+    "tom"
+   ],
+   "full": 30,
+   "hp": 3
+  },
+  {
+   "id": "cua-luoc",
+   "name": "Cua luộc",
+   "type": "Luộc",
+   "items": [
+    "cua"
+   ],
+   "full": 35,
+   "hp": 3
+  },
+  {
+   "id": "ga-luoc",
+   "name": "Gà luộc",
+   "type": "Luộc",
+   "items": [
+    "ga"
+   ],
+   "full": 40,
+   "hp": 3
+  },
+  {
+   "id": "thit-luoc",
+   "name": "Thịt luộc",
+   "type": "Luộc",
+   "items": [
+    "thit-heo"
+   ],
+   "full": 35
+  },
+  {
+   "id": "mi-goi-nau",
+   "name": "Mì gói nấu",
+   "type": "Luộc",
+   "items": [
+    "migoi"
+   ],
+   "full": 20
+  },
+  {
+   "id": "ga-ran",
+   "name": "Gà rán",
+   "type": "Chiên",
+   "items": [
+    "dau-an",
+    "ga"
+   ],
+   "full": 38
+  },
+  {
+   "id": "ca-chien",
+   "name": "Cá chiên",
+   "type": "Chiên",
+   "items": [
+    "ca",
+    "dau-an"
+   ],
+   "full": 38
+  },
+  {
+   "id": "trung-chien",
+   "name": "Trứng chiên",
+   "type": "Chiên",
+   "items": [
+    "dau-an",
+    "trung"
+   ],
+   "full": 38
+  },
+  {
+   "id": "dau-hu-chien",
+   "name": "Đậu hũ chiên",
+   "type": "Chiên",
+   "items": [
+    "dau-an",
+    "dau-hu"
+   ],
+   "full": 38
+  },
+  {
+   "id": "tom-chien",
+   "name": "Tôm chiên giòn",
+   "type": "Chiên",
+   "items": [
+    "dau-an",
+    "tom"
+   ],
+   "full": 38
+  },
+  {
+   "id": "thit-chien",
+   "name": "Thịt heo chiên",
+   "type": "Chiên",
+   "items": [
+    "dau-an",
+    "thit-heo"
+   ],
+   "full": 38
+  },
+  {
+   "id": "ca-kho",
+   "name": "Cá kho",
+   "type": "Kho",
+   "items": [
+    "ca",
+    "duong",
+    "nuoc-mam"
+   ],
+   "full": 45,
+   "hp": 5,
+   "buff": "nolau"
+  },
+  {
+   "id": "thit-kho",
+   "name": "Thịt kho",
+   "type": "Kho",
+   "items": [
+    "duong",
+    "nuoc-mam",
+    "thit-heo"
+   ],
+   "full": 45,
+   "hp": 5,
+   "buff": "nolau"
+  },
+  {
+   "id": "tom-rim",
+   "name": "Tôm rim",
+   "type": "Kho",
+   "items": [
+    "duong",
+    "nuoc-mam",
+    "tom"
+   ],
+   "full": 45,
+   "hp": 5,
+   "buff": "nolau"
+  },
+  {
+   "id": "ga-kho",
+   "name": "Gà kho",
+   "type": "Kho",
+   "items": [
+    "duong",
+    "ga",
+    "nuoc-mam"
+   ],
+   "full": 45,
+   "hp": 5,
+   "buff": "nolau"
+  },
+  {
+   "id": "dau-hu-kho",
+   "name": "Đậu hũ kho",
+   "type": "Kho",
+   "items": [
+    "dau-hu",
+    "duong",
+    "nuoc-mam"
+   ],
+   "full": 45,
+   "hp": 5,
+   "buff": "nolau"
+  },
+  {
+   "id": "bo-kho",
+   "name": "Bò kho",
+   "type": "Kho",
+   "items": [
+    "duong",
+    "nuoc-mam",
+    "thit-bo"
+   ],
+   "full": 45,
+   "hp": 5,
+   "buff": "nolau"
+  },
+  {
+   "id": "rau-muong-xao",
+   "name": "Rau muống xào tỏi",
+   "type": "Xào",
+   "items": [
+    "rau-muong",
+    "toi"
+   ],
+   "full": 30,
+   "hp": 6
+  },
+  {
+   "id": "cai-xao",
+   "name": "Cải xào tỏi",
+   "type": "Xào",
+   "items": [
+    "cai",
+    "toi"
+   ],
+   "full": 30,
+   "hp": 6
+  },
+  {
+   "id": "bo-xao-cai",
+   "name": "Bò xào cải",
+   "type": "Xào",
+   "items": [
+    "cai",
+    "thit-bo",
+    "toi"
+   ],
+   "full": 42,
+   "hp": 6
+  },
+  {
+   "id": "bo-xao-rau-muong",
+   "name": "Bò xào rau muống",
+   "type": "Xào",
+   "items": [
+    "rau-muong",
+    "thit-bo",
+    "toi"
+   ],
+   "full": 42,
+   "hp": 6
+  },
+  {
+   "id": "kho-qua-xao-trung",
+   "name": "Khổ qua xào trứng",
+   "type": "Xào",
+   "items": [
+    "kho-qua",
+    "toi",
+    "trung"
+   ],
+   "full": 42,
+   "hp": 6
+  },
+  {
+   "id": "cai-xao-tom",
+   "name": "Cải xào tôm",
+   "type": "Xào",
+   "items": [
+    "cai",
+    "toi",
+    "tom"
+   ],
+   "full": 42,
+   "hp": 6
+  },
+  {
+   "id": "ca-chua-xao-trung",
+   "name": "Trứng xào cà chua",
+   "type": "Xào",
+   "items": [
+    "ca-chua",
+    "toi",
+    "trung"
+   ],
+   "full": 42,
+   "hp": 6
+  },
+  {
+   "id": "canh-cai-thit",
+   "name": "Canh cải thịt bằm",
+   "type": "Canh",
+   "items": [
+    "cai",
+    "thit-heo"
+   ],
+   "full": 35,
+   "hp": 8,
+   "buff": "am"
+  },
+  {
+   "id": "canh-rau-muong-thit",
+   "name": "Canh rau muống thịt bằm",
+   "type": "Canh",
+   "items": [
+    "rau-muong",
+    "thit-heo"
+   ],
+   "full": 35,
+   "hp": 8,
+   "buff": "am"
+  },
+  {
+   "id": "canh-ca-chua-trung",
+   "name": "Canh cà chua trứng",
+   "type": "Canh",
+   "items": [
+    "ca-chua",
+    "trung"
+   ],
+   "full": 35,
+   "hp": 8,
+   "buff": "am"
+  },
+  {
+   "id": "canh-kho-qua",
+   "name": "Canh khổ qua nhồi thịt",
+   "type": "Canh",
+   "items": [
+    "kho-qua",
+    "thit-heo"
+   ],
+   "full": 35,
+   "hp": 8,
+   "buff": "am"
+  },
+  {
+   "id": "canh-cai-tom",
+   "name": "Canh cải nấu tôm",
+   "type": "Canh",
+   "items": [
+    "cai",
+    "tom"
+   ],
+   "full": 35,
+   "hp": 8,
+   "buff": "am"
+  },
+  {
+   "id": "canh-dau-hu",
+   "name": "Canh đậu hũ cà chua",
+   "type": "Canh",
+   "items": [
+    "ca-chua",
+    "dau-hu"
+   ],
+   "full": 35,
+   "hp": 8,
+   "buff": "am"
+  },
+  {
+   "id": "canh-cua",
+   "name": "Canh cua rau muống",
+   "type": "Canh",
+   "items": [
+    "cua",
+    "rau-muong"
+   ],
+   "full": 35,
+   "hp": 8,
+   "buff": "am"
+  },
+  {
+   "id": "thit-kho-trung",
+   "name": "Thịt kho trứng",
+   "type": "Đặc biệt",
+   "items": [
+    "duong",
+    "nuoc-mam",
+    "thit-heo",
+    "trung"
+   ],
+   "full": 60,
+   "hp": 10,
+   "buff": "nolau"
+  },
+  {
+   "id": "canh-chua-ca",
+   "name": "Canh chua cá",
+   "type": "Đặc biệt",
+   "items": [
+    "ca",
+    "ca-chua",
+    "me"
+   ],
+   "full": 50,
+   "hp": 12,
+   "buff": "am"
+  },
+  {
+   "id": "ga-kho-gung",
+   "name": "Gà kho gừng",
+   "type": "Đặc biệt",
+   "items": [
+    "duong",
+    "ga",
+    "gung",
+    "nuoc-mam"
+   ],
+   "full": 55,
+   "hp": 10,
+   "buff": "am"
+  },
+  {
+   "id": "pho-bo-nha",
+   "name": "Phở bò nhà làm",
+   "type": "Đặc biệt",
+   "items": [
+    "banh-pho",
+    "gung",
+    "thit-bo"
+   ],
+   "full": 60,
+   "hp": 10,
+   "buff": "am"
+  },
+  {
+   "id": "pho-ga-nha",
+   "name": "Phở gà nhà làm",
+   "type": "Đặc biệt",
+   "items": [
+    "banh-pho",
+    "ga",
+    "gung"
+   ],
+   "full": 58,
+   "hp": 10,
+   "buff": "am"
+  },
+  {
+   "id": "com-chien-trung",
+   "name": "Cơm chiên trứng",
+   "type": "Đặc biệt",
+   "items": [
+    "dau-an",
+    "gao",
+    "trung"
+   ],
+   "full": 55,
+   "hp": 5,
+   "buff": "nolau"
+  },
+  {
+   "id": "mi-trung",
+   "name": "Mì gói trứng",
+   "type": "Đặc biệt",
+   "items": [
+    "migoi",
+    "trung"
+   ],
+   "full": 35,
+   "hp": 3
+  },
+  {
+   "id": "tom-rang-me",
+   "name": "Tôm rang me",
+   "type": "Đặc biệt",
+   "items": [
+    "duong",
+    "me",
+    "tom"
+   ],
+   "full": 50,
+   "hp": 8,
+   "buff": "vui"
+  },
+  {
+   "id": "cua-rang-me",
+   "name": "Cua rang me",
+   "type": "Đặc biệt",
+   "items": [
+    "cua",
+    "duong",
+    "me"
+   ],
+   "full": 55,
+   "hp": 8,
+   "buff": "vui"
+  },
+  {
+   "id": "banh-trung-thu",
+   "name": "Bánh trung thu",
+   "type": "Nướng",
+   "items": [
+    "bot-mi",
+    "dau-xanh",
+    "duong",
+    "trung"
+   ],
+   "full": 35,
+   "hp": 2,
+   "buff": "vui"
+  },
+  {
+   "id": "sup-bi-do",
+   "name": "Súp bí đỏ",
+   "type": "Canh",
+   "items": [
+    "bi-do",
+    "thit-heo",
+    "toi"
+   ],
+   "full": 40,
+   "hp": 6,
+   "buff": "am"
+  },
+  {
+   "id": "banh-khuc-cay",
+   "name": "Bánh khúc cây",
+   "type": "Nướng",
+   "items": [
+    "bot-mi",
+    "trung",
+    "duong",
+    "socola"
+   ],
+   "full": 35,
+   "hp": 2,
+   "buff": "vui"
+  },
+  {
+   "id": "banh-chung",
+   "name": "Bánh chưng",
+   "type": "Luộc",
+   "items": [
+    "gao-nep",
+    "dau-xanh",
+    "thit-heo",
+    "la-dong"
+   ],
+   "full": 60,
+   "hp": 4,
+   "buff": "nolau"
+  }
+ ]
+}

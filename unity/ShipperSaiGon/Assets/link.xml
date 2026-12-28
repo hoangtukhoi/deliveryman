@@ -1,0 +1,4 @@
+<linker>
+  <!-- bản web lược code rất mạnh: giữ nguyên code của game (JsonUtility đọc SaveData qua phản chiếu) -->
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
+</linker>

@@ -1,0 +1,89 @@
+{
+  "name": "shipper-saigon",
+  "version": 1,
+  "notes": "Bảng màu chung của game. Mỗi chất liệu có 3-4 tông: light / base / dark (và deep nếu cần). Mọi sprite sau xử lý phải chỉ dùng các màu này. Không đưa mã hex vào prompt tạo ảnh.",
+  "colors": {
+    "outline": "#1f1a24",
+
+    "asphalt-deep": "#2e2c35",
+    "asphalt": "#45434d",
+    "asphalt-light": "#5e5c66",
+    "concrete": "#7d7b84",
+    "concrete-light": "#a3a1a8",
+    "paint-line": "#e9e6df",
+    "white": "#f7f4ee",
+
+    "brick-dark": "#6e2e26",
+    "brick": "#a4493a",
+    "brick-light": "#cf7356",
+
+    "wall-yellow-dark": "#b88a35",
+    "wall-yellow": "#e8c25a",
+    "wall-yellow-light": "#f6df92",
+
+    "red-dark": "#7a1f2b",
+    "red": "#c23b3b",
+    "red-light": "#ec6a50",
+
+    "orange": "#df7a2c",
+    "orange-light": "#f6ab48",
+
+    "leaf-deep": "#1c3a2b",
+    "leaf-dark": "#2c6340",
+    "leaf": "#4c9649",
+    "leaf-light": "#8dc65c",
+
+    "blue-deep": "#1d3354",
+    "blue-dark": "#2d5c8c",
+    "blue": "#4e93c2",
+    "glass": "#a3d6e6",
+
+    "teal-dark": "#0f5a58",
+    "teal": "#1b9a8a",
+    "teal-light": "#62d0b7",
+
+    "purple-dark": "#4a2a66",
+    "purple": "#7c48a8",
+    "neon-pink": "#d462cf",
+
+    "pink-dark": "#b8607a",
+    "pink": "#ea98a4",
+    "pink-light": "#f7c6cd",
+
+    "metal-dark": "#54606b",
+    "metal": "#8996a1",
+    "metal-light": "#c3ccd3",
+
+    "skin-dark": "#6b4130",
+    "skin-mid": "#a56b4b",
+    "skin": "#e0a47c",
+    "skin-light": "#f5cfa8",
+
+    "hair": "#2a2026"
+  },
+  "groups": {
+    "road": ["asphalt-deep", "asphalt", "asphalt-light", "paint-line"],
+    "sidewalk": ["brick-dark", "brick", "brick-light", "concrete", "concrete-light"],
+    "alley": ["concrete", "concrete-light", "asphalt-light"],
+    "house-wall": ["wall-yellow-dark", "wall-yellow", "wall-yellow-light", "white"],
+    "roof-tin": ["blue-deep", "metal-dark", "metal", "metal-light"],
+    "roof-tile": ["brick-dark", "brick", "brick-light"],
+    "pastel-pink": ["pink-dark", "pink", "pink-light"],
+    "signage": ["red-dark", "red", "red-light", "orange", "orange-light"],
+    "tree": ["leaf-deep", "leaf-dark", "leaf", "leaf-light"],
+    "glass-water": ["blue-dark", "blue", "glass"],
+    "brand-giao-le": ["teal-dark", "teal", "teal-light", "orange", "orange-light"],
+    "brand-rival": ["purple-dark", "purple", "red-dark"],
+    "vehicle-body": ["metal-dark", "metal", "metal-light", "red", "blue", "white"],
+    "skin": ["skin-dark", "skin-mid", "skin", "skin-light"],
+    "night-neon": ["purple", "neon-pink", "teal-light", "orange-light"]
+  },
+  "vehicleVariants": {
+    "note": "Đổi màu thân xe NPC bằng cách hoán màu, không cần tạo ảnh mới",
+    "red": { "body-dark": "red-dark", "body": "red", "body-light": "red-light" },
+    "blue": { "body-dark": "blue-deep", "body": "blue-dark", "body-light": "blue" },
+    "white": { "body-dark": "concrete", "body": "concrete-light", "body-light": "white" },
+    "black": { "body-dark": "outline", "body": "asphalt-deep", "body-light": "asphalt-light" },
+    "yellow": { "body-dark": "wall-yellow-dark", "body": "wall-yellow", "body-light": "wall-yellow-light" }
+  }
+}
