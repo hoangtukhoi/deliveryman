@@ -54,9 +54,15 @@ def code_line(line):
     return line
 
 
+def thu(name):
+    """file chỉ để thử (máy tự chơi, tự kiểm tra): chữ trong đó người chơi không thấy"""
+    return name in ("Bot.cs", "Film.cs") or name.startswith("Test")
+
+
 def cs_strings():
     res = {}
-    for f in sorted(glob.glob(str(SCRIPTS / "**/*.cs"), recursive=True)):
+    # file thật đọc trước: câu vừa có trong Game.cs vừa có trong Bot.cs thì phải tính cho Game.cs, không thì tưởng khỏi dịch
+    for f in sorted(glob.glob(str(SCRIPTS / "**/*.cs"), recursive=True), key=lambda f: (thu(os.path.basename(f)), f)):
         name = os.path.basename(f)
         if name in ("Shot.cs", "PadText.cs", "Web.cs", "TestMenu.cs"):
             continue
@@ -133,6 +139,9 @@ def extract():
     print(f"{len(allv)} câu, đã dịch {len(allv) - len(todo)}, còn {len(todo)} ({sum(len(k) for k in todo)} ký tự)")
     for src, l in sorted(by.items(), key=lambda x: -len(x[1])):
         print(" ", src, len(l))
+    that = {k: v for k, v in todo.items() if v.endswith(".cs") and v != "Shot.cs" and not thu(v)}
+    for k, src in that.items():
+        print("  PHẢI DỊCH:", src, repr(k))
 
 
 def export():
