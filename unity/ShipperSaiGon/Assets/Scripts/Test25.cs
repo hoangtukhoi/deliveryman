@@ -81,7 +81,7 @@ namespace Shipper
                 {
                     foreach (var e in new[] { "kq_ba_tu_3", "kq_be_na_3", "kq_lan_3", "kq_lan_1", "kq_chu_nam_3", "kq_chi_mai_3" }) { if (sau) g.story.done.Add(e); else g.story.done.Remove(e); }
                     if (sau) Gift(l.gift); else Gallery.given.RemoveAll(z => z.who == l.gift); var s = NhaScene.Test(g, key); string at = key + " " + hr + "h" + (sau ? " sau" : ""); if (s == null) { Ok(at + " vo nha duoc", false); continue; }
-                    string w = s.TestWay(); Ok(at + " di toi duoc het", w == "", w); string miss = ""; foreach (var id in s.TestIds()) { if (id == "host" || id.StartsWith("ngoi") || id == "tranh") continue; if (l.Act(g, id) != null) continue; var q = l.Look(g, id); if (q == null) miss += id + " "; else foreach (var z in q) if (z.Length > 110) miss += id + ":dai "; }
+                    string w = s.TestWay(); Ok(at + " di toi duoc het", w == "", w); w = s.TestChe(); Ok(at + " dung xem khong bi do che", w == "", w); string miss = ""; foreach (var id in s.TestIds()) { if (id == "host" || id.StartsWith("ngoi") || id == "tranh") continue; if (l.Act(g, id) != null) continue; var q = l.Look(g, id); if (q == null) miss += id + " "; else foreach (var z in q) if (z.Length > 110) miss += id + ":dai "; }
                     Ok(at + " mon nao cung co cau", miss == "", miss); bool pic = false; foreach (var id in s.TestIds()) if (id == "tranh") pic = true; Ok(at + (sau ? " thay tranh minh tang" : " chua tang thi khong co tranh"), pic == sau);
                     string chat = ""; for (int i = 0; i < 6; i++) { string z = l.Chat(g, s); if (string.IsNullOrEmpty(z) || z.Length > 120) chat += "[" + z + "] "; } Ok(at + " noi chuyen duoc", chat == "", chat); g.ui.minigame = null;
                 }
