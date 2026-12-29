@@ -134,6 +134,29 @@ def khung_anh(k, im, x, y, nen):
     f.paste(t, (x, y)); return f
 
 
+def keo(k, w):
+    """kéo dài bàn, kệ: giữ hai đầu, lặp khúc giữa"""
+    im = hinh(k) if isinstance(k, str) else k; a = im.width // 2 - 3; o = Image.new("RGBA", (w, im.height)); o.paste(im.crop((0, 0, a, im.height)), (0, 0)); b = im.width - a - 6; x = a
+    while x < w - b:
+        o.paste(im.crop((a, 0, a + min(6, w - b - x), im.height)), (x, 0)); x += 6
+    o.paste(im.crop((im.width - b, 0, im.width, im.height)), (w - b, 0)); return o
+
+
+def kinh_lon(w, h, chia):
+    """vách kính sát trần (Basement 233, 238): khung lấy từng cột từng hàng của món gốc, kính tô màu đêm để game vẽ phố vô. chia: chỗ đặt nẹp giữa"""
+    a, d = hinh("bs:233"), hinh("bs:238"); o = Image.new("RGBA", (w, h), (15, 20, 55, 255)); hang = lambda y: a.crop((8, y, 9, y + 1)).resize((w, 1))
+    for y in range(4):
+        o.paste(hang(y), (0, y))
+    for i, y in enumerate(range(a.height - 3, a.height)):
+        o.paste(hang(y), (0, h - 3 + i))
+    cot = lambda im, x, X: o.paste(im.crop((x, 10, x + 1, 11)).resize((1, h - 7)), (X, 4))
+    cot(a, 0, 0); cot(a, 1, 1); cot(a, 0, w - 1); cot(a, 1, w - 2)
+    for c in chia:
+        for i in range(4):
+            cot(d, 14 + i, c - 2 + i)
+    return o
+
+
 class Nha:
     X0, TOP, WB = 10, 5, 42                              # sàn bắt đầu từ cột 10, tường từ hàng 5 tới hàng 42
 
@@ -275,6 +298,30 @@ def chu_nam_ga():
     return n
 
 
+@nha
+def chi_mai_chung_cu():
+    n = Nha("chi_mai_chung_cu", 272, 152, (0, 3), (1, 6))
+    n.tuong("cua-so", kinh_lon(118, 37, (39, 78)), 119, 42)
+    may = [dat_len(keo("ar:26", 50), (m, -12, 14), (m2, 12, 14)) for m, m2 in zip(khung("animated_control_room_facebook_scrolling", 16, 0, range(0, 12, 2)), khung("animated_control_room_facebook_scrolling", 16, 0, [(i + 5) % 12 for i in range(0, 12, 2)]))]
+    n.vat("may", may, 216, 62, 12); n.vat("ghe-may", "bs:207", 216, 80, 0, 6)
+    n.cho["tranh"] = [198, 32]; n.tuong("ap-phich", "cl:281", 251, 33)
+    n.vat("tu-lanh", "kt:158", 20, 56, 9); q = ke_bep("kt:3", "kt:104"); b = Image.new("RGBA", (30, q.height)); b.alpha_composite(q.crop((0, 0, 14, q.height)), (0, 0)); b.alpha_composite(q.crop((0, 0, 16, q.height)), (14, 0))
+    n.vat("ca-phe", dat_len(b, (hinh("kt:185"), -6, 11), (hinh("kt:397"), 8, 14)), 45, 56, 9)
+    n.tham(_ghep("bd:378", "bd:379", "bd:380"), 52, 138); men = hinh("bd:60").crop((0, 0, 23, 13)); vien = Image.new("RGBA", (15, 13)); vien.paste(men.crop((0, 0, 8, 13)), (0, 0)); vien.paste(men.crop((16, 0, 23, 13)), (8, 0))
+    n.vat("sofa", dat_len(_ghep("bs:4", "bs:5", "bs:6"), (hinh("bs:24"), -14, 18), (vien, 15, 21)), 52, 110, 12); n.vat("ban-tra", dat_len(hinh("lr:33"), (hinh("kt:394"), -7, 9), (hinh("lr:28"), 7, 11)), 52, 134, 9); n.vat("ghe-khach", "bs:212", 88, 122, 8)
+    n.vat("ke", "lb:63", 246, 106, 9); n.vat("giuong", "bd:15", 232, 136, 14); n.vat("cay", "f:props/room2-cay-sanh", 184, 62, 5, khi="sanh"); n.vat("cay-nhua", "lr:14", 184, 62, 5, khi="nhua"); n.vat("giay", "cl:151", 111, 139, 0)
+    n.nguoi("may", 216, 78, "len", True); n.nguoi("sofa", 66, 110, "xuong", True); n.nguoi("bac-sau", 38, 110, "xuong", True); n.nguoi("cua-so", 119, 52, "len"); n.cho["ngoi"] = [88, 122, "trai", 1]
+    return n
+
+
+def _ghep(*k):
+    """mấy khúc sofa ghép sát nhau"""
+    L = [hinh(x) for x in k]; h = max(i.height for i in L); o = Image.new("RGBA", (sum(i.width for i in L), h)); x = 0
+    for i in L:
+        o.alpha_composite(i, (x, h - i.height)); x += i.width
+    return o
+
+
 def xem(n, ten=None):
     """ảnh xem thử: có chủ nhà với mình đứng trong phòng"""
     im = n.im.copy(); A = ROOT / "art/final/anim"; L = [(q[3] + (q[6] or 0), q[1][0] if isinstance(q[1], list) else q[1], q[2], q[3]) for q in n.do]
@@ -288,7 +335,7 @@ def xem(n, ten=None):
     im.resize((im.width * 4, im.height * 4), Image.NEAREST).convert("RGB").save(ROOT / f"art/work/v22/soi/nha-{n.ma}.png")
 
 
-KHACH = {("be_na", "me"): "ped-girl", ("chu_nam_ga", "co-nam"): "ped-coba", ("chu_nam_ga", "khach"): "ped-uncle", ("chu_nam_ga", "khach2"): "ped-thao", ("chu_nam_ga", "ga-ngu"): "ga", ("chu_nam_ga", "ga-quay"): "ga", ("chu_nam_ga", "ga-cua"): "ga", ("chu_nam_ga", "ga-xuong"): "ga"}
+KHACH = {("chi_mai_chung_cu", "bac-sau"): "ped-sau", ("be_na", "me"): "ped-girl", ("chu_nam_ga", "co-nam"): "ped-coba", ("chu_nam_ga", "khach"): "ped-uncle", ("chu_nam_ga", "khach2"): "ped-thao", ("chu_nam_ga", "ga-ngu"): "ga", ("chu_nam_ga", "ga-quay"): "ga", ("chu_nam_ga", "ga-cua"): "ga", ("chu_nam_ga", "ga-xuong"): "ga"}
 CHU = {"ba_tu": "ped-batu", "be_na": "ped-bena", "lan_nguoi_yeu": "ped-lan", "chu_nam_ga": "ped-chunam", "chi_mai_chung_cu": "ped-chimai", "tu_rau": "ped-rau"}
 
 
