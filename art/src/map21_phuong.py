@@ -40,7 +40,7 @@ def ga(c, x, y, w, h):
     from PIL import Image as I
     A = Q.ROOT / "art/final/anim"
     if "ga-dung" not in c.sp:
-        fr = [I.open(A / f"rooster-side/f{i}.png").convert("RGBA") for i in range(6)]
+        fr = [I.open(A / f"ga-nho/f{i}.png").convert("RGBA") for i in range(6)]
         c.add("ga-dung", fr[:1]); c.add("ga-di", fr)
     c.mob("ga", x, y, w, h, 14)
 

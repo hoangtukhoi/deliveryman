@@ -118,6 +118,7 @@ namespace Shipper
             foreach (var a in acts) if (!a.hide) Person(c, a);
             front?.Invoke(c);
             if (lampsRoom) c.ShiftUp(62, Pal.Outline); // kéo phòng lên cho khung thoại khỏi che mâm cơm
+            if (plain && RealTime.On) { rise = Mathf.MoveTowards(rise, g.ui.modal != null ? 82 : 0, dt * 280); if (rise >= 1) c.ShiftUp((int)rise, Pal.Outline); } // đêm Halloween: Đại Ca lòi mặt thì sân nhích lên khỏi khung thoại
             if (note != null && g.ui.modal == null)
             {
                 int w = u.F10.Width(note) + 28;
@@ -127,7 +128,7 @@ namespace Shipper
             if (fade > 0) c.Fill(0, 0, SW, SH, Pal.A(Pal.Outline, (byte)(255 * Mathf.Clamp01(fade))));
         }
 
-        int camX;
+        int camX; float rise;
         void Person(Canvas32 c, Act a)
         {
             int x = Mathf.RoundToInt(a.x) - camX, y = Mathf.RoundToInt(a.y);
@@ -347,7 +348,7 @@ namespace Shipper
             yield return Black();
             plain = true;
             var keep = back;
-            back = c => { keep(c); Spr(c, "fest/hw-garland", 392, 330, 2); Spr(c, "anim/rooster-side/f0", 372, 326 - (int)(t * 4) % 2 * 2, 2, true); };
+            back = c => { keep(c); Spr(c, "fest/hw-garland", 392, 330, 2); Spr(c, "anim/ga-nho/f0", 374, 326 - (int)(t * 4) % 2 * 2, 2, true); };
             Go(me, 250, 330, TopView.RIGHT); nam.x = nam.tx = 310; nam.dir = TopView.RIGHT;
             yield return Light();
             yield return Say("chu-nam", Lang.T("Chú Năm"), Lang.T("Đại Ca! Trời ơi là trời. Cái khăn trải bàn của thím mày, hèn chi ba bữa nay kiếm không ra."));

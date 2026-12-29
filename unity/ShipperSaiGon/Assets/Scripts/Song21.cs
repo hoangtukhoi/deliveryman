@@ -482,7 +482,7 @@ namespace Shipper
             }
             else if (b.kind == 1)
             {
-                TopView.Shadow(c, X, Y, 10); var im = I21("anim/rooster-side/f" + (mv ? (int)(b.step * 8) % 4 : (int)(t * 2) % 3 == 0 ? 4 : 5)); if (im != null) B2(c, im, 0, im.w, X, Y, b.left);
+                TopView.Shadow(c, X, Y, 7); var im = I21("anim/ga-nho/f" + (mv ? (int)(b.step * 8) % 4 : (int)(t * 2) % 3 == 0 ? 4 : 5)); if (im != null) B2(c, im, 0, im.w, X, Y, b.left);
             }
             else if (bird != null)
             {
