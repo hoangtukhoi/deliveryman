@@ -905,6 +905,8 @@ namespace Shipper
                 case "test22": At(g, 12f); g.EnterHome(); TestMenu22.RunAll(g); break;
                 case "test22-menu": At(g, 12f); g.ui.minigame = new TestMenu22(g); break;
                 case "test23": At(g, 12f); g.EnterHome(); TestMenu23.RunAll(g); break;
+                case "test25": At(g, 12f); g.EnterHome(); TestMenu25.RunAll(g); break;
+                case "test25-menu": At(g, 12f); g.ui.minigame = new TestMenu25(g); break;
                 case "test23-menu": At(g, 12f); g.ui.minigame = new TestMenu23(g); break;
                 case "test20-menu": At(g, 12f); g.ui.minigame = new TestMenu20(g); break;
                 case "dump-21": // ghi ra một bản lưu có đủ đồ của 2.1 (bốn phòng đầy đồ, tranh, cá, cây, sao, thư, câu anh Chín...); lần sau nạp bằng filesave -saveso
