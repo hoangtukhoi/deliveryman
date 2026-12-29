@@ -93,7 +93,7 @@ namespace Shipper
             }
             else g.StartNew();
             if (from > 0) g.day = from;
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-quen") >= 0) foreach (var f in Friends.All) { Life.Set("fr:" + f.key, 1); g.story.rel[f.key] = 60; } // quen sẵn 3 tim: vô được nhà người ta (Nha.cs)
+            quen = Array.IndexOf(Environment.GetCommandLineArgs(), "-quen") >= 0; if (quen) foreach (var f in Friends.All) { Life.Set("fr:" + f.key, 1); g.story.rel[f.key] = 60; } // quen sẵn 3 tim: vô được nhà người ta (Nha.cs)
             startDay = g.day; money0 = g.money;
         }
 
@@ -141,7 +141,7 @@ namespace Shipper
             uiSteps++;
             bool shop = m is GridShop || m is ShopScreen || m is BlindBox || m is FriendsScreen || m is MenuScreen || m is XomScreen;
             if (shop && (!fuzz && uiSteps > 3 || uiSteps > 60)) { g.ui.minigame = null; uiSteps = 0; return; }
-            if (m is NhaScene nha && uiSteps > 30 * 60) { Count("về từ nhà " + nha.House); nha.TestLeave(); uiSteps = 0; return; } // ngồi chơi nhà hàng xóm chừng một phút rồi về
+            if (m is NhaScene nha && uiSteps > 30 * 20) { Count("về từ nhà " + nha.House); nha.TestLeave(); uiSteps = 0; return; } // ngồi chơi nhà hàng xóm hai mươi giây rồi về
             if (uiSteps > 30 * 240) { Log("KẸT minigame " + id); g.ui.minigame = null; uiSteps = 0; return; }
             if (!shop || fuzz) Keys();
             int d = Inp.DigitDown();
@@ -211,6 +211,7 @@ namespace Shipper
                 return;
             }
             if (MailRun.On) { Go(g, MailRun.Target, 2); return; }
+            if (quen && RealTime.On && nhaN < 4 && Random.value < .003f) { nhaN++; NhaScene.Open(g, nhaKeys[Random.Range(0, nhaKeys.Length)]); return; } // -quen: hay ghé nhà người ta chơi, khỏi phải chạy tới cửa
             // ngày có hội chợ: 17h ra thị trấn chơi tới 20h30
             bool fair = Fair.Day(g.day) && g.Hour >= 17 && g.Hour < 20.5f && Maps.Open(Maps.TOWN);
             if (fair && !Maps.Cur.town && fairDay != g.day) { fairDay = g.day; visits = 14; g.SwitchMap(Maps.TOWN, 1); goal = null; return; }
@@ -229,6 +230,7 @@ namespace Shipper
             if (Random.value < .5f && Kitchen.dishes.Count < 2) { Kitchen.dishes.Add(new Dish { rid = "trung-chien", q = 1, n = 1, day = g.day }); g.money -= 15000; }
         }
 
+        static bool quen; static int nhaN; static readonly string[] nhaKeys = { "ba_tu", "be_na", "lan_nguoi_yeu", "chu_nam_ga", "chi_mai_chung_cu", "tu_rau" };
         static int goKey, fairDay = -1;
         static Vector2 at;
         static void Go(Game g, Vector2 to, int key)
@@ -249,7 +251,7 @@ namespace Shipper
         static void NewDay(Game g)
         {
             lastDay = g.day;
-            visits = fuzz ? 12 : Random.Range(1, 4);
+            visits = fuzz ? 12 : Random.Range(1, 4); nhaN = 0;
             goal = null;
             var h = new StringBuilder();
             foreach (var f in Friends.All) h.Append(f.Hearts);
