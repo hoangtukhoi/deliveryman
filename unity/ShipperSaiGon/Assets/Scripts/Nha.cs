@@ -209,7 +209,7 @@ namespace Shipper
                 HostTick(dt); l.Tick(this, dt);
                 if (viec == null || !viec.Lock) { Move(dt); if (u.minigame != this) return; if (frames > 2) Tap(); }
                 if (frames > 2 && Inp.Down(K.E)) Press();
-                if (frames > 2 && Inp.Down(K.Esc)) { if (viec != null) { viec = null; Note(l.title, Lang.T("Thôi, để bữa khác."), 2.5f); } else { Leave(); return; } }
+                if (frames > 2 && Inp.Down(K.Esc)) { if (viec != null) { if (!(viec is TrangGiay tg && tg.Reading)) Note(l.title, Lang.T("Thôi, để bữa khác."), 2.5f); viec = null; } else { Leave(); return; } }
                 if (viec != null && !viec.Tick(this, dt)) viec = null;
                 if (viec == null && hway == null && (chatT -= dt) <= 0) { if (Vector2.Distance(Me, h) < (seat != null ? 95 : 60)) Tell(l.Chat(g, this)); else chatT = 4; }
             }
@@ -255,7 +255,7 @@ namespace Shipper
         }
         static void Board(Ui u, Canvas32 c, string head, string s)
         {
-            const int W0 = 356; var ls = u.F10.Wrap(s, W0 - 24); int n = Mathf.Min(3, ls.Count), hh = 22 + n * 13, x0 = (Ui.SW - W0) / 2, y0 = Ui.SH - 6 - hh; GridShop.Wood(c, x0, y0, W0, hh);
+            const int W0 = 388; var ls = u.F10.Wrap(s, W0 - 24); int n = Mathf.Min(3, ls.Count), hh = 22 + n * 13, x0 = (Ui.SW - W0) / 2, y0 = Ui.SH - 6 - hh; GridShop.Wood(c, x0, y0, W0, hh);
             c.TextOutlined(u.F10, u.Fit(u.F10, head, W0 - 24), x0 + 12, y0 + 5, Pal.WallYLight, 0); for (int i = 0; i < n; i++) c.TextOutlined(u.F10, ls[i], x0 + 12, y0 + 18 + i * 13, Pal.White, 0);
         }
 
@@ -269,7 +269,7 @@ namespace Shipper
         public void TestShot(string k)
         {
             string s0 = null; foreach (var kv in m.spot) if (kv.Key.StartsWith("ngoi") && s0 == null) s0 = kv.Key; x = Mathf.Clamp(h.x + 26, m.x0 + 8, m.x1 - 8); y = Mathf.Min(m.fb - 8, h.y + 16); dir = TopView.LEFT;
-            if (k == "ngoi") { TestSit(s0); Tell(l.Chat(g, this), 99); } else if (k == "noi") { TestQuiet(); Talk(); } else if (k == "viec") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[0].Item2(); }
+            if (k == "ngoi") { TestSit(s0); Tell(l.Chat(g, this), 99); } else if (k == "noi") { TestQuiet(); Talk(); } else if (k == "viec") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[0].Item2(); } else if (k == "viec2") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[j.Count - 1].Item2(); }
             else if (k == "tim" || k == "ra") { TestQuiet(); l.Jobs(g, this)[0].Item2(); var tt = viec as TronTim; if (tt != null) { tt.TestSkip(); tt.Tick(this, .01f); var a = things.Find(z => z.id == (k == "ra" ? tt.TestAt : tt.TestAt == "gau" ? "thung" : "gau")); x = a.stand.x; y = a.stand.y; dir = TopView.Dir(a.r.x + a.r.width / 2f - x, a.r.yMax - 4 - y); tt.Use(this, a.id); noteT = sayT = 99; } }
             else if (k == "ho") { TestQuiet(); foreach (var o in others) { x = o.s.at.x - 20; y = o.s.at.y + 8; dir = TopView.RIGHT; things.Find(z => z.id == o.id).act(); sayT = 99; break; } } // người khác trong nhà nói chuyện
             else if (k == "xem") { TestQuiet(); foreach (var th in things) if (th.id != "host" && !th.id.StartsWith("ngoi")) { x = th.stand.x; y = th.stand.y; Use(th.id); noteT = 99; break; } } else if (k == "tranh" || k == "sau") { TestQuiet(); x = m.pic.x; y = m.wb + 10; dir = TopView.UP; Use("tranh"); noteT = 99; }
@@ -319,6 +319,32 @@ namespace Shipper
         }
         public void Layers(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c) { }
         public void Over(NhaScene s, Ui u) { if (!Counting) return; var c = u.c; c.Fill(0, 0, Ui.SW, Ui.SH, Pal.A(Pal.Outline, (byte)(Mathf.Clamp01(t / .6f) * 235))); if (count > 0) c.TextOutlined(u.F12, string.Join(" ", Dem, 0, Mathf.Min(10, count)), Ui.SW / 2, Ui.SH / 2 - 8, Pal.WallYLight, 1); }
+    }
+
+    /// <summary>tờ giấy giữa màn hình: chọn một trong mấy dòng (câu kết thơ, màu bảng hiệu), hoặc chỉ lật coi lại (opts = null)</summary>
+    public class TrangGiay : INhaViec
+    {
+        readonly string head; readonly string[] opts; readonly Color32[] tone; readonly int pages; readonly Action<Ui, RectInt, int> page; readonly Action<NhaScene, int> done; public int sel; bool end; int age;
+        public TrangGiay(string head, string[] opts, Color32[] tone, int pages, Action<Ui, RectInt, int> page, Action<NhaScene, int> done) { this.head = head; this.opts = opts; this.tone = tone; this.pages = pages; this.page = page; this.done = done; }
+        public bool Reading => opts == null; const int W = 336, X = (Ui.SW - W) / 2, PH = 112, RH = 25;
+        int H => 30 + PH + (Reading ? 8 : opts.Length * RH + 8); int Y => Reading ? (Ui.SH - H) / 2 : 88; // chừa chỗ cho bong bóng của chủ nhà phía trên
+        RectInt Row(int i) => new RectInt(X + 10, Y + 28 + PH + i * RH, W - 20, RH - 3);
+        public string Verb => !Reading ? Lang.T("Chọn") : sel < pages - 1 ? Lang.T("Lật trang") : Lang.T("Cất"); public bool Lock => true; public bool HideHost => false; public string VerbFor(string id) => null; public void Use(NhaScene s, string id) { } public int Shake(string id) => 0;
+        public bool Press(NhaScene s) { if (age < 3 || end) return true; if (Reading) { Sfx.Play("click", .6f); if (sel < pages - 1) sel++; else end = true; return true; } end = true; Sfx.Play("coin", .5f); done(s, sel); return true; }
+        public bool Tick(NhaScene s, float dt)
+        {
+            age++; if (end) return false; int n = Reading ? pages : opts.Length, d = (Inp.Down(K.Down) || Reading && Inp.Down(K.Right) ? 1 : 0) - (Inp.Down(K.Up) || Reading && Inp.Down(K.Left) ? 1 : 0); if (d != 0) { sel = Reading ? Mathf.Clamp(sel + d, 0, n - 1) : (sel + n + d) % n; Sfx.Play("click", .5f); }
+            int k = Inp.DigitDown(); if (!Reading && k >= 1 && k <= n) { sel = k - 1; Press(s); return false; }
+            if (Inp.Click && age > 3) { if (Reading) { if (new RectInt(X, Y, W, H).Contains(Inp.Mouse2)) Press(s); } else for (int i = 0; i < n; i++) if (Row(i).Contains(Inp.Mouse2)) { if (i == sel) Press(s); else { sel = i; Sfx.Play("click", .5f); } } } // chạm lần đầu là chọn thử, chạm lần nữa là chốt
+            return !end;
+        }
+        public void Layers(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c) { }
+        public void Over(NhaScene s, Ui u)
+        {
+            var c = u.c; GridShop.Wood(c, X, Y, W, H); c.TextOutlined(u.F12, head, X + W / 2, Y + 6, Pal.WallYLight, 1); var p = new RectInt(X + 10, Y + 24, W - 20, PH); c.Fill(p.x - 1, p.y - 1, p.width + 2, p.height + 2, Pal.Outline); c.Fill(p.x, p.y, p.width, p.height, MarketUi.Paper); page(u, p, sel);
+            if (Reading) { if (pages > 1) c.TextOutlined(u.F10, (sel + 1) + "/" + pages, X + W - 12, Y + 7, Pal.White, 2); return; }
+            for (int i = 0; i < opts.Length; i++) { var r = Row(i); GridShop.WoodBtn(c, r, i == sel); int tx = r.x + 10; if (tone != null) { c.Fill(tx - 1, r.y + 4, 22, 13, Pal.Outline); c.Fill(tx, r.y + 5, 20, 11, tone[i]); tx += 28; } c.TextOutlined(u.F10, opts[i], tx, r.y + 5, i == sel ? Pal.White : Pal.WallYLight, 0); if (!Pad.On) c.TextOutlined(u.F10, (i + 1) + "", r.xMax - 10, r.y + 5, Pal.WallYLight, 2); }
+        }
     }
 
     /// <summary>canh tay: đầu chỉ (dấu đỏ) đưa qua đưa lại, bấm đúng lúc nó nằm giữa vạch</summary>

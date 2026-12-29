@@ -23,7 +23,7 @@ namespace Shipper
         {
             Shot.At(g, g.Hour); Ready(g); var p = sc.Split('-'); string key = p[1], k = p.Length > 2 ? p[2] : "";
             if (k == "sau" || k == "ho") foreach (var e in new[] { "kq_ba_tu_3", "kq_be_na_3", "kq_lan_3", "kq_lan_1", "kq_chu_nam_3", "kq_chi_mai_3" }) g.story.done.Add(e);
-            var l = Loi.Of(key); if (k == "tranh" || k == "sau") Gift(l.gift); if (k == "menu") { Friends.Visit(g, key); return; }
+            if (k == "viec2") for (int i = 0; i < 3; i++) Life.Set("lantho:" + i, i + 1); var l = Loi.Of(key); if (k == "tranh" || k == "sau") Gift(l.gift); if (k == "menu") { Friends.Visit(g, key); return; }
             Life.Set("nha:" + key, k == "" ? 0 : 3); var s = NhaScene.Test(g, key); if (s == null) { Debug.Log("[shot] khong vo nha duoc " + key); return; }
             s.TestShot(k);
         }

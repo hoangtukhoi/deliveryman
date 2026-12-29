@@ -46,7 +46,7 @@ namespace Shipper
 
         static readonly Dictionary<string, Loi> all = new Dictionary<string, Loi>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => all.Clear();
-        public static Loi Of(string key) { if (all.TryGetValue(key, out var l)) return l; l = key == "ba_tu" ? new NhaBaTu() : key == "be_na" ? new NhaBeNa() : (Loi)null; return all[key] = l; }
+        public static Loi Of(string key) { if (all.TryGetValue(key, out var l)) return l; l = key == "ba_tu" ? new NhaBaTu() : key == "be_na" ? new NhaBeNa() : key == "lan_nguoi_yeu" ? new NhaLan() : (Loi)null; return all[key] = l; }
     }
 
     // ---------------- Bà Tư ----------------
@@ -155,6 +155,82 @@ namespace Shipper
                 if (Vector2.Distance(s.Me, s.Host) < 9) bad += "Na dung de len minh; ";
             }
             return bad;
+        }
+    }
+
+    // ---------------- Lan ----------------
+    public class NhaLan : Loi
+    {
+        public NhaLan() { key = "lan_nguoi_yeu"; kind = "ped-lan"; face = "lan"; gift = "lan"; }
+        public override string title => Lang.T("Phòng Lan"); public override string who => Lang.T("Lan");
+        public override string first => Lang.T("Vô đi anh, coi chừng đống sách dưới chân nha."); public override string refuse => Lang.T("Phòng tui giấy tờ đầy sàn. Để tui dọn xong rồi bữa khác anh ghé nha.");
+        public override string picLine => Lang.T("Tranh mình tặng. Lan lấy làm bìa tập thơ in thử, bức gốc treo ở đây."); public override string Bye => Lang.T("Tui ngồi chơi chút thôi"); public override string leave => Lang.T("Về nha anh. Bữa nào có bài mới tui kêu.");
+        static bool Ke(Game g) => Done(g, "kq_lan_1"); static bool Dem(Game g) => Done(g, "kq_lan_3"); // đã kể chuyện tập thơ; đã có đêm thơ, cho mình cái kệ nhỏ
+        public override bool Show(Game g, string flag) => flag != "ke-nho" || !Dem(g);
+        public override string Where(Game g) { float h = g.Hour % 24; return h < 11 ? "doc" : h < 14 ? "cua-so" : "viet"; }
+        public override string Hello(Game g) { int b = Buoi(g); return b == 0 ? Lang.T("Anh ghé đúng lúc quá, tui mới pha bình trà.") : b == 1 ? Lang.T("Trưa nắng vậy mà anh cũng đi hả? Ngồi đi, uống miếng nước.") : b == 2 ? Lang.T("Nãy giờ tui viết được có hai chữ. Anh vô ngồi chơi cho đỡ chán.") : Lang.T("Tối tui hay thức viết. Anh cứ ngồi chơi, không phiền gì đâu."); }
+        protected override string[] Lines(Game g, string at)
+        {
+            if (at == "doc") return new[] { Lang.T("Cuốn này tui mượn thư viện, trễ hạn một tuần rồi. Mai phải đem trả."), Lang.T("Anh có hay đọc sách không, hay cả ngày đọc bảng tên đường?"), Lang.T("Sách cũ hay có người ghi bên lề. Tui khoái đọc mấy chữ đó hơn.") };
+            if (at == "cua-so") { var w = new List<string> { Lang.T("Đứng đây nghe tiếng xe là tui đoán được chiếc nào chở nặng.") }; if (Dem(g)) w.Add(Lang.T("Bữa đêm thơ xong có người hỏi mua thêm hai cuốn. Tui mừng muốn xỉu.")); return w.ToArray(); }
+            var l = new List<string> { Lang.T("Viết câu đầu thì dễ. Tới câu cuối là tui ngồi cắn bút."), Lang.T("Câu này tui gạch ba lần rồi. Anh đọc thử coi có kỳ không?") };
+            if (Ke(g)) l.Add(Lang.T("Tập thơ hồi đó tui giấu kỹ lắm. Giờ để luôn trên bàn rồi.")); if (Next < 0) l.Add(Lang.T("Mấy bài dở dang xong hết rồi. Có bài mới tui kêu anh.")); return l.ToArray();
+        }
+        protected override (string name, string[] say)? Thing(Game g, string id)
+        {
+            switch (id)
+            {
+                case "cua-so": return (Lang.T("Cửa sổ"), new[] { Dark(g) ? Lang.T("Đèn đường ngay cửa sổ, khỏi bật đèn cũng đọc được chữ.") : Lang.T("Gió vô mát. Giấy trên bàn phải lấy ly trà chặn lại.") });
+                case "ke-sach": case "ke-sach-2": case "ke-nho": return (Lang.T("Kệ sách"), new[] { Lang.T("Kệ sách xếp theo màu gáy. Muốn kiếm cuốn nào phải nhớ nó màu gì.") });
+                case "ban-viet": return (Lang.T("Bàn viết"), new[] { Lang.T("Trên bàn có ba cây bút, cây nào cũng bị cắn đầu."), Ke(g) ? Lang.T("Tập vở bìa dán hình con mèo, để ngay trên bàn.") : Lang.T("Ngăn bàn dưới cùng đóng chặt. Lan ngó mình một cái, thôi khỏi mở.") });
+                case "giuong": return (Lang.T("Giường"), new[] { Lang.T("Trên gối còn úp một cuốn sách đang đọc dở.") });
+                case "cay": return (Lang.T("Chậu cây"), new[] { Lang.T("Chậu cây nghiêng hết về phía nắng.") });
+                case "tra": return (Lang.T("Bình trà"), new[] { Lang.T("Bình trà còn nóng. Ly thì toàn vết cà phê cũ.") });
+                case "ghe-banh": return (Lang.T("Ghế bành"), new[] { Lang.T("Ghế bành lún một bên, nhìn là biết hay ngồi chỗ nào.") });
+            }
+            return null;
+        }
+
+        // ---------- ba bài lục bát thiếu câu cuối ----------
+        static string[][] Tho => new[]
+        {
+            new[] { Lang.T("Nửa đêm có tiếng xe qua"), Lang.T("Đèn đầu hẻm sáng, nhà nhà ngủ say"), Lang.T("Ai còn chở gió trên tay"), Lang.T("Thổi cho mát hết đêm nay rồi về."), Lang.T("Đem về trước cửa nhà này rồi đi."), Lang.T("Giao xong đơn cuối về ngay, trễ rồi.") },
+            new[] { Lang.T("Mưa rơi ướt mái tôn già"), Lang.T("Con mèo nằm ngủ, ấm trà còn hơi"), Lang.T("Phố đông có mấy vạn người"), Lang.T("Áo mưa xanh đỏ nối đuôi chạy về."), Lang.T("Có người tấp lại, ngồi chơi với mèo."), Lang.T("Tui ngồi đếm giọt mưa rơi một mình.") },
+            new[] { Lang.T("Thùng hàng gói ở quê nhà"), Lang.T("Má ghi tên, chữ nhòa nhòa mực xanh"), Lang.T("Bên trong có ký cam sành"), Lang.T("Với tờ giấy nhỏ: để dành nghe con."), Lang.T("Được năm sáu trái, chia quanh xóm này."), Lang.T("Ăn xong trái cuối, gọi nhanh về nhà.") },
+        };
+        static int Next { get { for (int i = 0; i < 3; i++) if (Life.N("lantho:" + i) == 0) return i; return -1; } }
+        static void Bai(Ui u, RectInt p, int i, int ket)
+        {
+            var c = u.c; var t = Tho[i]; for (int k = 0; k < 4; k++) c.Fill(p.x + 12, p.y + 31 + k * 22, p.width - 24, 1, MarketUi.Bar);
+            for (int k = 0; k < 4; k++) { string s = k < 3 ? t[k] : ket >= 0 ? t[3 + ket] : ""; c.Text(u.F12, s, p.x + (k % 2 == 0 ? 52 : 28), p.y + 15 + k * 22, k < 3 ? Pal.Outline : MarketUi.Dim, 0); }
+        }
+        public override List<(string, Action)> Jobs(Game g, NhaScene s)
+        {
+            var l = new List<(string, Action)>(); if (Next >= 0) l.Add((Lang.T("Kiếm câu kết giúp Lan"), () => Ket(g, s))); if (Life.N("lantho:0") > 0) l.Add((Lang.T("Đọc lại mấy bài đã chép"), () => Doc(s))); return l;
+        }
+        void Ket(Game g, NhaScene s)
+        {
+            if (Life.Today("lantho")) { s.Tell(Lang.T("Bữa nay vậy đủ rồi anh. Mai tui viết bài khác.")); return; }
+            int i = Next; if (i < 0) return; s.Tell(Lang.T("Bài này còn thiếu câu cuối. Anh chọn giùm tui một câu đi."), 3); var t = Tho[i];
+            s.viec = new TrangGiay(Lang.T("Thơ của Lan"), new[] { t[3], t[4], t[5] }, null, 1, (u, p, k) => Bai(u, p, i, k), (sc, k) =>
+            {
+                Life.Set("lantho:" + i, k + 1); Life.Mark("lantho"); Close(g); sc.Tell(k == 0 ? Lang.T("Ừ, câu này được nè. Tui chép liền.") : k == 1 ? Lang.T("Nghe êm tai ghê. Để tui ghi vô.") : Lang.T("Câu này nghe giống anh nói ghê. Lấy luôn."));
+            });
+        }
+        void Doc(NhaScene s)
+        {
+            int n = 0; while (n < 3 && Life.N("lantho:" + n) > 0) n++; if (n == 0) return; if (s.T > 0) s.Tell(Lang.T("Đọc thì đọc thầm thôi nha anh."), 3);
+            s.viec = new TrangGiay(Lang.T("Thơ của Lan"), null, null, n, (u, p, k) => Bai(u, p, k, Life.N("lantho:" + k) - 1), null);
+        }
+        public override string TestJob(Game g)
+        {
+            var s = NhaScene.Test(g, key); string bad = ""; for (int i = 0; i < 3; i++) Life.Set("lantho:" + i, 0);
+            for (int i = 0; i < 3; i++)
+            {
+                Life.Del("d:lantho"); Life.Del("d:nhav:" + key); if (Next != i) bad += "bai ke sai; "; Ket(g, s); var v = s.viec as TrangGiay; if (v == null) return bad + "khong mo duoc bai " + i; for (int k = 0; k < 5; k++) v.Tick(s, .02f); v.sel = i; v.Press(s); if (v.Tick(s, .02f) || Life.N("lantho:" + i) != i + 1 || !Life.Today("nhav:" + key)) bad += "chon cau ma khong ghi; "; s.viec = null;
+                Ket(g, s); if (s.viec != null) bad += "mot ngay chon hai bai; "; s.viec = null;
+            }
+            if (Next != -1) bad += "xong ba bai ma con; "; Doc(s); var d = s.viec as TrangGiay; if (d == null || !d.Reading) return bad + "khong doc lai duoc"; for (int k = 0; k < 5; k++) d.Tick(s, .02f); int turn = 0; while (turn < 9 && d.Tick(s, .02f)) { d.Press(s); turn++; } if (turn != 3) bad += "lat " + turn + " trang; "; s.viec = null; return bad;
         }
     }
 }

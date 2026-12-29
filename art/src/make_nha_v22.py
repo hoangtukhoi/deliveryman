@@ -197,6 +197,25 @@ def be_na():
     return n
 
 
+@nha
+def lan_nguoi_yeu():
+    n = Nha("lan_nguoi_yeu", 272, 152, (0, 6), (1, 6))
+    n.tuong("cua-so", cua_so(), 40, 37); n.vat("cay", "lr:17", 72, 56, 6)
+    n.vat("ke-sach", "lb:58", 102, 55, 8); n.vat("ke-sach-2", "lb:57", 128, 55, 8); n.vat("ke-nho", "lb:59", 148, 55, 8, khi="ke-nho")
+    n.tuong("den-day", "lr:12", 230, 20); n.cho["tranh"] = [180, 35]
+    # bàn viết: ngồi quay mặt ra
+    n.vat("ghe-viet", "jp:125", 212, 65, 5, -4); n.vat("ban-viet", "lb:25", 212, 77, 9)
+    for x, y in ((186, 74), (242, 82), (194, 98), (232, 106)):
+        n.tham("lr:28", x, y)
+    # hai ghế bành, bàn trà
+    n.tham("g:131,211,172,239", 122, 124); n.vat("ghe-khach", "bs:205", 90, 108, 8, -4); n.vat("ghe-banh", "bs:202", 154, 108, 8, -4); n.vat("tra", "jp:39", 122, 114, 10); n.vat("den-cay", "lr:87", 176, 106, 4)
+    giuong = hinh("bd:86").copy(); giuong.alpha_composite(hinh("lr:28"), (4, 7)); n.vat("giuong", giuong, 32, 126, 13)
+    n.vat("thung-sach", "f:props/kien21", 246, 130, 8)
+    n.nguoi("viet", 212, 63, "xuong", True); n.nguoi("doc", 154, 107, "xuong", True); n.nguoi("cua-so", 40, 53, "len")
+    n.cho["ngoi"] = [90, 107, "xuong", 1]
+    return n
+
+
 def xem(n, ten=None):
     """ảnh xem thử: có chủ nhà với mình đứng trong phòng"""
     im = n.im.copy(); A = ROOT / "art/final/anim"; L = [(q[3] + (q[6] or 0), q[1][0] if isinstance(q[1], list) else q[1], q[2], q[3]) for q in n.do]
