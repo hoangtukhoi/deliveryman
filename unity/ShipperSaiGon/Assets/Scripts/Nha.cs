@@ -273,6 +273,7 @@ namespace Shipper
         }
 
         // ---------- tự thử ----------
+        public void TestLeave() => Leave();
         public static NhaScene Test(Game g, string key) { Open(g, key); return g.ui.minigame as NhaScene; }
         public void TestAt(float a, float b) { x = a; y = b; } public void TestSit(string s) => Sit(m.spot[s]); public void TestSay(string s) => Tell(s, 99); public void TestUse(string id) => Use(id); public void TestQuiet() { sayT = 0; chatT = 99; } public void TestTick(float dt) { t += dt; if (sayT > 0) sayT -= dt; HostTick(dt); }
         /// <summary>chỗ nào không đi tới được, chỗ ngồi hay chỗ chủ nhà đứng bị kẹt</summary>

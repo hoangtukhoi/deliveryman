@@ -93,6 +93,7 @@ namespace Shipper
             }
             else g.StartNew();
             if (from > 0) g.day = from;
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-quen") >= 0) foreach (var f in Friends.All) { Life.Set("fr:" + f.key, 1); g.story.rel[f.key] = 60; } // quen sẵn 3 tim: vô được nhà người ta (Nha.cs)
             startDay = g.day; money0 = g.money;
         }
 
@@ -140,6 +141,7 @@ namespace Shipper
             uiSteps++;
             bool shop = m is GridShop || m is ShopScreen || m is BlindBox || m is FriendsScreen || m is MenuScreen || m is XomScreen;
             if (shop && (!fuzz && uiSteps > 3 || uiSteps > 60)) { g.ui.minigame = null; uiSteps = 0; return; }
+            if (m is NhaScene nha && uiSteps > 30 * 60) { Count("về từ nhà " + nha.House); nha.TestLeave(); uiSteps = 0; return; } // ngồi chơi nhà hàng xóm chừng một phút rồi về
             if (uiSteps > 30 * 240) { Log("KẸT minigame " + id); g.ui.minigame = null; uiSteps = 0; return; }
             if (!shop || fuzz) Keys();
             int d = Inp.DigitDown();
@@ -154,7 +156,7 @@ namespace Shipper
         {
             if (RealTime.On)
             {
-                if (homeT == 0) homeT = now + Random.Range(5f, 25f); // ngồi trong phòng chút rồi mới đi
+                if (homeT == 0) { homeT = now + Random.Range(5f, 25f); if (Random.value < .3f && !g.home.Lying) { Count("nằm giường"); g.Sleep(false); return; } } // ngồi trong phòng chút rồi mới đi, lâu lâu nằm một giấc
                 if (Guests.Now != null && !Guests.Talked) { Count("mời khách"); Guests.Talk(g); return; }
                 if (now < homeT) return;
                 homeT = 0; if (Needs.full < 55) Feed(g); if (Needs.hp < 30) Needs.Heal(40); GiveXom(g); g.LeaveHome(); homeNext = now + 60 * Random.Range(6f, 14f); return;
