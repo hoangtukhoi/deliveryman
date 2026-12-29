@@ -177,19 +177,40 @@ def ba_tu():
     return n
 
 
+@nha
+def be_na():
+    n = Nha("be_na", 272, 152, (2, 15), (0, 12))
+    n.tuong("cua-so", cua_so(), 78, 37)
+    n.vat("giuong", "bd:134", 23.5, 80, 12); n.tuong("poster", "bd:478", 33, 31)
+    # góc học
+    n.tuong("tranh-na", "lb:33", 121, 26); n.vat("ghe-na", "lb:1", 121, 61, 5, -4); n.vat("ban-hoc", "lb:8", 121, 73, 8); n.vat("ghe-hoc", "f:props/ghe-dau", 145, 68, 5)
+    n.vat("tu-ao", "bd:539", 162, 53, 8); n.cho["tranh"] = [196, 33]
+    # bếp nhỏ
+    giay = hinh("lr:28"); tl = hinh("kt:158").copy(); tl.alpha_composite(giay, (4, 1)); tl.alpha_composite(hinh("bd:451").crop((6, 0, 16, 10)), (5, 13))
+    n.vat("noi-com", dat_len(ke_bep("kt:80", "kt:94"), (hinh("kt:195"), 0, 9)), 232, 57, 9); n.vat("tu-lanh", tl, 250, 57, 9)
+    n.tham("bd:383", 186, 104)
+    # góc chơi: thảm phố, nhà đồ chơi, tàu
+    n.tham("f:props/room2-choi-tham", 62, 134); n.vat("nha-do-choi", "bd:505", 34, 112, 10); n.vat("tau", "bd:460", 66, 126, 0)
+    n.vat("gau", "f:props/room2-gau-bong", 242, 132, 9); n.vat("thung", "f:props/thung-do", 204, 134, 9); n.vat("ghe-choi", "f:props/ghe-dau", 112, 122, 5)
+    n.nguoi("ban", 121, 60, "xuong", True); n.nguoi("choi", 78, 112, "xuong", True); n.nguoi("me", 232, 70, "len")
+    n.cho["ngoi"] = [145, 67, "xuong", 1]; n.cho["ngoi2"] = [112, 121, "trai", 1]
+    return n
+
+
 def xem(n, ten=None):
     """ảnh xem thử: có chủ nhà với mình đứng trong phòng"""
     im = n.im.copy(); A = ROOT / "art/final/anim"; L = [(q[3] + (q[6] or 0), q[1][0] if isinstance(q[1], list) else q[1], q[2], q[3]) for q in n.do]
     for k, v in n.cho.items():
         if k == "tranh" or len(v) < 4:
             continue
-        loai = "shipper" if k.startswith("ngoi") else CHU[n.ma]; bo = ("-sit-down" if v[2] == "xuong" else "-sit-side") if v[3] else {"len": "-idle" if loai != "shipper" else "-idle-cycle", "xuong": "-idle-down"}.get(v[2], "-idle-side")
+        loai = "shipper" if k.startswith("ngoi") else KHACH.get((n.ma, k), CHU[n.ma]); bo = ("-sit-down" if v[2] == "xuong" else "-sit-side") if v[3] else {"len": "-idle" if loai != "shipper" else "-idle-cycle", "xuong": "-idle-down"}.get(v[2], "-idle-side")
         f = Image.open(A / f"{loai}{bo}/f0.png").convert("RGBA"); f = f.transpose(Image.FLIP_LEFT_RIGHT) if v[2] == "trai" else f; L.append((v[1] + 4, f, v[0], v[1]))
     for _, f, cx, by in sorted(L, key=lambda q: q[0]):
         im.alpha_composite(f, (max(0, int(round(cx - f.width / 2))), max(0, int(by - f.height))))
     im.resize((im.width * 4, im.height * 4), Image.NEAREST).convert("RGB").save(ROOT / f"art/work/v22/soi/nha-{n.ma}.png")
 
 
+KHACH = {("be_na", "me"): "ped-girl"}
 CHU = {"ba_tu": "ped-batu", "be_na": "ped-bena", "lan_nguoi_yeu": "ped-lan", "chu_nam_ga": "ped-chunam", "chi_mai_chung_cu": "ped-chimai", "tu_rau": "ped-rau"}
 
 

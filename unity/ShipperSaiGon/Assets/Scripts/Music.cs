@@ -70,6 +70,7 @@ namespace Shipper
         {
             if (g.atTitle) return Title;
             if (g.home != null) return InRoom();
+            if (g.ui != null && g.ui.minigame is NhaScene) return Home; // trong nhà hàng xóm: mấy bài êm của phòng trọ
             if (g.river == null)
             {
                 if (Maps.Cur.haunt) return Haunt;
