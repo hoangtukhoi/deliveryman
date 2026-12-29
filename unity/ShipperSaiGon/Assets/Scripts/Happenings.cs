@@ -339,7 +339,7 @@ namespace Shipper
             new HapDef { id = "san_ma", title = Lang.T("Livestream săn ma"), face = "khach-nam", who = Lang.T("Kênh \"Săn Ma Không Sợ\""), actors = new[] { "ped-boss", "ped-lan", "prop:props/ringlight" }, map = DoiMa.MAP, h0 = 18, h1 = 30,
                 bubble = Lang.T("Cả nhà ơi, tối nay mình sẽ GẶP MA THẬT!"), intro = Lang.T("Hai bạn trẻ dựng đèn livestream giữa đường. \"Hai ngàn người đang xem nè! Anh shipper ơi, anh chạy đây hoài có thấy ma hông? Vô live với tụi em một chút đi!\""),
                 choices = g => new[] {
-                    (Lang.T("Lên live kể chuyện ma (80k)"), (Action)(() => { g.Skip(15); Life.Pay(g, 80000); Life.Rep(g, 1); Say(g, Lang.T("Bạn kể chuyện đơn hàng giao trễ ba mươi năm. Người xem tăng lên năm ngàn, bình luận toàn \"rùng mình\". Tụi nhỏ chuyển khoản cảm ơn 80k. (Danh tiếng +1)")); })),
+                    (Lang.T("Lên live kể chuyện ma (được trả 80k)"), (Action)(() => { g.Skip(15); Life.Pay(g, 80000); Life.Rep(g, 1); Say(g, Lang.T("Bạn kể chuyện đơn hàng giao trễ ba mươi năm. Người xem tăng lên năm ngàn, bình luận toàn \"rùng mình\". Tụi nhỏ chuyển khoản cảm ơn 80k. (Danh tiếng +1)")); })),
                     (Lang.T("Nhờ Ma Mỡ hù tụi nó"), (Action)(() =>
                     {
                         if (Life.N("mamo_met") == 0) { Me(g, Lang.T("Bạn gọi: \"Ma Mỡ ơi!\" Không ai trả lời. Hai bạn trẻ nhìn bạn khó hiểu. Chắc phải gặp Ma Mỡ ở ga trước đã.")); return; }

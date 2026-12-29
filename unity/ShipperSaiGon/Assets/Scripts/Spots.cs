@@ -138,7 +138,7 @@ namespace Shipper
         static void Water(Game g)
         {
             Life.Ask(g, Lang.T("Chung cư Cao Tầng"), "khach-nam", new[] { (Lang.T("Anh bảo vệ"), Lang.T("Thang máy lại nằm im nữa rồi em, nghe nói sắp sửa từ năm ngoái. Trên lầu 25 có nhà đặt bình nước, em vác nổi không? Trả trăm hai.")) },
-                (Lang.T("Vác luôn! (120k)"), () =>
+                (Lang.T("Vác luôn! (được trả 120k)"), () =>
                 {
                     if (!Once(g, "water") || !Free(g)) return;
                     Life.Mark("water");
@@ -236,7 +236,7 @@ namespace Shipper
         static void Fire(Game g)
         {
             Life.Ask(g, Lang.T("Trạm cứu hỏa"), "khach-nam", new[] { (Lang.T("Đội trưởng"), Lang.T("Hôm nay diễn tập ở dãy nhà mẫu, đội thiếu người cầm vòi. Lửa thiệt, nhà giả, có đồ bảo hộ đàng hoàng. Phụ anh một tay?")) },
-                (Lang.T("Cầm vòi liền! (100k)"), () =>
+                (Lang.T("Cầm vòi liền! (được trả 100k)"), () =>
                 {
                     if (!Once(g, "fire") || !Free(g)) return;
                     Life.Mark("fire");
@@ -284,7 +284,7 @@ namespace Shipper
         {
             if (g.Hour < 6 || g.Hour >= 18) { g.ui.Toast(Lang.T("Công trình làm từ 6h tới 18h")); return; }
             Life.Ask(g, Lang.T("Công trình đang xây"), "chu-bay", new[] { (Lang.T("Bác cai thầu"), Lang.T("Thiếu thợ xếp gạch đây! Mười ngàn một lớp, xếp tới đâu trả tới đó. Người chịu khó như con là hợp nghề này.")) },
-                (Lang.T("Xếp gạch (10k một lớp)"), () =>
+                (Lang.T("Xếp gạch (mỗi lớp được 10k)"), () =>
                 {
                     if (!Once(g, "brick") || !Free(g)) return;
                     Life.Mark("brick");
@@ -431,7 +431,7 @@ namespace Shipper
         static void Stage(Game g)
         {
             Life.Ask(g, Lang.T("Sân khấu biển"), "tram", new[] { (Lang.T("Trâm"), Lang.T("Tối nào tụi mình cũng mở nhạc nhảy theo trend, từ 16h tới 22h. Ai lên cũng có quà, nhảy dở thì khán giả càng vui.")) },
-                (Lang.T("Lên sân khấu nhảy (80k)"), () =>
+                (Lang.T("Lên sân khấu nhảy (được trả 80k)"), () =>
                 {
                     if (g.Hour < 16 || g.Hour >= 22) { g.ui.Toast(Lang.T("Sân khấu sáng đèn 16h–22h")); return; }
                     if (!Once(g, "dance") || !Free(g)) return;
