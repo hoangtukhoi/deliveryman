@@ -189,6 +189,7 @@ namespace Shipper
                 }
                 else if (m is StealthPhoto) Round(K.Brake, "SPACE", 592 + q, 290, R);
                 else if (m is HauntHouse hh) { Stick(); if (hh.PadVerb is string v) Round(K.E, v, 594 + q, 300, 36); } // nhà ma, nhà nguyện: đi lại, xem đồ
+                else if (m is NhaScene ns) { if (ns.viec == null || !ns.viec.Lock) Stick(); if (ns.PadVerb is string v2) Round(K.E, v2, 594 + q, 300, 36); Round(K.Esc, ns.viec != null ? Lang.T("Thôi") : Lang.T("Về"), 608 + q, 224, 25); } // nhà hàng xóm: đi lại, xem đồ, ngồi chơi
                 else if (m is LiftRush) { Round(K.Up, "↑", 48 - q, 212, R); Round(K.Down, "↓", 48 - q, 290, R); Round(K.Brake, Lang.T("Mở cửa"), 592 + q, 290, R + 2); }
                 else if (m is StreetSell)
                 {
