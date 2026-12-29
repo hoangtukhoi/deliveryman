@@ -116,7 +116,7 @@ namespace Shipper
             Test24.Hour(20); s.TuPut(Tu.Fire); s.TuTick(0); Needs.full = 40; s.TalkTu(); Ok("lan dau gap thi chao", g.ui.modal != null && Life.N("tu_song") == 1 && s.seat == 1); Clear(); int soul = Life.N("soul"); s.TalkTu(); var m = g.ui.modal; bool ate = Life.Today("tu-ca"); Clear(); m?.cb?.Invoke(0);
             Ok("bep lua: moi an ca", ate && Needs.full >= 69, Needs.full + ""); Clear(); float f0 = Needs.full; for (int i = 0; i < 6; i++) { s.TalkTu(); Ok("noi tiep " + i + " khong duoc cho an nua", g.ui.modal != null && g.ui.modal.buttons.Count >= 2 && Needs.full <= f0); Clear(); }
             int gp = Life.N("gp:rau"); Ok("moi ngay than them mot chut thoi", gp == 1, gp + "");
-            s.seat = -1; Test24.Wet(g, true); Ok("mua thi chu ve nha", TuWant(g) == Tu.Home); s.TuPut(Tu.Home); s.TuTick(0); s.Door(); Ok("go cua luc mua thi chu tra loi", g.ui.modal != null); Clear(); Test24.Wet(g, false);
+            s.seat = -1; Test24.Wet(g, true); Ok("mua thi chu ve nha", TuWant(g) == Tu.Home); s.TuPut(Tu.Home); s.TuTick(0); s.Door(); Ok("go cua luc mua, quen roi thi chu keu vo nha", g.ui.minigame is NhaScene && g.ui.modal == null); g.ui.minigame = null; Clear(); Test24.Wet(g, false);
             Test24.Hour(9); s.TuPut(Tu.Pier); for (int i = 0; i < 2; i++) { s.SitAt(i); Ok("ngoi cho " + i, s.seat == i); for (int k = 0; k < 60; k++) s.SitTick(1); } s.seat = -1; s.Pat(); Ok("vuot trau", s.calm != null);
             // để chạy một lúc ở đủ giờ, đủ thời tiết
             foreach (float h in new[] { 4.5f, 5.4f, 8f, 10.4f, 13.9f, 17.4f, 18.5f, 21f, 23f, 1f }) foreach (bool wet in new[] { false, true })
