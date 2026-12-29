@@ -1130,6 +1130,7 @@ namespace Shipper
         {
             At(g, 9.5f); g.ui.modal = null;
             Season.Trial(g, f); g.trial = false; g.ui.modal = null; g.inc.Reset();
+            if (RealTime.On) { g.day = RealTime.Day; g.SwitchMap(Maps.homeMap, 0); g.mapTitleT = 0; } // giờ thật: lễ theo ngày giả (CLK), xem art/work/v22/soi2/le.sh
             int n = 0;
             string key = what.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
             if (key.Length < what.Length) n = int.Parse(what.Substring(key.Length));
@@ -1167,7 +1168,7 @@ namespace Shipper
                 case "visit":
                 {
                     At(g, 17.5f);
-                    var fr = Array.Find(Friends.All, x => Season.HasScene(x));
+                    var fr = Array.Find(Friends.All, x => Season.HasScene(x)) ?? Friends.All[0];
                     if (fr.map != Maps.cur) g.SwitchMap(fr.map, 1);
                     Friends.Visit(g, fr.key);
                     break;

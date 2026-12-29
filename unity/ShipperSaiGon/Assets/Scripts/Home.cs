@@ -356,6 +356,26 @@ namespace Shipper
             return true;
         }
 
+        /// <summary>đồ đặt dưới sàn phòng đầu, để cảnh giao thừa xếp trước sau với người (y tính theo màn hình)</summary>
+        public static void FloorLayers(List<(float y, Action draw)> l, Canvas32 c)
+        {
+            foreach (var it in Room.Items(0)) { if (it.wall || it.under) continue; var ii = it; var p = it.Pos; int ix = OX + (p.x / 3 - ii.im.w / 2) * Z + ii.im.w * Z / 2, iy = OY + p.y / 3 * Z; l.Add((iy, () => TopView.Blit(c, ii.im, ix, iy, Z))); }
+        }
+        /// <summary>chỗ trống gần (x, y) nhất trong phòng đầu, vừa một khoảng rộng 2*hw, lên tới y - up, xuống tới y + down (toạ độ màn hình); chật hết thì lấy chỗ đụng đồ ít nhất</summary>
+        public static Vector2Int Roomy(int x, int y, int hw, int up, int down)
+        {
+            var l = new List<RectInt>(); void Put(RectInt r, int d) { r = SR(r); d = Mathf.Min(d, r.height); l.Add(new RectInt(r.x, r.yMax - d, r.width, d)); }
+            foreach (var it in Room.Items(0)) if (!it.wall && !it.under) Put(it.Rect, 24);
+            Put(Stove, 40); Put(Bed, 999); var best = new Vector2Int(x, y); float bd = 1e9f; int x0 = SX(FL) + hw, x1 = SX(FR) - hw, y0 = SY(FT) + up + 4, y1 = SY(FB) - down - 6;
+            for (int cy = y0; cy <= y1; cy += 4) for (int cx = x0; cx <= x1; cx += 4)
+            {
+                float d = Mathf.Abs(cx - x) + Mathf.Abs(cy - y) * 1.5f; var me = new RectInt(cx - hw, cy - up, hw * 2, up + down);
+                foreach (var r in l) { int w = Mathf.Min(me.xMax, r.xMax) - Mathf.Max(me.x, r.x), h = Mathf.Min(me.yMax, r.yMax) - Mathf.Max(me.y, r.y); if (w > 0 && h > 0) d += 40 + w * h * .4f; }
+                if (d < bd) { bd = d; best = new Vector2Int(cx / 2 * 2, cy / 2 * 2); }
+            }
+            return best;
+        }
+
         // mỗi frame khi không có hộp thoại: đi lại, tương tác, thời gian trôi
         public void Update(float dt)
         {

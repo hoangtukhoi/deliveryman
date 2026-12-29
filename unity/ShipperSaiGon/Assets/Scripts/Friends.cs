@@ -146,6 +146,14 @@ namespace Shipper
             return Lang.T("đi chợ giùm (trước 12h): ") + string.Join(", ", n);
         }
 
+        // câu nói lúc mình ghé (ErrandText ở trên là dòng ghi trong sổ)
+        static string Nho(Errand e)
+        {
+            if (e.cook) return string.Format(Lang.T("Ghé đúng lúc quá, đang tính nhờ nè. Nấu giùm món {0}, đem qua trước 21h nha."), Kitchen.Get(e.dish)?.name.ToLower());
+            var n = new List<string>(); foreach (var i in e.items) n.Add(Bag.Defs[Bag.Find(i)].name.ToLower());
+            return string.Format(Lang.T("Ghé đúng lúc quá, đang tính nhờ nè. Đi chợ mua giùm {0}, đem về trước 12h nha."), string.Join(", ", n));
+        }
+
         static void DoErrand(Game g, Errand e)
         {
             if (g.Hour >= e.until) { Life.Say(g, e.f.name, e.f.face, e.f.name, Lang.T("Trễ mất rồi. Không sao, để bữa khác nhờ nha.")); return; }
@@ -182,7 +190,7 @@ namespace Shipper
                     {
                         if (--dd.n <= 0) Kitchen.dishes.Remove(dd);
                         bool bad = dd.rid == "fail" || dd.q == 0, fav = dd.rid == f.fav || Season.IsDish(dd.rid);
-                        Give(g, f, bad ? -4 : fav ? 6 : dd.q == 2 ? 4 : 3, bad ? Lang.T("Ờ... cảm ơn nha. Món này... đậm vị khói ghê.") : Season.IsDish(dd.rid) ? Lang.T("Món lễ! Có món này mới ra không khí chớ. Cảm ơn nha!") : fav ? Lang.T("Trời ơi đúng món khoái khẩu! Ai chỉ vậy?") : Lang.T("Nhà nấu hả? Quý quá, cảm ơn nha!"));
+                        Give(g, f, bad ? -4 : fav ? 6 : dd.q == 2 ? 4 : 3, bad ? Lang.T("Ờ... cảm ơn nha. Món này... đậm vị khói ghê.") : Season.IsDish(dd.rid) ? Lang.T("Đúng dịp lễ ăn món này mới ra không khí chớ. Cảm ơn nha!") : fav ? Lang.T("Trời ơi đúng món khoái khẩu! Ai chỉ vậy?") : Lang.T("Nhà nấu hả? Quý quá, cảm ơn nha!"));
                         return null;
                     } });
                 }
@@ -239,7 +247,7 @@ namespace Shipper
                 Life.Say(g, f.name, f.face, f.name, UnityEngine.Random.value < .25f ? f.like : f.chat[UnityEngine.Random.Range(0, f.chat.Length)]);
             }));
             opts.Add((Lang.T("Chào rồi đi"), null));
-            string hi = mine ? Lang.T("May quá, đang tính nhờ: ") + ErrandText(er) + "." : f.Hearts >= 4 ? Lang.T("Tới rồi hả? Vô nhà, vô nhà!") : f.Hearts >= 2 ? Lang.T("Ủa, ghé chơi hả? Mừng ghê.") : Lang.T("A, shipper hôm bữa đây mà. Có chuyện gì không?");
+            string hi = mine ? Nho(er) : f.Hearts >= 4 ? Lang.T("Tới rồi hả? Vô nhà, vô nhà!") : f.Hearts >= 2 ? Lang.T("Ủa, ghé chơi hả? Mừng ghê.") : Lang.T("A, shipper hôm bữa đây mà. Có chuyện gì không?");
             Life.Ask(g, f.name + " · " + f.Hearts + Lang.T("/5 tim"), f.face, new[] { (f.name, hi) }, opts.ToArray());
         }
 

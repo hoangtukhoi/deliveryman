@@ -4622,7 +4622,7 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Người mở cửa đội nguyên trái bí ngô trên đầu."
+          "text": "Người mở cửa đội nguyên trái bí đỏ trên đầu."
         },
         {
           "speaker": "random",
@@ -4804,7 +4804,7 @@
         },
         {
           "speaker": "random",
-          "text": "Đứng xích vô giữa chút con! Con trai chú ở xa về, nó nói thèm thấy tuyết ở nhà mình."
+          "text": "Đứng xích vô giữa chút con! Chú rải cho thằng nhỏ quay clip Noel, chớ xứ mình nóng vầy lấy đâu ra tuyết."
         }
       ],
       "choices": [
@@ -4814,7 +4814,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Một hột xốp bay vô miệng. Thằng nhỏ trên thềm cười tít mắt, chú quay mặt đi dụi mắt.",
+              "text": "Một hột xốp bay vô miệng. Thằng nhỏ trên thềm cười tít mắt, chú trên lầu rải thêm một nắm.",
               "effects": {
                 "rating": 5,
                 "conscience": 3
@@ -4940,7 +4940,7 @@
         },
         {
           "id": "dao",
-          "text": "Cầm đũa đảo mứt giùm bà",
+          "text": "Cầm sạn đảo mứt giùm bà",
           "outcomes": [
             {
               "chance": 1.0,

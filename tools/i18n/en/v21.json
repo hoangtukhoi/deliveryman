@@ -2409,7 +2409,7 @@
 "Tủ bếp": "Kitchen cabinet",
 "Hũ nào cũng dán tên: quế, hồi, thảo quả. Chữ viết to đùng.": "Every jar is labeled: cinnamon, star anise, black cardamom. In huge letters.",
 "Bếp": "Stove",
-"Nồi nước lèo còn nóng. Mới hé nắp ra đã muốn xin một tô.": "The broth is still hot. Lift the lid an inch and you want a bowl.",
+"Nồi nước lèo sôi lăn tăn. Mới đứng gần đã muốn xin một tô.": "The broth is at a low simmer. Just standing near it makes you want a bowl.",
 "Mấy cái hũ": "Jars",
 "Ba cái hũ đựng gạo, nếp với đậu xanh.": "Three jars: rice, sticky rice and mung beans.",
 "Giường": "Bed",
@@ -2713,5 +2713,14 @@
 "Nằm được {0} tiếng": "In bed for {0} h",
 " · chạm để ngồi dậy": " · tap to get up",
 " · bước đi để ngồi dậy": " · walk to get up",
-"Chúc ngủ ngon": "Good night"
+"Chúc ngủ ngon": "Good night",
+"Ảnh Bác Hồ": "Uncle Hồ's portrait",
+"Ảnh Bác Hồ treo chỗ cao nhất nhà. Ngày nào bà cũng lau kiếng.": "Uncle Hồ's portrait hangs in the highest spot in the house. She wipes the glass every day.",
+"Lá cờ": "The flag",
+"Lá cờ đỏ sao vàng ủi thẳng nếp. Lễ nào bà cũng đem ra treo trước cửa.": "A red flag with a gold star, ironed flat. She hangs it by the front door on every holiday.",
+"Ê ê, từ từ, bể cái bụng tui giờ!": "Hey, easy! You'll pop my belly!",
+"Tắt mất tiêu rồi chú ơi... Thôi mình đi lẹ, nhà kế chắc có đèn cầy.": "It went out, mister... Let's hurry, the next house must have a candle.",
+"Đơn lễ trả thêm 30%, mỗi đơn kèm một vé hội chợ. Hội chợ ở thị trấn mở 17h–22h.": "Holiday orders pay 30% more and each comes with a fair ticket. The town fair is open 17:00–22:00.",
+"Ghé đúng lúc quá, đang tính nhờ nè. Nấu giùm món {0}, đem qua trước 21h nha.": "Good timing, I was about to ask you something. Could you cook {0} and bring it over before 21:00?",
+"Ghé đúng lúc quá, đang tính nhờ nè. Đi chợ mua giùm {0}, đem về trước 12h nha.": "Good timing, I was about to ask you something. Could you get {0} from the market before noon?"
 }

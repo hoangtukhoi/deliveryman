@@ -25,20 +25,20 @@ namespace Shipper
         static readonly Tr<Fest[]> _All = new Tr<Fest[]>(() => new Fest[]
         {
             new Fest { key = "tt", name = Lang.T("Trung Thu"), dish = "banh-trung-thu", skin = "trung-thu", rare = "den-ong-sao",
-                hello = Lang.T("Trung Thu rồi đó con! Ba bữa nay ai cũng đặt bánh với lồng đèn, đơn lễ trả cao hơn mà còn tặng vé hội chợ. Tối 17h tới 22h ra thị trấn mà chơi, có sạp bán đồ nấu bánh nữa."),
+                hello = Lang.T("Trung Thu rồi đó con! Mấy bữa nay ai cũng đặt bánh với lồng đèn. Tối ra thị trấn chơi hội chợ nghen, có sạp bán đồ làm bánh nữa đó."),
                 items = new[] { ("cake", Lang.T("Hộp bánh trung thu")), ("parcel", Lang.T("Lồng đèn ông sao")), ("cake", Lang.T("Bánh dẻo nhân đậu xanh")) },
                 stall = new[] { ("furn", "den-ca-chep", 120000), ("bag", "bot-mi", 12000), ("bag", "dau-xanh", 10000), ("bag", "keo", 10000), ("dish", "banh-trung-thu", 60000) } },
             new Fest { key = "hw", name = "Halloween", dish = "sup-bi-do", skin = "bi-ngo", rare = "dau-bi",
-                hello = Lang.T("Xóm mình giờ cũng chơi Halloween, tối qua con nít qua xin kẹo quá trời luôn. Đơn lễ ba bữa nay trả cao hơn, có vé hội chợ. Nhớ thủ sẵn ít kẹo, tụi nó chặn xe đó."),
-                items = new[] { ("parcel", Lang.T("Bộ đồ hóa trang")), ("parcel", Lang.T("Túi kẹo ma quái")), ("cake", Lang.T("Bánh bí ngô")) },
+                hello = Lang.T("Xóm mình giờ cũng chơi Halloween, tối qua con nít qua xin kẹo quá trời luôn. Nhớ thủ sẵn ít kẹo, tụi nó chặn xe đó."),
+                items = new[] { ("parcel", Lang.T("Bộ đồ hóa trang")), ("parcel", Lang.T("Túi kẹo ma quái")), ("cake", Lang.T("Bánh bí đỏ")) },
                 stall = new[] { ("furn", "ma-treo", 120000), ("bag", "keo", 10000), ("bag", "bi-do", 15000), ("bag", "toi", 8000), ("dish", "sup-bi-do", 70000) } },
             new Fest { key = "xm", name = Lang.T("Giáng Sinh"), dish = "banh-khuc-cay", skin = "noel", rare = "cay-thong",
-                hello = Lang.T("Noel tới nơi rồi con. Trời Sài Gòn ba mươi hai độ mà ai cũng quàng khăn, dì nhìn mà dì nực giùm. Đơn lễ trả cao hơn, có vé hội chợ. Nay ngoài đường đông, chạy xe cẩn thận nha con."),
+                hello = Lang.T("Noel tới nơi rồi con. Trời Sài Gòn ba mươi hai độ mà ai cũng quàng khăn, dì nhìn mà dì nực giùm. Nay ngoài đường đông, chạy xe cẩn thận nha con."),
                 items = new[] { ("parcel", Lang.T("Hộp quà bí mật")), ("cake", Lang.T("Bánh khúc cây")), ("flower", Lang.T("Cây thông mini")) },
                 stall = new[] { ("furn", "vong-noel", 150000), ("bag", "bot-mi", 12000), ("bag", "socola", 20000), ("bag", "keo", 10000), ("dish", "banh-khuc-cay", 70000) } },
             new Fest { key = "tet", name = Lang.T("Tết"), dish = "banh-chung", skin = "ngay-tet", rare = "cay-mai",
                 hello = Lang.T("Hăm chín Tết rồi con! Hai bữa nay ai cũng gửi quà, tiền ship gấp rưỡi. Tối mai giao thừa, ráng về phòng trước nửa đêm nghen. Còn mùng Một phố nghỉ hết, đi chúc Tết người ta cho có tụ."),
-                items = new[] { ("parcel", Lang.T("Giỏ quà Tết")), ("flower", Lang.T("Chậu mai mini")), ("parcel", Lang.T("Cặp bánh chưng")) },
+                items = new[] { ("parcel", Lang.T("Giỏ quà Tết")), ("flower", Lang.T("Chậu mai mini")), ("parcel", Lang.T("Cặp bánh tét")) },
                 stall = new[] { ("furn", "cau-doi", 150000), ("bag", "gao-nep", 20000), ("bag", "dau-xanh", 10000), ("bag", "la-dong", 8000), ("dish", "banh-chung", 95000) } },
         });
 
@@ -131,7 +131,7 @@ namespace Shipper
             if (t == null) return;
             if (g.ui.modal != null) { g.ui.Notify(Lang.T("Hôm nay là ") + f.name); return; }
             if (NewYear) Life.Say(g, Lang.T("Mùng Một Tết"), "di-nga", Lang.T("Dì Nga"), t, () => { Life.Pay(g, 50000); g.ui.Toast(Lang.T("Dì Nga lì xì 50k")); });
-            else Life.Say(g, Lang.T("Mùa lễ: ") + f.name, "di-nga", Lang.T("Dì Nga"), t);
+            else Life.Say(g, Lang.T("Mùa lễ: ") + f.name, "di-nga", Lang.T("Dì Nga"), t, () => g.ui.Notify(Lang.T("Đơn lễ trả thêm 30%, mỗi đơn kèm một vé hội chợ. Hội chợ ở thị trấn mở 17h–22h.")));
         }
 
         // ---------- trang trí ----------
@@ -146,7 +146,7 @@ namespace Shipper
             string p = "fest/" + name;
             if (!Art.Has(p)) return;
             float gr = name.StartsWith("stall") || name.StartsWith("fair-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") ? 26 : 0;
-            if (gr > 0) Lights.Add(new Vector3(x, top ? y + 14 : y - (gr > 40 ? 22 : 9), gr));
+            if (gr > 0) Lights.Add(new Vector3(x, top ? y + 14 : y - (gr > 40 ? 22 : name.Contains("-coc") ? 24 : 9), gr)); // cọc đèn thì đèn nằm trên cao
             Art.SR(name, Art.Spr(p, top ? new Vector2(.5f, 1f) : Art.Bottom), x, y, order == int.MinValue ? Art.Sort(y) : order, deco);
         }
 
@@ -196,7 +196,7 @@ namespace Shipper
                     break;
                 case TET:
                     Put("tet-doi-l", x - 14, y - 4, wall); Put("tet-doi-r", x + 14, y - 4, wall);
-                    string a = h % 3 == 0 ? "tet-mai" : h % 3 == 1 ? "tet-dao" : "tet-quat";
+                    string a = RealTime.On && h % 5 > 2 ? h % 5 == 3 ? "tet-cuc" : "tet-van-tho" : h % 3 == 0 ? "tet-mai" : h % 3 == 1 ? "tet-dao" : "tet-quat";
                     Put(a, x - side - 4, g + 2); if (h % 5 != 0) Put(a, x + side + 4, g + 2);
                     break;
             }
@@ -221,8 +221,17 @@ namespace Shipper
             {
                 var p = StallPos(w);
                 Put("stall-" + All[f].key, p.x, p.y - 10);
-                string a = f == TT ? "lantern-yellow" : f == HW ? "hw-pumpkins2" : f == XM ? "xm-tree" : "tet-mai";
-                Put(a, p.x - 40, p.y - 6); Put(f == TET ? "tet-dao" : a, p.x + 40, p.y - 6);
+                if (RealTime.On && (f == TT || f == TET)) // bày trên cỏ, trước sạp: Trung Thu cắm cọc lồng đèn, Tết để mai đào chậu lớn, chậu bông nhỏ đứng trước (bên phải có cửa tàu điện ngầm nên chỉ còn chừng 55 điểm)
+                {
+                    float y = p.y - 6;
+                    foreach (var (n, dx, dy) in f == TT ? new[] { ("lantern-coc-do", -34, 12), ("star-coc", -54, 15), ("trong-to", -76, 15), ("lantern-coc-vang", 30, 12), ("star-coc", 49, 15) }
+                        : new[] { ("tet-mai-to", -46, 9), ("tet-dua", -29, 21), ("tet-van-tho", -60, 21), ("trong-to", -78, 15), ("tet-dao-to", 42, 9), ("tet-cuc", 27, 21), ("tet-van-tho", 53, 21) }) Put(n, p.x + dx, y + dy);
+                }
+                else
+                {
+                    string a = f == TT ? "lantern-yellow" : f == HW ? "hw-pumpkins2" : f == XM ? "xm-tree" : "tet-mai";
+                    Put(a, p.x - 40, p.y - 6); Put(f == TET ? "tet-dao" : a, p.x + 40, p.y - 6);
+                }
             }
             if (!Fair.Day(G.day)) return;
             foreach (var (id, p) in Fair.Stalls(w)) Put("fair-" + id, p.x, p.y - 12);
@@ -328,7 +337,7 @@ namespace Shipper
                 Lang.T("Chúc chú năm mới giao bánh sinh nhật cho con tiếp! Con cũng có bao lì xì nè, tiền heo đất của con đó."),
                 Lang.T("Chúc anh năm mới đường thông, đèn xanh. Trong bao có bài thơ hai câu, đừng đọc trước mặt tui."),
                 Lang.T("Năm mới mạnh giỏi nghen! Đại Ca nhà chú gáy mừng tuổi con từ bốn giờ sáng, nghe chưa?"),
-                Lang.T("Chúc em năm mới không gặp khách boom hàng. Chị thì mong không ai kêu sửa lần cuối."),
+                Lang.T("Chúc em năm mới không gặp khách bom hàng. Chị thì mong không ai kêu sửa lần cuối."),
             };
             int i = Array.IndexOf(Friends.All, f), v = 20000 + 10000 * f.Hearts;
             Life.Say(g, Lang.T("Chúc Tết"), f.face, f.name, t[Mathf.Clamp(i, 0, t.Length - 1)], () =>

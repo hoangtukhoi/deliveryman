@@ -146,11 +146,11 @@ namespace Shipper
             new BagDef { id = "linh-kien", name = Lang.T("Linh kiện cũ"), desc = Lang.T("món hiếm trong bãi phế liệu · vựa mua 80k"), max = 99, kind = "loot", sell = 80000 },
             // bản 1.3: nguyên liệu món lễ, chỉ bán ở sạp lễ (Season.cs), để lâu không ôi
             new BagDef { id = "bot-mi", name = Lang.T("Bột mì"), desc = Lang.T("bánh trung thu, bánh khúc cây"), price = 12000, max = 20, kind = "bot" },
-            new BagDef { id = "dau-xanh", name = Lang.T("Đậu xanh"), desc = Lang.T("nhân bánh trung thu, bánh chưng"), price = 10000, max = 20, kind = "bot" },
+            new BagDef { id = "dau-xanh", name = Lang.T("Đậu xanh"), desc = Lang.T("nhân bánh trung thu, bánh tét"), price = 10000, max = 20, kind = "bot" },
             new BagDef { id = "bi-do", name = Lang.T("Bí đỏ"), desc = Lang.T("nấu súp bí đỏ"), price = 15000, max = 20, kind = "bot" },
             new BagDef { id = "socola", name = Lang.T("Sô cô la"), desc = Lang.T("phủ bánh khúc cây"), price = 20000, max = 20, kind = "bot" },
-            new BagDef { id = "gao-nep", name = Lang.T("Gạo nếp"), desc = Lang.T("gói bánh chưng"), price = 20000, max = 20, kind = "bot" },
-            new BagDef { id = "la-dong", name = Lang.T("Lá dong"), desc = Lang.T("gói bánh chưng"), price = 8000, max = 20, kind = "bot" },
+            new BagDef { id = "gao-nep", name = Lang.T("Gạo nếp"), desc = Lang.T("gói bánh tét"), price = 20000, max = 20, kind = "bot" },
+            new BagDef { id = "la-dong", name = Lang.T("Lá chuối"), desc = Lang.T("gói bánh tét"), price = 8000, max = 20, kind = "bot" },
             new BagDef { id = "keo", name = Lang.T("Gói kẹo"), desc = Lang.T("ăn liền: +5 no, vui vẻ; để dành cho con nít"), price = 10000, max = 20 },
             // bản 1.8: cá câu được mỗi loại một ô riêng, hình cá mới (trước đây cá tra, trê, nục, diếc, mè gộp vào "Cá" chợ, tôm càng vào "Tôm").
             // Thêm ở CUỐI danh sách: túi lưu theo thứ tự, chèn giữa là lệch save cũ.
