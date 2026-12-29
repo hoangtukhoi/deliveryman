@@ -13,7 +13,7 @@ namespace Shipper
         class Obj { public string id, when; public int sx, sy, w, h, f, deep, wide; public float x, y, so; }
         class Spot { public Vector2 at; public int dir; public bool sit; }
         class Map { public int w, h, x0, x1, wb, fb, c0, c1; public readonly List<Obj> obj = new List<Obj>(); public readonly List<(string id, RectInt r)> wall = new List<(string, RectInt)>(); public readonly Dictionary<string, Spot> spot = new Dictionary<string, Spot>(); public Vector2Int pic; }
-        class Thing { public string id; public RectInt r; public Vector2 stand; public Func<string> verb; public Action act; public bool wall; }
+        class Thing { public string id; public RectInt r; public Vector2 stand; public Func<string> verb; public Action act; public bool wall; public float uu; }
 
         const int S = 2; const float SPEED = 60;
         static Dictionary<string, Map> maps;
@@ -77,7 +77,7 @@ namespace Shipper
             things.Clear(); others.Clear();
             foreach (var (id, r) in m.wall) if (l.Look(g, id) != null) Add(id, r, new Vector2(r.x + r.width / 2f, m.wb + 9), true);
             if (Pic() != null && m.pic != Vector2Int.zero) { var im = Pic(); Add("tranh", new RectInt(m.pic.x - im.w / 2, m.pic.y - im.h, im.w, im.h), new Vector2(m.pic.x, m.wb + 9), true); }
-            foreach (var o in m.obj) if (On(o) && (l.Look(g, o.id) != null || l.Act(g, o.id) != null)) Add(o.id, new RectInt((int)(o.x - o.w / 2f), (int)o.y - o.h, o.w, o.h), Vector2.zero, false, o);
+            foreach (var o in m.obj) if (On(o) && (l.Look(g, o.id) != null || l.Act(g, o.id) != null)) { var r = new RectInt((int)(o.x - o.w / 2f), (int)o.y - o.h, o.w, o.h); if (o.so < -900) Add(o.id, r, new Vector2(o.x, m.wb + 9), true); else Add(o.id, r, Vector2.zero, false, o); } // so -999: treo tường
             foreach (var kv in m.spot) if (kv.Key.StartsWith("ngoi")) { var s = kv.Value; things.Add(new Thing { id = kv.Key, r = new RectInt((int)s.at.x - 8, (int)s.at.y - 16, 16, 18), stand = Side(s.at, 12, 10), verb = () => Lang.T("Ngồi"), act = () => Sit(s) }); }
             foreach (var (id, kind) in l.Others(g)) { var o = new Other { id = id, kind = kind, s = m.spot[id] }; others.Add(o); var a = o.s.at; things.Add(new Thing { id = id, r = new RectInt((int)a.x - 8, (int)a.y - 26, 16, 28), stand = Side(a, 15, 11), verb = () => Lang.T("Nói chuyện"), act = () => { var ls = l.Look(g, id); Tell(ls[(Life.Add("nhax:" + key + ":" + id) - 1) % ls.Length]); sayAt = a; Sfx.Play("select", .6f); } }); }
             host = new Thing { id = "host", verb = () => Lang.T("Nói chuyện"), act = Talk }; things.Add(host); Place();
@@ -109,6 +109,11 @@ namespace Shipper
         public void Note(string head, string s, float sec = 0) { noteHead = head; note = s; noteT = sec > 0 ? sec : Mathf.Clamp(3 + s.Length * .05f, 4, 8); }
         /// <summary>món đồ này nằm ở x mấy</summary>
         public float Where(string id) { var th = things.Find(z => z.id == id); return th == null ? 0 : th.r.x + th.r.width / 2f; }
+        /// <summary>con vật đi lòng vòng trong nhà (NhaLoi.cs lo đi đứng): mỗi khung báo đang ở đâu để bấm được</summary>
+        public void Dong(string id, Vector2 p, int w, int hh, int them = 0, string dung = null) { var th = things.Find(z => z.id == id); if (th == null) { Add(id, default, p, false); th = things[things.Count - 1]; th.uu = 1.5f; } th.r = new RectInt((int)p.x - w / 2, (int)p.y - hh, w, hh + them); th.stand = dung != null ? Cho(dung) : Side(p, 15, 10); }
+        /// <summary>đang đi tới món nào (chạm để đi)</summary>
+        public string Toi => pending?.id; public int Dir => dir;
+        public bool Di(Vector2 p) => Free(p.x, p.y); public List<Vector2> Duong(Vector2 a, Vector2 b) => Path(a, b); public Vector2 Cho(string id) => m.spot.TryGetValue(id, out var s) ? s.at : h; public RectInt San => new RectInt(m.x0, m.wb, m.x1 - m.x0, m.fb - m.wb);
         public Game G => g; public string House => key; public Vector2 Me => new Vector2(x, y); public Vector2 Host => h; public string At => spot; public float T => t;
 
         void Talk()
@@ -169,7 +174,7 @@ namespace Shipper
             foreach (var th in things)
             {
                 if (!Can(th)) continue;
-                float cx = Mathf.Clamp(x, th.r.x + 2, th.r.xMax - 2), cy = th.wall ? m.wb + 3 : Mathf.Clamp(y, th.r.yMax - 6, th.r.yMax + 2), d = Vector2.Distance(Me, new Vector2(cx, cy)) + (th.id == "host" ? -2 : 0);
+                float cx = Mathf.Clamp(x, th.r.x + 2, th.r.xMax - 2), cy = th.wall ? m.wb + 3 : Mathf.Clamp(y, th.r.yMax - 6, th.r.yMax + 2), d = Vector2.Distance(Me, new Vector2(cx, cy)) - (th.id == "host" ? 2 : th.uu);
                 if (d < bd) { bd = d; best = th; }
             }
             return best;
@@ -263,13 +268,13 @@ namespace Shipper
         public static NhaScene Test(Game g, string key) { Open(g, key); return g.ui.minigame as NhaScene; }
         public void TestAt(float a, float b) { x = a; y = b; } public void TestSit(string s) => Sit(m.spot[s]); public void TestSay(string s) => Tell(s, 99); public void TestUse(string id) => Use(id); public void TestQuiet() { sayT = 0; chatT = 99; }
         /// <summary>chỗ nào không đi tới được, chỗ ngồi hay chỗ chủ nhà đứng bị kẹt</summary>
-        public string TestWay() { string s = ""; var a = new Vector2((m.c0 + m.c1) / 2f, m.fb - 6); foreach (var th in things) if (Path(a, th.stand) == null) s += th.id + " "; foreach (var kv in m.spot) if (!kv.Value.sit && !Free(kv.Value.at.x, kv.Value.at.y)) s += "cho:" + kv.Key + " "; return s; }
+        public string TestWay() { string s = ""; var a = new Vector2((m.c0 + m.c1) / 2f, m.fb - 6); foreach (var th in things) if (Path(a, th.stand) == null) s += th.id + " "; foreach (var kv in m.spot) if (!kv.Value.sit && !kv.Key.StartsWith("ga-") && !Free(kv.Value.at.x, kv.Value.at.y)) s += "cho:" + kv.Key + " "; return s; }
         public bool TestSitStand() { foreach (var kv in m.spot) { if (!kv.Key.StartsWith("ngoi")) continue; x = (m.c0 + m.c1) / 2f; y = m.fb - 6; Sit(kv.Value); if (seat == null) return false; Stand(); if (seat != null || !Free(x, y)) return false; } return true; }
         /// <summary>chụp hình: đứng sẵn chỗ nào, đang làm gì</summary>
         public void TestShot(string k)
         {
             string s0 = null; foreach (var kv in m.spot) if (kv.Key.StartsWith("ngoi") && s0 == null) s0 = kv.Key; x = Mathf.Clamp(h.x + 26, m.x0 + 8, m.x1 - 8); y = Mathf.Min(m.fb - 8, h.y + 16); dir = TopView.LEFT;
-            if (k == "ngoi") { TestSit(s0); Tell(l.Chat(g, this), 99); } else if (k == "noi") { TestQuiet(); Talk(); } else if (k == "viec") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[0].Item2(); } else if (k == "viec2") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[j.Count - 1].Item2(); }
+            if (k == "ngoi") { TestSit(s0); Tell(l.Chat(g, this), 99); } else if (k == "noi") { TestQuiet(); Talk(); } else if (k == "viec") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[0].Item2(); if (viec is RaiThoc r) { x = 104; y = 116; dir = TopView.RIGHT; r.Press(this); x = 140; y = 122; r.Press(this); } } else if (k == "viec2") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[j.Count - 1].Item2(); }
             else if (k == "tim" || k == "ra") { TestQuiet(); l.Jobs(g, this)[0].Item2(); var tt = viec as TronTim; if (tt != null) { tt.TestSkip(); tt.Tick(this, .01f); var a = things.Find(z => z.id == (k == "ra" ? tt.TestAt : tt.TestAt == "gau" ? "thung" : "gau")); x = a.stand.x; y = a.stand.y; dir = TopView.Dir(a.r.x + a.r.width / 2f - x, a.r.yMax - 4 - y); tt.Use(this, a.id); noteT = sayT = 99; } }
             else if (k == "ho") { TestQuiet(); foreach (var o in others) { x = o.s.at.x - 20; y = o.s.at.y + 8; dir = TopView.RIGHT; things.Find(z => z.id == o.id).act(); sayT = 99; break; } } // người khác trong nhà nói chuyện
             else if (k == "xem") { TestQuiet(); foreach (var th in things) if (th.id != "host" && !th.id.StartsWith("ngoi")) { x = th.stand.x; y = th.stand.y; Use(th.id); noteT = 99; break; } } else if (k == "tranh" || k == "sau") { TestQuiet(); x = m.pic.x; y = m.wb + 10; dir = TopView.UP; Use("tranh"); noteT = 99; }

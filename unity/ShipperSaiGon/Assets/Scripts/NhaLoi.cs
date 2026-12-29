@@ -46,7 +46,7 @@ namespace Shipper
 
         static readonly Dictionary<string, Loi> all = new Dictionary<string, Loi>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => all.Clear();
-        public static Loi Of(string key) { if (all.TryGetValue(key, out var l)) return l; l = key == "ba_tu" ? new NhaBaTu() : key == "be_na" ? new NhaBeNa() : key == "lan_nguoi_yeu" ? new NhaLan() : (Loi)null; return all[key] = l; }
+        public static Loi Of(string key) { if (all.TryGetValue(key, out var l)) return l; l = key == "ba_tu" ? new NhaBaTu() : key == "be_na" ? new NhaBeNa() : key == "lan_nguoi_yeu" ? new NhaLan() : key == "chu_nam_ga" ? new NhaChuNam() : (Loi)null; return all[key] = l; }
     }
 
     // ---------------- Bà Tư ----------------
@@ -194,7 +194,7 @@ namespace Shipper
         // ---------- ba bài lục bát thiếu câu cuối ----------
         static string[][] Tho => new[]
         {
-            new[] { Lang.T("Nửa đêm có tiếng xe qua"), Lang.T("Đèn đầu hẻm sáng, nhà nhà ngủ say"), Lang.T("Ai còn chở gió trên tay"), Lang.T("Thổi cho mát hết đêm nay rồi về."), Lang.T("Đem về trước cửa nhà này rồi đi."), Lang.T("Giao xong đơn cuối về ngay, trễ rồi.") },
+            new[] { Lang.T("Nửa đêm có tiếng xe qua"), Lang.T("Đèn đầu hẻm sáng, nhà nhà ngủ say"), Lang.T("Ai còn chở gió trên tay"), Lang.T("Thổi cho mát hết đêm nay rồi về."), Lang.T("Ghé ngang trước cửa nhà này rồi đi."), Lang.T("Giao xong đơn cuối về ngay cho rồi.") },
             new[] { Lang.T("Mưa rơi ướt mái tôn già"), Lang.T("Con mèo nằm ngủ, ấm trà còn hơi"), Lang.T("Phố đông có mấy vạn người"), Lang.T("Áo mưa xanh đỏ nối đuôi chạy về."), Lang.T("Có người tấp lại, ngồi chơi với mèo."), Lang.T("Tui ngồi đếm giọt mưa rơi một mình.") },
             new[] { Lang.T("Thùng hàng gói ở quê nhà"), Lang.T("Má ghi tên, chữ nhòa nhòa mực xanh"), Lang.T("Bên trong có ký cam sành"), Lang.T("Với tờ giấy nhỏ: để dành nghe con."), Lang.T("Được năm sáu trái, chia quanh xóm này."), Lang.T("Ăn xong trái cuối, gọi nhanh về nhà.") },
         };
@@ -231,6 +231,146 @@ namespace Shipper
                 Ket(g, s); if (s.viec != null) bad += "mot ngay chon hai bai; "; s.viec = null;
             }
             if (Next != -1) bad += "xong ba bai ma con; "; Doc(s); var d = s.viec as TrangGiay; if (d == null || !d.Reading) return bad + "khong doc lai duoc"; for (int k = 0; k < 5; k++) d.Tick(s, .02f); int turn = 0; while (turn < 9 && d.Tick(s, .02f)) { d.Press(s); turn++; } if (turn != 3) bad += "lat " + turn + " trang; "; s.viec = null; return bad;
+        }
+    }
+
+    // ---------------- Chú Năm ----------------
+    /// <summary>con Đại Ca: ban ngày đi lòng vòng, trưa mở quán thì đứng trên quầy, tối lên chuồng ngủ. Thấy thóc là chạy tới mổ</summary>
+    public class GaNha
+    {
+        public class Nam { public Vector2 at, tu; public float con = 1, bay; public Vector2[] hat; } // một nắm thóc bay từ tay người rải (tu) xuống đất (at)
+        public Vector2 p; public readonly List<Nam> thoc = new List<Nam>(); public int an; public string cho = ""; // cho: "" dưới đất, ga-ngu trong chuồng, ga-quay trên quầy
+        bool left; List<Vector2> way; int wi; float wait = 2, mo, moNgh = 1, go, hop = 1, speed; Vector2 h0, h1; bool tuQuay; Nam den;
+        static string Duoi(string c) => c == "ga-ngu" ? "ga-san" : "ga-xuong";
+        public bool Bay => hop < 1; public string Dung => cho == "" ? null : Duoi(cho);
+
+        public void Vo(NhaScene s, string muon) { cho = muon; p = s.Cho(muon == "" ? "ga-cua" : muon); left = muon == "ga-quay" || muon == "" && Random.value < .5f; }
+        void Nhay(Vector2 b, bool quay) { h0 = p; h1 = b; hop = 0; tuQuay = quay; way = null; left = b.x < p.x || b.x == p.x && left; Sfx.Play("drum", .2f, 1.8f); }
+        /// <summary>rải một nắm thóc xuống chỗ at</summary>
+        public void Rai(Vector2 tu, Vector2 at) { var n = new Nam { at = at, tu = tu, hat = new Vector2[10] }; for (int i = 0; i < 10; i++) n.hat[i] = new Vector2(Random.Range(-7f, 7f), Random.Range(-3.5f, 3.5f)); thoc.Add(n); }
+
+        public void Tick(NhaScene s, float dt, string muon)
+        {
+            foreach (var n in thoc) if (n.bay < 1) n.bay = Mathf.Min(1, n.bay + dt / .28f);
+            if (hop < 1) { hop = Mathf.Min(1, hop + dt / .34f); p = Vector2.Lerp(h0, h1, hop); return; }
+            if (thoc.Count > 0) muon = "";
+            if (cho != "") { if (cho != muon) { string d = Duoi(cho); bool q = cho == "ga-quay"; cho = ""; wait = .2f; Nhay(s.Cho(d), q); } else if (cho == "ga-quay") Mo(dt); return; }
+            if (muon != "")
+            {
+                var d = s.Cho(Duoi(muon)); if (Vector2.Distance(p, d) < 4) { cho = muon; mo = 0; Nhay(s.Cho(muon), muon == "ga-quay"); left = muon == "ga-quay"; return; }
+                if (den != null || way == null) { den = null; way = s.Duong(p, d); wi = 0; speed = 34; if (way == null) { cho = muon; p = s.Cho(muon); return; } }
+            }
+            else if (thoc.Count > 0)
+            {
+                if (den == null || !thoc.Contains(den)) { den = null; float bd = 1e9f; foreach (var n in thoc) { float d = Vector2.Distance(n.at, p); if (n.bay >= .6f && d < bd) { bd = d; den = n; } } if (den == null) return; way = Vector2.Distance(den.at, p) < 7 ? null : s.Duong(p, den.at) ?? new List<Vector2> { den.at }; wi = 0; speed = 56; }
+                if (way == null) { if (Mathf.Abs(den.at.x - p.x) > 2) left = den.at.x < p.x; mo = 1; go += dt; den.con -= dt / 1.15f; if (den.con <= 0) { thoc.Remove(den); den = null; an++; mo = 0; wait = 1.4f; Sfx.Play("cluck", .3f, 1.2f); } return; }
+            }
+            else
+            {
+                den = null; float gan = Vector2.Distance(s.Me, p); if (s.Toi == "ga") { way = null; wait = Mathf.Max(wait, .8f); }
+                if (way == null) { wait -= dt; Mo(dt); if (gan < 9 && s.Toi != "ga") wait = 0; if (wait > 0) return; Dao(s, gan < 9); if (way == null) { wait = 1; return; } }
+            }
+            var v = way[wi] - p; go += dt; if (v.magnitude < 1.5f) { if (++wi >= way.Count) { way = null; mo = 0; wait = Random.Range(2.5f, 6f); } return; }
+            if (Mathf.Abs(v.x) > .6f) left = v.x < 0; p += v.normalized * Mathf.Min(speed * dt, v.magnitude);
+        }
+        // đứng yên thì lâu lâu cúi xuống mổ mấy cái
+        void Mo(float dt) { go += dt; if (mo > 0) mo -= dt; else if ((moNgh -= dt) <= 0) { moNgh = Random.Range(1.6f, 4f); mo = Random.Range(.5f, 1.1f); } }
+        // kiếm chỗ mới để đi; ai tới sát quá thì né lẹ
+        void Dao(NhaScene s, bool ne)
+        {
+            var b = s.San; for (int i = 0; i < 14; i++)
+            {
+                float a = Random.value * Mathf.PI * 2, r = Random.Range(24f, 80f); var q = p + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * .7f) * r; if (q.x < b.x + 12 || q.x > b.xMax - 12 || q.y < b.y + 12 || q.y > b.yMax - 6) continue;
+                if (!s.Di(q) || Vector2.Distance(q, s.Me) < 20 || Vector2.Distance(q, s.Host) < 14) continue; way = s.Duong(p, q); wi = 0; speed = ne ? 48 : 19; if (way != null && way.Count > 0) return; way = null;
+            }
+        }
+        public void Ve(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c)
+        {
+            bool dat = cho == "" || hop < 1, quay = cho == "ga-quay" || hop < 1 && tuQuay; int f = hop < 1 ? 1 : way != null && cho == "" ? (int)(go * (speed > 30 ? 12 : 7)) % 4 : mo > 0 ? (int)(go * 6) % 2 == 0 ? 4 : 5 : 5; float up = hop < 1 ? Mathf.Sin(hop * Mathf.PI) * 11 : 0; var im = Art.Img("anim/ga-nho/f" + f); var q = p; bool l = left;
+            ls.Add((quay ? Mathf.Max(p.y, s.Cho("ga-xuong").y - 9) : p.y, () => { if (dat && hop >= 1) TopView.Shadow(c, s.SX(q.x), s.SY(q.y), 9); TopView.Blit(c, im, s.SX(q.x), s.SY(q.y - up), 2, l); }));
+            foreach (var n in thoc) { var z = n; ls.Add((z.at.y - 6, () => { int k = Mathf.CeilToInt(z.con * z.hat.Length); for (int i = 0; i < k; i++) { var h = Vector2.Lerp(z.tu, z.at + z.hat[i], z.bay); c.Fill(s.SX(h.x), s.SY(h.y - Mathf.Sin(z.bay * Mathf.PI) * 7), 2, 2, i % 3 == 0 ? Pal.WallYLight : Hat); } })); }
+        }
+        static readonly Color32 Hat = new Color32(0xe8, 0xb8, 0x50, 255);
+    }
+
+    /// <summary>rải thóc cho gà: đi tới đâu rải tới đó, gà chạy theo mổ. Năm nắm là no</summary>
+    public class RaiThoc : INhaViec
+    {
+        const int NAM = 5; readonly GaNha ga; readonly Action<NhaScene> done; int rai; readonly int an0; public int Con => NAM - rai;
+        public RaiThoc(GaNha ga, Action<NhaScene> done) { this.ga = ga; this.done = done; an0 = ga.an; }
+        public string Verb => rai < NAM ? Lang.T("Rải") : null; public string VerbFor(string id) => null; public void Use(NhaScene s, string id) { } public int Shake(string id) => 0; public bool Lock => false; public bool HideHost => false;
+        static readonly Vector2[] Huong = { new Vector2(0, 11), new Vector2(17, 1), new Vector2(-17, 1), new Vector2(0, -9) };
+        public bool Press(NhaScene s)
+        {
+            if (rai >= NAM) return true; int d = s.Dir == TopView.DOWN ? 0 : s.Dir == TopView.RIGHT ? 1 : s.Dir == TopView.LEFT ? 2 : 3; var at = s.Me; for (int i = 0; i < 8; i++) { var q = s.Me + Huong[i < 2 ? d : (i / 2 + d) % 4] * (i % 2 == 0 ? 1 : .6f); if (s.Di(q)) { at = q; break; } }
+            rai++; ga.Rai(s.Me + new Vector2(0, -12), at); Sfx.Play("pick", .4f, 1.3f); return true;
+        }
+        public bool Tick(NhaScene s, float dt) { if (ga.an - an0 < NAM) return true; done(s); return false; }
+        public void Layers(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c) { }
+        public void Over(NhaScene s, Ui u) { if (Con > 0) u.c.TextOutlined(u.F10, (Pad.On ? "" : Lang.T("E: rải thóc") + " · ") + string.Format(Lang.T("Còn {0} nắm thóc"), Con), Ui.SW / 2, Ui.SH - 16, Pal.WallYLight, 1); }
+    }
+
+    public class NhaChuNam : Loi
+    {
+        public NhaChuNam() { key = "chu_nam_ga"; kind = "ped-chunam"; face = "chu-nam"; gift = "nam"; }
+        static bool Quan(Game g) => Done(g, "kq_chu_nam_3"); static float Gio(Game g) => g.Hour % 24; static bool Khach(Game g) { float h = Gio(g); return Quan(g) && (h >= 10.5f && h < 14 || h >= 17 && h < 20); } // mở quán chay rồi: có quầy, bảng, bàn khách
+        static bool Ngu(Game g) { float h = Gio(g); return h >= 18 || h < 5.5f; }
+        public override string title => Quan(Game.I) ? Lang.T("Quán chay Đại Ca") : Lang.T("Nhà Chú Năm"); public override string who => Lang.T("Chú Năm");
+        public override string first => Lang.T("Vô đi con. Coi chừng đạp trúng Đại Ca, nó hay nằm ngay cửa."); public override string refuse => Lang.T("Nhà đang bày đồ đầy sàn, bữa khác ghé nghen con.");
+        public override string picLine => Lang.T("Tranh mình tặng, treo ngay trên chuồng gà."); public override string leave => Lang.T("Về hả con? Ngó lại thùng xe coi có con Đại Ca trong đó không.");
+        public override bool Show(Game g, string flag) => flag == "quan" ? Quan(g) : flag == "nha" ? !Quan(g) : true;
+        public override string Where(Game g) { float h = Gio(g); return Quan(g) ? h < 10 ? "chuong" : h < 20 ? "quay" : "ban" : h < 10.5f ? "chuong" : h < 14 ? "ban" : h < 18 ? "chuong" : "ban"; }
+        public override string Hello(Game g) { int b = Buoi(g); return b == 0 ? Lang.T("Tới sớm ha. Đại Ca gáy xong rồi, giờ nó đi kiếm ăn.") : b == 2 && !Life.Today("ga-an") ? Lang.T("Tới đúng lúc chú sắp cho gà ăn nè.") : b == 3 ? Lang.T("Đại Ca lên chuồng ngủ rồi, mình nói nhỏ thôi nghen.") : Lang.T("Vô uống miếng trà đá cho mát con."); }
+        public override IEnumerable<(string id, string kind)> Others(Game g) { float h = Gio(g); if (Quan(g) && h >= 9 && h < 20) yield return ("co-nam", "ped-coba"); if (Khach(g)) { yield return ("khach", "ped-uncle"); yield return ("khach2", "ped-girl"); } }
+        protected override string[] Lines(Game g, string at) => at == "chuong"
+            ? new[] { Lang.T("Thóc của nó phải đãi cho sạch. Có sạn là nó bươi đổ hết."), Lang.T("Sáng nào nó cũng mổ cửa kêu chú dậy."), Lang.T("Con coi bộ lông nó kìa. Sáng nào chú cũng cho nó phơi nắng.") }
+            : at == "quay" ? new[] { Lang.T("Bữa nay có đậu hũ sả ớt với canh chua chay. Vợ chú nấu đó."), Lang.T("Có khách hỏi sao quán chay mà để con gà đứng quầy. Chú nói nó là chủ."), Lang.T("Trưa đông khách là nó đứng ngó chừng. Ai quên trả tiền nó kêu liền.") }
+            : new[] { Lang.T("Hồi dưới quê nhà chú nuôi cả bầy vịt. Lên đây có mình Đại Ca."), Lang.T("Trà này chú ướp lá dứa. Vợ chú chê mà uống hết nửa bình."), Lang.T("Cái bàn này cập kênh, chú kê đôi dép cũ. Bữa nào rảnh chú đóng lại.") };
+        protected override (string name, string[] say)? Thing(Game g, string id)
+        {
+            switch (id)
+            {
+                case "co-nam": return (Lang.T("Cô Năm"), new[] { Lang.T("Con ăn gì cô làm cho. Canh chua bữa nay ngon lắm đó."), Lang.T("Hồi ổng còn mê đá gà, cô giận ba tháng trời. Giờ sáng nào ổng cũng dậy lặt rau.") });
+                case "khach": return (Lang.T("Khách"), new[] { Lang.T("Đậu hũ ở đây ngon. Mà con gà cứ ngó hoài, ăn không dám chừa.") });
+                case "khach2": return (Lang.T("Khách"), new[] { Lang.T("Chị ăn chay có ngày rằm thôi, mà thèm đậu hũ sả ớt là ghé.") });
+                case "ga": return (Lang.T("Đại Ca"), new[] { Lang.T("Đại Ca nghiêng đầu ngó mình, kêu \"cục\" một tiếng.") });
+                case "chuong": return (Lang.T("Chuồng gà"), new[] { Lang.T("Chuồng gà lót rơm, kế bên có cây quạt chĩa thẳng vô.") });
+                case "cup": return (Lang.T("Mấy cái cúp"), new[] { Lang.T("Cúp vô địch đóng bụi. Chú để vậy luôn.") });
+                case "ban-an": return (Lang.T("Bàn ăn"), new[] { Lang.T("Bàn gỗ, một chân kê chiếc dép.") });
+                case "bep": return (Lang.T("Bếp"), new[] { Lang.T("Nồi canh chua thơm mùi ngò om.") });
+                case "bang": return (Lang.T("Bảng thực đơn"), new[] { Lang.T("Bảng ghi bằng phấn: đậu hũ sả ớt, canh chua chay. Hàng cuối: không bán gà.") });
+                case "quay": return (Lang.T("Quầy tính tiền"), new[] { Lang.T("Trên cuốn sổ có in dấu chân gà.") });
+                case "hinh-ga": return (Lang.T("Hình Đại Ca"), new[] { Lang.T("Hình Đại Ca hồi trẻ, đứng ưỡn ngực ngó thẳng vô máy.") });
+                case "tu-chen": return (Lang.T("Tủ chén"), new[] { Lang.T("Trong tủ có cái chén sứt miệng, ghi tên Đại Ca.") });
+                case "bao-thoc": return (Lang.T("Bao thóc"), new[] { Lang.T("Bao thóc mở miệng sẵn, bên trong có cái lon sữa bò để đong.") });
+                case "cua-so": return (Lang.T("Cửa sổ"), new[] { Dark(g) ? Lang.T("Sân sau tối thui, nghe tiếng dế kêu.") : Lang.T("Sân sau có cây khế với sợi dây phơi.") });
+            }
+            return null;
+        }
+        GaNha ga; static string Muon(Game g) { float h = Gio(g); return Ngu(g) ? "ga-ngu" : Quan(g) && h >= 10.5f && h < 14 ? "ga-quay" : ""; }
+        public override void Enter(NhaScene s) { ga = new GaNha(); ga.Vo(s, Muon(s.G)); Bao(s); }
+        void Bao(NhaScene s) => s.Dong("ga", ga.p, 16, 16, ga.cho == "" ? 0 : ga.cho == "ga-ngu" ? 9 : 16, ga.Dung);
+        public override void Tick(NhaScene s, float dt) { ga.Tick(s, dt, Muon(s.G)); Bao(s); }
+        public override void Extra(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c) => ga.Ve(s, ls, c);
+        public override Action<NhaScene> Act(Game g, string id) { if (id != "ga") return null; return s => { Sfx.Play("cluck", .5f); if (Ngu(g)) s.Tell(Lang.T("Nó ngủ rồi con. Kêu dậy là nó quạu tới sáng.")); else s.Note(Name("ga"), Thing(g, "ga").Value.say[0]); }; }
+        public override List<(string, Action)> Jobs(Game g, NhaScene s) { var l = new List<(string, Action)>(); if (!Ngu(g)) l.Add((Lang.T("Cho Đại Ca ăn"), () => ChoAn(g, s))); return l; }
+        void ChoAn(Game g, NhaScene s)
+        {
+            if (Life.Today("ga-an")) { s.Tell(Lang.T("Nãy nó ăn no rồi. Cho nữa là nó mập, đi hết nổi.")); return; } s.Tell(Lang.T("Nắm thóc nè con. Rải từ từ, nó ăn tới đâu rải tới đó."), 4.5f);
+            s.viec = new RaiThoc(ga, sc => { Life.Mark("ga-an"); Close(g); Sfx.Play("cluck", .6f); sc.Tell(Lang.T("No rồi đó. Nó đứng ngó con vậy là chịu rồi.")); });
+        }
+        // gà đứng lọt trong chân bàn, chân tủ quá 3 điểm là hỏng
+        bool Ket(NhaScene s) { if (ga.cho != "" || ga.Bay) return false; foreach (var d in new[] { Vector2.zero, new Vector2(0, 3), new Vector2(0, -3), new Vector2(3, 0), new Vector2(-3, 0) }) if (s.Di(ga.p + d)) return false; return true; }
+        public override string TestJob(Game g)
+        {
+            string bad = ""; foreach (float hr in new[] { 16f, 12f })
+            {
+                RealTime.offsetH += RealTime.MinutesUntil(hr) / 60.0 + .02; var s = NhaScene.Test(g, key); Life.Del("d:nhav:" + key); Life.Del("d:ga-an"); ChoAn(g, s); var v = s.viec as RaiThoc; if (v == null) return bad + "khong mo duoc viec"; int k = 0; bool xong = false;
+                for (; k < 1600 && !xong; k++) { if (k % 35 == 5) { var q = s.Cho("ga-cua") + new Vector2(Random.Range(-60, 60), -Random.Range(0, 50)); if (s.Di(q)) s.TestAt(q.x, q.y); v.Press(s); } Tick(s, .05f); if (Ket(s)) bad += "ga lot vo do " + ga.p + "; "; xong = !v.Tick(s, .05f); }
+                if (!xong || !Life.Today("nhav:" + key) || !Life.Today("ga-an")) bad += hr + "h rai hoai khong no; "; s.viec = null; ChoAn(g, s); if (s.viec != null) bad += "mot ngay cho an hai lan; ";
+                s.TestAt(s.Cho("ga-cua").x, s.Cho("ga-cua").y); for (int i = 0; i < 1200; i++) { Tick(s, .05f); if (Ket(s)) { bad += "ga di lung tung " + ga.p + "; "; break; } } if (ga.cho != Muon(g)) bad += hr + "h ga khong ve cho, dang o [" + ga.cho + "]; ";
+            }
+            RealTime.offsetH += RealTime.MinutesUntil(19) / 60.0; var t = NhaScene.Test(g, key); if (Jobs(g, t).Count > 0 || ga.cho != "ga-ngu") bad += "toi ma ga chua ngu; "; return bad;
         }
     }
 }

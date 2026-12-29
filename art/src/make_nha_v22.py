@@ -67,6 +67,19 @@ def cua_so():
     w = Image.new("RGBA", (48, 48)); w.alpha_composite(Image.open(SI / BO["bd"] / "Bedroom_Singles_Shadowless_425.png").convert("RGBA") if (SI / BO["bd"] / "Bedroom_Singles_Shadowless_425.png").exists() else _dai("bd", 425), (0, 0)); w.alpha_composite(_dai("bd", 426), (32, 0)); return to_kinh(w.crop(w.getbbox()))
 
 
+def ngoai_cua(w, *do):
+    """đặt cảnh ngoài trời LimeZu vô khung kính: (hình, x, y góc trên trái tính trong cửa sổ). Chỗ trống vẫn là trời để game đổi màu"""
+    w = w.copy(); px = w.load()
+    for im, x0, y0 in do:
+        im = hinh(im) if isinstance(im, str) else im; q = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                X, Y = x0 + x, y0 + y
+                if q[x, y][3] and 0 <= X < w.width and 0 <= Y < w.height and px[X, Y][:3] == (15, 20, 55):
+                    px[X, Y] = q[x, y]
+    return w
+
+
 def _dai(t, n):
     """đồ rời, giữ nguyên khung gốc (để ghép nhiều khúc)"""
     hinh(f"{t}:{n}"); return Image.open(_f[t][str(n)]).convert("RGBA")
@@ -95,6 +108,30 @@ def anh_cu(loai="ped-man"):
         for x in range(trong.width):
             r, g, b, a = px[x, y]; v = min(240, int(max(0, r * .3 + g * .55 + b * .15 - 34) * 1.3 + 22)) if (r, g, b) != (196, 192, 186) else 150; px[x, y] = (min(255, v + 10), v, max(0, v - 14), 255)
     im.paste(trong, (3, 3)); return im
+
+
+ROM = {0: (232, 200, 120), 1: (206, 164, 88), 2: (170, 126, 64)}
+
+
+def chuong_ga():
+    """chuồng gà: cái cũi gỗ LimeZu, nệm trắng với gối đổi màu thành rơm. Trả về (lưng chuồng, mặt trước) để gà đứng lọt ở giữa"""
+    c = hinh("bd:497").copy(); px = c.load()
+    for y in range(c.height):
+        for x in range(c.width):
+            r, g, b, a = px[x, y]
+            if a and b > 150 and b >= r - 25:                       # trắng, tím nhạt, xanh nhạt: nệm, gối, khe nan
+                px[x, y] = ROM[0 if r > 225 else 1 if r > 170 else 2] + (255,)
+    truoc = c.copy(); q = truoc.load(); cat = 13
+    for y in range(cat):
+        for x in range(c.width):
+            q[x, y] = (0, 0, 0, 0)
+    return c, truoc
+
+
+def khung_anh(k, im, x, y, nen):
+    """hình treo tường: khung bảo tàng, trong là nhân vật hay con vật có sẵn"""
+    f = hinh(k).copy(); w, h = f.size; t = Image.new("RGBA", (w - x * 2, h - y * 2), nen); b = im.crop(im.getbbox()); t.alpha_composite(b, ((t.width - b.width) // 2, max(0, t.height - b.height))) if b.height <= t.height and b.width <= t.width else t.alpha_composite(b.crop((b.width - t.width if b.width > t.width else 0, 0, b.width, t.height)), (max(0, (t.width - b.width) // 2), max(0, 1)))
+    f.paste(t, (x, y)); return f
 
 
 class Nha:
@@ -216,6 +253,28 @@ def lan_nguoi_yeu():
     return n
 
 
+@nha
+def chu_nam_ga():
+    n = Nha("chu_nam_ga", 272, 152, (2, 6), (1, 13))
+    ga = Image.open(ROOT / "art/final/anim/ga-nho/f5.png").convert("RGBA")
+    n.tuong("cua-so", ngoai_cua(cua_so(), ("e:tr:Tree_13", 4, 9)), 40, 37)
+    # chuồng gà sát tường, tranh mình tặng treo ngay trên
+    lung, truoc = chuong_ga(); n.cho["tranh"] = [96, 33]; n.vat("chuong", lung, 96, 66, 9, -10); n.vat("chuong-truoc", truoc, 96, 66, 0, 1); n.vat("quat", "f:props/room2-quat", 120, 64, 4); n.vat("mang-nuoc", "kt:379", 78, 67, 0)
+    n.tuong("hinh-ga", khung_anh("mu:91", ga, 4, 4, (150, 196, 214, 255)), 130, 31)
+    n.vat("tu-chen", "lr:38", 164, 55, 8)
+    # trước khi mở quán: tủ với mấy cái cúp. Mở quán rồi: bảng thực đơn, quầy, thêm bàn cho khách
+    cup = hinh("f:props/room2-cup-dai-ca"); n.vat("cup", dat_len(hinh("lr:57"), (cup, -8, 7), (cup, 7, 7)), 200, 54, 8, khi="nha"); n.tuong("bang", "lb:36", 200, 33, "quan")
+    n.vat("tu-bep", ke_bep("kt:80", "kt:92"), 232, 57, 9); n.vat("bep", dat_len(hinh("kt:148"), (hinh("kt:195"), 1, 9)), 250, 57, 9)
+    ghe = hinh("kt:280"); dep = hinh("jp:111"); dep = dep.crop((0, 0, dep.width // 2, dep.height))
+    n.vat("ghe-trai", ghe, 32, 118, 5); n.vat("ghe-phai", lat(ghe), 86, 118, 5); n.vat("ban-an", "kt:310", 59, 121, 16); n.vat("tra", "jp:41", 59, 108, 0, 20); n.vat("dep", dep, 72, 124, 0, 3)
+    n.vat("ghe-k1", ghe, 128, 106, 5, khi="quan"); n.vat("ghe-k2", lat(ghe), 182, 106, 5, khi="quan"); n.vat("ban-khach", "kt:310", 155, 109, 16, khi="quan"); n.vat("dia-1", "kt:387", 147, 96, 0, 20, "quan"); n.vat("dia-2", "kt:389", 164, 97, 0, 20, "quan")
+    q = Image.new("RGBA", (48, ke_bep("kt:80", "kt:92").height)); [q.alpha_composite(ke_bep("kt:80", k), (i * 16, 0)) for i, k in enumerate(("kt:92", "kt:98", "kt:92"))]
+    so_ = hinh("lb:25").crop((2, 1, 20, 12)); n.vat("quay", dat_len(q, (so_, -10, 13)), 232, 116, 9, khi="quan"); n.vat("bao-thoc", dat_len(hinh("gr:431"), (hinh("gr:429"), 0, 14)), 28, 82, 8)
+    n.nguoi("chuong", 72, 80, "phai"); n.nguoi("ban", 86, 117, "trai", True); n.nguoi("quay", 230, 97, "xuong"); n.nguoi("co-nam", 236, 70, "len"); n.nguoi("khach", 128, 105, "phai", True); n.nguoi("khach2", 182, 105, "trai", True)
+    n.cho["ngoi"] = [32, 117, "phai", 1]; n.cho["ga-ngu"] = [96, 59, "phai", 0]; n.cho["ga-quay"] = [246, 102, "trai", 0]; n.cho["ga-san"] = [96, 78, "phai", 0]; n.cho["ga-cua"] = [108, 136, "phai", 0]; n.cho["ga-xuong"] = [246, 126, "trai", 0]
+    return n
+
+
 def xem(n, ten=None):
     """ảnh xem thử: có chủ nhà với mình đứng trong phòng"""
     im = n.im.copy(); A = ROOT / "art/final/anim"; L = [(q[3] + (q[6] or 0), q[1][0] if isinstance(q[1], list) else q[1], q[2], q[3]) for q in n.do]
@@ -223,13 +282,13 @@ def xem(n, ten=None):
         if k == "tranh" or len(v) < 4:
             continue
         loai = "shipper" if k.startswith("ngoi") else KHACH.get((n.ma, k), CHU[n.ma]); bo = ("-sit-down" if v[2] == "xuong" else "-sit-side") if v[3] else {"len": "-idle" if loai != "shipper" else "-idle-cycle", "xuong": "-idle-down"}.get(v[2], "-idle-side")
-        f = Image.open(A / f"{loai}{bo}/f0.png").convert("RGBA"); f = f.transpose(Image.FLIP_LEFT_RIGHT) if v[2] == "trai" else f; L.append((v[1] + 4, f, v[0], v[1]))
+        f = Image.open(A / ("ga-nho/f5.png" if loai == "ga" else f"{loai}{bo}/f0.png")).convert("RGBA"); f = f.transpose(Image.FLIP_LEFT_RIGHT) if v[2] == "trai" else f; L.append((v[1] + 4, f, v[0], v[1]))
     for _, f, cx, by in sorted(L, key=lambda q: q[0]):
         im.alpha_composite(f, (max(0, int(round(cx - f.width / 2))), max(0, int(by - f.height))))
     im.resize((im.width * 4, im.height * 4), Image.NEAREST).convert("RGB").save(ROOT / f"art/work/v22/soi/nha-{n.ma}.png")
 
 
-KHACH = {("be_na", "me"): "ped-girl"}
+KHACH = {("be_na", "me"): "ped-girl", ("chu_nam_ga", "co-nam"): "ped-coba", ("chu_nam_ga", "khach"): "ped-uncle", ("chu_nam_ga", "khach2"): "ped-thao", ("chu_nam_ga", "ga-ngu"): "ga", ("chu_nam_ga", "ga-quay"): "ga", ("chu_nam_ga", "ga-cua"): "ga", ("chu_nam_ga", "ga-xuong"): "ga"}
 CHU = {"ba_tu": "ped-batu", "be_na": "ped-bena", "lan_nguoi_yeu": "ped-lan", "chu_nam_ga": "ped-chunam", "chi_mai_chung_cu": "ped-chimai", "tu_rau": "ped-rau"}
 
 
