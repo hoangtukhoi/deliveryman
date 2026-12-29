@@ -55,7 +55,7 @@ namespace Shipper
             for (int lv = 0; lv < 3; lv++)
             {
                 string at = "giuong " + lv; Life.Del("du_giac"); Life.Del("d:rtsleep"); Life.Del("nam_tu"); Needs.Reset(); Bed(g, lv); Test24.Hour(25); Pass(g, 0); Ok(at + ": 1 gio sang thi buon ngu", Needs.Sleepy);
-                g.Sleep(false); Ok(at + ": bam ngu la nam xuong", g.home.Lying && Needs.InBed && g.ui.modal != null); Ok(at + ": hop thoai noi ro 6 tieng", g.ui.modal.lines[0].text.Contains("6")); var m = g.ui.modal; g.ui.modal = null; m.cb(1); Ok(at + ": nam nuong thi con nam", g.home.Lying);
+                g.Sleep(false); Ok(at + ": bam ngu la nam xuong", g.home.Lying && Needs.InBed && g.ui.modal != null); Ok(at + ": hop thoai noi ro 6 tieng", g.ui.modal.lines[0].text.Contains(Lang.En ? "Six" : "6")); var m = g.ui.modal; g.ui.modal = null; m.cb(1); Ok(at + ": nam nuong thi con nam", g.home.Lying);
                 Pass(g, 4); Ok(at + ": nam 4 tieng van con buon ngu", Needs.Sleepy && g.home.Lying, Needs.LieH.ToString("0.0")); Pass(g, 2.2f); Ok(at + ": nam hon 6 tieng la het", !Needs.Sleepy && !Needs.tiredNight && g.home.Lying, Needs.LieH.ToString("0.0") + " gio " + g.Hour.ToString("0.0"));
                 g.home.EndDoing(); Pass(g, .1f); Ok(at + ": ngoi day roi", !g.home.Lying && !Needs.InBed && !Needs.Sleepy); Ok(at + ": dung canh giuong, khong ket", g.home.TestFree(g.home.Feet.x, g.home.Feet.y)); Test24.Hour(15); Pass(g, 0); Ok(at + ": trua hom do tinh", !Needs.Sleepy, g.Hour.ToString("0.0"));
                 Test24.Hour(23.3f); Pass(g, 0); Ok(at + ": khuya hom sau lai buon ngu", Needs.Sleepy);

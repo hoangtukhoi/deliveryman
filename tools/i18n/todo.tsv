@@ -13,21 +13,23 @@
 13	Bot.cs	k, cấp 
 14	Bot.cs	, đồ 
 15	Bot.cs	, hộp thư 
-16	Bot.cs	mời khách
-17	Shot.cs	35 phút
-18	Shot.cs	Chiều mưa nhớ mang áo mưa nha con.
-19	Shot.cs	Sáng nay chợ có cá lóc giá hời.
-20	Shot.cs	Còn 3 ngày nữa tới hạn tiền trọ.
-21	Test21.cs	TEST xong bản 2.1, hỏng 
-22	Test21.cs	Dì nhắc trước
-23	Test21.cs	quên cho
-24	Test22.cs	Bữa nay uống rồi
-25	Test22.cs	con vẽ đó hả
-26	Test22.cs	đi kiếm cây đinh
-27	Test22.cs	bảng nội quy
-28	Test22.cs	đàn piano cũ
-29	Test22.cs	lùi lại
-30	Test22.cs	trái tim
-31	Test22.cs	kín
-32	Test23.cs	Anh tên Chín
-33	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được
+16	Bot.cs	về từ nhà 
+17	Bot.cs	nằm giường
+18	Bot.cs	mời khách
+19	Shot.cs	35 phút
+20	Shot.cs	Chiều mưa nhớ mang áo mưa nha con.
+21	Shot.cs	Sáng nay chợ có cá lóc giá hời.
+22	Shot.cs	Còn 3 ngày nữa tới hạn tiền trọ.
+23	Test21.cs	TEST xong bản 2.1, hỏng 
+24	Test21.cs	Dì nhắc trước
+25	Test21.cs	quên cho
+26	Test22.cs	Bữa nay uống rồi
+27	Test22.cs	con vẽ đó hả
+28	Test22.cs	đi kiếm cây đinh
+29	Test22.cs	bảng nội quy
+30	Test22.cs	đàn piano cũ
+31	Test22.cs	lùi lại
+32	Test22.cs	trái tim
+33	Test22.cs	kín
+34	Test23.cs	Anh tên Chín
+35	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được
