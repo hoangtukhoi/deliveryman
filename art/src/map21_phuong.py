@@ -181,7 +181,7 @@ def hoi_pho(c):
     k.hoa(2.4, 5.6, 2, .5, .4).hoa(7.4, 3.4, 3, .8, .5)
     k.den(5.0, 4.0)
 
-    Q.den_duong(c, doc=(8.6,))
+    Q.den_duong(c, doc=(8.6,), cong_vien=(3.4, 16.2))
     # sông hai bên
     for side, seed in ((-1, 3), (1, 8)):
         Q.bo_song(c, side, seed)

@@ -9,11 +9,11 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class StairClimb : IMinigame, IPadDone
+    public partial class StairClimb : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         const int SLAB = 26, PER = 5, FLOORS = 25, STEPS = (FLOORS - 1) * PER - 1, SW_ = 34, SH_ = 17, LAND = 54;
-        const float LIMIT = 50;
+        static float LIMIT => RealTime.On ? 65 : 50; // bản giờ thật nới ra cho leo thong thả (bấm 2,3 cái một giây vẫn kịp)
         static string[] Junk => _Junk.V;
         static readonly Tr<string[]> _Junk = new Tr<string[]>(() => new string[] { Lang.T("túi rác"), Lang.T("xe đạp con nít"), Lang.T("chậu cây"), Lang.T("đôi dép to đùng"), Lang.T("thùng các-tông") });
         static readonly string[] JunkImg = { "bag", "bicycle", "plant", "sandals", "box" };
@@ -58,6 +58,7 @@ namespace Shipper
             if (restT > 0 || stumbleT > 0) return;
             if (Blocked)
             {
+                qua[FloorOf(step + 1)] = blocks[FloorOf(step + 1)]; nhay = .3f; // chỉ để vẽ
                 blocks.Remove(FloorOf(step + 1));
                 Advance();
                 heart += 6;
@@ -130,6 +131,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("leo")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             // camera: người chơi ở khoảng (250, 250)

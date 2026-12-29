@@ -16,6 +16,8 @@ namespace Shipper
         /// <summary>-tro x,y: rê chuột (hay ngón tay vừa chạm) để yên ở đó mà không bấm, chụp coi món dưới con trỏ hiện ra sao</summary>
         public static Vector2Int? Tro { get { if (!troRead) { troRead = true; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-tro"); if (i >= 0 && i + 1 < a.Length) { var p = a[i + 1].Split(','); tro = new Vector2Int(int.Parse(p[0]), int.Parse(p[1])); } } return tro; } }
         static Vector2Int? tro; static bool troRead;
+        /// <summary>phím giả đang được giữ (chụp nhiều cảnh minigame một lần: ShotMg.cs); null thì đọc bàn phím thật</summary>
+        public static System.Collections.Generic.HashSet<K> Gia;
         static string scene, file;
         static int frame;
         static int capAt = -1;
@@ -253,6 +255,7 @@ namespace Shipper
                 if (ms != null) { g.P.x = ms.pos.x; g.P.y = ms.pos.y + 24; g.P.sp = 0; g.SnapCamera(); }
                 Photo.openAfter = true; Photo.RequestLater(g, 25); return;
             }
+            if (scene == "mgs") { ShotMg.Begin(g, file); return; }
             if (scene == "mini2-raise") { StealthPhoto.ShotRaise = true; MinigameMenu.Launch(g, 2); return; } // chụp lén: ép giơ máy để xem đoạn chụp
             if (scene.StartsWith("mini") && int.TryParse(scene.Substring(4), out int mk)) { MinigameMenu.Launch(g, mk); return; } // mini0..mini16
             switch (scene)
@@ -1130,6 +1133,7 @@ namespace Shipper
         {
             At(g, 9.5f); g.ui.modal = null;
             Season.Trial(g, f); g.trial = false; g.ui.modal = null; g.inc.Reset();
+            if (RealTime.On) { g.day = RealTime.Day; g.SwitchMap(Maps.homeMap, 0); g.mapTitleT = 0; } // giờ thật: lễ theo ngày giả (CLK), xem art/work/v22/soi2/le.sh
             int n = 0;
             string key = what.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
             if (key.Length < what.Length) n = int.Parse(what.Substring(key.Length));
@@ -1167,7 +1171,7 @@ namespace Shipper
                 case "visit":
                 {
                     At(g, 17.5f);
-                    var fr = Array.Find(Friends.All, x => Season.HasScene(x));
+                    var fr = Array.Find(Friends.All, x => Season.HasScene(x)) ?? Friends.All[0];
                     if (fr.map != Maps.cur) g.SwitchMap(fr.map, 1);
                     Friends.Visit(g, fr.key);
                     break;
@@ -1194,6 +1198,7 @@ namespace Shipper
         public static void Tick(Game g)
         {
             if (Film.On || Bot.On || scene == null) return;
+            if (scene == "mgs") { ShotMg.Tick(g); return; }
             frame++;
             if (scene == "music") // nghe thử bộ phát nhạc, xem log "Nhạc:": ngoài phố -> tua gần hết bài -> bài kế -> vào nhà -> ra lại
             {

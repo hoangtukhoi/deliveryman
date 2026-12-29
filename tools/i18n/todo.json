@@ -2,8 +2,16 @@
  "events.json": [
   "Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được"
  ],
+ "Shot.cs": [
+  "35 phút",
+  "Chiều mưa nhớ mang áo mưa nha con.",
+  "Sáng nay chợ có cá lóc giá hời.",
+  "Còn 3 ngày nữa tới hạn tiền trọ."
+ ],
+ "Test23.cs": [
+  "Anh tên Chín"
+ ],
  "Bot.cs": [
-  "Chúc ngủ ngon",
   "PHIÊN ",
   " vắng ",
   "h, ngày thật ",
@@ -18,16 +26,9 @@
   "k, cấp ",
   ", đồ ",
   ", hộp thư ",
+  "về từ nhà ",
+  "nằm giường",
   "mời khách"
- ],
- "Shot.cs": [
-  "35 phút",
-  "Chiều mưa nhớ mang áo mưa nha con.",
-  "Sáng nay chợ có cá lóc giá hời.",
-  "Còn 3 ngày nữa tới hạn tiền trọ."
- ],
- "Test23.cs": [
-  "Anh tên Chín"
  ],
  "Test21.cs": [
   "TEST xong bản 2.1, hỏng ",

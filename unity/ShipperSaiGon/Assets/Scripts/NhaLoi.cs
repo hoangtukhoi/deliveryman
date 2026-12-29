@@ -72,9 +72,11 @@ namespace Shipper
                 case "tivi": return (Lang.T("Tivi cũ"), new[] { Lang.T("Tivi đời cũ, muốn đổi đài phải đứng dậy vặn."), Lang.T("Đang chiếu cải lương. Hình hơi muỗi mà tiếng còn rõ.") });
                 case "dong-ho": return (Lang.T("Đồng hồ quả lắc"), new[] { Lang.T("Đồng hồ chạy trễ năm phút. Bà biết mà để vậy luôn.") });
                 case "tu-tho": return (Lang.T("Tủ thờ"), new[] { Lang.T("Trên tủ thờ mới thay bông với trái cây.") });
+                case "anh-bac": return (Lang.T("Ảnh Bác Hồ"), new[] { Lang.T("Ảnh Bác Hồ treo chỗ cao nhất nhà. Ngày nào bà cũng lau kiếng.") });
+                case "la-co": return (Lang.T("Lá cờ"), new[] { Lang.T("Lá cờ đỏ sao vàng ủi thẳng nếp. Lễ nào bà cũng đem ra treo trước cửa.") });
                 case "hinh-ong": return (Lang.T("Hình ông Tư"), new[] { Lang.T("Hình ông Tư hồi trẻ, tóc chải ngược, áo sơ mi trắng.") });
                 case "tu-bep": case "tu-bep-2": return (Lang.T("Tủ bếp"), new[] { Lang.T("Hũ nào cũng dán tên: quế, hồi, thảo quả. Chữ viết to đùng.") });
-                case "bep": return (Lang.T("Bếp"), new[] { Lang.T("Nồi nước lèo còn nóng. Mới hé nắp ra đã muốn xin một tô.") });
+                case "bep": return (Lang.T("Bếp"), new[] { Lang.T("Nồi nước lèo sôi lăn tăn. Mới đứng gần đã muốn xin một tô.") });
                 case "lu-nuoc": return (Lang.T("Mấy cái hũ"), new[] { Lang.T("Ba cái hũ đựng gạo, nếp với đậu xanh.") });
                 case "giuong": return (Lang.T("Giường"), new[] { Lang.T("Mền xếp vuông vức, đầu giường có chai dầu gió.") });
                 case "quat": return (Lang.T("Quạt máy"), new[] { Lang.T("Quạt kêu lạch cạch mà mát thiệt.") });

@@ -1,33 +1,34 @@
-1	Bot.cs	Chúc ngủ ngon
-2	Bot.cs	PHIÊN 
-3	Bot.cs	 vắng 
-4	Bot.cs	h, ngày thật 
-5	Bot.cs	, khách 
-6	Bot.cs	, đã quen 
-7	Bot.cs	 lượt, bảng 
-8	Bot.cs	có
-9	Bot.cs	không
-10	Bot.cs	, quen phố 
-11	Bot.cs	, xóm 
-12	Bot.cs	/25, tiền 
-13	Bot.cs	k, cấp 
-14	Bot.cs	, đồ 
-15	Bot.cs	, hộp thư 
-16	Bot.cs	mời khách
-17	Shot.cs	35 phút
-18	Shot.cs	Chiều mưa nhớ mang áo mưa nha con.
-19	Shot.cs	Sáng nay chợ có cá lóc giá hời.
-20	Shot.cs	Còn 3 ngày nữa tới hạn tiền trọ.
-21	Test21.cs	TEST xong bản 2.1, hỏng 
-22	Test21.cs	Dì nhắc trước
-23	Test21.cs	quên cho
-24	Test22.cs	Bữa nay uống rồi
-25	Test22.cs	con vẽ đó hả
-26	Test22.cs	đi kiếm cây đinh
-27	Test22.cs	bảng nội quy
-28	Test22.cs	đàn piano cũ
-29	Test22.cs	lùi lại
-30	Test22.cs	trái tim
-31	Test22.cs	kín
-32	Test23.cs	Anh tên Chín
-33	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được
+1	Bot.cs	PHIÊN 
+2	Bot.cs	 vắng 
+3	Bot.cs	h, ngày thật 
+4	Bot.cs	, khách 
+5	Bot.cs	, đã quen 
+6	Bot.cs	 lượt, bảng 
+7	Bot.cs	có
+8	Bot.cs	không
+9	Bot.cs	, quen phố 
+10	Bot.cs	, xóm 
+11	Bot.cs	/25, tiền 
+12	Bot.cs	k, cấp 
+13	Bot.cs	, đồ 
+14	Bot.cs	, hộp thư 
+15	Bot.cs	về từ nhà 
+16	Bot.cs	nằm giường
+17	Bot.cs	mời khách
+18	Shot.cs	35 phút
+19	Shot.cs	Chiều mưa nhớ mang áo mưa nha con.
+20	Shot.cs	Sáng nay chợ có cá lóc giá hời.
+21	Shot.cs	Còn 3 ngày nữa tới hạn tiền trọ.
+22	Test21.cs	TEST xong bản 2.1, hỏng 
+23	Test21.cs	Dì nhắc trước
+24	Test21.cs	quên cho
+25	Test22.cs	Bữa nay uống rồi
+26	Test22.cs	con vẽ đó hả
+27	Test22.cs	đi kiếm cây đinh
+28	Test22.cs	bảng nội quy
+29	Test22.cs	đàn piano cũ
+30	Test22.cs	lùi lại
+31	Test22.cs	trái tim
+32	Test22.cs	kín
+33	Test23.cs	Anh tên Chín
+34	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được

@@ -19,7 +19,7 @@ namespace Shipper
             ["Space: chọn lực, vạch xanh là vừa"] = ("Chạm: chọn lực, vạch xanh là vừa", "Tap: pick power, green is just right"),
             ["Mũi tên hoặc chuột: nhắm · Space hoặc click: phóng"] = ("Chạm vào bong bóng để phóng", "Tap a balloon to throw"),
             ["Đi vợt: mũi tên · giữ Space (hoặc chuột): nhúng · thả: nhấc lên"] = ("Đè ngón tay: nhúng vợt · nhấc tay: vớt lên", "Hold: dip the scoop · let go: lift it"),
-            ["Gió lùa! Bấm Space khi ngọn nến chao mạnh nhất"] = ("Gió lùa! Chạm khi ngọn nến chao mạnh nhất", "Wind! Tap when the flame leans the most"),
+            ["Gió lùa! Bấm Space lúc ngọn đèn chao mạnh nhất"] = ("Gió lùa! Chạm lúc ngọn đèn chao mạnh nhất", "Wind! Tap when the flame leans the most"),
             ["← → (hoặc chuột): rọi đèn, giữ ánh sáng trên con ma"] = ("Đè và kéo ngón tay để rọi đèn, giữ ánh sáng trên con ma", "Drag to aim the light, keep it on the ghost"),
             ["Mũi tên: nhắm · giữ Space: xịt. Dập đám to trước!"] = ("Cần lái: nhắm · giữ SPACE: xịt. Dập đám to trước!", "Stick: aim · hold SPACE: spray. Big fires first!"),
             ["Đã dựng xe. Đi bộ bằng phím hướng; lại gần xe bấm F để lên lại"] = ("Đã dựng xe. Lại gần xe bấm nút Lên xe để chạy tiếp", "Bike parked. Go near it and tap Get on to ride again"),

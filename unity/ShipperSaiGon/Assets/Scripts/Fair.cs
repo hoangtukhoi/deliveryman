@@ -106,7 +106,7 @@ namespace Shipper
                     int si = Array.FindIndex(Town.Skins, x => x.id == f.skin);
                     bool own = Town.Owns(0, si);
                     l.Add(new GridItem { icon = "#cloth0:" + si, name = Lang.T("Bộ ") + Town.Skins[si].name, off = own || Season.Tickets < SKIN_COST, verb = own ? Lang.T("Có rồi") : Lang.T("Đổi ") + SKIN_COST + Lang.T(" vé"),
-                        desc = (own ? "" : Cost(SKIN_COST)) + Lang.T("Đủ áo khoác, mũ, thùng hàng. Đổi xong mặc liền, muốn thay thì ra shop Áo Mới. Chỉ có mùa này."), act = () =>
+                        desc = (own ? "" : Cost(SKIN_COST)) + Lang.T("Đủ áo khoác, nón, thùng hàng. Đổi xong mặc liền, muốn thay thì ra shop Áo Mới. Chỉ có mùa này."), act = () =>
                     {
                         if (own) return Lang.T("Có rồi");
                         if (!Trade(SKIN_COST)) return Lang.T("Chưa đủ vé");
@@ -209,7 +209,7 @@ namespace Shipper
             c.TextOutlined(u.F10, u.Fit(u.F10, msg, 346), 320, 24, Pal.WallYLight);
             if (!over) return;
             GridShop.Wood(c, 200, 130, 240, 92);
-            c.TextOutlined(u.F12, tickets >= 5 ? Lang.T("Tuyệt đỉnh!") : tickets >= 3 ? Lang.T("Khá quá ta!") : Lang.T("Có còn hơn không!"), 320, 140, Pal.White);
+            c.TextOutlined(u.F12, tickets >= 5 ? Lang.T("Hay quá ta!") : tickets >= 3 ? Lang.T("Khá quá ta!") : Lang.T("Có còn hơn không!"), 320, 140, Pal.White);
             c.TextOutlined(u.F10, ArcadeScreen.Playing ? string.Format(Lang.T("{0}/5 điểm"), tickets) : Lang.T("Được ") + tickets + Lang.T(" vé hội chợ"), 320, 162, Pal.WallYLight);
             var r = new RectInt(250, 188, 140, 22);
             GridShop.WoodBtn(c, r, Inp.Over(r));
@@ -288,7 +288,7 @@ namespace Shipper
                     foreach (var q in cans)
                         if (q.down && q.row == k.row - 1 && (q.col == k.col || q.col == k.col + 1)) { Fall(k, (k.x - q.x) * 5); n++; break; }
                 }
-            msg = n == 0 ? (y > SHELF ? Lang.T("Nhẹ tay quá, trúng cái kệ!") : y < SHELF - 3 * H ? Lang.T("Mạnh quá, bay luôn ra ngoài!") : Lang.T("Trượt rồi!")) : Lang.T("Trúng ") + n + Lang.T(" lon!");
+            msg = n == 0 ? (y > SHELF ? Lang.T("Nhẹ tay quá, trúng cái kệ!") : y < SHELF - 3 * H ? Lang.T("Mạnh quá, bay luôn ra ngoài!") : Lang.T("Hụt rồi!")) : Lang.T("Trúng ") + n + Lang.T(" lon!");
             Sfx.Play(n > 0 ? "crash" : "lose", n > 0 ? .5f : .4f, n > 0 ? 1.5f : 1.2f);
         }
         static void Fall(Can k, float vx) { k.down = true; k.vx = vx + Random.Range(-30f, 30f); k.vy = -120 - Random.value * 90; }

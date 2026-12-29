@@ -1,0 +1,99 @@
+// Hình mới của các trò chơi phụ (bản 2.1.1, chỉ bản giờ thật). Nền và đồ ghép sẵn từ LimeZu (art/src/make_mg_v22.py) ở Resources/Art/props/mg.
+// Luật chơi, cách tính điểm vẫn nằm trong file cũ của từng trò, ở đây với các file Mg*.cs chỉ có phần vẽ. Bản thường vẫn vẽ như cũ.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Shipper
+{
+    public static class Mg
+    {
+        public static readonly Color32 Toi = new Color32(31, 26, 36, 255);
+        static readonly Color32 kinh = new Color32(15, 20, 55, 255); // màu kính đêm trong hình LimeZu, đổi theo trời
+
+        /// <summary>có hình mới và đang chạy bản giờ thật thì vẽ kiểu mới</summary>
+        public static bool Co(string ten) => RealTime.On && Art.Has("props/mg/" + ten);
+        public static Img Hinh(string ten) => Art.Img("props/mg/" + ten);
+        public static void Dan(Canvas32 c, string ten, float x, float day, bool lat = false) => TopView.Blit(c, Hinh(ten), Mathf.RoundToInt(x), Mathf.RoundToInt(day), 2, lat);
+
+        /// <summary>khung thứ i của một dải khung ngang, mỗi khung rộng rong điểm</summary>
+        static readonly Dictionary<(string, int, int), Img> khung = new Dictionary<(string, int, int), Img>();
+        public static Img Khung(string duong, int rong, int i, int hang = 0, int cao = 0)
+        {
+            if (khung.TryGetValue((duong, i, hang), out var k)) return k;
+            var im = Art.Img(duong); return khung[(duong, i, hang)] = im.Sub(i * rong, hang * cao, rong, cao > 0 ? cao : im.h);
+        }
+
+        /// <summary>màu trời theo giờ trong game, để tô ô kính</summary>
+        public static Color32 Troi()
+        {
+            var g = Game.I; if (g == null) return Pal.Glass;
+            float h = g.Hour % 24;
+            return h < 5.5f || h >= 19 ? Pal.Night : h < 7 || h >= 17.5f ? Pal.OrangeLight : g.weather.Raining ? new Color32(0x8a, 0xa4, 0xb8, 255) : Pal.Glass;
+        }
+        public static bool BanNgay { get { var g = Game.I; float h = g == null ? 12 : g.Hour % 24; return h >= 7 && h < 17.5f; } }
+
+        /// <summary>dán hình có ô kính, kính đổi theo màu trời</summary>
+        public static void DanKinh(Canvas32 c, string ten, float x, float day, Color32 troi)
+        {
+            var im = Hinh(ten); int x0 = Mathf.RoundToInt(x) - im.w, y0 = Mathf.RoundToInt(day) - im.h * 2;
+            for (int j = 0, k = 0; j < im.h; j++)
+                for (int i = 0; i < im.w; i++, k++)
+                {
+                    var p = im.px[k]; if (p.a == 0) continue;
+                    if (p.r == kinh.r && p.g == kinh.g && p.b == kinh.b) p = troi;
+                    c.Fill(x0 + i * 2, y0 + j * 2, 2, 2, p);
+                }
+        }
+
+        // ---------- bảng gỗ trên đầu, thanh đo, bảng kết quả ----------
+        public static void Bang(Ui u, string ten, string phai = null, bool gap = false, int cao = 38)
+        {
+            var c = u.c; GridShop.Wood(c, 8, 4, Ui.SW - 16, cao);
+            c.TextOutlined(u.F12, ten, 20, 8, Pal.White, 0);
+            if (phai != null) c.TextOutlined(u.F12, phai, Ui.SW - 20, 8, gap ? Pal.RedLight : Pal.White, 2);
+        }
+        public static string Giay(float con) => Mathf.Max(0, Mathf.CeilToInt(con)) + "s";
+
+        /// <summary>nhãn chữ rồi tới thanh đo dài w, v từ 0 tới 1. Trả về mép phải</summary>
+        public static int Thanh(Ui u, int x, int y, string nhan, int w, float v, Color32 mau)
+        {
+            u.c.TextOutlined(u.F10, nhan, x, y, Pal.White, 0); x += u.F10.Width(nhan) + 7;
+            Ui.Pill(u.c, x, y + 3, w, Ui.PILL_H, v, mau); return x + w;
+        }
+
+        /// <summary>nút Tiếp tục bằng gỗ ở đúng chỗ nút cũ. Trả về true khi vừa bấm</summary>
+        public static bool TiepTuc(Ui u, int y)
+        {
+            var r = new RectInt(Ui.SW / 2 - 80, y, 160, 22); GridShop.WoodBtn(u.c, r, Inp.Over(r));
+            u.c.TextOutlined(u.F10, Lang.T("Tiếp tục (Enter)"), Ui.SW / 2, y + 4, Pal.White);
+            return Inp.ClickIn(r);
+        }
+
+        /// <summary>bảng gỗ kết quả giữa màn: một dòng to, một dòng nhỏ, nút Tiếp tục. Trả về true khi vừa bấm</summary>
+        public static bool KetQua(Ui u, string to, string nho)
+        {
+            int w = Mathf.Clamp(Mathf.Max(u.F12.Width(to), nho == null ? 0 : u.F10.Width(nho)) + 40, 240, Ui.SW - 40), y = 128;
+            GridShop.Wood(u.c, Ui.SW / 2 - w / 2, y, w, 84);
+            u.c.TextOutlined(u.F12, to, Ui.SW / 2, y + 12, Pal.White); if (nho != null) u.c.TextOutlined(u.F10, nho, Ui.SW / 2, y + 32, Pal.WallYLight);
+            return TiepTuc(u, y + 54);
+        }
+
+        /// <summary>bong bóng thoại trắng, rộng tối đa rong điểm, đuôi chỉ xuống (x, y)</summary>
+        public static void Loi(Ui u, string s, int x, int y, int rong, int lo = 6, int hi = Ui.SW - 6)
+        {
+            var c = u.c; var ls = u.F10.Wrap(s, rong); for (int k = rong - 10; k >= 110; k -= 10) { var n = u.F10.Wrap(s, k); if (n.Count > ls.Count) break; ls = n; } // chia dòng cho đều
+            int w = 0; foreach (var q in ls) w = Mathf.Max(w, u.F10.Width(q)); w += 16; int h = ls.Count * 13 + 6, bx = Mathf.Clamp(x - w / 2, lo, hi - w), by = y - h - 3, tx = Mathf.Clamp(x, bx + 6, bx + w - 7);
+            c.Fill(bx + 1, by, w - 2, h, Pal.Outline); c.Fill(bx, by + 1, w, h - 2, Pal.Outline); c.Fill(bx + 1, by + 1, w - 2, h - 2, Pal.White);
+            c.Fill(tx - 2, by + h - 1, 5, 2, Pal.Outline); c.Fill(tx - 1, by + h - 1, 3, 1, Pal.White); c.Fill(tx - 1, by + h + 1, 3, 1, Pal.Outline);
+            for (int i = 0; i < ls.Count; i++) c.Text(u.F10, ls[i], bx + 8, by + 2 + i * 13, Pal.Outline);
+        }
+
+        /// <summary>lời nhắc nhảy nhảy trên đầu món cần bấm: chữ với mũi tên chỉ xuống</summary>
+        public static void Nhac(Ui u, string chu, int x, int y, float t)
+        {
+            int nhun = Mathf.RoundToInt(Mathf.Abs(Mathf.Sin(t * 5)) * -3);
+            Ui.Arrow(u.c, x, y + nhun, false); u.c.TextOutlined(u.F12, chu, x, y + nhun - 16, Pal.WallYLight);
+        }
+    }
+}

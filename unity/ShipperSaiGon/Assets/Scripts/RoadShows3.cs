@@ -20,12 +20,12 @@ namespace Shipper
         const int SANTA_STEAL = 5, SANTA_NEED = 2, SANTA_GIFT = 80000;
         const float SANTA_GAP = 19;
 
-        class Lion { public SpriteRenderer sr; public Sprite[] f; public float x, y, hy, ph; }
+        class Lion { public SpriteRenderer sr; public Sprite[] f; public float x, y, hy, ph; public bool left; } // f: đứng, ngóc đầu, bước, rạp (art/src/make_lan_v22.py)
         readonly List<Lion> lions = new List<Lion>();
-        class SantaBike { public float x; public SpriteRenderer sr; }
+        class SantaBike { public float x, v = 88; public SpriteRenderer sr; }
         readonly List<SantaBike> santas = new List<SantaBike>();
         Sprite[] santaSpr;
-        SpriteRenderer drumSr;
+        SpriteRenderer drumSr, diaSr; readonly Sprite[] diaF = new Sprite[4]; float diaX, diaY; // Ông Địa cầm quạt đi trước con lân
         float drumT; int drumN, hits3;
         int stolen, del0;
         bool done3;
@@ -59,6 +59,11 @@ namespace Shipper
                 drumSr = Prop("Drum", Art.Spr("fest/drum", Art.Bottom), cx + 6, ry - 4);
                 AddActor("drum", cx + 6, ry - 9); AddActor("drum", cx - 22, ry - 5); AddActor("drum", cx + 34, ry - 5);
                 AddActor("girl", cx - 76, ry - 4); AddActor("man", cx + 72, ry - 4);
+                if (Art.Has("fest/ong-dia0"))
+                {
+                    for (int k = 0; k < 4; k++) diaF[k] = Art.Spr("fest/ong-dia" + k, Art.Bottom);
+                    diaX = cx + 102; diaY = ry + 22; diaSr = Prop("OngDia", diaF[0], diaX, diaY);
+                }
             }
             else if (kind == KIDS)
             {
@@ -75,7 +80,7 @@ namespace Shipper
             return true;
         }
 
-        void EndShow3() { lions.Clear(); santas.Clear(); drumSr = null; }
+        void EndShow3() { lions.Clear(); santas.Clear(); drumSr = diaSr = null; }
 
         void UpdateShow3(float dt)
         {
@@ -114,6 +119,11 @@ namespace Shipper
                 l.y = Mathf.MoveTowards(l.y, l.hy, 40 * dt);
                 if (!done3) l.x = cx + (l == lions[0] ? -34 : 34) + Mathf.Sin(sT * .9f + l.ph) * 14;
                 Hit3(l.x, l.y - 8, 26, 10, 2, Lang.T("Ê ê, trong này có người nha!"));
+            }
+            if (diaSr != null)
+            {
+                diaX = done3 ? diaX : cx + 102 + Mathf.Sin(sT * .7f) * 7; diaY = Mathf.MoveTowards(diaY, done3 ? ry - 2 : ry + 22, 40 * dt);
+                Hit3(diaX, diaY - 5, 8, 6, 2, Lang.T("Ê ê, từ từ, bể cái bụng tui giờ!"));
             }
             if (dist < 190 && !s2Told) { s2Told = true; G.ui.Say(cx, ry - 34, Lang.T("Tùng tùng cắc tùng! Coi lân đi bà con!")); }
             if (done3) return;
@@ -181,9 +191,11 @@ namespace Shipper
         // ---------- hội Noel giành đơn ----------
         void UpdateSanta(float dt)
         {
-            foreach (var s in santas)
+            for (int i = 0; i < santas.Count; i++)
             {
-                s.x += (done3 ? 130 : 88) * dt;
+                var s = santas[i];
+                if (Clear(s.x, SantaY(i), i)) s.v = Mathf.MoveTowards(s.v, done3 ? 130 : 88, 160 * dt); else s.v = Mathf.MoveTowards(s.v, 0, 320 * dt);
+                s.x += s.v * dt;
                 if (!done3 && s.x > World.WPX + 60) s.x = -60 - (s.x - World.WPX - 60);
             }
             if (done3) { if ((s2T += dt) > 7) sT = Mathf.Max(sT, SHOW_LIFE + 1); return; }
@@ -197,7 +209,7 @@ namespace Shipper
             {
                 done3 = true; s2T = 0;
                 Life.Pay(G, SANTA_GIFT); Season.AddTickets(3); Rep(3); Sfx.Play("win");
-                G.ui.Say(() => santas.Count > 0 ? new Vector2(santas[0].x, ry - 40) : ShowPos, Lang.T("Thua rồi anh em ơi! Tuần lộc còn chạy không lại tụi nó!"));
+                G.ui.Say(() => santas.Count > 0 ? new Vector2(santas[0].x, SantaY(0) - 36) : ShowPos, Lang.T("Thua rồi anh em ơi! Tuần lộc còn chạy không lại tụi nó!"));
                 G.ui.Toast(Lang.T("Thắng hội Noel: +") + Data.K(SANTA_GIFT) + Lang.T(", 3 vé hội chợ, danh tiếng +3"));
                 return;
             }
@@ -211,6 +223,16 @@ namespace Shipper
             if (stolen < SANTA_STEAL) return;
             done3 = true; s2T = 0;
             G.ui.Toast(Lang.T("Hội Noel giành đủ đơn rồi, hú còi đi mất. Thua keo này bày keo khác."));
+        }
+        float SantaY(int i) => ry + 48 + (i % 2) * 8 - 4; // làn bên phải, chiều chạy sang đông (Traffic.cs)
+        // phía trước có xe, có người chơi hay có bạn cùng hội thì giảm ga, khỏi chạy xuyên qua nhau
+        bool Clear(float x, float y, int me)
+        {
+            bool In(float ox, float oy, float hx, float hy) => ox + hx > x + 8 && ox - hx < x + 34 && Mathf.Abs(oy - y) < hy + 7;
+            foreach (var o in G.traffic.list) { bool hz = o.dir % 2 == 0; var p = o.Pos; if (In(p.x, p.y, (hz ? o.L : o.Wd) / 2, (hz ? o.Wd : o.L) / 2)) return false; }
+            if (G.P != null && !G.P.Crashing && In(G.P.x, G.P.y, 12, 6)) return false;
+            for (int i = 0; i < me; i++) if (In(santas[i].x, SantaY(i), 14, 12)) return false;
+            return true;
         }
         public string SantaLine => show == SANTA && !done3 ? Lang.T("Hội Noel giành ") + stolen + "/" + SANTA_STEAL + Lang.T(" · mình giao ") + (G.dayS.del - del0) + "/" + SANTA_NEED : null;
 
@@ -253,18 +275,26 @@ namespace Shipper
             }
             foreach (var l in lions)
             {
-                int k = done3 ? 0 : (int)(sT / DRUM * 2 + l.ph) % 4;
-                l.sr.sprite = l.f[k];
-                l.sr.flipX = Mathf.Cos(sT * .9f + l.ph) < 0;
-                float hop = done3 ? 0 : Mathf.Max(0, Mathf.Sin(drumT / DRUM * Mathf.PI)) * (drumN % 4 == 3 ? 9 : 3);
+                // múa theo trống: hai nhịp đi, một nhịp rạp xuống, một nhịp ngóc đầu nhảy lên; con kia trễ hai nhịp
+                int n = (drumN + (l == lions[0] ? 0 : 2)) % 4; float u = drumT / DRUM;
+                bool mv = done3 ? Mathf.Abs(l.y - l.hy) > 1 : n < 2;
+                l.sr.sprite = l.f[mv ? (int)(done3 ? sT * 5 : u * 4) % 2 * 2 : done3 ? 0 : n == 2 ? 3 : 1];
+                if (mv && !done3) l.left = Mathf.Cos(sT * .9f + l.ph) < 0;
+                l.sr.flipX = l.left;
+                float hop = done3 || n == 2 ? 0 : n == 3 ? Mathf.Sin(u * Mathf.PI) * 8 : Mathf.Abs(Mathf.Sin(u * 2 * Mathf.PI)) * 2;
                 l.sr.transform.localPosition = Art.W(l.x, l.y - hop);
                 l.sr.sortingOrder = Art.Sort(l.y);
             }
             if (drumSr != null) drumSr.sortingOrder = Art.Sort(ry - 4) + 1;
+            if (diaSr != null)
+            {
+                diaSr.sprite = diaF[(int)(sT / DRUM * 2) % 4]; diaSr.sortingOrder = Art.Sort(diaY);
+                diaSr.transform.localPosition = Art.W(diaX, diaY - (done3 ? 0 : Mathf.Abs(Mathf.Sin(drumT / DRUM * Mathf.PI * 2)) * 2));
+            }
             for (int i = 0; i < santas.Count; i++)
             {
                 var s = santas[i];
-                float y = ry - 6 + (i % 2) * 4;
+                float y = SantaY(i);
                 Moto.Show(s.sr, santaSpr, 0);
                 s.sr.transform.localPosition = Art.W(s.x, y - ((int)(sT * 9 + i) % 2));
                 s.sr.sortingOrder = Art.Sort(y);
@@ -285,7 +315,7 @@ namespace Shipper
             {
                 if (close && !done3) u.Mark(cx, ry + RW + 24, Lang.T("Dừng lại nói chuyện với tụi nhỏ"), Pal.White);
             }
-            else if (show == SANTA) { if (santas.Count > 0) u.Mark(santas[0].x, ry - 46, Lang.T("Hội Noel"), Pal.RedLight); }
+            else if (show == SANTA) { if (santas.Count > 0) u.Mark(santas[0].x, SantaY(0) - 42, Lang.T("Hội Noel"), Pal.RedLight); }
             else
             {
                 u.Mark(cx, ry - 42, Lang.T("Họ hàng"), Pal.WallYLight);
@@ -304,10 +334,10 @@ namespace Shipper
         {
             new Q { ask = Lang.T("Lương tháng nhiêu rồi con?"), a = new[] { Lang.T("Dạ, đủ tiền lì xì cho con cô"), Lang.T("Dạ... cỡ đó đó cô"), Lang.T("Dạ hai trăm triệu") }, back = new[] { Lang.T("Trời, biết điều dữ! Tí, ra khoanh tay coi con!"), Lang.T("Cỡ đó là cỡ nào? Cô lấy máy tính ra nè."), Lang.T("Hai trăm triệu? Vậy cho cô mượn một trăm.") } },
             new Q { ask = Lang.T("Chừng nào cưới?"), a = new[] { Lang.T("Dạ chừng nào cô lì xì bằng vàng"), Lang.T("Dạ... mùa thu"), Lang.T("Dạ con cưới công việc trước rồi") }, back = new[] { Lang.T("Vàng hả? Thôi, cưới trễ trễ cũng được con."), Lang.T("Mùa thu năm nào? Sài Gòn làm gì có mùa thu!"), Lang.T("Công việc biết gọi cô là cô không?") } },
-            new Q { ask = Lang.T("Sao dạo này đen dữ vậy?"), a = new[] { Lang.T("Dạ nắng thương con hơn người ta"), Lang.T("Dạ tại cô đeo kính râm"), Lang.T("Dạ đâu có đen") }, back = new[] { Lang.T("Nói chuyện dễ thương ghê, đen mà có duyên."), Lang.T("Cô đeo kính lão nghe con!"), Lang.T("Đứng kế cái nồi thử coi ai đen hơn.") } },
-            new Q { ask = Lang.T("Thằng Tèo nhà cô Ba mua nhà rồi đó, con thì sao?"), a = new[] { Lang.T("Dạ con giao cơm tới nhà đó hoài, đẹp lắm cô"), Lang.T("Dạ nó mua hay ba má nó mua?"), Lang.T("Dạ con mua... xăng") }, back = new[] { Lang.T("Ờ ha! Vậy ngày nào con cũng có cớ ghé nhà đẹp rồi."), Lang.T("Suỵt! Mẹ nó đứng sau lưng con kìa."), Lang.T("Xăng giờ cũng mắc gần bằng tiền nhà, thôi cũng được.") } },
-            new Q { ask = Lang.T("Chạy ship hoài vậy, tính khi nào kiếm việc đàng hoàng?"), a = new[] { Lang.T("Dạ không có con thì ai đem trà sữa cho cô"), Lang.T("Dạ việc này không đàng hoàng hả cô?"), Lang.T("Dạ mai con nghỉ") }, back = new[] { Lang.T("Ờ, nói mới nhớ, ly hôm bữa ngon đó. Thôi chạy tiếp đi con."), Lang.T("Ơ, cô lỡ miệng. Thôi ăn miếng mứt đi."), Lang.T("Nghỉ thiệt hả? Vậy ai giao bánh cho cô?") } },
-            new Q { ask = Lang.T("Ăn thêm miếng bánh chưng nữa đi con, có một miếng à!"), a = new[] { Lang.T("Dạ con xin gói về, để dành ăn rồi nhớ cô"), Lang.T("Dạ con ăn miếng thứ chín rồi"), Lang.T("Dạ con đang giảm cân") }, back = new[] { Lang.T("Đó, biết quý đồ ăn. Cô gói cho hai cái luôn."), Lang.T("Chín là số đẹp, mười cho tròn!"), Lang.T("Tết mà giảm cân? Ai dạy vậy?") } },
+            new Q { ask = Lang.T("Sao dạo này đen dữ vậy?"), a = new[] { Lang.T("Dạ nắng Sài Gòn mê con quá mà"), Lang.T("Dạ tại cô đeo kiếng mát"), Lang.T("Dạ đâu có đen") }, back = new[] { Lang.T("Nói chuyện dễ thương ghê, đen mà có duyên."), Lang.T("Cô đeo kiếng lão nghe con!"), Lang.T("Đứng kế cái nồi thử coi ai đen hơn.") } },
+            new Q { ask = Lang.T("Thằng Tèo nhà cô Ba mua nhà rồi đó, con thì sao?"), a = new[] { Lang.T("Dạ con giao cơm tới nhà đó hoài, đẹp lắm cô"), Lang.T("Dạ nó mua hay ba má nó mua?"), Lang.T("Dạ con mua... xăng") }, back = new[] { Lang.T("Ờ ha! Vậy ngày nào con cũng có cớ ghé nhà đẹp rồi."), Lang.T("Suỵt! Má nó đứng sau lưng con kìa."), Lang.T("Xăng giờ cũng mắc gần bằng tiền nhà, thôi cũng được.") } },
+            new Q { ask = Lang.T("Chạy ship hoài vậy, tính khi nào kiếm việc đàng hoàng?"), a = new[] { Lang.T("Dạ không có con thì ai đem trà sữa cho cô"), Lang.T("Dạ việc này không đàng hoàng hả cô?"), Lang.T("Dạ mai con nghỉ") }, back = new[] { Lang.T("Ờ, nói mới nhớ, ly hôm bữa ngon đó. Thôi chạy tiếp đi con."), Lang.T("Ủa, cô lỡ miệng. Thôi ăn miếng mứt đi."), Lang.T("Nghỉ thiệt hả? Vậy ai giao bánh cho cô?") } },
+            new Q { ask = Lang.T("Ăn thêm khoanh bánh tét nữa đi con, có một khoanh à!"), a = new[] { Lang.T("Dạ con xin gói về, để dành ăn rồi nhớ cô"), Lang.T("Dạ con ăn khoanh thứ chín rồi"), Lang.T("Dạ con đang giảm cân") }, back = new[] { Lang.T("Đó, biết quý đồ ăn. Cô gói cho hai đòn luôn."), Lang.T("Chín là số đẹp, mười cho tròn!"), Lang.T("Tết mà giảm cân? Ai dạy vậy?") } },
         });
 
         readonly Action<int> done;

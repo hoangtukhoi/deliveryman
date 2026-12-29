@@ -8,6 +8,7 @@ namespace Shipper
     {
         public const bool On = false;
         public static readonly UnityEngine.Vector2Int? Tro = null;
+        public static readonly System.Collections.Generic.HashSet<K> Gia = null;
         public static void Begin(Game g) { }
         public static void Tick(Game g) { }
         public static void Cut(string s) { }

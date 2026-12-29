@@ -15,7 +15,7 @@ namespace Shipper
         void Key(int n);  // 0..6 = phím 1..7, -1 = Enter, -2 = Space
     }
 
-    public class GrandmaPhone : IMinigame
+    public partial class GrandmaPhone : IMinigame
     {
         class Opt { public string say, react; public bool ok; }
         class Step { public string screen, ask, done; public List<Opt> opts; }
@@ -160,6 +160,7 @@ namespace Shipper
         {
             t += dt;
             shake = Mathf.Max(0, shake - dt);
+            if (Mg.Co("bv-nen")) { VeMoi(u); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             c.Fill(0, 0, SW, SH, Pal.A(Pal.Outline, 215));

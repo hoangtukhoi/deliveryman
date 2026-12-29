@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class StealthPhoto : IMinigame, IPadDone
+    public partial class StealthPhoto : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         public static bool ShotRaise; // chỉ dùng khi chụp ảnh kiểm tra (Shot.cs)
@@ -80,6 +80,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("cp-nen")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             // quán cà phê: nền ghép từ LimeZu (art/src/make_lz_cafe_v18.py), phóng x2

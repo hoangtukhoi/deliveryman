@@ -55,7 +55,7 @@ namespace Shipper
             for (int lv = 0; lv < 3; lv++)
             {
                 string at = "giuong " + lv; Life.Del("du_giac"); Life.Del("d:rtsleep"); Life.Del("nam_tu"); Needs.Reset(); Bed(g, lv); Test24.Hour(25); Pass(g, 0); Ok(at + ": 1 gio sang thi buon ngu", Needs.Sleepy);
-                g.Sleep(false); Ok(at + ": bam ngu la nam xuong", g.home.Lying && Needs.InBed && g.ui.modal != null); Ok(at + ": hop thoai noi ro 6 tieng", g.ui.modal.lines[0].text.Contains("6")); var m = g.ui.modal; g.ui.modal = null; m.cb(1); Ok(at + ": nam nuong thi con nam", g.home.Lying);
+                g.Sleep(false); Ok(at + ": bam ngu la nam xuong", g.home.Lying && Needs.InBed && g.ui.modal != null); Ok(at + ": hop thoai noi ro 6 tieng", g.ui.modal.lines[0].text.Contains(Lang.En ? "Six" : "6")); var m = g.ui.modal; g.ui.modal = null; m.cb(1); Ok(at + ": nam nuong thi con nam", g.home.Lying);
                 Pass(g, 4); Ok(at + ": nam 4 tieng van con buon ngu", Needs.Sleepy && g.home.Lying, Needs.LieH.ToString("0.0")); Pass(g, 2.2f); Ok(at + ": nam hon 6 tieng la het", !Needs.Sleepy && !Needs.tiredNight && g.home.Lying, Needs.LieH.ToString("0.0") + " gio " + g.Hour.ToString("0.0"));
                 g.home.EndDoing(); Pass(g, .1f); Ok(at + ": ngoi day roi", !g.home.Lying && !Needs.InBed && !Needs.Sleepy); Ok(at + ": dung canh giuong, khong ket", g.home.TestFree(g.home.Feet.x, g.home.Feet.y)); Test24.Hour(15); Pass(g, 0); Ok(at + ": trua hom do tinh", !Needs.Sleepy, g.Hour.ToString("0.0"));
                 Test24.Hour(23.3f); Pass(g, 0); Ok(at + ": khuya hom sau lai buon ngu", Needs.Sleepy);
@@ -81,13 +81,14 @@ namespace Shipper
                 {
                     foreach (var e in new[] { "kq_ba_tu_3", "kq_be_na_3", "kq_lan_3", "kq_lan_1", "kq_chu_nam_3", "kq_chi_mai_3" }) { if (sau) g.story.done.Add(e); else g.story.done.Remove(e); }
                     if (sau) Gift(l.gift); else Gallery.given.RemoveAll(z => z.who == l.gift); var s = NhaScene.Test(g, key); string at = key + " " + hr + "h" + (sau ? " sau" : ""); if (s == null) { Ok(at + " vo nha duoc", false); continue; }
-                    string w = s.TestWay(); Ok(at + " di toi duoc het", w == "", w); string miss = ""; foreach (var id in s.TestIds()) { if (id == "host" || id.StartsWith("ngoi") || id == "tranh") continue; if (l.Act(g, id) != null) continue; var q = l.Look(g, id); if (q == null) miss += id + " "; else foreach (var z in q) if (z.Length > 110) miss += id + ":dai "; }
+                    string w = s.TestWay(); Ok(at + " di toi duoc het", w == "", w); w = s.TestChe(); Ok(at + " dung xem khong bi do che", w == "", w); string miss = ""; foreach (var id in s.TestIds()) { if (id == "host" || id.StartsWith("ngoi") || id == "tranh") continue; if (l.Act(g, id) != null) continue; var q = l.Look(g, id); if (q == null) miss += id + " "; else foreach (var z in q) if (z.Length > 110) miss += id + ":dai "; }
                     Ok(at + " mon nao cung co cau", miss == "", miss); bool pic = false; foreach (var id in s.TestIds()) if (id == "tranh") pic = true; Ok(at + (sau ? " thay tranh minh tang" : " chua tang thi khong co tranh"), pic == sau);
                     string chat = ""; for (int i = 0; i < 6; i++) { string z = l.Chat(g, s); if (string.IsNullOrEmpty(z) || z.Length > 120) chat += "[" + z + "] "; } Ok(at + " noi chuyen duoc", chat == "", chat); g.ui.minigame = null;
                 }
             }
             if (key == "tu_rau") { Test24.Hour(12); g.EnterRiver(); string w = g.river.TestTuDoor(); Ok("tu_rau duong vo nha tu bai song", w == "", w); g.river = null; g.weather.rain = 0; }
             Test24.Hour(16); var v = NhaScene.Test(g, key); v.TestQuiet(); Ok(key + " ngoi xuong, dung len", v.TestSitStand()); g.ui.minigame = null;
+            string ngoi = ""; foreach (float hr in new[] { 9f, 12.5f, 16f, 20f }) { Test24.Hour(hr); v = NhaScene.Test(g, key); string e = v.TestNgoiLam(g.ui); if (e != "") ngoi += hr + "h " + e; g.ui.minigame = null; g.ui.modal = null; } Ok(key + " dang ngoi ma nhan viec van chay", ngoi == "", ngoi);
             string job = l.TestJob(g); Ok(key + " viec nho lam duoc", job == "", job); g.ui.minigame = null; g.ui.modal = null;
         }
     }

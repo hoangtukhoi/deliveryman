@@ -360,7 +360,7 @@ namespace Shipper
                     lines = o => new List<(string, string)> { ("", Lang.T("Gọi 6 cuộc không ai nghe. Hàng xóm ra nói: \"Nhà đó đi Đà Lạt từ hôm qua rồi.\"")) },
                     ch = new List<(string, Func<Order, EvRes>)>
                     {
-                        (Lang.T("Mang hàng về trả shop"), o => new EvRes { txt = Lang.T("Bị boom hàng. Mất công chạy, không có tiền ship."), cancel = true, fuel = -3 }),
+                        (Lang.T("Mang hàng về trả shop"), o => new EvRes { txt = Lang.T("Bị bom hàng. Mất công chạy, không có tiền ship."), cancel = true, fuel = -3 }),
                         (Lang.T("Gửi nhờ hàng xóm"), o => Rnd < .5f
                             ? new EvRes { txt = Lang.T("Tối khách nhắn cảm ơn, chuyển tiền đủ."), stars = 4 }
                             : new EvRes { txt = Lang.T("Khách nói không nhận được hàng. Bạn phải đền tiền hàng."), money = -o.pay * 3, cancel = true, rep = -5 }),
