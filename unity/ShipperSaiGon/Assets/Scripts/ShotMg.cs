@@ -42,14 +42,17 @@ namespace Shipper
             var p = ds[i].Split(':'); g.ui.modal = null; Shot.Gia.Clear(); UnityEngine.Random.InitState(7 + i);
             MinigameMenu.Launch(g, int.Parse(p[0])); var m = g.ui.minigame is MinigameTest t ? t.inner : g.ui.minigame; int n = p.Length > 1 ? int.Parse(p[1]) : 60; bool lai = false; var giu = new List<K>();
             if (p.Length > 2) foreach (var s in p[2].Split(',')) { if (s == "lai") lai = true; else if (s.StartsWith("+")) foreach (var q in s.Substring(1).Split('+')) giu.Add((K)Enum.Parse(typeof(K), q)); else if (s.Contains("=")) { var q = s.Split('='); Dat(m, q[0], q[1]); } }
+            var chay = m.GetType().GetMethod("Tick", MOI, null, new[] { typeof(float) }, null); var dh = new System.Diagnostics.Stopwatch(); int ve = 0; // khúc đầu chỉ tính luật cho lẹ, 40 khung cuối mới vẽ
             try
             {
                 for (int k = 0; k < n && g.ui.modal == null; k++)
                 {
-                    Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q); if (lai) Lai(m, k); g.ui.c.Clear(); m.Draw(g.ui, 1 / 60f);
+                    Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q); if (lai) Lai(m, k); if (chay != null && k < n - 40 && k % 30 != 0) { chay.Invoke(m, new object[] { 1 / 60f }); continue; }
+                    if (k >= n - 30) { dh.Start(); ve++; } g.ui.c.Clear(); m.Draw(g.ui, 1 / 60f); dh.Stop();
                 }
             }
             catch (Exception e) { Debug.LogException(e); }
+            Debug.Log("MG " + m.GetType().Name + " ve 1 khung " + (dh.Elapsed.TotalMilliseconds / Mathf.Max(1, ve)).ToString("0.0", CultureInfo.InvariantCulture) + " ms");
             Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q);
         }
 
@@ -60,6 +63,11 @@ namespace Shipper
             {
                 if (k % 17 != 0 || Lay<float>(sc, "heart") > 90) return;
                 if ((bool)typeof(StairClimb).GetProperty("Blocked", MOI).GetValue(sc)) sc.Key(-2); else Shot.Gia.Add(Lay<int>(sc, "lastFoot") == 0 ? K.Right : K.Left);
+            }
+            else if (m is PoemRhythm)
+            {
+                float t = Lay<float>(m, "t"); int j = 0; // đọc đúng nhịp, lâu lâu vấp một tiếng
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "notes").GetValue(m)) { if (Lay<int>(x, "res") < 0 && Mathf.Abs(Lay<float>(x, "at") - t) < .012f && ++j > 0 && Lay<float>(x, "at") % 1.7f > .2f) { m.Key(-2); break; } }
             }
         }
     }

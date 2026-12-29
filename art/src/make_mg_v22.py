@@ -5,6 +5,7 @@ import json
 import random
 import sys
 
+import numpy as np
 from PIL import Image
 
 import make_le_v22 as LE
@@ -156,6 +157,108 @@ def leo():
     for t, h in (("bag", hinh("e:tp:Small_Trash_Pile_1")), ("bicycle", xe), ("plant", hinh("lr:14")), ("sandals", dep), ("box", hinh("e:gs:Box_9")), ("vot", vot), ("phi-tieu", tieu), ("cua-so", cua_so().crop(cua_so().getbbox())), ("chai-nuoc", hinh("kt:265"))):
         luu(h, t)
     luu(im, "leo"); return im
+
+
+def dem(im, den, T=(.40, .40, .62), D=(5, 7, 24)):
+    """tô đêm: nhân màu lạnh rồi cộng quầng đèn. den: (x, y, bán kính, độ sáng 0..1, màu nhân), quầng dẹt theo mặt đất"""
+    a = np.asarray(im).astype(float); H, W = a.shape[:2]; Y, X = np.mgrid[0:H, 0:W]; k = np.zeros((H, W)); mau = np.zeros((H, W, 3))
+    for x, y, r, s, m in den:
+        q = np.clip(1 - np.sqrt((X - x) ** 2 + ((Y - y) * 1.25) ** 2) / r, 0, 1); q = q * q * (3 - 2 * q) * s
+        mau += q[..., None] * np.array(m); k = k + q
+    mau /= np.maximum(k, 1e-6)[..., None]; k = np.minimum(k, 1)[..., None]
+    toi = a[..., :3] * np.array(T) + np.array(D); a[..., :3] = np.clip(toi * (1 - k) + a[..., :3] * mau * k, 0, 255); return Image.fromarray(a.astype(np.uint8)).copy()
+
+
+def kinh_sang(im, goc, vung, mau=((252, 214, 128), (232, 172, 92))):
+    """ô kính nào nằm trong vung (x0, y0, x1, y1) thì đổi sang màu đèn vàng trong nhà. goc: hình lúc ban ngày để dò ô kính"""
+    G, P = np.asarray(goc).astype(int), im.load(); x0, y0, x1, y1 = vung
+    for y in range(max(0, y0), min(im.height, y1)):
+        for x in range(max(0, x0), min(im.width, x1)):
+            r, g, b = G[y, x][:3]
+            if b > 118 and b - r > 14 and g > 96:
+                P[x, y] = (mau[0] if (y - y0) < (y1 - y0) * .55 else mau[1]) + (255,)
+
+
+def co(im, y0=0):
+    """trải cỏ LimeZu, rải ít cụm cỏ với hoa cho đỡ trơn"""
+    im.paste(map21.GRASS, (0, y0, im.width, im.height))
+
+
+CX = Image.open(N.MI.parents[1] / "4_User_Interface_Elements/UI_thinking_emotes_animation_16x16.png").convert("RGBA")
+EMO = {"tim": (4, 2), "than": (0, 5), "hoi": (2, 5), "cau": (0, 9), "cham": (2, 9), "do-mat": (4, 9), "mo-hoi": (6, 9), "nhac": (6, 7), "lap-lanh": (4, 6)}
+
+
+def cam_xuc():
+    """bong bóng biểu cảm của LimeZu, mỗi loại hai khung nhún: mg/emo-<tên>.png (32x16)"""
+    for k, (x, y) in EMO.items():
+        o = Image.new("RGBA", (32, 16))
+        for i in range(2):
+            o.paste(CX.crop(((x + i) * 16, y * 16, (x + i) * 16 + 16, y * 16 + 16)), (i * 16, 0))
+        o.save(OUT / f"emo-{k}.png")
+
+
+def doc_sach():
+    """anh shipper cầm sách đọc: hàng "reading" của LimeZu, tô lại màu áo nón như make_shipper_limezu.py. 0..5 đọc, 6..11 lật trang"""
+    ns = {"__file__": str(ROOT / "art/src/make_shipper_limezu.py")}; exec((ROOT / "art/src/make_shipper_limezu.py").read_text(encoding="utf-8").split("\ndef save(name")[0], ns)
+    fr = []
+    for i in range(12):
+        f = ns["recolor"](ns["raw"](7, i)); f.alpha_composite(ns["raw"](7, 14 + i)); fr.append(f)
+    d = ROOT / "art/final/anim/shipper-doc"; d.mkdir(exist_ok=True)
+    for i, f in enumerate(ns["trim"](fr)):
+        f.save(d / f"f{i}.png")
+
+
+def hang_xom(ten, kieu, T, chan=0):
+    """dải 6 khung một người cầm điện thoại (gs hàng 1) hay đứng chơi, tô tối sẵn cho hợp cảnh đêm: mg/<ten>.png"""
+    if kieu == "dt":
+        g = Image.open(ROOT / f"art/final/anim/gs/{chan}.png").convert("RGBA").crop((0, 32, 96, 64))
+    else:
+        g = Image.new("RGBA", (96, 32))
+        for i in range(6):
+            f = Image.open(ROOT / f"art/final/anim/ped-{chan}-idle-down/f{i}.png").convert("RGBA"); g.alpha_composite(f, (i * 16, 32 - f.height))
+    a = np.asarray(g).astype(float); a[..., :3] = np.clip(a[..., :3] * np.array(T) + np.array([4, 5, 16]), 0, 255); luu(Image.fromarray(a.astype(np.uint8)), ten)
+
+
+@mg
+def tho():
+    """Đọc thơ dưới hiên nhà Lan, buổi tối: căn nhà gỗ có hiên của bộ Villas, đèn cửa vàng, hai bên hàng rào trắng với nhà hàng xóm.
+    Mặt hiên y 94..126, lối vô x 126..174. Khung gỗ của game che y dưới 21 và từ 133 trở xuống. tho-truoc: lớp đứng trước hàng xóm (rào, bông, chậu)."""
+    im = Image.new("RGBA", (320, 180), TOI); co(im); V = lambda k: map21.pic("vi:" + k)
+    R = random.Random(5); TV = map21.TS / "7_Villas_Singles_16x16"; nha = lambda k: Image.open(TV / f"ME_Singles_Villas_16x16_Villa_{k}.png").convert("RGBA")
+    for x, y in [(R.randrange(4, 316), R.randrange(84, 178)) for _ in range(34)]:
+        dan(im, V("Villa_Yard_Props_" + R.choice("4589")), x, y)
+    for k, x in ((2, -66), (4, 268)):                         # hai nhà hàng xóm
+        im.alpha_composite(nha(k).crop((max(0, -x), 118, 144, 208)), (max(0, x), 4))
+    dan(im, V("Tree_1"), 84, 84); dan(im, V("Tree_1"), 254, 86)
+    for i in range(5):                                       # lối đi từ hiên ra cổng
+        for j in range(3):
+            im.paste(map21.STONE[(i % 2) + (j % 2) * 2], (126 + j * 16, 122 + i * 16))
+    im.alpha_composite(nha(3), (110, -78)); tr = Image.new("RGBA", im.size)
+    for x0, n in ((0, 6), (256, 4)):                           # hàng rào trắng, hàng xóm đứng phía sau
+        dan(tr, map21.rao_ngang("trang", n, "noi" if x0 == 0 else "goc", "goc" if x0 == 0 else "noi"), x0 + n * 8, 116)
+    for k, x, y in (("Villa_Yard_Flowers_5", 14, 130), ("Villa_Yard_Flowers_7", 46, 129), ("Villa_Yard_Flowers_4", 76, 131), ("Villa_Yard_Flowers_5", 272, 130), ("Villa_Yard_Flowers_8", 304, 129)):
+        dan(tr, V(k), x, y)
+    dan(tr, "e:tp:Street_Lamp_5", 104, 126); dan(tr, V("Potted_Plant_1"), 120, 133); dan(tr, V("Potted_Plant_2"), 180, 133)
+    for k, x in (("Hanging_Flowers_5", 194), ("Hanging_Flowers_1", 212)):
+        dan(tr, V(k), x, 118)
+    im.alpha_composite(tr); ngay = im.copy(); cot = map21.pic("tp:Street_Lamp_5"); print("cột đèn", cot.size)
+    im = dem(im, [(150, 102, 80, 1.0, (1.05, .96, .80)), (206, 92, 42, .8, (1.05, .96, .80)), (104, 118, 46, .8, (1.02, .95, .80)), (104, 128 - cot.height, 20, 1.0, (1.1, 1.05, .95))])
+    for v in ((143, 70, 156, 88), (174, 70, 206, 84), (112, 16, 240, 40), (140, 53, 160, 62), (0, 20, 70, 70)):
+        kinh_sang(im, ngay, v)
+    p = im.load()                                            # bóng đèn đường đang sáng
+    for y in range(11, 17):
+        for x in range(4, 10):
+            if min(cot.getpixel((x, y))[:3]) > 120:
+                p[97 + x, 126 - cot.height + y] = (255, 236, 168, 255)
+    luu(im, "tho"); t, A, B = Image.new("RGBA", im.size), tr.load(), im.load(); T = t.load()
+    for y in range(180):
+        for x in range(320):
+            if A[x, y][3]:
+                T[x, y] = B[x, y]
+    luu(t.crop((0, 60, 320, 136)), "tho-truoc"); cam_xuc(); doc_sach(); toi = (.62, .62, .82)
+    for i, (k, w) in enumerate((("sau", "dt"), ("dinga", "dt"), ("nhoc", "di"), ("ut", "dt"), ("long", "dt"))):
+        hang_xom(f"hx-{i}", w, toi, k)
+    luu(hinh("gr:474").crop((0, 0, 16, 14)), "bo-hoa"); return im
 
 
 def ghi(ten, **k):

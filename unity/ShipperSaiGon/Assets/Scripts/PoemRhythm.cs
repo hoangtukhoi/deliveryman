@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class PoemRhythm : IMinigame, IPadDone
+    public partial class PoemRhythm : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         class Note { public string w; public float at; public bool stress; public int line; public int res = -1; } // res: -1 chưa, 0 vấp, 1 được, 2 hay
@@ -108,6 +108,7 @@ namespace Shipper
         {
             Tick(dt);
             flash = Mathf.Max(0, flash - dt);
+            if (Mg.Co("tho")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             c.Fill(0, 0, SW, SH, Pal.A(Pal.Night, 225));
