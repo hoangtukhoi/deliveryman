@@ -20,13 +20,13 @@ namespace Shipper
         void VeMoi(Ui u, float dt)
         {
             var c = u.c; int SW = Ui.SW, SH = Ui.SH; veT += dt; if (finished) xongT += dt; if (vao > 0) vao -= dt;
-            bool re = turnT > 0; if (openActive) moHem[openK] = openSide;
+            bool dem = !Mg.BanNgay && Art.Has("props/mg/hem-dem-duong"); string bo = dem ? "hem-dem-" : "hem-"; bool re = turnT > 0; if (openActive) moHem[openK] = openSide;
             if (re) { if (reS < 0) { reS = scroll; moHem[openK] = openSide; } }                       // đang quẹo: đứng khung lại, xe chạy ngang vô miệng hẻm
             else if (reS >= 0) { reS = -1; vao = .5f; moHem.Clear(); doiHem += 5; }                    // qua hẻm mới: đổi nhà hai bên, sáng dần lên
             float sc = re ? reS : scroll;
 
             // ---------- mặt đường, hai dãy nhà từ xa tới gần, hàng xóm trong sân ----------
-            c.Fill(0, 0, SW, SH, Mg.Toi); var duong = Mg.Hinh("hem-duong"); for (int y = (int)(sc % SEG); y < SH + SEG; y += SEG) TopView.Blit(c, duong, CX, y, 2);
+            c.Fill(0, 0, SW, SH, Mg.Toi); var duong = Mg.Hinh(bo + "duong"); for (int y = (int)(sc % SEG); y < SH + SEG; y += SEG) TopView.Blit(c, duong, CX, y, 2);
             var noi = new List<Action>(); int kTren = Mathf.FloorToInt((sc + LECH) / SEG) + 1;
             for (int k = kTren; ; k--)
             {
@@ -34,8 +34,8 @@ namespace Shipper
                 for (int ben = -1; ben <= 1; ben += 2)
                 {
                     bool mo = moHem.TryGetValue(k, out int phia) && phia == ben; int h = Hash(k * (ben < 0 ? 7 : 13) + doiHem * 31 + 3), v = (((ben < 0 ? k : -k * 5 + 2) + doiHem) % 6 + 6) % 6; // sáu mẫu xoay vòng, không có hai nhà giống nhau nằm sát
-                    TopView.Blit(c, Mg.Hinh("hem-" + (ben < 0 ? "t" : "p") + (mo ? "m" : v.ToString())), ben < 0 ? DW : SW - DW, chan, 2);
-                    if (mo) { BienHem(u, chan, ben); continue; }
+                    TopView.Blit(c, Mg.Hinh(bo + (ben < 0 ? "t" : "p") + (mo ? "m" : v.ToString())), ben < 0 ? DW : SW - DW, chan, 2);
+                    if (mo) { BienHem(u, chan, ben); continue; } if (dem) TopView.nhuom = ToiSan;
                     var cho = ben < 0 ? ChoTrai[v] : ChoPhai[v];
                     for (int i = 0; i < cho.Length; i++)
                     {
@@ -46,6 +46,7 @@ namespace Shipper
                         if (h % 3 == 0) { if (i > 0) continue; string cau = CauXom[h / 3 % CauXom.Length]; noi.Add(() => Mg.Loi(u, cau, x, y - 52, 150, 6, SW - 6)); }
                         else noi.Add(() => TopView.Blit(c, Mg.Khung(hp % 3 == 1 ? "props/mg/emo-hoi" : "props/mg/emo-than", 16, (int)(veT * 5) % 2), x, y - 50, 2));
                     }
+                    TopView.nhuom = null;
                 }
             }
             if (openActive && (int)(t * 4) % 4 != 3) Ui.ExitArrow(c, (int)LaneX(openSide < 0 ? 0 : 2) + openSide * 6, (int)openY, openSide < 0 ? 2 : 3, 2); // mũi tên dưới đường, ngay miệng hẻm
@@ -60,7 +61,7 @@ namespace Shipper
                 if (boosting && !finished) for (int i = 0; i < 3; i++) TopView.Blit(c, Mg.Khung("fx/fx-exhaust/sheet", 16, (i + (int)(veT * 12)) % 3), (int)px - 6 + i * 5, PY + 56 + i * 9, 2); // khói pô
                 Xe(c, "anim/" + Upgrades.BikeArt + "-moto", huong, (int)px + jx, PY);
             }));
-            ls.Sort((a, b) => a.y.CompareTo(b.y)); foreach (var o in ls) o.ve();
+            ls.Sort((a, b) => a.y.CompareTo(b.y)); if (dem) TopView.nhuom = ToiDuong; foreach (var o in ls) o.ve(); TopView.nhuom = null; if (dem) Den(c, re, huong, ty < SH + 40 && !won && !re ? (int)ty : -1);
             foreach (var o in obs) if (o.kind == 3 && o.hit && veT - o.va < .45f) TopView.Blit(c, Mg.Khung("fx/fx-splash/sheet", 24, Mathf.Min(3, (int)((veT - o.va) * 9))), (int)px, PY + 50, 2);
             foreach (var o in noi) o();
             if (stumble > 0 && !finished) TopView.Blit(c, Mg.Khung("props/mg/emo-than", 16, (int)(veT * 6) % 2), (int)px, PY - 40, 2);
@@ -68,8 +69,6 @@ namespace Shipper
             if (bat || gap < 30 && !finished && !re) Mg.Loi(u, bat || (int)(t * 1.2f) % 2 == 0 ? Lang.T("Đứng lại!") : Lang.T("Mày chạy đâu!"), (int)tuanX + 18, (int)ty - 32, 150);
             else if (ty >= SH + 40 && !finished && !re) c.TextOutlined(u.F10, Lang.T("↓ SH còn cách ") + Mathf.RoundToInt(gap * .6f) + "m", CX, SH - 48, Pal.WallYLight);
 
-            // trời tối: hẻm tối lại, chừa quầng đèn xe
-            if (!Mg.BanNgay) Dem(c);
             if (re) c.Fill(0, 0, SW, SH, Pal.A(Pal.Outline, (byte)(Mathf.Clamp01(1 - turnT / .6f) * 255))); else if (vao > 0) c.Fill(0, 0, SW, SH, Pal.A(Pal.Outline, (byte)(Mathf.Clamp01(vao / .5f) * 255)));
 
             Mg.Bang(u, Lang.T("Cắt đuôi trong hẻm"), Lang.T("Hẻm ") + turns + "/" + NEED);
@@ -87,7 +86,7 @@ namespace Shipper
         // xe trong dải 8 hướng 56x48: tâm hình nằm đúng (x, y)
         static void Xe(Canvas32 c, string dai, int huong, int x, int y)
         {
-            var im = Art.Img(dai); int cy = huong == 6 ? 24 : huong == 2 ? 22 : 23; TopView.Shadow(c, x, y + (huong == 0 || huong == 4 ? 24 : 32), huong == 0 || huong == 4 ? 28 : 12);
+            var im = Art.Img(dai); if (TopView.nhuom != null) im = TopView.nhuom(im); int cy = huong == 6 ? 24 : huong == 2 ? 22 : 23; TopView.Shadow(c, x, y + (huong == 0 || huong == 4 ? 24 : 32), huong == 0 || huong == 4 ? 28 : 12);
             for (int j = 0; j < 48; j++) for (int i = 0; i < 56; i++) { var p = im.px[j * im.w + huong * 56 + i]; if (p.a > 0) c.Fill(x + (i - 28) * 2, y + (j - cy) * 2, 2, 2, p); }
         }
 
@@ -108,14 +107,36 @@ namespace Shipper
             }
         }
 
-        // hẻm ban đêm: xanh tối, quanh xe mình có quầng đèn pha
-        void Dem(Canvas32 c)
+        // ---------- ban đêm: nhà với mặt đường có sẵn hình đêm (hem-dem-*), người với xe tô tối một lần rồi nhớ, mỗi khung chỉ còn vẽ mấy vệt đèn pha ----------
+        static readonly Dictionary<(Img, int), Img> toi = new Dictionary<(Img, int), Img>();
+        static Img ToiSan(Img im) => Nhuom(im, 0, 200, 184, 196);     // trong sân: có đèn hiên
+        static Img ToiDuong(Img im) => Nhuom(im, 1, 150, 150, 190);   // dưới đường
+        static Img Nhuom(Img im, int muc, int r, int g, int b)
         {
-            float lx = px, ly = PY - 50, r2 = 1f / (190f * 190f); var n = Pal.Night; int W = Ui.SW;
-            for (int y = 0; y < Ui.SH; y += 2) for (int x = 0; x < W; x += 2)
+            if (toi.TryGetValue((im, muc), out var o)) return o;
+            o = new Img(im.w, im.h); for (int i = 0; i < im.px.Length; i++) { var p = im.px[i]; o.px[i] = new Color32((byte)(p.r * r >> 8), (byte)(p.g * g >> 8), (byte)(p.b * b >> 8), p.a); }
+            return toi[(im, muc)] = o;
+        }
+
+        // đèn pha: xe mình, xe đuổi theo sau, xe ngược chiều với đồng bọn
+        void Den(Canvas32 c, bool re, int huong, int ty)
+        {
+            if (re) Pha(c, (int)px + (huong == 4 ? -34 : 34), PY + 4, huong == 4 ? -1 : 1, 0, 170); else Pha(c, (int)px, PY - 44, 0, -1, 160);
+            if (ty > 0) Pha(c, (int)tuanX, ty - 44, 0, -1, 110); if (!re) foreach (var o in obs) if (o.kind == 5 && !o.hit) Pha(c, (int)o.x, (int)o.y + 34, 0, 1, 110); else if (o.kind == 6) Pha(c, (int)o.x, (int)o.y - 44, 0, -1, 90);
+        }
+
+        // vệt sáng loe ra từ (x, y) theo hướng (dx, dy), dài len
+        static void Pha(Canvas32 c, int x, int y, int dx, int dy, int len)
+        {
+            for (int d = 0; d < len; d += 2)
             {
-                float q = ((x - lx) * (x - lx) + (y - ly) * (y - ly)) * r2, a = q >= 1 ? .5f : .5f * q; if ((x + y >> 1 & 1) == 0) a = Mathf.Min(.5f, a + .03f); int A = (int)(a * 256), ia = 256 - A, i0 = y * W + x;
-                for (int k = 0; k < 4; k++) { int i = i0 + (k & 1) + (k >> 1) * W; var d = c.buf[i]; c.buf[i] = new Color32((byte)((n.r * A + d.r * ia) >> 8), (byte)((n.g * A + d.g * ia) >> 8), (byte)((n.b * A + d.b * ia) >> 8), 255); }
+                int nua = 9 + d * 5 / 16; float k = 1 - d / (float)len; k *= Mathf.Min(1, d / 12f + .3f);
+                for (int e = -nua; e < nua; e += 2)
+                {
+                    float q = e / (float)nua, m = k * (1 - q * q); int X = x + (dx != 0 ? dx * d : e), Y = y + (dy != 0 ? dy * d : e); if (X < 0 || Y < 0 || X + 1 >= Ui.SW || Y + 1 >= Ui.SH) continue;
+                    int nhan = 256 + (int)(m * 150), r = (int)(m * 92), g = (int)(m * 72), b = (int)(m * 18);
+                    for (int j = 0; j < 4; j++) { int i = (Y + (j >> 1)) * Ui.SW + X + (j & 1); var p = c.buf[i]; c.buf[i] = new Color32((byte)Mathf.Min(255, (p.r * nhan >> 8) + r), (byte)Mathf.Min(255, (p.g * nhan >> 8) + g), (byte)Mathf.Min(255, (p.b * nhan >> 8) + b), 255); }
+                }
             }
         }
     }

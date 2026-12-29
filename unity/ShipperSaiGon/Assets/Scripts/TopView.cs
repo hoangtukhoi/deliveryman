@@ -57,8 +57,10 @@ namespace Shipper
         }
 
         // phóng s lần, (x, feet) là giữa cạnh đáy ảnh
+        internal static System.Func<Img, Img> nhuom; // trò nào vẽ cảnh đêm thì đặt hàm tô tối hình vào đây rồi trả lại null (MgHem.cs)
         public static void Blit(Canvas32 c, Img im, int x, int feet, int s, bool flip = false)
         {
+            if (nhuom != null) im = nhuom(im);
             int x0 = x - im.w * s / 2, y0 = feet - im.h * s;
             for (int j = 0; j < im.h; j++)
                 for (int i = 0; i < im.w; i++)

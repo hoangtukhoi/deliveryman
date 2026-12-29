@@ -351,8 +351,9 @@ def doan_hem(phai, nha, do, ngo=False):
                 k = "N" if j == 0 else "S" if j == 2 else "full"; o = kit[k]; cao = 16 if j < 2 else HEM_NGO - 32
                 o = o.crop((0, 16 - cao, 16, 16)) if j == 2 else o; q = (x, y0 + (j * 16 if j < 2 else 32)); im.paste(Image.alpha_composite(im.crop((*q, q[0] + 16, q[1] + o.height)), o), q)
     day = HEM_DU + HEM_H - (HEM_NGO + 3 if ngo else 22)
+    im.info["nha"] = []
     for ten, d in nha:
-        h = rut_mai(hinh("f:buildings/" + ten), 78 if ngo else 98); im.alpha_composite(h, (X(d) if phai else X(d) - h.width, day - h.height)) if (X(d) if phai else X(d) - h.width) >= 0 else im.alpha_composite(h.crop((h.width - X(d), 0, h.width, h.height)), (0, day - h.height))
+        h = rut_mai(hinh("f:buildings/" + ten), 78 if ngo else 98); im.info["nha"].append((ten, X(d) if phai else X(d) - h.width, day)); im.alpha_composite(h, (X(d) if phai else X(d) - h.width, day - h.height)) if (X(d) if phai else X(d) - h.width) >= 0 else im.alpha_composite(h.crop((h.width - X(d), 0, h.width, h.height)), (0, day - h.height))
     for h, d, b in do:
         dan(im, h, X(d), HEM_DU + HEM_H - b, True)
     return im
@@ -365,7 +366,7 @@ def hem():
     for y in range(0, 128, 16):
         for x in range(-2, 92, 16):
             d.paste(r.choice(A), (x, y))
-    dan(d, "e:tp:Manhole_1", 30, 44); dan(d, "e:tp:Manhole_5", 10, 104); luu(d, "hem-duong")
+    dan(d, "e:tp:Manhole_1", 30, 44); dan(d, "e:tp:Manhole_5", 10, 104); luu(d, "hem-duong"); luu(dem(d, [], (.42, .42, .64)), "hem-dem-duong")
     xe = xe_dung; P = "e:tp:"
     ghe = "f:props/ghe-dau"; ban = "e:xe:Street_Food_Table_"
     T = [doan_hem(False, [("m1-nha-5", 14)], [(P + "Pot_3", 90, 13), (xe("-wave", 3), 22, 6), (xe("", 3), 40, 6), (P + "Small_Closed_Trash_Can", 102, 7)]),
@@ -381,8 +382,9 @@ def hem():
          doan_hem(True, [("m1-lau-16", 98), ("m2-q-pizza", 14)], [("e:xe:Street_Food_Cart_6", 82, 4), (P + "Pot_3", 20, 12), (P + "Pot_4", 30, 12)]),
          doan_hem(True, [("m1-nha-1", 14)], [(P + "Bench_1", 86, 8), (P + "Pot_4", 22, 12), (P + "Pot_3", 32, 12)])]
     for i in range(6):
-        luu(T[i], f"hem-t{i}"); luu(Q[i], f"hem-p{i}")
-    luu(doan_hem(False, [("m1-nha-6", 14)], [], True), "hem-tm"); luu(doan_hem(True, [("m1-nha-9", 14)], [], True), "hem-pm")
+        luu(T[i], f"hem-t{i}"); luu(Q[i], f"hem-p{i}"); luu(hem_dem(T[i]), f"hem-dem-t{i}"); luu(hem_dem(Q[i]), f"hem-dem-p{i}")
+    for q, ten in ((doan_hem(False, [("m1-nha-6", 14)], [], True), "tm"), (doan_hem(True, [("m1-nha-9", 14)], [], True), "pm")):
+        luu(q, "hem-" + ten); luu(hem_dem(q), "hem-dem-" + ten)
     im = Image.new("RGBA", (320, 128 * 3 + 24)); H = [("t4", "p4"), ("t5", "p5"), ("tm", "p0")]                # hình xem thử
     for i, (a, b) in enumerate(H):
         im.paste(d, (114, 24 + i * 128)); im.alpha_composite(Image.open(OUT / f"hem-{a}.png"), (0, i * 128)); im.alpha_composite(Image.open(OUT / f"hem-{b}.png"), (206, i * 128))
@@ -1327,6 +1329,27 @@ def nan_ni():
     for i, im in enumerate(ra):
         to.paste(im, (i % 2 * 320, i // 2 * 180)); to.alpha_composite(Image.open(OUT / f"nn-khach{i}.png").crop((0, 0, 320, 32)), (i % 2 * 320, i // 2 * 180 + 130))
     to.alpha_composite(Image.open(OUT / "nn-cua.png"), (0, 325)); return to
+
+
+def hem_dem(im):
+    """bản đêm của một đoạn dãy nhà: tô tối sẵn, đèn hiên với ô kính sáng vàng, bảng hiệu tiệm còn sáng. Chỗ cửa kính tính theo góc trái, chân từng căn"""
+    A, kinh, bang = [], [], []; am = (1.08, .94, .72)
+    for ten, x, d in im.info["nha"]:
+        if "-nha-" in ten:
+            A += [(x + 41, d - 34, 50, .95, am), (x + 73, d - 16, 40, .7, am)]; kinh += [(x + 9, d - 33, x + 23, d - 21), (x + 59, d - 34, x + 87, d - 21)]
+        elif ten == "m2-shop-9":
+            A += [(x + 48, d - 26, 66, 1, am)]; kinh += [(x + 6, d - 26, x + 42, d - 13), (x + 66, d - 26, x + 100, d - 13)]; bang += [(x + 16, d - 56, x + 91, d - 34)]
+        elif "-q-" in ten:
+            A += [(x + 40, d - 26, 62, 1, am)]; kinh += [(x + 14, d - 40, x + 32, d - 10), (x + 38, d - 44, x + 78, d - 10)]; k = 7 if ten == "m2-q-pizza" else 0; bang += [(x + 1, d - 64 + k, x + 47, d - 42 + k)]
+        else:
+            A += [(x + 44, d - 30, 44, .7, am)]; kinh += [(x + 38, d - 44, x + 78, d - 12)]                 # nhà lầu chỉ thò một mẩu ở mép màn
+    o = dem(im, A, (.42, .42, .64))
+    for v in kinh:
+        kinh_sang(o, im, v)
+    for x0, y0, x1, y1 in bang:
+        x0, x1 = max(0, x0), min(im.width, x1); sang = Image.blend(o.crop((x0, y0, x1, y1)), im.crop((x0, y0, x1, y1)), .85); nen = {q for _, q in im.crop((x0, y0 - 8, x1, y0)).getcolors(999)} | {q for _, q in im.crop((max(0, x0 - 6), y0, max(1, x0), y1)).getcolors(999)}
+        lo = Image.new("L", sang.size); lo.putdata([0 if q in nen and q != INK else 255 for q in im.crop((x0, y0, x1, y1)).getdata()]); o.paste(sang, (x0, y0), lo)      # mái với vách quanh bảng hiệu vẫn tối
+    return o
 
 
 def ghi(ten, **k):
