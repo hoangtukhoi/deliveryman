@@ -34,7 +34,7 @@ namespace Shipper
         static void Dat(object o, string ten, string v)
         {
             var f = Truong(o, ten); if (f == null) { Debug.Log("MG khong co truong " + ten); return; }
-            f.SetValue(o, f.FieldType == typeof(int) ? int.Parse(v) : f.FieldType == typeof(float) ? float.Parse(v, CultureInfo.InvariantCulture) : f.FieldType == typeof(bool) ? v == "1" : (object)v);
+            f.SetValue(o, f.FieldType.IsEnum ? Enum.Parse(f.FieldType, v) : f.FieldType == typeof(int) ? int.Parse(v) : f.FieldType == typeof(float) ? float.Parse(v, CultureInfo.InvariantCulture) : f.FieldType == typeof(bool) ? v == "1" : (object)v);
         }
 
         static void Mo(Game g)

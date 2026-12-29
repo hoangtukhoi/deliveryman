@@ -42,9 +42,9 @@ def tuong_o(cot, hang):
     return WALLS.crop((cot * 176 + 8, hang * 32, cot * 176 + 24, hang * 32 + 32))
 
 
-def lat_tuong(im, cot, hang, x0, x1, y, cao=32):
-    """lát tường từ x0 tới x1, đỉnh ở y. cao > 32 thì chèn thêm thân tường"""
-    t = tuong_o(cot, hang); seq = list(range(0, 18)) + [17] * (cao - 32) + list(range(18, 32)); T, P = t.load(), im.load()
+def lat_tuong(im, cot, hang, x0, x1, y, cao=32, khuc=None):
+    """lát tường từ x0 tới x1, đỉnh ở y. cao > 32 thì chèn thêm thân tường: tường trơn lặp một hàng, tường gạch lặp nguyên khúc (từ hàng, tới hàng)"""
+    t = tuong_o(cot, hang); a, b = khuc or (17, 18); seq = list(range(0, 18)) + [a + i % (b - a) for i in range(cao - 32)] + list(range(18, 32)); T, P = t.load(), im.load()
     for j, s in enumerate(seq):
         for x in range(x0, x1):
             if 0 <= x < im.width and 0 <= y + j < im.height and T[x % 16, s][3]:
@@ -198,14 +198,17 @@ def cam_xuc():
 
 
 def doc_sach():
-    """anh shipper cầm sách đọc: hàng "reading" của LimeZu, tô lại màu áo nón như make_shipper_limezu.py. 0..5 đọc, 6..11 lật trang"""
+    """anh shipper cầm sách đọc (hàng "reading" của LimeZu) với cầm điện thoại (hàng "phone"), tô lại màu áo nón như make_shipper_limezu.py.
+    shipper-doc: 0..5 đọc, 6..11 lật trang. shipper-dt: 0..5 giơ máy (lặp), 6..8 đang móc máy ra"""
     ns = {"__file__": str(ROOT / "art/src/make_shipper_limezu.py")}; exec((ROOT / "art/src/make_shipper_limezu.py").read_text(encoding="utf-8").split("\ndef save(name")[0], ns)
     fr = []
     for i in range(12):
         f = ns["recolor"](ns["raw"](7, i)); f.alpha_composite(ns["raw"](7, 14 + i)); fr.append(f)
-    d = ROOT / "art/final/anim/shipper-doc"; d.mkdir(exist_ok=True)
-    for i, f in enumerate(ns["trim"](fr)):
-        f.save(d / f"f{i}.png")
+    dt = [ns["recolor"](ns["raw"](6, i)) for i in (3, 4, 5, 6, 7, 8, 0, 1, 2)]      # màu cái máy không trùng màu áo nên tô lại không đụng tới
+    for ten, bo in (("shipper-doc", fr), ("shipper-dt", dt)):
+        d = ROOT / "art/final/anim" / ten; d.mkdir(exist_ok=True)
+        for i, f in enumerate(ns["trim"](bo)):
+            f.save(d / f"f{i}.png")
 
 
 def hang_xom(ten, kieu, T, chan=0):
@@ -284,6 +287,26 @@ def ba_video():
     luu(b, "bv-hinh-nen")
     p = Image.new("RGBA", (72, 134)); lat_tuong(p, 1, 3, 0, 72, 0, 96); lat_san(p, 1, 9, 0, 72, 96, 134)      # phòng anh Hiếu bên Úc, thấy sau lưng lúc gọi video
     dan(p, cua_so(), 20, 44); dan(p, "lr:57", 14, 104, True); dan(p, "lr:45", 60, 106, True); luu(p, "bv-uc"); return im
+
+
+@mg
+def ca_phe():
+    """Chụp lén: quán cà phê. Quầy pha chế bên trái, bàn của anh Tuấn giữa phòng (hai người quay lưng về phía mình), bàn mình góc trái dưới.
+    cp-quay: quầy vẽ đè lên chân người pha chế; cp-ghe: ghế đẩu của hai người, game vẽ đè lên chân người ngồi quay lưng"""
+    W, H, Y = 320, 180, 64; im = Image.new("RGBA", (W, H), TOI); lat_tuong(im, 0, 8, 0, W, -20, Y + 20, (10, 18)); lat_san(im, 0, 12, 0, W, Y, H)
+    dan(im, "ic:13", 26, 63); dan(im, "ic:15", 60, 58); dan(im, "kt:271", 90, 55); dan(im, "kt:268", 106, 53); dan(im, "kt:270", 121, 54)
+    dan(im, cua_so(), 160, 60); dan(im, "kt:269", 206, 50); dan(im, "kt:268", 218, 53); dan(im, cua_so(), 254, 60)
+    qu = Image.new("RGBA", (136, 60))                          # quầy: mặt gỗ, bên dưới là hộc tủ
+    for i in range(7):
+        dan(qu, N.ke_bep("kt:66", "kt:94" if i % 3 == 1 else "kt:93"), 12 + i * 16, 60)
+    dan(qu, "kt:179", 14, 45); dan(qu, "kt:185", 31, 46); dan(qu, "kt:397", 49, 45); dan(qu, "kt:408", 100, 47); luu(qu, "cp-quay")
+    ghe = lambda x, y, k: dan(im, k, x, y, True)
+    ghe(26, 124, "kt:280"); ghe(74, 124, "kt:284"); dan(im, dat_len(hinh("kt:310"), (hinh("kt:396"), -5, 12), (hinh("kt:403"), 7, 12)), 50, 127, True)       # bàn khách bên trái
+    dan(im, "lr:14", 208, 84, True); dan(im, "lr:90", 292, 76, True); dan(im, "lr:13", 312, 88, True)
+    dan(im, dat_len(hinh("kt:336"), (hinh("kt:395"), -9, 12), (hinh("kt:405"), 1, 13), (hinh("kt:395"), 11, 12)), 161, 116, True)                            # bàn của hai người
+    ghe(227, 92, "kt:280"); ghe(275, 92, "kt:284"); dan(im, dat_len(hinh("kt:310"), (hinh("kt:398"), 0, 14)), 251, 95, True)
+    dan(im, dat_len(hinh("kt:311"), (hinh("kt:395"), -7, 12), (hinh("kt:404"), 5, 13)), 74, 160, True); dan(im, "f:props/ghe-dau", 42, 156, True)
+    luu(im, "cp-nen"); luu(hinh("f:props/ghe-dau"), "cp-ghe"); return im
 
 
 def ghi(ten, **k):
