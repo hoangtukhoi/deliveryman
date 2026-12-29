@@ -876,11 +876,24 @@ def ben_tau(c, side, y0, r, kieu=0):
     x, y = f(40, 14); c.put("tp:Street_Lamp_5", *f(5, 14)); c.light(f(5, 14)[0], y0 + 14 - 48, 24); c.light(f(18, 40)[0], y0 + 40, 48)
 
 
-def ghe_dau(c, side, y, kind, fw, lech=0):
-    """ghe nằm ngang giữa dòng"""
-    n = "ghe-" + kind.split("_16x16")[0]
+# sơn xuồng: gỗ mộc -> xanh, đỏ nâu (lấy màu có sẵn trong bảng màu LimeZu)
+SON_GHE = {"xanh": {(218, 164, 99): (116, 170, 191), (224, 184, 112): (137, 188, 198), (199, 140, 89): (100, 153, 186), (193, 132, 82): (100, 153, 186), (181, 117, 77): (80, 133, 180), (168, 95, 70): (65, 96, 149)},
+           "do": {(218, 164, 99): (199, 86, 73), (224, 184, 112): (216, 112, 88), (199, 140, 89): (180, 72, 68), (193, 132, 82): (180, 72, 68), (181, 117, 77): (152, 56, 62), (168, 95, 70): (126, 50, 60)}}
+
+
+def ghe_neo(c, side, y, len=True, son=None, hang=(), lech=0):
+    """xuồng nằm xuôi theo dòng, cột dây vô cọc. len: mũi quay lên. hang: [(hình, dx, dy tính từ đáy khung)] đồ chở trên xuồng, nhấp nhô theo xuồng.
+    Ghe đánh cá của LimeZu chỉ có hình nhìn ngang nên không dùng ở sông chảy dọc."""
+    n = f"xuong-neo-{'len' if len else 'xuong'}{'-' + son if son else ''}{'-hang' + str(sum(map(ord, ''.join(h[0] for h in hang)))) if hang else ''}"
     if n not in c.sp:
-        c.add(n, anim(kind, fw), 5)
+        fr = []
+        for i, q in enumerate(anim(f"Boat_1_{'up' if len else 'down'}_2_16x16.png", 32)):
+            m = Q.doi_mau(q, SON_GHE[son]) if son else q.copy()
+            m.paste(q.crop((21, 0, 32, 14)), (21, 0)) if len else m.paste(q.crop((23, 43, 32, 64)), (23, 43)); q = m       # cọc với dây giữ màu gỗ
+            for key, dx, dy in hang:
+                h = pic(key); q.alpha_composite(h, (16 + dx - h.width // 2, q.height - dy - h.height + (3 <= i <= 6)))      # khung 3..6 xuồng chìm xuống 1 điểm
+            fr.append(q)
+        c.add(n, fr, 5)
     n0, f0, X, _ = c._song[side]; i = int(y // 16); c.put(n, X((n0[i] + S7 - f0[i]) / 2) + lech, y, kind=1); nong(c, side, i - 4, i + 2)
 
 
@@ -948,7 +961,7 @@ def ben_moi(c):
     ben_tau(c, -1, 300, r, 0); ben_tau(c, -1, 1180, r, 1); ben_tau(c, 1, 500, r, 2); ben_tau(c, 1, 1420, r, 0)
     for side, seed in ((-1, 61), (1, 66)):
         Q.bay_song(c, side, seed, ["tr:Tree_145", "tp:Tree_11", "tr:Tree_121", "vi:Tree_1", "tr:Tree_133", "tr:Tree_170"])
-    ghe_xuong(c, -1, 440); ghe_xuong(c, 1, 640, "Boat_1_up_1_16x16.png"); ghe_xuong(c, 1, 1570); ghe_dau(c, -1, 1150, "Fishing_Boat_left_16x16.png", 40); ghe_dau(c, 1, 260, "Fishing_Boat_2_left_16x16.png", 48); ghe_dau(c, -1, 1500, "Fishing_Boat_2_right_16x16.png", 48)
+    ghe_xuong(c, -1, 440); ghe_xuong(c, 1, 640, "Boat_1_up_1_16x16.png"); ghe_xuong(c, 1, 1570); ghe_neo(c, -1, 1150, True, "xanh", [("tr:Fish_Bucket_1", 0, 14)]); ghe_neo(c, 1, 260, False, "do", [("tr:Pier_Barrel_1", 0, 34)]); ghe_neo(c, -1, 1500, False, None, [("tr:Fish_Bucket_2", 0, 30)])
 
 
 # ---------------------------------------------------------------- 6. Hồ Trăng Rằm
@@ -1203,7 +1216,7 @@ def ho_trang(c):
             else:
                 k.g(f"vi:Villa_Yard_Flowers_{r.randrange(4, 10)}", lx, ly)
     bo_ho(c, -1, 71); bo_ho(c, 1, 76)
-    ghe_xuong(c, -1, 330); ghe_xuong(c, 1, 560, "Boat_1_up_1_16x16.png"); ghe_dau(c, 1, 250, "Fishing_Boat_2_left_16x16.png", 48, -6); ghe_dau(c, -1, 860, "Fishing_Boat_2_right_16x16.png", 48, 6)
+    ghe_xuong(c, -1, 330); ghe_xuong(c, 1, 560, "Boat_1_up_1_16x16.png"); ghe_neo(c, 1, 250, True, "do"); ghe_neo(c, -1, 860, False, "xanh", [("tr:Fish_Bucket_1", 0, 32)])
 
 
 # ---------------------------------------------------------------- 7. Phố Noel (Noel Sài Gòn: không tuyết, đèn giăng khắp xóm)
