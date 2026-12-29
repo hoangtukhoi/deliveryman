@@ -93,6 +93,11 @@ namespace Shipper
                 float P(string s) => (float)typeof(CanToss).GetProperty(s, MOI).GetValue(m);
                 if (lon != null && (ph == 0 && Mathf.Abs(P("AimX") - Lay<float>(lon, "x")) < 5 || ph == 1 && Mathf.Abs(P("Pow") - .43f) < .02f)) m.Key(-2);
             }
+            else if (m is BalloonPop) // dời tâm tới chỗ bong bóng sắp bay tới rồi phóng
+            {
+                object b = null; foreach (var x in (System.Collections.IEnumerable)Truong(m, "bals").GetValue(m)) { float y = Lay<float>(x, "y"); if (Lay<float>(x, "pop") <= 0 && y > 110 && y < 270 && (b == null || y < Lay<float>(b, "y"))) b = x; }
+                if (b == null) return; Dat(m, "ax", Lay<float>(b, "x").ToString(CultureInfo.InvariantCulture)); Dat(m, "ay", (Lay<float>(b, "y") - 24).ToString(CultureInfo.InvariantCulture)); if (k % 40 == 39) m.Key(-2);
+            }
         }
     }
 }

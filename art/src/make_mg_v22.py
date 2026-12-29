@@ -520,6 +520,80 @@ def nem_lon():
     return xem
 
 
+def doi_mau_bong(im, mau):
+    """bong bóng đỏ của Gemini đổi màu: điểm nào ngả đỏ thì lấy sắc mới, giữ nguyên chỗ sáng chỗ tối; viền tím than với đốm trắng giữ nguyên"""
+    import colorsys
+    o = im.copy(); p = o.load(); h1, s1, v1 = mau
+    for y in range(o.height):
+        for x in range(o.width):
+            r, g, b, a = p[x, y]
+            if a and r > 120 and r - max(g, b) > 45:
+                h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255); p[x, y] = tuple(int(min(1, q) * 255) for q in colorsys.hsv_to_rgb((h1 + (0 if v > .8 else .02)) % 1, min(1, s * s1), min(1, v * v1))) + (a,)
+    return o
+
+
+@mg
+def phi_tieu():
+    """Phi tiêu bong bóng: quầy hồng rộng gần hết màn (quầy bóng bay ngoài phố kéo dài), bong bóng bay từ sau mặt quầy lên khuất sau mái. Trong quầy có vách sọc, kệ quà hai đầu, bình hơi với người bơm bóng.
+    Lớp: dp-nen, dp-mai, dp-quay. Mặt quầy từ y 134, bong bóng bay trong x 42..278"""
+    W, H, X0, X1, Y = 320, 180, 32, 288, 98; im = Image.new("RGBA", (W, H), TOI); co(im)
+    for x, y, k in ((10, 66, 1), (312, 68, 3)):
+        dan(im, f"e:tp:Tree_{k}", x, y)
+    for j in range(6):
+        for i in range(20):
+            im.paste(map21.STONE[(i % 2) + (j % 2) * 2], (i * 16, 94 + j * 16))
+    d = im.load()
+    for x in range(W):
+        d[x, 93] = (92, 84, 92, 255)
+    dan(im, "f:fest/fair-prize", 2, 98); dan(im, "f:fest/fair-can", 318, 98)
+    for x in (15, 305):
+        dan(im, "e:tp:Street_Lamp_5", x, 134, True)
+    lat_tuong(im, 1, 13, X0 + 2, X1 - 2, 24, Y - 24); lat_san(im, 1, 11, X0 + 2, X1 - 2, Y, 148)
+    van = hinh("kt:66").crop((1, 2, 15, 5))
+    def ke(x0, x1, y, *do):
+        for x in range(x0, x1):
+            for j in range(7):
+                im.putpixel((x, y + j), tuple(int(v * .78) for v in im.getpixel((x, y + j))[:3]) + (255,) if j > 4 else INK if j in (0, 4) or x in (x0, x1 - 1) else van.getpixel((x % 14, j - 1)))
+        for h, x in do:
+            dan(im, h, x, y + 2)
+    gau = Image.open(RAW / "cat/gau.png").convert("RGBA")
+    ke(38, 84, 60, (gau, 50), ("by:3", 71)); ke(236, 282, 60, ("by:4", 249), (gau, 270))
+    ke(38, 84, 84, ("f:props/room2-kv-hopnhac", 47), ("f:props/room2-robot-tit", 62), ("by:7", 76)); ke(236, 282, 84, ("by:8", 244), ("f:props/room2-choi-hiepsi", 265))
+    for x in (110, 136, 184, 210):
+        dan(im, "by:16", x, 46)
+    ke(112, 208, 84, ("f:props/room2-choi-tau", 130), ("f:props/room2-mo-thubong", 176))
+    for x, n in ((94, "gy:175"), (226, "gy:175")):          # bình hơi bơm bóng
+        dan(im, n, x, 112, True)
+    im = dem(im, [(90, 90, 120, 1.0, (.96, .90, .82)), (230, 90, 120, 1.0, (.96, .90, .82)), (160, 104, 90, .8, (.96, .90, .82)), (15, 94, 34, .8, (1.05, .98, .84)), (305, 94, 34, .8, (1.05, .98, .84)), (60, 164, 110, .85, (1.0, .92, .84)), (260, 164, 110, .85, (1.0, .92, .84)), (160, 170, 70, .8, (1.0, .92, .84))])
+    den_sang(im, 134, 15, 305); luu(im, "dp-nen"); hong = {(0x3f, 0x78, 0xc8): (0xd0, 0x55, 0x8f, 255), (0x2a, 0x4f, 0x8a): (0x7a, 0x2a, 0x4f, 255)}
+    mai, quay = quay_keo("fair-can", X1 - X0)
+    for t in (mai, quay):
+        p = t.load()
+        for y in range(t.height):
+            for x in range(t.width):
+                if p[x, y][3]:
+                    p[x, y] = hong.get(p[x, y][:3], p[x, y])
+    luu(mai, "dp-mai"); o = Image.new("RGBA", (quay.width, 128)); o.alpha_composite(quay, (0, 128 - quay.height))
+    for y in range(0, 128 - quay.height + 8):
+        o.paste(quay.crop((0, 4, 8, 5)), (0, y)); o.paste(quay.crop((quay.width - 8, 4, quay.width, 5)), (quay.width - 8, y))
+    luu(o, "dp-quay")
+    # bong bóng: tờ Gemini vẽ đúng cỡ trò chơi nên chép nguyên từng điểm, chỉ đổi sắc cho đủ năm màu
+    doc = lambda n: Image.open(RAW / f"cat/{n}.png").convert("RGBA")
+    for i, m in enumerate(((0, 1, 1), (.12, .85, 1.02), (.58, .85, .98), (.36, .75, .82), (.92, .55, 1.02))):
+        for n in ("bong-tron", "bong-no", "bong-xep"):
+            luu(doi_mau_bong(doc(n), m), f"dp-{n[5:]}{i}")
+    P = {"7": "27254c", "0": "d8dde0", "1": "848d9e", "8": "e8a33d", "9": "9a5a34", "3": "f75d51", "5": "e4252c", "6": "bc1a29"}      # phi tiêu Gemini dài bằng người, chấm lại cho vừa tay
+    luu(cham(["...7...", "..707..", "..717..", "..717..", "..787..", "..797..", "..787..", ".77977.", "7357567", "7357567", "7357567", ".77.77."], P), "dp-tieu")
+    luu(cham(["..7..", ".707.", ".787.", ".797.", "73756", "73756", ".7.7."], {**P, "6": "27254c"}), "dp-tieu-xa")
+    for i, ai in enumerate(("phuc", "be", "leu", "girl", "tit", "ut")):
+        dai_nguoi(f"dp-k{i}", ai, "", (.97, .92, .88))
+    xem = im.copy(); xem.alpha_composite(mai, (X0, 20)); xem.alpha_composite(o, (X0, 24))
+    for i in range(5):
+        dan(xem, Image.open(OUT / f"dp-tron{i}.png"), 80 + i * 40, 60 + i * 17); dan(xem, Image.open(OUT / f"dp-no{i}.png"), 60 + i * 40, 130)
+    dan(xem, Image.open(OUT / "dp-tieu.png"), 200, 146); dan(xem, Image.open(OUT / "dp-tieu-xa.png"), 180, 80)
+    return xem
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 
