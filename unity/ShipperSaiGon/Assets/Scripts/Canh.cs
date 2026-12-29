@@ -99,6 +99,7 @@ namespace Shipper
                 float x = Convert.ToSingle(l[1]), y = Convert.ToSingle(l[2]); int k = l.Count > 3 ? Convert.ToInt32(l[3]) : 0, so = l.Count > 4 ? Convert.ToInt32(l[4]) : 0; var fr = Fr(name);
                 var sr = Art.SR(name, fr[0], x, y, (k & 3) == 1 ? -29900 + n % 800 : (k & 3) == 2 ? 20002 : Art.Sort(y + so), root); // 1 nằm sát đất, 2 treo trên cao
                 if ((k & 4) != 0) sr.flipX = true;
+                if ((k & 3) == 0 && pics[name].h > 26) posts.Add(new Vector2(x, y));
                 if (fr.Length > 1) anims.Add(new Anim { sr = sr, fr = fr, fps = pics[name].fps, ph = n * 1.37f % 7 });
                 n++;
             }
@@ -135,6 +136,9 @@ namespace Shipper
             }
             Tick(0); litT = 0;
         }
+        readonly List<Vector2> posts = new List<Vector2>(); // chân cột đèn, cây, đồ cao: chuyện bên đường dựng thì né ra
+        /// <summary>có mấy cột đèn, đồ cao đứng trong khung này</summary>
+        public int Posts(float x, float y, float w, float h) { int n = 0; foreach (var p in posts) if (p.x >= x && p.x < x + w && p.y >= y && p.y < y + h) n++; return n; }
         public int Count => anims.Count + mobs.Count + men.Count + wins.Count;
 
         static void Aim(Mob m) { m.tx = m.home.x + UnityEngine.Random.value * m.home.width; m.ty = m.home.y + UnityEngine.Random.value * m.home.height; }

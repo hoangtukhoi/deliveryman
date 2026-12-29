@@ -42,7 +42,7 @@ namespace Shipper
                 var p = new Vector2(z.x + z.width * (.25f + Random.value * .5f), z.y + z.height * (.25f + Random.value * .5f));
                 float r = Random.value;
                 string kind = r < .6f ? "ve-chai" : r < .85f ? "lon" : r < .93f ? "day-dong" : "dep";
-                string art = kind == "dep" ? "props/mini/sandals" : kind == "lon" ? "props/river/loot-lon" : "props/river/loot-" + kind;
+                string art = kind == "dep" ? RealTime.On && Art.Has("props/hap/dep") ? "props/hap/dep" : "props/mini/sandals" : kind == "lon" ? "props/river/loot-lon" : "props/river/loot-" + kind;
                 if (Art.Has(art))
                 {
                     var sr = Art.SR("Junk", Art.Spr(art, Art.Center), p.x, p.y, -29980, root);

@@ -488,8 +488,9 @@ namespace Shipper
                 case string hs when hs.StartsWith("hap-"): // chuyện bên đường <mã>: dựng ngay trước mặt; "hap-<mã>-open" thì ghé vào luôn
                 {
                     At(g, 12f); g.LeaveHome(); g.P.y += 30;
-                    string hid = hs.Substring(4).Replace("-open", "");
+                    string hid = hs.Substring(4).Replace("-open", "").Replace("-that", "");
                     var hd = Happenings.Of(hid);
+                    if (hs.EndsWith("-that")) { if (hd.map != null) g.SwitchMap(Array.FindIndex(Maps.All, m => m.id == hd.map), 1); g.fade = 0; g.mapTitleT = 0; if (Happenings.Spawn(g, hd)) { g.P.x = Happenings.At.x - 74; g.P.y = Happenings.At.y + 30; g.P.a = 0; g.SnapCamera(); } break; } // đúng chỗ game tự chọn ngoài phố
                     if (hd != null && Happenings.Spawn(g, hd, new Vector2(g.P.x + 70, g.P.y - 20)) && hs.EndsWith("-open"))
                     { var st = Food.stops.Find(z => z.kind == "hap"); if (st != null) Happenings.Enter(g, hid); }
                     break;
