@@ -27,7 +27,7 @@ namespace Shipper
 
         // ---------- đồ xài được (Toys.cs) ----------
         /// <summary>đang làm gì đó tại chỗ (chạy bộ, nâng tạ, nằm lều): đứng yên một chỗ, bấm hướng hay chạm bất kỳ là thôi</summary>
-        public class Doing { public Vector2 at; public float layer = -1, walk, len = 3; public int dir; public bool hide, sit, lie; public string stop; public Action<float> tick; public Func<float, int> bob; public Func<string> label; public Action end; }
+        public class Doing { public Action<Canvas32> draw; public Vector2 at; public float layer = -1, walk, len = 3; public int dir; public bool hide, sit, lie; public string stop; public Action<float> tick; public Func<float, int> bob; public Func<string> label; public Action end; }
         Doing doing; float doT, lungeT; Vector2 back, lungeD; string noteTx;
         public Vector2 Feet => new Vector2(x, y);
         public Vector2 Head => new Vector2(x, y - 98 - (doing?.bob == null ? 0 : doing.bob(doT) * 3));
@@ -273,13 +273,34 @@ namespace Shipper
         // ---------- hành động ----------
         void SleepAsk()
         {
-            if (g.Hour >= 18) { g.Sleep(false); return; }
+            if (g.Hour >= 18 || RealTime.On) { g.Sleep(false); return; } // bản giờ thật: nằm giờ nào cũng được, giờ phố không nhảy
             var m = new Modal { title = Lang.T("Mới ") + g.Hhmm() + Lang.T(" thôi"), escClose = true };
             m.lines.Add(("", Lang.T("Ngủ bây giờ là bỏ luôn phần còn lại của ngày, sáng mai mới dậy.")));
             m.buttons.Add(Lang.T("1. Ngủ luôn tới sáng mai"));
             m.buttons.Add(Lang.T("2. Thôi, còn sớm"));
             m.cb = c => { if (c == 0) g.Sleep(false); };
             g.ui.Open(m);
+        }
+
+        // ---------- nằm giường (bản giờ thật): nằm yên đó, giờ phố chạy tiếp; bước đi hay chạm là ngồi dậy (Needs.cs tính giờ) ----------
+        public bool Lying { get; private set; }
+        public void LieInBed()
+        {
+            if (Lying || !Main || roof != null || bg2 == null || !Art.Has("anim/shipper-ngu0/f0")) return;
+            int lv = Town.BedLv; var p = lv == 0 ? new Vector2Int(93, 228) : Room.At(Array.Find(Town.Furn, d => d.bed == lv)); float z = 1.2f; // giữa đáy chỗ nằm
+            var st = StandAt(Bed, new Vector2(Bed.xMax + 18, Bed.y + 60)); x = st.x; y = st.y;                                                    // ngồi dậy thì đứng cạnh giường
+            Begin(new Doing
+            {
+                at = p, layer = p.y + .5f, dir = TopView.DOWN, len = 1e9f, stop = Lang.T("Ngồi dậy"), end = () => Lying = false,
+                draw = c => TopView.Blit(c, Art.Img("anim/shipper-ngu" + lv + "/f" + (int)(Film.Now * 3) % 6), SX(p.x), SY(p.y), Z),
+                tick = t => { if ((z -= t) <= 0) { z = 5; Toys.Emo(Toys.ZZZ, () => new Vector2(p.x + (lv == 2 ? 0 : 24), p.y - (lv == 1 ? 78 : 102)), 2.6f); } }
+            });
+            Lying = true;
+        }
+        string LieText()
+        {
+            int m = (int)(Needs.LieH * 60); string s = Needs.LieH >= Needs.REST_H ? Lang.T("Ngủ đủ giấc rồi") : m < 60 ? string.Format(Lang.T("Nằm được {0} phút"), m) : string.Format(Lang.T("Nằm được {0} tiếng"), m / 60);
+            return s + (Pad.On ? Lang.T(" · chạm để ngồi dậy") : Lang.T(" · bước đi để ngồi dậy"));
         }
 
         void Cook()
@@ -919,7 +940,7 @@ namespace Shipper
             int fr = animT > 0 ? (int)(animT * 8) % 4 : 1;
             var layers = new List<(float y, Action draw)>();
             float lg = lungeT > 0 ? Mathf.Sin(lungeT / .18f * Mathf.PI) * 9 : 0; int up = doing?.bob == null ? 0 : doing.bob(doT) * 2;
-            if (doing == null || !doing.hide) layers.Add((doing != null && doing.layer >= 0 ? doing.layer : y, () => { if (doing != null && doing.lie) TopView.Lie(c, SX(x), SY(y)); else if (doing != null && doing.sit) TopView.Sit(c, "shipper", dir, SX(x), SY(y)); else TopView.Person(c, "shipper", dir, fr, SX(x + lungeD.x * lg), SY(y + lungeD.y * lg) - up); }));
+            if (doing == null || !doing.hide) layers.Add((doing != null && doing.layer >= 0 ? doing.layer : y, () => { if (doing?.draw != null) doing.draw(c); else if (doing != null && doing.lie) TopView.Lie(c, SX(x), SY(y)); else if (doing != null && doing.sit) TopView.Sit(c, "shipper", dir, SX(x), SY(y)); else TopView.Person(c, "shipper", dir, fr, SX(x + lungeD.x * lg), SY(y + lungeD.y * lg) - up); }));
             RoomCats.Layers(layers, (im, px, py, flip) => TopView.Blit(c, im, SX(px), SY(py), 2, flip), (px, py) => TopView.Shadow(c, SX(px), SY(py), 9));
             CatGuest.Layers(layers, (im, px, py, flip) => TopView.Blit(c, im, SX(px), SY(py), 2, flip), (px, py) => TopView.Shadow(c, SX(px), SY(py), 9));
             foreach (var it in Room.Items())
@@ -964,6 +985,7 @@ namespace Shipper
                 GridShop.WoodBtn(c, GoL, GoL.Contains(hover)); c.TextOutlined(u.F10, Lang.T("Sân thượng") + " (H)", GoL.x + 42, GoL.y + 8, Pal.White, 1);
                 if (Life.N("st_n") == 0) c.TextOutlined(u.F10, Lang.T("Mới"), GoL.x + 42, GoL.y - 14, Pal.WallYLight, 1); else if (Roof.RipeN > 0) c.TextOutlined(u.F10, Lang.T("Cây chín rồi"), GoL.x + 42, GoL.y - 14, Pal.WallYLight, 1);
             }
+            if (Lying && u.modal == null && u.minigame == null && note == null) c.TextOutlined(u.F10, LieText(), Ui.SW / 2, Ui.SH - 16, Pal.WallYLight, 1);
             if (doing != null) { labelThing = null; labelRect = new RectInt(-99, -99, 0, 0); if (doing.label != null) c.TextOutlined(u.F12, doing.label(), SX(x), SY(y) - 84, Pal.WallYLight, 1); }
             else labelThing = NearThing();
             labelRect = new RectInt(-99, -99, 0, 0);

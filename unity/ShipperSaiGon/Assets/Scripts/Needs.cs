@@ -37,12 +37,33 @@ namespace Shipper
 
         public static bool On => Game.I != null && !Game.I.challenge;
         public static bool Starving => On && full <= 0;
-        public static bool Sleepy => On && awakeH <= 0 && (tiredNight || Game.I.Hour >= 23);
+        public static bool Sleepy => On && awakeH <= 0 && !Fresh && (tiredNight || Game.I.Hour >= 23);
         public static float SpeedMul => !On ? 1 : (hp < 25 ? .8f : 1f) * (strongH > 0 ? 1.05f : 1f);
         public static float AccelMul => !On ? 1 : hp < 50 ? .9f : 1f;
         public static int MaxActive(int normal) => On && hp < 25 ? 1 : normal;
         public static float TipBonus => On && happyH > 0 ? .2f : 0;
         public static float Blink => blink; // 0..1 màn hình sập tối khi buồn ngủ
+
+        // ---------- nằm giường (bản giờ thật) ----------
+        // Giờ phố không tua được nên nằm là nằm thiệt: tính từ lúc lên giường tới lúc ngồi dậy, tắt game vẫn tính. Đủ REST_H giờ phố (85 phút thật) thì hết buồn ngủ, và tỉnh thêm FRESH_H giờ phố.
+        // Bản thường không cần: ngủ là tua tới 6 giờ sáng, nằm hơn 6 tiếng thì tiredNight vốn đã tắt.
+        public const float REST_H = 6, FRESH_H = 16;
+        const string BED = "nam_tu", FRESH = "du_giac"; // Life: phút thật tính từ mốc (RealTime.Min)
+        static bool slept; // đã báo đủ giấc trong lần nằm này
+        public static bool InBed => RealTime.On && Life.Has(BED);
+        public static bool Fresh => RealTime.On && Life.N(FRESH) > RealTime.Min;
+        public static float LieH => InBed ? Mathf.Max(0, RealTime.Min - Life.N(BED)) / RealTime.RealMinPerGameHour : 0;
+        public static void LieDown() { if (RealTime.On && !InBed) { slept = false; Life.Set(BED, RealTime.Min); } }
+        static void LieTick(Game g)
+        {
+            if (!InBed) return;
+            if (LieH >= REST_H)
+            {
+                tiredNight = false; Life.Set(FRESH, RealTime.Min + Mathf.RoundToInt(FRESH_H * RealTime.RealMinPerGameHour));
+                if (!slept) { slept = true; g.ui.Toast(Lang.T("Ngủ đủ giấc rồi, hết buồn ngủ.")); }
+            }
+            if (g.home == null || !g.home.Lying) Life.Del(BED); // ngồi dậy rồi
+        }
 
         // bản giờ thật: sang ngày phố thì đêm sau lại nhắc thức khuya. Lúc nửa đêm không có trong game (mới mở lại, máy ngủ) hay đã nằm ngủ rồi thì không tính là thức khuya.
         public static void RtDay() { lateHit = Game.I.Hour >= 24; }
@@ -52,6 +73,7 @@ namespace Shipper
         public static void Update(Game g, float dt, bool driving)
         {
             if (!On) return;
+            LieTick(g);
             CatStray.Tick(g, dt);
             float h = dt * HoursPerSec;
             full = Mathf.Max(0, full - h * (RealTime.On ? FULL_RT_H : FULL_AWAKE) * (longH > 0 ? .7f : 1f));
@@ -85,7 +107,7 @@ namespace Shipper
                     if (Mathf.Abs(P.sp) > 20) { P.a += (Random.value < .5f ? -1 : 1) * .35f; g.ui.Float(P.x, P.y - 22, Lang.T("Hắt xì!"), Pal.White); }
                 }
             }
-            if (Sleepy)
+            if (Sleepy && !InBed)
             {
                 if ((blinkT -= dt) <= 0) { blinkT = Random.Range(16f, 24f); blink = .5f; }
             }
@@ -144,7 +166,7 @@ namespace Shipper
             if (bed < 23) gain += 5;
             if (bed >= 24) gain *= .5f;
             Heal(gain);
-            tiredNight = bed >= 24;
+            tiredNight = bed >= 24 && !Fresh;
             lateHit = false; warned = false;
             warmH = longH = awakeH = happyH = strongH = 0;
         }

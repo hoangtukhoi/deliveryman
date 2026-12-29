@@ -264,6 +264,7 @@ namespace Shipper
             mapTitleT = 0;
             var gone = AwayNews(away); // trước khi vào phòng: ai đang ngồi chờ thì thấy liền
             EnterHome();
+            if (Needs.InBed) home?.LieInBed(); // tắt game lúc đang ngủ: mở lên vẫn còn nằm trên giường
             ui.Toast(Lang.T("Chào mừng trở lại, ngày ") + day + (Trends.hot.Count > 0 ? Lang.T(" · Hot hôm nay: ") + Trends.Today() : ""));
             Rent.Morning(this);
             Season.Morning(this);
@@ -872,7 +873,7 @@ namespace Shipper
         static void Rested(double away)
         {
             Needs.Away(away);
-            if (away >= 3) Needs.Heal((float)System.Math.Min(away, 8) * 3);
+            if (away >= 3) { Needs.Heal((float)System.Math.Min(away, 8) * 3); Needs.tiredNight = false; }
             if (away >= 8) { Needs.cold = 0; Needs.stomach = 0; }
         }
 
@@ -926,11 +927,12 @@ namespace Shipper
                 Needs.RtDay();
                 if (Town.Has("quat")) Needs.Heal(4);
             }
+            Needs.LieDown(); home?.LieInBed();
             RtSave();
             var m = new Modal { title = Lang.T("Chúc ngủ ngon"), portrait = "people/portraits/portrait-shipper" };
             string nx = "";
             foreach (var e in Soon.List(this, 2)) nx += (nx == "" ? " " : ", ") + Soon.Line(e);
-            m.lines.Add(("", Lang.T("Đã lưu game. Phố vẫn chạy tiếp lúc bạn ngủ.") + (nx == "" ? "" : nx + ".")));
+            m.lines.Add(("", Lang.T("Đã lưu game. Phố vẫn chạy tiếp lúc bạn ngủ, đủ 6 tiếng là tỉnh hẳn.") + (nx == "" ? "" : nx + ".")));
             m.buttons.Add(Lang.T("Tắt game (đã lưu)"));
             m.buttons.Add(Lang.T("Nằm nướng chút rồi chơi tiếp"));
             m.cb = c => { if (c == 0) { if (Application.isEditor) ToTitle(); else Application.Quit(); } };
