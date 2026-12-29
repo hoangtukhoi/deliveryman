@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class Persuade : IMinigame
+    public partial class Persuade : IMinigame
     {
         class Who
         {
@@ -142,6 +142,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("nn-nen0")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
 

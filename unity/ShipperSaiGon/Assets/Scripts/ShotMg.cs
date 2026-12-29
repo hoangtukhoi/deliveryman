@@ -134,6 +134,10 @@ namespace Shipper
                 if (Lay<bool>(m, "charging")) { if (Lay<float>(m, "charge") < .6f) Shot.Gia.Add(K.Brake); } else if (Lay<float>(m, "voice") > 40 && k % 40 == 0) { m.Key(-2); Shot.Gia.Add(K.Brake); }
                 if (q0 != null && k % 35 == 0) m.Key(Lay<int>(q0, "want") - 1);
             }
+            else if (m is Persuade) // đổi qua đổi lại hai cách hợp tính nhất
+            {
+                if (k < 60 || Lay<bool>(m, "finished") || Lay<float>(m, "reactT") > 0) return; var g = Lay<int[]>(Truong(m, "who").GetValue(m), "gain"); int nay = Lay<int>(m, "last"), a = -1; for (int i = 0; i < 4; i++) if (i != nay && (a < 0 || g[i] > g[a])) a = i; m.Key(a);
+            }
         }
     }
 }

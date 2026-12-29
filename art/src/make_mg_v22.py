@@ -1265,6 +1265,70 @@ def ban_pizza():
     x = im.copy(); dan(x, "f:props/mg/bp-xe0", 95, 98); dan(x, "f:props/mini/pizza-many", 140, 105); dan(x, "f:props/mg/bp-tt", 250, 160); return x
 
 
+@mg
+def nan_ni():
+    """Năn nỉ mua pizza: sân trước nhà bốn người khách, mỗi người một chỗ. Chân nhà y 86, cửa ở giữa x 150, bảng gỗ của game che y dưới 14 và từ 116 trở xuống, chân dung che x dưới 90 từ y 81.
+    nn-nen0..3: chị Hạnh (sân có đồ con nít), chị Vy (khu nhà phố), Tú (dãy trọ), chú Ba (sân kiểng); nn-cua: cánh cửa mở dần (8 khung 16x35);
+    nn-khach0..3: người mở cửa 16x32, sáu khung một nhóm: 0 nhìn thẳng, 6 nhìn qua phải, 12 đi vô, 18 cầm điện thoại, 24 giơ hai tay, 25 chỉ tay, 26 đi ra"""
+    W, H, G, P, V, U = 320, 180, 86, "e:tp:", "e:vi:Villa_Yard_", "e:vu:"; gach, he = map21.M.block_set(304, 672)["full"], o_duong("sidewalk-grey")
+    tim, xanh, do, den, vang, hong = (rut_mai(hinh(f"f:buildings/m1-nha-{k}"), 76) for k in (6, 12, 10, 8, 11, 0))
+
+    def nen(o, san):
+        im = Image.new("RGBA", (W, H), TOI); co(im)
+        for x in range(0, W, 16):
+            for y in range(G - 16, H, 16):
+                if san(x, y):
+                    im.alpha_composite(o, (x, y))
+        return im
+
+    def vien(im, x, y, w, h):                                 # khoảng cỏ có bó đá, lộ mép trái với mép dưới
+        for j in range(0, h, 16):
+            for i in range(0, w, 16):
+                im.alpha_composite(map21.LAWN[2]["SW" if i == 0 and j + 16 >= h else "W" if i == 0 else "S" if j + 16 >= h else "full"], (x + i, y + j))
+
+    def dat(im, h, x):                                        # căn nhà với bóng chân tường
+        im.alpha_composite(h, (max(0, x), G - h.height), (max(0, -x), 0)); p = im.load()
+        for i in range(max(0, x), min(W, x + h.width)):
+            for y in range(G, G + 3):
+                q = p[i, y]; p[i, y] = (int(q[0] * .78), int(q[1] * .76), int(q[2] * .84), 255)
+
+    def bay(im, ds):
+        for h, x, y in ds:
+            dan(im, h, x, y, True)
+    ra = []; sau = lambda im, k, y: [dan(im, P + f"Tree_{k[i % 2]}", 218 + i * 24, y) for i in range(5)]
+    im = nen(gach, lambda x, y: x < 208 or y >= 102); vien(im, 208, 38, 112, 64); sau(im, "34", 46)      # chị Hạnh: sân cỏ bên hông phơi đồ em bé, hố cát, thú nhún
+    im.alpha_composite(map21.rao_ngang("trang", 8, "goc", "noi"), (206, 40)); dat(im, vang, 13); dat(im, tim, 109)
+    dan(im, V + "Toy_Sand_Box_2", 290, 101); bay(im, ((P + "Hanging_Clothes_7", 240, 76), (P + "Hanging_Clothes_5", 298, 76), (V + "Toy_Rocking_8", 226, 98), (P + "Pot_3", 128, 91))); ra.append(im)
+    im = nen(he, lambda x, y: True)                          # chị Vy: dãy nhà phố ngăn nắp, bồn hoa, đèn đường
+    for h, x in ((hong, 13), (xanh, 109), (vang, 205), (tim, 301)):
+        dat(im, h, x)
+    bay(im, ((P + "Flower_Bush_1", 184, 95), (P + "Flower_Bush_1", 281, 95), (P + "Street_Lamp_5", 208, 97), (U + "Bush_Potted_7", 312, 92), (U + "Bush_Potted_7", 130, 92), (P + "Mailbox_1", 118, 98))); ra.append(im)
+    im = nen(gach, lambda x, y: True)                        # Tú: dãy phòng trọ giống nhau, xe dựng trước cửa, dây phơi
+    for x in (13, 109, 205, 301):
+        dat(im, do, x)
+    for h, x, y in (("Paper_Trash", 238, 112), ("Red_Can_Trash", 262, 113)):
+        dan(im, P + h, x, y)
+    bay(im, ((xe_dung("-wave", 3), 178, 94), (xe_dung("", 3), 194, 95), (P + "Hanging_Clothes_6", 290, 93), (P + "Small_Full_Trash_Can", 222, 93), (xe_dung("-dien", 1), 126, 95))); ra.append(im)
+    im = nen(gach, lambda x, y: x < 208 or y >= 102); vien(im, 208, 38, 112, 64); sau(im, "56", 42)      # chú Ba: sân kiểng, cây lớn có bóng mát
+    im.alpha_composite(map21.rao_ngang("trang", 8, "goc", "noi"), (206, 38)); dat(im, do, 13); dat(im, den, 109); dan(im, P + "Tree_14", 296, 90)
+    bay(im, ((U + "Bush_Potted_7", 256, 80), (U + "Bush_Potted_9", 242, 82), (U + "Bush_Potted_4", 228, 86), (U + "Bush_Potted_8", 214, 91), (U + "Flowers_Shelf_1", 184, 93), (U + "Bush_Potted_6", 128, 91))); ra.append(im)
+    for i, im in enumerate(ra):
+        dan(im, P + "Tree_5", 2, 82); luu(im, f"nn-nen{i}")
+    c = Image.open(map21.AN / "Condo_Door_4.png").convert("RGBA"); luu(c.crop((0, 0, 128, c.height)), "nn-cua")
+    ns = {"__file__": str(ROOT / "art/src/make_guests_v20.py")}; exec((ROOT / "art/src/make_guests_v20.py").read_text(encoding="utf-8").split("\ndef save_set(")[0], ns); cell = ns["cell"]
+    AI = ((2, 1, "08_01", "09_07", ()), (2, 1, "10_05", "09_04", ()), (2, 1, "20_03", "17_07", ()), (2, 1, "10_01", "02_05", ("15_Glasses_01",)))      # khớp chân dung từng người
+    KH = [(1, 18 + i) for i in range(6)] + [(1, i) for i in range(6)] + [(2, 6 + i) for i in range(6)] + [(6, 3 + i) for i in range(6)] + [(11, 7), (14, 21)] + [(2, 18 + i) for i in range(6)]
+    for i, v in enumerate(AI):
+        sh = ns["sheet"](*v); day = cell(sh, 1, 18).getbbox()[3]; o = Image.new("RGBA", (16 * len(KH), 32))
+        for k, (h, q) in enumerate(KH):
+            o.paste(cell(sh, h, q).crop((0, 0, 16, day)), (k * 16, 32 - day))
+        luu(o, f"nn-khach{i}")
+    to = Image.new("RGBA", (640, 360))
+    for i, im in enumerate(ra):
+        to.paste(im, (i % 2 * 320, i // 2 * 180)); to.alpha_composite(Image.open(OUT / f"nn-khach{i}.png").crop((0, 0, 320, 32)), (i % 2 * 320, i // 2 * 180 + 130))
+    to.alpha_composite(Image.open(OUT / "nn-cua.png"), (0, 325)); return to
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 
