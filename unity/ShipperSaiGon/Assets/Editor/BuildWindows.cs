@@ -12,7 +12,7 @@ using UnityEngine;
 public static class BuildWindows
 {
     const string Version = "1.3.2";   // bản thường
-    const string RtVersion = "2.1.0"; // bản giờ thật (bản chính)
+    const string RtVersion = "2.1.1"; // bản giờ thật (bản chính)
     const string ScenePath = "Assets/Scenes/Main.unity";
     // ---------- bản thời gian thực (PLAN_REALTIME.md): build riêng ra build/_realtime, save riêng ----------
     const string RtFlag = "Assets/Resources/realtime.txt";
