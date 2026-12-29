@@ -12,7 +12,7 @@ namespace Shipper
         public static int Dir(float dx, float dy) => Mathf.Abs(dx) >= Mathf.Abs(dy) ? (dx >= 0 ? RIGHT : LEFT) : dy < 0 ? UP : DOWN;
 
         // kind: "ped-man"... hoặc "shipper". fr: 0-3 bước đi, 1 là đứng yên.
-        static Img Frame(string kind, int dir, int fr)
+        internal static Img Frame(string kind, int dir, int fr)
         {
             string back = kind == "shipper" ? "anim/shipper-walk-cycle/f" : "anim/" + kind + "-walk/f";
             string set = dir == UP ? back : "anim/" + kind + (dir == DOWN ? "-walk-down/f" : "-walk-side/f");

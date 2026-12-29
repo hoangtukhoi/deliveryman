@@ -121,6 +121,11 @@ namespace Shipper
                 var lua = Lay<float[]>(m, "fire"); int to = 0; for (int j = 1; j < lua.Length; j++) if (lua[j] > lua[to]) to = j; int s = Lay<int>(m, "sel"); // dập xong đám này mới qua đám to nhất còn lại
                 if (lua[s] <= 0) Truong(m, "sel").SetValue(m, to); if (Lay<bool>(m, "empty") == false) Shot.Gia.Add(K.Brake);
             }
+            else if (m is DanceTrend) // bấm trúng gần hết, cứ chín mũi tên bỏ một
+            {
+                float t = Lay<float>(m, "t"); int j = 0;
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "notes").GetValue(m)) if (++j % 9 != 0 && Lay<int>(x, "res") < 0 && Mathf.Abs(Lay<float>(x, "at") - t) < .02f) Shot.Gia.Add(new[] { K.Left, K.Down, K.Up, K.Right }[Lay<int>(x, "lane")]);
+            }
         }
     }
 }

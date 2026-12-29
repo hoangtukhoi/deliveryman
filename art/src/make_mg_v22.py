@@ -1122,6 +1122,93 @@ def chua_chay():
     x = im.copy(); x.alpha_composite(d); return x
 
 
+@mg
+def nhay():
+    """Nhảy theo trend: sân khấu gỗ trên bãi biển. Mặt gỗ x 24..200, y 67..145; giàn đèn trước sân khấu; màn LED mũi tên treo trong hai trụ giàn bên phải (lòng màn x 234..304).
+    nt-nen: nền; nt-bien: tám khung sóng của khúc trên; nt-man: khung màn mũi tên; nt-mui: bốn hướng x (sáng, tắt, hụt); nt-mua-<ai>: dáng nhảy 16x32
+    (0 đứng, 1 vung tay ngang, 2 giơ hai tay, 3 đấm tới, 4 nhún gối, 5 quay lưng giơ tay, 6 7 bước tại chỗ, 8 bước ngang, 9 quay lưng)"""
+    W, H, BO, TREN = 320, 180, 40, 72; B, T = "e:bi:", "e:tp:"
+    bien = Image.open(map21.ME / "Animated_16x16/Animated_Terrains_16x16/Sea_Water_Tileset_Basic_16x16.png").convert("RGBA"); da = [Image.open(map21.AN / f"Beach_Floating_Rock_{k}_16x16.png").convert("RGBA") for k in (10, 8)]
+    san = hinh(B + "Example_Big_Stage_1"); go = Image.new("RGBA", (san.width, 78)); go.paste(san.crop((0, 0, san.width, 48)), (0, 0)); go.paste(san.crop((0, 64, san.width, 94)), (0, 48))
+    tru = hinh(B + "Stage_Structure_Left").crop((0, 0, 14, 136)); dam = lambda k: hinh(B + k)
+
+    def tru_cao(cao):                                     # cắt trụ giàn cho vừa: bỏ bớt mắt giàn ở giữa
+        o = Image.new("RGBA", (14, cao)); o.paste(tru.crop((0, 0, 14, cao - 24)), (0, 0)); o.paste(tru.crop((0, 112, 14, 136)), (0, cao - 24)); return o
+
+    def ve(f):
+        im = Image.new("RGBA", (W, H), TOI); r = random.Random(9)
+        for y in range(0, H, 16):
+            for x in range(0, W, 16):
+                im.paste(map21.CAT_DAC, (x, y))
+        for x in range(0, W, 16):
+            i, fx = x // 16 % 2, f * 64
+            for y in range(BO - 48, BO, 16):
+                q = bien.crop((fx + 16 + i * 16, 16 + (y // 16 % 2) * 16, fx + 32 + i * 16, 32 + (y // 16 % 2) * 16)); im.alpha_composite(q, (x, max(0, y)), (0, max(0, -y)))
+            im.alpha_composite(map21.nhat(bien.crop((fx + 16 + i * 16, 48, fx + 32 + i * 16, 64))), (x, BO))
+        for x, y, k in ((44, 45, 0), (186, 43, 1), (212, 40, 0)):
+            q = da[k]; n = q.width // 8; dan(im, q.crop((f * n, 0, f * n + n, q.height)), x, y)
+        dan(im, "f:props/m3-palm-1", 8, 86); dan(im, "f:props/m3-palm-1", 211, 82); dan(im, "f:props/m3-palm-1", 300, 74)
+        im.alpha_composite(go, (24, 67))
+        for x in (10, 200):
+            q = tru_cao(100); im.alpha_composite(q, (x, 12))
+        for i in range(11):                               # giàn ngang với bốn đèn rọi
+            k = {2: "Stage_Structure_Spotlight_Modular_Left_1", 4: "Stage_Structure_Spotlight_Modular_Left_2", 6: "Stage_Structure_Spotlight_Modular_Right_1", 8: "Stage_Structure_Spotlight_Modular_Right_2"}.get(i, f"Stage_Structure_Middle_Modular_{i % 2 + 1}")
+            im.alpha_composite(dam(k), (24 + i * 16, 14))
+        for h, x, y in (("Yellow_Big_Starfish", 18, 168), ("Pink_Shell_1_Vers_1", 212, 170), ("Purple_Small_Starfish", 206, 122), ("Gold_Shell_1_Vers_1", 6, 128), ("Brown_Shell_2_Vers_1", 12, 150)):
+            dan(im, B + h, x, y)
+        return im
+    F = [ve(f) for f in range(8)]; luu(F[0], "nt-nen"); s = Image.new("RGBA", (W, TREN * 8))
+    for f in range(8):
+        s.paste(F[f].crop((0, 0, W, TREN)), (0, f * TREN))
+    luu(s, "nt-bien")
+    m = Image.new("RGBA", (102, 172)); d = Image.new("RGBA", (74, 164), (24, 22, 34, 255)); m.paste(d, (14, 0))      # màn LED: lòng màn tối, vách làn, chấm bóng đèn
+    P = m.load()
+    for y in range(164):
+        for x in range(14, 88):
+            if x in (14, 15, 86, 87) or y in (162, 163):
+                P[x, y] = (62, 60, 82, 255) if x in (14, 87) or y == 163 else (38, 36, 52, 255)
+            elif (x - 16) % 17 == 16 and x < 84:
+                P[x, y] = (46, 44, 62, 255)
+            elif (x + y) % 2 == 0 and x % 2 == 0:
+                P[x, y] = (30, 28, 42, 255)
+    for x in (0, 88):
+        q = Image.new("RGBA", (14, 172)); q.paste(tru.crop((0, 0, 14, 112)), (0, 0)); q.paste(tru.crop((0, 76, 14, 136)), (0, 112)); m.alpha_composite(q, (x, 0))
+    luu(m, "nt-man")
+    mui = Image.new("RGBA", (48, 36)); MAU = ((224, 74, 74), (54, 178, 160), (240, 200, 92), (238, 140, 56))      # trái, xuống, lên, phải: biển báo LimeZu đổi màu mặt biển
+    for i, n in enumerate((3, 2, 4, 1)):
+        q = hinh(T + f"Traffic_Light_New_Front_Sign_{n}"); a = np.asarray(q.crop((0, q.height - 12, 12, q.height))).astype(int); l = a[..., :3].sum(-1); xanh = (a[..., 2] > a[..., 0] + 60) & (a[..., 2] > 150); trang = l > 660; trang[[0, 1, -2, -1]] = False; trang[:, [0, 1, -2, -1]] = False
+        for j in range(3):
+            o = a.copy(); o[xanh, :3] = (MAU[i], (52, 50, 70), (92, 48, 60))[j]; o[trang, :3] = ((58, 40, 40) if i == 2 else (255, 255, 255), (128, 126, 150), (176, 96, 100))[j]
+            if j == 1:
+                k = ~xanh & ~trang; o[k, :3] = o[k, :3] * .7
+            mui.paste(Image.fromarray(o.clip(0, 255).astype(np.uint8)), (i * 12, j * 12))
+    luu(mui, "nt-mui")
+    from types import SimpleNamespace; ns = {"__file__": str(ROOT / "art/src/make_guests_v20.py")}; ma = (ROOT / "art/src/make_guests_v20.py").read_text(encoding="utf-8")      # chỉ lấy mấy hàm với bảng công thức, không chạy phần ghi file
+    exec(ma.split("\ndef save_set(")[0], ns); exec(ma[ma.index("\nNEW = {"):ma.index('\n(OUT / "anim/gs")')], ns); V = SimpleNamespace(**ns); NG = {**V.OLD, **V.NEW}
+    sp = {"__file__": str(ROOT / "art/src/make_shipper_limezu.py")}; exec((ROOT / "art/src/make_shipper_limezu.py").read_text(encoding="utf-8").split("\ndef save(name")[0], sp)
+    DANG = ((1, 18), (14, 3), (11, 7), (14, 21), (1, 18), (14, 9), (2, 19), (2, 22), (2, 1), (1, 6))
+
+    def dang(lay):
+        k = []
+        for i, (h, c) in enumerate(DANG):
+            q = lay(h, c)
+            if i == 4:                                    # nhún gối: đầu với vai hạ xuống ba điểm, chân giữ nguyên
+                o = Image.new("RGBA", q.size); o.paste(q.crop((0, 24, 16, 32)), (0, 24)); t = q.crop((0, 0, 16, 25)); o.alpha_composite(t, (0, 3)); q = o
+            k.append(q)
+        day = k[0].getbbox()[3]; o = Image.new("RGBA", (160, 32))
+        for i, q in enumerate(k):
+            o.paste(q.crop((0, 0, 16, day)), (i * 16, 32 - day))
+        return o
+    for ten in ("my", "duy", "thao", "long", "girl", "man", "coba", "uncle", "chimai", "phuc", "rau"):
+        sh = V.sheet(*NG[ten]); luu(dang(lambda h, c: V.cell(sh, h, c)), "nt-mua-" + ten)
+    d = ROOT / "art/final/anim/shipper-nhay"; d.mkdir(exist_ok=True); o = dang(lambda h, c: sp["recolor"](sp["raw"](h, c)))
+    for i in range(10):
+        o.crop((i * 16, 0, i * 16 + 16, 32)).save(d / f"f{i}.png")
+    dj = Image.open(map21.AN / "Beach_Concert_DJ_16x16.png").convert("RGBA"); luu(dj, "nt-dj"); luu(hinh(B + "Big_Loudspeaker_Sand").crop((0, 0, 31, 38)), "nt-loa"); luu(hinh(B + "Stage_Barrier_2_Sand"), "nt-rao")
+    luu(Image.open(map21.AN / "Beach_Stage_Laser_Machine_16x16.png").convert("RGBA"), "nt-laze"); luu(Image.open(map21.AN / "Beach_Stage_Fog_Machine_Fog_Only_Loop_16x16.png").convert("RGBA"), "nt-suong"); luu(hinh(B + "Stage_Tool_3"), "nt-may-khoi")
+    im = F[0].copy(); im.alpha_composite(m, (220, 0)); im.alpha_composite(mui, (240, 20)); im.alpha_composite(o, (24, 100)); im.alpha_composite(dang(lambda h, c: V.cell(sh, h, c)), (24, 140)); return im
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 
