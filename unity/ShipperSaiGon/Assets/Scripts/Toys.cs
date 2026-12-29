@@ -356,7 +356,7 @@ namespace Shipper
                 Sfx.Play("select");
                 g.home.Begin(new HomeScene.Doing
                 {
-                    at = on ? new Vector2(p.x, p.y - 24) : g.home.Side(it), layer = on ? p.y + 1 : -1, sit = on, dir = TopView.DOWN, len = n * .55f + .2f, bob = t => Mathf.RoundToInt(Mathf.Abs(Mathf.Sin(t / .55f * Mathf.PI)) * bob),
+                    at = on ? new Vector2(p.x, p.y - 3) : g.home.Side(it), layer = on ? p.y + 1 : -1, sit = on, dir = TopView.DOWN, len = n * .55f + .2f, bob = t => Mathf.RoundToInt(Mathf.Abs(Mathf.Sin(t / .55f * Mathf.PI)) * bob),
                     tick = t => { int q = Mathf.Min(n, (int)(g.home.DoneFor / .55f)); if (q > k) { k = q; Hop(id, 2, .2f); Sfx.Play("click", .5f, .7f + k * .04f); Text(k + "", g.home.Head + new Vector2(0, -6)); } },
                     end = () => { if (k >= n) Turn(g, id, says); }
                 });
@@ -453,25 +453,26 @@ namespace Shipper
             Q("song-thungda", Lang.T("Mở nắp"), Jump(2, "click", .7f), Lang.T("Mở nắp ra còn mùi chợ nổi."), Lang.T("Trong thùng còn con dao nhỏ gọt trái cây. Để dành đó, bữa nào bác Ba hỏi thì đưa."));
 
             // ngồi thử: ngồi lên ghế, chiếu, thảm một lát; bấm hướng hay chạm là đứng dậy
+            // dx, up: gót chân lệch mấy điểm so với giữa đáy món đồ; dir -1: nằm
             void Sit(string id, string verb, int dx, int up, int dir, params string[] says) => T(id, verb, (g, it) =>
             {
                 var p = it.Pos; string cat = RoomCats.On(id); // ghế có mèo nằm thì nhường, thảm thì ngồi ké bên mép
                 if (cat != null && !it.under && Seats.Contains(id)) { Hop(id, 1, .2f); Turn(g, id, new[] { string.Format(Lang.T("Ghế có chủ rồi. {0} mở một mắt ngó rồi ngủ tiếp."), cat), string.Format(Lang.T("{0} đang nằm, thôi mình đứng."), cat) }); return; }
                 if (cat != null && it.under) dx = it.im.w / 2 - 5;
                 Hop(id, 1, .25f); Sfx.Play("drum", .3f, 1.5f); bool told = false;
-                g.home.Begin(new HomeScene.Doing { at = new Vector2(p.x + dx * 3, p.y - up * 3), layer = it.under ? p.y - up * 3 + 1 : p.y + 1, dir = dir, len = 1e9f, sit = true, stop = Lang.T("Đứng dậy"), tick = t => { if (!told && g.home.DoneFor > .8f) { told = true; Turn(g, id, says); } if (told && g.home.DoneFor > 20 && g.home.DoneFor - t <= 20) RoomCats.Watch(Vector2Int.RoundToInt(g.home.Feet), 25, 1); }, end = () => { Hop(id, 1, .2f); if (!told) Turn(g, id, says); } });
+                g.home.Begin(new HomeScene.Doing { at = new Vector2(p.x + dx * 3, p.y - up * 3), layer = it.under ? p.y - up * 3 + 1 : p.y + 1, dir = dir < 0 ? TopView.DOWN : dir, len = 1e9f, sit = dir >= 0, lie = dir < 0, stop = Lang.T("Đứng dậy"), tick = t => { if (!told && g.home.DoneFor > .8f) { told = true; Turn(g, id, says); } if (told && g.home.DoneFor > 20 && g.home.DoneFor - t <= 20) RoomCats.Watch(Vector2Int.RoundToInt(g.home.Feet), 25, 1); }, end = () => { Hop(id, 1, .2f); if (!told) Turn(g, id, says); } });
             });
-            Sit("game-luoi", Lang.T("Ngồi thử"), 0, 5, TopView.DOWN, Lang.T("Ngồi xuống cái là lún tới vai. Mất một hồi mới đứng dậy được."), Lang.T("Ngồi định nghỉ một phút. Ngó đồng hồ thì hơn một phút rồi."));
-            Sit("song-ghe", Lang.T("Ngồi thử"), 0, 6, TopView.DOWN, Lang.T("Ngồi ghế xếp, gác chân lên thùng. Thiếu có con sông."), Lang.T("Ghế kêu cọt kẹt mỗi lần nhúc nhích. Ngồi yên thì nó cũng yên."));
-            Sit("ngoai-ghe", Lang.T("Ngồi thử"), -8, 5, TopView.DOWN, Lang.T("Cái này cập kênh thiệt. Gấp miếng giấy chêm vô là êm."), Lang.T("Ngồi cái bên kia. Cái bên kia không cập kênh."));
-            Sit("caphe-ban", Lang.T("Ngồi uống nước"), -17, 5, TopView.RIGHT, Lang.T("Ngồi thử cái bàn có cặp cầu hôn. Ngồi một mình thì rộng."), Lang.T("Ngồi ngó ra cửa sổ. Không ai kêu món gì hết, sướng."));
-            Sit("kem-ban", Lang.T("Ngồi thử"), -12, 5, TopView.RIGHT, Lang.T("Mặt bàn có khắc hai cái tên với trái tim. Chữ mờ rồi."), Lang.T("Chân bàn dính cục kẹo cao su. Thôi kệ, của ai để lại thì để đó."));
-            Sit("kv-ghenoel", Lang.T("Ngồi thử"), 0, 8, TopView.DOWN, Lang.T("Ngồi ghế ông Noel. Chân không chạm đất, thấy mình nhỏ xíu."), Lang.T("Trong kẹt ghế có cây kẹo gậy còn nguyên. Chắc ổng để quên."));
-            Sit("ban-ghe", Lang.T("Ngồi nghỉ"), -17, 5, TopView.DOWN, Lang.T("Ngồi ghế nhựa đỏ, chống cằm. Bàn có vết mì gói hình tròn."), Lang.T("Ngồi ghế xanh cho đổi gió. Cảnh cũng y vậy."));
-            Sit("tra-chieu", Lang.T("Ngồi nghỉ"), 0, 8, TopView.DOWN, Lang.T("Ngồi xếp bằng được chừng mười phút thì tê chân."), Lang.T("Nằm lăn ra chiếu, mát lưng, khỏi bật quạt."));
-            Sit("mo-tham", Lang.T("Nằm lăn"), 0, 8, TopView.DOWN, Lang.T("Nằm lăn một vòng trên thảm. Êm, mà tóc dính lông."), Lang.T("Nằm ngửa ngó trần nhà. Có một vết ố hình con vịt."));
-            Sit("kv-thammeo", Lang.T("Ngồi nghỉ"), 0, 9, TopView.DOWN, Lang.T("Ngồi ké một góc thảm. Phần còn lại là của mèo."), Lang.T("Đứng dậy thì quần dính lông đủ ba màu."));
-            Sit("tham", Lang.T("Ngồi nghỉ"), 0, 7, TopView.DOWN, Lang.T("Ngồi bệt xuống thảm cho mát chân."), Lang.T("Dưới mép thảm có đồng năm trăm. Để lại chỗ cũ lấy hên."));
+            Sit("game-luoi", Lang.T("Ngồi thử"), 0, 1, TopView.DOWN, Lang.T("Ngồi xuống cái là lún tới vai. Mất một hồi mới đứng dậy được."), Lang.T("Ngồi định nghỉ một phút. Ngó đồng hồ thì hơn một phút rồi."));
+            Sit("song-ghe", Lang.T("Ngồi thử"), 0, 0, TopView.DOWN, Lang.T("Ngồi ghế xếp, gác chân lên thùng. Thiếu có con sông."), Lang.T("Ghế kêu cọt kẹt mỗi lần nhúc nhích. Ngồi yên thì nó cũng yên."));
+            Sit("ngoai-ghe", Lang.T("Ngồi thử"), -8, 2, TopView.DOWN, Lang.T("Cái này cập kênh thiệt. Gấp miếng giấy chêm vô là êm."), Lang.T("Ngồi cái bên kia. Cái bên kia không cập kênh."));
+            Sit("caphe-ban", Lang.T("Ngồi uống nước"), -19, 2, TopView.RIGHT, Lang.T("Ngồi thử cái bàn có cặp cầu hôn. Ngồi một mình thì rộng."), Lang.T("Ngồi ngó ra cửa sổ. Không ai kêu món gì hết, sướng."));
+            Sit("kem-ban", Lang.T("Ngồi thử"), -14, 2, TopView.RIGHT, Lang.T("Mặt bàn có khắc hai cái tên với trái tim. Chữ mờ rồi."), Lang.T("Chân bàn dính cục kẹo cao su. Thôi kệ, của ai để lại thì để đó."));
+            Sit("kv-ghenoel", Lang.T("Ngồi thử"), 0, 3, TopView.DOWN, Lang.T("Ngồi ghế ông Noel. Chân không chạm đất, thấy mình nhỏ xíu."), Lang.T("Trong kẹt ghế có cây kẹo gậy còn nguyên. Chắc ổng để quên."));
+            Sit("ban-ghe", Lang.T("Ngồi nghỉ"), -18, 2, TopView.DOWN, Lang.T("Ngồi ghế nhựa đỏ, chống cằm. Bàn có vết mì gói hình tròn."), Lang.T("Ngồi ghế xanh cho đổi gió. Cảnh cũng y vậy."));
+            Sit("tra-chieu", Lang.T("Ngồi nghỉ"), 0, 9, TopView.RIGHT, Lang.T("Ngồi xếp bằng được chừng mười phút thì tê chân."), Lang.T("Nằm lăn ra chiếu, mát lưng, khỏi bật quạt."));
+            Sit("mo-tham", Lang.T("Nằm lăn"), 0, 6, -1, Lang.T("Nằm lăn một vòng trên thảm. Êm, mà tóc dính lông."), Lang.T("Nằm ngửa ngó trần nhà. Có một vết ố hình con vịt."));
+            Sit("kv-thammeo", Lang.T("Ngồi nghỉ"), 0, 9, TopView.LEFT, Lang.T("Ngồi ké một góc thảm. Phần còn lại là của mèo."), Lang.T("Đứng dậy thì quần dính lông đủ ba màu."));
+            Sit("tham", Lang.T("Ngồi nghỉ"), 0, 8, TopView.RIGHT, Lang.T("Ngồi bệt xuống thảm cho mát chân."), Lang.T("Dưới mép thảm có đồng năm trăm. Để lại chỗ cũ lấy hên."));
 
             // xưởng vẽ, góc trà, nhà ngoại, quán cà phê, tiệm kem
             Q("tra-tranh", Lang.T("Ngắm tranh"), null, Lang.T("Đứng coi một hồi. Vẽ có mấy nét mà ra cành đào thiệt."), Lang.T("Lại gần thì thấy mực, lùi ra thì thấy hoa."));

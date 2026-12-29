@@ -35,8 +35,8 @@ namespace Shipper
             Scan();
             seats = new[]
             {
-                new Seat { stand = new Vector2(ly.seat.x, ly.seat.y + 12), at = new Vector2(ly.seat.x, ly.seat.y - 4), dir = TopView.DOWN },                 // ghế gỗ bên bếp lửa
-                new Seat { stand = new Vector2(ly.fire.x - 60, ly.fire.y + 8), at = new Vector2(ly.fire.x - 60, ly.fire.y - 8), dir = TopView.RIGHT },      // gốc cây bên trái
+                new Seat { stand = new Vector2(ly.seat.x, ly.seat.y + 12), at = new Vector2(ly.seat.x, ly.seat.y + 2), dir = TopView.DOWN },                 // ghế gỗ bên bếp lửa
+                new Seat { stand = new Vector2(ly.fire.x - 60, ly.fire.y + 8), at = new Vector2(ly.fire.x - 60, ly.fire.y - 4), dir = TopView.RIGHT },      // gốc cây bên trái
             };
             for (int i = 0; i < seats.Length; i++)
             {
@@ -316,7 +316,7 @@ namespace Shipper
         Vector2 Head(int who)
         {
             if (who == 0) return new Vector2(tuX, tuY - (tuWalk ? 52 : tuNow == Tu.Porch ? 54 : tuNow == Tu.Fire ? 62 : 48));
-            if (who == 1) return new Vector2(boatX - 8, BOATY - 62);
+            if (who == 1) return new Vector2(boatX - 24, BOATY - 88);
             foreach (var b in beasts) if (b.kind == 1) return new Vector2(b.x, b.y - 50); return new Vector2(-999, -999);
         }
         static void Bub(Ui u, Canvas32 c, string s, int x, int y, int side = 0) // side 1: chìa qua phải, -1: qua trái
@@ -496,9 +496,9 @@ namespace Shipper
             int X = Mathf.RoundToInt(tuX) + ox, Y = Mathf.RoundToInt(tuY) + oy;
             if (tuWalk) { TopView.Person(c, "ped-rau", tuDir, (int)(tuStep * 7) % 4, X, Y); return; }
             if (tuNow == Tu.Home) return;
-            if (tuNow == Tu.Fire) { TopView.Sit(c, "ped-rau", TopView.LEFT, X, Y - 14, 2); return; }
-            if (tuNow == Tu.Porch) { TopView.Sit(c, "ped-rau", TopView.DOWN, X, Y - 10, 4); return; }
-            TopView.Shadow(c, X, Y - 2, 12); TopView.Sit(c, "ped-rau", TopView.RIGHT, X, Y, 2);
+            if (tuNow == Tu.Fire) { TopView.Sit(c, "ped-rau", TopView.LEFT, X, Y - 12); return; }
+            if (tuNow == Tu.Porch) { TopView.Sit(c, "ped-rau", TopView.DOWN, X, Y); return; }
+            TopView.Shadow(c, X, Y - 2, 12); TopView.Sit(c, "ped-rau", TopView.RIGHT, X, Y);
             // cần với dây câu: cùng nét với cần của mình trong Fishing.cs
             Vector2 hand = new Vector2(X + 10, Y - 14), tip = hand + new Vector2(30, -26 + Mathf.Sin(t * 1.1f)), bob = new Vector2(X + 66, Y + 14 + Mathf.Sin(t * 1.7f) * 1.2f);
             for (int i = 0; i <= 26; i++) { float k = i / 26f; var p = Vector2.Lerp(hand, tip, k) + new Vector2(0, -4 * k * (1 - k)); c.Fill((int)p.x, (int)p.y, 2, 2, k < .55f ? new Color32(0x6b, 0x4a, 0x2e, 255) : new Color32(0xa8, 0x78, 0x4a, 255)); }
@@ -512,7 +512,10 @@ namespace Shipper
             int X = Mathf.RoundToInt(boatX) + ox, Y = BOATY + oy, sw = im.w / 8; if (X < -80 || X > Ui.SW + 200) return;
             for (int k = 0; k < 3; k++) c.Fill(X - sw - 26 - k * 22, Y - 16 + k * 3, 18 - k * 4, 2, Pal.A(Pal.White, (byte)(110 - k * 30)));   // vệt nước sau lái
             B2(c, im, (int)(t * 5) % 8 * sw, sw, X, Y);
-            TopView.Sit(c, "ped-nonla", TopView.RIGHT, X - 8, Y - 16, 2);
+            // cô lái đò đứng sau lái, chân bước tới bước lui đẩy mái chèo; ghe chìm xuống 1 điểm ở khung 3-6 thì người cũng xuống theo
+            int k6 = (int)(t * 4.5f) % 6, sh = k6 == 2 || k6 == 3 ? 2 : k6 == 1 || k6 == 4 ? 1 : 0, bt = (int)(t * 5) % 8, fx = X - 26, fy = Y - 26 + (bt >= 3 && bt <= 6 ? 2 : 0);
+            var me = I21("anim/co-do-row/f" + k6); if (me != null) B2(c, me, 0, me.w, fx, fy);
+            var mai = I21("props/mai-cheo"); if (mai != null) B2(c, mai, k6 * 52, 52, fx + (6 + sh - 23) * 2, fy + (13 - 1) * 2);
         }
 
         // ---------- ánh sáng đêm ----------
@@ -620,7 +623,7 @@ namespace Shipper
             order.Sort(byY);
             foreach (var q in order)
                 if (q.k == 0) Prop21(c, ly.props[q.i], ox, oy, t, lit);
-                else if (q.k == 1) { if (seat >= 0) TopView.Sit(c, "shipper", seats[seat].dir, (int)seats[seat].at.x + ox, (int)seats[seat].at.y + oy, 5); else DrawMe(c, ox, oy); }
+                else if (q.k == 1) { if (seat >= 0) TopView.Sit(c, "shipper", seats[seat].dir, (int)seats[seat].at.x + ox, (int)seats[seat].at.y + oy); else DrawMe(c, ox, oy); }
                 else if (q.k == 2) Tu21(c, ox, oy, t);
                 else if (q.k == 3) Beast21(c, beasts[q.i], ox, oy, t);
                 else Boat21(c, ox, oy, t);

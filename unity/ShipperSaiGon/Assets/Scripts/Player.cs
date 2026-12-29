@@ -29,7 +29,7 @@ namespace Shipper
         float whistleT;
 
         readonly SpriteRenderer sr, fallSr, bikeSr;
-        Sprite[] walkUp, walkDown, walkSide, idleUp, idleDown, idleSide;
+        Sprite[] walkUp, walkDown, walkSide, idleUp, idleDown, idleSide, rowSide;
         Sprite bikeEmpty;
         Sprite[] fallen;
         // bộ thường và bộ áo mưa (mặc khi đã mua "Bạt + áo mưa" và trời đang mưa)
@@ -73,6 +73,7 @@ namespace Shipper
             idleUp = Walk(k + "-idle" + back, 6) ?? new[] { walkUp[1] };
             idleDown = Walk(k + "-idle-down", 6) ?? new[] { walkDown[1] };
             idleSide = Walk(k + "-idle-side", 6) ?? new[] { walkSide[1] };
+            rowSide = RealTime.On ? Walk("shipper-row", 6) : null; // đứng sau lái chèo thuyền (art/src/make_dang_v22.py)
             { var ft = Art.Tex("anim/shipper-fallen/sheet"); int fs = ft.height; fallen = Art.Sheet("anim/shipper-fallen/sheet", fs, fs, fs / 2, fs / 2); }
             string mb = "anim/" + b + "-moto";
             bool bn = DoiMa.Masked && Moto.Load(mb + "-bn") != null; // đội mặt nạ bí ngô cả lúc chạy xe (make_moto_limezu.py)
@@ -91,6 +92,8 @@ namespace Shipper
             if (bikeSr != null) bikeSr.sprite = bikeEmpty;
         }
 
+        // chèo thuyền: 6 khung một nhịp, người nhích tới mấy điểm theo mái chèo; rowT do M7 cộng lúc thuyền đang chạy
+        public float rowT; public int RowK => (int)(rowT * 4.5f) % 6; public static int Reach(int k) => k == 2 || k == 3 ? 2 : k == 1 || k == 4 ? 1 : 0;
         /// <summary>bản giờ thật: xuống xe đi bộ thì không có đèn pha, không có còi</summary>
         public bool NoBike => onFoot && RealTime.On;
         public bool NearBike => onFoot && (x - bx) * (x - bx) + (y - by) * (y - by) < 24 * 24;
@@ -494,6 +497,7 @@ namespace Shipper
                 if (walkSp > 1) sr.sprite = (side ? walkSide : cy < 0 ? walkUp : walkDown)[f];
                 else { var id = side ? idleSide : cy < 0 ? idleUp : idleDown; sr.sprite = id[Art.IdleF(id.Length)]; } // đứng thở nhún
                 sr.flipX = side && cx < 0;
+                if (boat && rowSide != null) { sr.sprite = rowSide[RowK]; sr.flipX = cx < 0; sr.transform.localPosition = Art.W(x + (cx < 0 ? 13 : -13), y); }
                 return;
             }
             bikeSr.gameObject.SetActive(false);

@@ -281,7 +281,7 @@ namespace Shipper
         protected static void Behind(Game g, string id, int up, int w, int h, bool sit)
         {
             var it = Room.Items().Find(z => z.key == id); if (it == null || g.home == null) return; var p = it.Pos;
-            g.home.Begin(new HomeScene.Doing { at = new Vector2(p.x, p.y - up * 3), layer = p.y - 1, dir = TopView.DOWN, len = 1e9f, sit = sit }); g.home.PeekAt(id, w, h);
+            g.home.Begin(new HomeScene.Doing { at = new Vector2(p.x, p.y - up * 3 + (sit ? 21 : 0)), layer = p.y - 1, dir = TopView.DOWN, len = 1e9f, sit = sit }); g.home.PeekAt(id, w, h);
         }
 
         static readonly Tr<string[]> _Praise = new Tr<string[]>(() => new[] { Lang.T("Ủa, nghe hay à nghen."), Lang.T("Đánh thêm bài nữa đi."), Lang.T("Khúc giữa nghe quen ghê."), Lang.T("Tập hồi nào mà lẹ dữ vậy?"), Lang.T("Ngồi nghe mà quên giờ về luôn.") });

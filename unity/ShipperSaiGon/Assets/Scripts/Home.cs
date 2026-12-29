@@ -27,7 +27,7 @@ namespace Shipper
 
         // ---------- đồ xài được (Toys.cs) ----------
         /// <summary>đang làm gì đó tại chỗ (chạy bộ, nâng tạ, nằm lều): đứng yên một chỗ, bấm hướng hay chạm bất kỳ là thôi</summary>
-        public class Doing { public Vector2 at; public float layer = -1, walk, len = 3; public int dir; public bool hide, sit; public string stop; public Action<float> tick; public Func<float, int> bob; public Func<string> label; public Action end; }
+        public class Doing { public Vector2 at; public float layer = -1, walk, len = 3; public int dir; public bool hide, sit, lie; public string stop; public Action<float> tick; public Func<float, int> bob; public Func<string> label; public Action end; }
         Doing doing; float doT, lungeT; Vector2 back, lungeD; string noteTx;
         public Vector2 Feet => new Vector2(x, y);
         public Vector2 Head => new Vector2(x, y - 98 - (doing?.bob == null ? 0 : doing.bob(doT) * 3));
@@ -923,7 +923,7 @@ namespace Shipper
             int fr = animT > 0 ? (int)(animT * 8) % 4 : 1;
             var layers = new List<(float y, Action draw)>();
             float lg = lungeT > 0 ? Mathf.Sin(lungeT / .18f * Mathf.PI) * 9 : 0; int up = doing?.bob == null ? 0 : doing.bob(doT) * 2;
-            if (doing == null || !doing.hide) layers.Add((doing != null && doing.layer >= 0 ? doing.layer : y, () => { if (doing != null && doing.sit) TopView.Sit(c, "shipper", dir, SX(x), SY(y)); else TopView.Person(c, "shipper", dir, fr, SX(x + lungeD.x * lg), SY(y + lungeD.y * lg) - up); }));
+            if (doing == null || !doing.hide) layers.Add((doing != null && doing.layer >= 0 ? doing.layer : y, () => { if (doing != null && doing.lie) TopView.Lie(c, SX(x), SY(y)); else if (doing != null && doing.sit) TopView.Sit(c, "shipper", dir, SX(x), SY(y)); else TopView.Person(c, "shipper", dir, fr, SX(x + lungeD.x * lg), SY(y + lungeD.y * lg) - up); }));
             RoomCats.Layers(layers, (im, px, py, flip) => TopView.Blit(c, im, SX(px), SY(py), 2, flip), (px, py) => TopView.Shadow(c, SX(px), SY(py), 9));
             CatGuest.Layers(layers, (im, px, py, flip) => TopView.Blit(c, im, SX(px), SY(py), 2, flip), (px, py) => TopView.Shadow(c, SX(px), SY(py), 9));
             foreach (var it in Room.Items())

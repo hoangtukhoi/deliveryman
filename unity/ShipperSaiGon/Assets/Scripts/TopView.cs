@@ -37,12 +37,15 @@ namespace Shipper
             Blit(c, Frame(kind, dir, fr), x, feet, s, dir == LEFT);
         }
 
-        /// <summary>ngồi: hình đứng yên, giấu mấy hàng chân (đáy hình thành mép ghế)</summary>
-        public static void Sit(Canvas32 c, string kind, int dir, int x, int feet, int cut = 5)
+        /// <summary>ngồi, có chân (hình: art/src/make_dang_v22.py): nhìn ngang thì chân duỗi ra trước, nhìn thẳng thì chân thòng xuống trước ghế. (x, feet): chỗ gót chân chạm đất</summary>
+        public static void Sit(Canvas32 c, string kind, int dir, int x, int feet)
         {
-            idlePhase = (x * 7 + feet * 3) % 6; var im = Frame(kind, dir, 1); bool flip = dir == LEFT; int x0 = x - im.w, y0 = feet - (im.h - cut) * 2;
-            for (int j = 0; j < im.h - cut; j++) for (int i = 0; i < im.w; i++) { var p = im.px[j * im.w + (flip ? im.w - 1 - i : i)]; if (p.a != 0) c.Fill(x0 + i * 2, y0 + j * 2, 2, 2, p); }
+            idlePhase = (x * 7 + feet * 3) % 6; string p = "anim/" + kind + (dir == DOWN ? "-sit-down/f" : "-sit-side/f") + Art.IdleF(6, idlePhase);
+            Blit(c, dir != UP && Art.Has(p) ? Art.Img(p) : Frame(kind, dir, 1), x, feet, 2, dir == LEFT);
         }
+
+        /// <summary>mình nằm ngửa, đầu bên trái, lâu lâu chớp mắt. (x, bottom): giữa cạnh dưới của người</summary>
+        public static void Lie(Canvas32 c, int x, int bottom) => Blit(c, Art.Img("anim/shipper-lie/f" + (Film.Now % 4.2f < .22f ? 1 : 0)), x, bottom, 2);
 
         public static void Shadow(Canvas32 c, int x, int y, int r)
         {
