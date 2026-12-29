@@ -678,7 +678,7 @@ namespace Shipper
         }
         public void TestNote(string id) { note = Town.Def(id); noteTx = null; noteT = 99; }
 
-        // món vừa bày ra: viền nhún mấy giây cho dễ thấy
+        // món vừa bày ra: mũi tên nhún chỉ xuống mấy giây cho dễ thấy
         string newKey; float newT;
         public void Shine(string id) { newKey = id; newT = 5; }
 
@@ -754,7 +754,7 @@ namespace Shipper
             var it = held ?? Pick(ToRoom(ms));
             if (it != null)
             {
-                Outline(c, SR(it.Rect), held != null ? Pal.TealLight : Pal.WallYLight);
+                if (held != null) Outline(c, SR(it.Rect), Pal.TealLight);
                 c.TextOutlined(u.F10, it.name, SX(it.Pos.x), Mathf.Max(24, SY(it.Rect.y) - 16), Pal.White, 1);
             }
             if (!Pad.On) GridShop.WoodBtn(c, DoneBtn, DoneBtn.Contains(ms)); if (!Pad.On) c.TextOutlined(u.F10, Lang.T("Xong"), DoneBtn.x + DoneBtn.width / 2, DoneBtn.y + 4, Pal.White, 1);
@@ -883,17 +883,13 @@ namespace Shipper
             var hover = Inp.Mouse2;
             var hm = new Vector2Int((hover.x - OX) * KD / Z, (hover.y - OY) * KD / Z);
             Room.Item hot = !edit && !feed && doing == null && Toys.On && !Pad.On ? PickPx(hm) : null; if (hot != null && (hot.under || Toys.Of(hot.key) == null)) hot = null;
-            if (hot != null) Outline(c, SR(hot.Rect), Pal.WallYLight);
-            else if (!edit) foreach (var t in things)
-                if (t.rect.Contains(hm)) Outline(c, SR(t.rect), Pal.WallYLight);
-            if (newT > 0 && !edit)
-                foreach (var it in Room.Items()) if (it.key == newKey) { var nr = SR(it.Rect); int k = Mathf.RoundToInt(Mathf.Abs(Mathf.Sin(Film.Now * 4)) * 3); Outline(c, new RectInt(nr.x - k, nr.y - k, nr.width + 2 * k, nr.height + 2 * k), Pal.WallYLight); }
             DrawPeople(c);
             float dark = edit ? 0 : g.Dark() * (CupDien.On ? .95f : .55f); // kê đồ thì bật đèn cho dễ nhìn
             Dim(c, dark);
             DrawMaMo(c);
             if (Toys.On) Toys.DrawTop(u, c, SX, SY);
             if (peekKey != null) { if (u.minigame != null) PeekTake(c); else PeekAt(null); }
+            if (newT > 0 && !edit) foreach (var it in Room.Items()) if (it.key == newKey) { var nr = SR(it.Rect); Ui.Arrow(c, nr.x + nr.width / 2, Mathf.Max(4, nr.y - 16 - Mathf.RoundToInt(Mathf.Abs(Mathf.Sin(Film.Now * 4)) * 3)), false); }
             if (hot != null && u.modal == null && u.minigame == null) c.TextOutlined(u.F10, Toys.Of(hot.key).Verb, SX(hot.Pos.x), Mathf.Max(24, SY(hot.Rect.y) - 16), Pal.WallYLight, 1);
             DrawFrontUi(u, c, hover);
         }
@@ -1013,8 +1009,6 @@ namespace Shipper
                 else Icons.DrawBig(u, Kitchen.boxLv == 1 ? "thung-xop" : "tu-lanh", Furn.x - 2, Furn.yMax - 64, 2);
             }
             var hover = Inp.Mouse2;
-            foreach (var t in things)
-                if (t.rect.Contains(hover)) Outline(c, t.rect, Pal.WallYLight);
 
             int fr = animT > 0 ? (int)(animT * 8) % 4 : 1;
             TopView.Person(c, "shipper", dir, fr, Mathf.RoundToInt(x), Mathf.RoundToInt(y));

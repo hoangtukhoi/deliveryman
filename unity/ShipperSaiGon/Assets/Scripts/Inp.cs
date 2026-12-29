@@ -91,6 +91,7 @@ namespace Shipper
             get
             {
                 if (fake != null) return fake.Value;
+                if (Shot.On && Shot.Tro != null) return Shot.Tro.Value;
                 if (Film.On || Bot.On) return new Vector2Int(-999, -999);
                 if (Pad.On) return Pad.At;
                 var m = RawMouse;

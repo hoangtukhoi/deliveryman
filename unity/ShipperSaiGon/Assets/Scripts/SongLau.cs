@@ -629,9 +629,6 @@ namespace Shipper
             }
 
             var hover = Inp.Mouse2;
-            var hw = new Vector2Int(hover.x + camX, hover.y + camY);
-            foreach (var th in things)
-                if (th.rect.Contains(hw)) Outline(c, new RectInt(th.rect.x + ox, th.rect.y + oy, th.rect.width, th.rect.height), Pal.WallYLight);
 
             // đồ vật và người vẽ theo chân từ trên xuống: đi sau cây thì bị tán che, như map phố
             bool meDrawn = false;
@@ -836,12 +833,6 @@ namespace Shipper
         {
             int n = Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0));
             for (int i = 0; i <= n; i++) c.Put(x0 + (x1 - x0) * i / Mathf.Max(1, n), y0 + (y1 - y0) * i / Mathf.Max(1, n), col);
-        }
-
-        static void Outline(Canvas32 c, RectInt r, Color32 col)
-        {
-            c.Fill(r.x - 2, r.y - 2, r.width + 4, 2, col); c.Fill(r.x - 2, r.yMax, r.width + 4, 2, col);
-            c.Fill(r.x - 2, r.y, 2, r.height, col); c.Fill(r.xMax, r.y, 2, r.height, col);
         }
     }
 }

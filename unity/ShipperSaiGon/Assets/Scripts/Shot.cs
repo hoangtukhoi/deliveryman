@@ -13,6 +13,9 @@ namespace Shipper
         static readonly System.Collections.Generic.HashSet<string> cuts = new System.Collections.Generic.HashSet<string>();
         /// <summary>câu bị cắt bớt vì quá dài: ghi ra log một lần để sửa (chỉ lúc chụp, lúc tự thử)</summary>
         public static void Cut(string s) { if (On && cuts.Add(s)) Debug.Log("CAT CHU: " + s); }
+        /// <summary>-tro x,y: rê chuột (hay ngón tay vừa chạm) để yên ở đó mà không bấm, chụp coi món dưới con trỏ hiện ra sao</summary>
+        public static Vector2Int? Tro { get { if (!troRead) { troRead = true; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-tro"); if (i >= 0 && i + 1 < a.Length) { var p = a[i + 1].Split(','); tro = new Vector2Int(int.Parse(p[0]), int.Parse(p[1])); } } return tro; } }
+        static Vector2Int? tro; static bool troRead;
         static string scene, file;
         static int frame;
         static int capAt = -1;
