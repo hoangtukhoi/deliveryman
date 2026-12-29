@@ -261,6 +261,31 @@ def tho():
     luu(hinh("gr:474").crop((0, 0, 16, 14)), "bo-hoa"); return im
 
 
+def bo_do(n, loc, x0, y0, w, h):
+    """gom mấy món đồ của một căn nhà (make_nha_v22) thành một lớp, cắt theo khung nhìn. loc(id, chân) trả True thì lấy"""
+    o = Image.new("RGBA", n.im.size)
+    for d in sorted(n.do, key=lambda d: d[3] + (d[6] if d[6] > -900 else -200)):
+        if loc(d[0], d[3]):
+            m = d[1][0] if isinstance(d[1], list) else d[1]; dan(o, m, d[2], d[3])
+    return o.crop((x0, y0, x0 + w, y0 + h))
+
+
+@mg
+def ba_video():
+    """Chỉ bà Tư gọi video: góc bàn ăn trong nhà bà (đúng căn nhà ở make_nha_v22), nhìn từ dưới tấm ảnh thờ trở xuống. Lớp: bv-nen, bv-ghe (hai cái ghế), bv-ban (bàn với chén)"""
+    giu = N.la_co, N.anh_bac; N.la_co = N.anh_bac = lambda: Image.new("RGBA", (22, 22))      # khung nhìn không tới được chỗ treo cờ với ảnh Bác thì đừng để lòi một mẩu
+    n = N.NHA["ba_tu"](); N.la_co, N.anh_bac = giu; X0, Y0, W, H = 8, 30, 226, 98; im = Image.new("RGBA", (320, 180), (163, 90, 55, 255)); ban = ("ban-an", "chen-1", "chen-2")
+    im.paste(n.im.crop((X0, Y0, X0 + W, Y0 + H)), (0, 21)); im.alpha_composite(bo_do(n, lambda k, y: k not in ban and not k.startswith("ghe-t") and k not in ("ghe-phai", "chen-3"), X0, Y0, W, H), (0, 21))
+    luu(im, "bv-nen"); luu(bo_do(n, lambda k, y: k in ("ghe-trai", "ghe-phai"), X0, Y0, W, H), "bv-ghe"); luu(bo_do(n, lambda k, y: k in ban, X0, Y0, W, H), "bv-ban")
+    b = Image.new("RGBA", (74, 135)); co(b); R = random.Random(3)             # hình nền điện thoại của bà: vườn bông
+    for j, k in enumerate((5, 6, 4, 8, 7, 9, 5, 6)):
+        for i in range(3):
+            dan(b, "e:vi:Villa_Yard_Flowers_%d" % (4 + (k + i * 2) % 6), 10 + i * 29 + (j % 2) * 9 - 4, 20 + j * 19)
+    luu(b, "bv-hinh-nen")
+    p = Image.new("RGBA", (72, 134)); lat_tuong(p, 1, 3, 0, 72, 0, 96); lat_san(p, 1, 9, 0, 72, 96, 134)      # phòng anh Hiếu bên Úc, thấy sau lưng lúc gọi video
+    dan(p, cua_so(), 20, 44); dan(p, "lr:57", 14, 104, True); dan(p, "lr:45", 60, 106, True); luu(p, "bv-uc"); return im
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 

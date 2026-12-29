@@ -17,11 +17,11 @@ namespace Shipper
         public static void Dan(Canvas32 c, string ten, float x, float day, bool lat = false) => TopView.Blit(c, Hinh(ten), Mathf.RoundToInt(x), Mathf.RoundToInt(day), 2, lat);
 
         /// <summary>khung thứ i của một dải khung ngang, mỗi khung rộng rong điểm</summary>
-        static readonly Dictionary<(string, int), Img> khung = new Dictionary<(string, int), Img>();
-        public static Img Khung(string duong, int rong, int i)
+        static readonly Dictionary<(string, int, int), Img> khung = new Dictionary<(string, int, int), Img>();
+        public static Img Khung(string duong, int rong, int i, int hang = 0, int cao = 0)
         {
-            if (khung.TryGetValue((duong, i), out var k)) return k;
-            var im = Art.Img(duong); return khung[(duong, i)] = im.Sub(i * rong, 0, rong, im.h);
+            if (khung.TryGetValue((duong, i, hang), out var k)) return k;
+            var im = Art.Img(duong); return khung[(duong, i, hang)] = im.Sub(i * rong, hang * cao, rong, cao > 0 ? cao : im.h);
         }
 
         /// <summary>màu trời theo giờ trong game, để tô ô kính</summary>
@@ -77,6 +77,16 @@ namespace Shipper
             GridShop.Wood(u.c, Ui.SW / 2 - w / 2, y, w, 84);
             u.c.TextOutlined(u.F12, to, Ui.SW / 2, y + 12, Pal.White); if (nho != null) u.c.TextOutlined(u.F10, nho, Ui.SW / 2, y + 32, Pal.WallYLight);
             return TiepTuc(u, y + 54);
+        }
+
+        /// <summary>bong bóng thoại trắng, rộng tối đa rong điểm, đuôi chỉ xuống (x, y)</summary>
+        public static void Loi(Ui u, string s, int x, int y, int rong, int lo = 6, int hi = Ui.SW - 6)
+        {
+            var c = u.c; var ls = u.F10.Wrap(s, rong); for (int k = rong - 10; k >= 110; k -= 10) { var n = u.F10.Wrap(s, k); if (n.Count > ls.Count) break; ls = n; } // chia dòng cho đều
+            int w = 0; foreach (var q in ls) w = Mathf.Max(w, u.F10.Width(q)); w += 16; int h = ls.Count * 13 + 6, bx = Mathf.Clamp(x - w / 2, lo, hi - w), by = y - h - 3, tx = Mathf.Clamp(x, bx + 6, bx + w - 7);
+            c.Fill(bx + 1, by, w - 2, h, Pal.Outline); c.Fill(bx, by + 1, w, h - 2, Pal.Outline); c.Fill(bx + 1, by + 1, w - 2, h - 2, Pal.White);
+            c.Fill(tx - 2, by + h - 1, 5, 2, Pal.Outline); c.Fill(tx - 1, by + h - 1, 3, 1, Pal.White); c.Fill(tx - 1, by + h + 1, 3, 1, Pal.Outline);
+            for (int i = 0; i < ls.Count; i++) c.Text(u.F10, ls[i], bx + 8, by + 2 + i * 13, Pal.Outline);
         }
 
         /// <summary>lời nhắc nhảy nhảy trên đầu món cần bấm: chữ với mũi tên chỉ xuống</summary>

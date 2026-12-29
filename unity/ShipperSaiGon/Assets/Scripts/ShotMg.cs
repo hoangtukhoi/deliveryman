@@ -64,6 +64,10 @@ namespace Shipper
                 if (k % 17 != 0 || Lay<float>(sc, "heart") > 90) return;
                 if ((bool)typeof(StairClimb).GetProperty("Blocked", MOI).GetValue(sc)) sc.Key(-2); else Shot.Gia.Add(Lay<int>(sc, "lastFoot") == 0 ? K.Right : K.Left);
             }
+            else if (m is GrandmaPhone)
+            {
+                if (k % 20 == 0 && k < 200 && !Lay<bool>(m, "finished")) { int j = 0; foreach (var x in (System.Collections.IEnumerable)Truong(m, "shown").GetValue(m)) { if (Lay<bool>(x, "ok")) { m.Key(j); break; } j++; } } // cứ 20 khung nói đúng một câu
+            }
             else if (m is PoemRhythm)
             {
                 float t = Lay<float>(m, "t"); int j = 0; // đọc đúng nhịp, lâu lâu vấp một tiếng
