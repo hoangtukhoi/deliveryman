@@ -88,6 +88,7 @@ namespace Shipper
             }
             if (key == "tu_rau") { Test24.Hour(12); g.EnterRiver(); string w = g.river.TestTuDoor(); Ok("tu_rau duong vo nha tu bai song", w == "", w); g.river = null; g.weather.rain = 0; }
             Test24.Hour(16); var v = NhaScene.Test(g, key); v.TestQuiet(); Ok(key + " ngoi xuong, dung len", v.TestSitStand()); g.ui.minigame = null;
+            string ngoi = ""; foreach (float hr in new[] { 9f, 12.5f, 16f, 20f }) { Test24.Hour(hr); v = NhaScene.Test(g, key); string e = v.TestNgoiLam(g.ui); if (e != "") ngoi += hr + "h " + e; g.ui.minigame = null; g.ui.modal = null; } Ok(key + " dang ngoi ma nhan viec van chay", ngoi == "", ngoi);
             string job = l.TestJob(g); Ok(key + " viec nho lam duoc", job == "", job); g.ui.minigame = null; g.ui.modal = null;
         }
     }

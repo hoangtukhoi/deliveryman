@@ -176,7 +176,7 @@ namespace Shipper
         string VerbOf(Thing th) => th == null ? null : viec != null ? viec.VerbFor(th.id) : th.verb();
         Thing Near()
         {
-            if (seat != null) return Vector2.Distance(Me, h) < 70 ? host : null; Thing best = null; float bd = 15;
+            if (seat != null) return Can(host) && Vector2.Distance(Me, h) < 70 ? host : null; Thing best = null; float bd = 15;
             foreach (var th in things)
             {
                 if (!Can(th)) continue;
@@ -274,6 +274,22 @@ namespace Shipper
 
         // ---------- tự thử ----------
         public void TestLeave() => Leave();
+        /// <summary>đang ngồi ghế mà nhận làm việc phụ: vẽ thử mấy khung, bấm thử, trả về chỗ bị lỗi</summary>
+        public string TestNgoiLam(Ui u)
+        {
+            string s = "";
+            foreach (var kv in m.spot)
+            {
+                if (!kv.Key.StartsWith("ngoi")) continue; int n = l.Jobs(g, this).Count;
+                for (int i = 0; i < n; i++)
+                {
+                    viec = null; seat = null; x = (m.c0 + m.c1) / 2f; y = m.fb - 6; Sit(kv.Value); sayT = noteT = 0; frames = 5; var j = l.Jobs(g, this); if (i < j.Count) j[i].Item2(); g.ui.modal = null;
+                    try { for (int k = 0; k < 4; k++) { sayT = 0; Draw(u, .02f); } Press(); g.ui.modal = null; Draw(u, .02f); } catch (Exception e) { s += kv.Key + ":" + i + " " + e.GetType().Name + "; "; }
+                    if (g.ui.minigame != this) g.ui.minigame = this;
+                }
+            }
+            viec = null; Stand(); return s;
+        }
         public static NhaScene Test(Game g, string key) { Open(g, key); return g.ui.minigame as NhaScene; }
         public void TestAt(float a, float b) { x = a; y = b; } public void TestSit(string s) => Sit(m.spot[s]); public void TestSay(string s) => Tell(s, 99); public void TestUse(string id) => Use(id); public void TestQuiet() { sayT = 0; chatT = 99; } public void TestTick(float dt) { t += dt; if (sayT > 0) sayT -= dt; HostTick(dt); }
         /// <summary>chỗ nào không đi tới được, chỗ ngồi hay chỗ chủ nhà đứng bị kẹt</summary>
