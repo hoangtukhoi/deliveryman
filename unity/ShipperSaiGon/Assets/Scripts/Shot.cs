@@ -821,6 +821,8 @@ namespace Shipper
                     var pa = pho.Split('-'); g.weather.planned = false; g.weather.rain = 0; g.SwitchMap(int.Parse(pa[1]), 1); g.P.x = int.Parse(pa[2]); g.P.y = int.Parse(pa[3]); g.P.a = 0; g.P.sp = 0; g.fade = 0; g.mapTitleT = 0; if (pa.Length > 4 && pa[4] == "bo") { g.P.ToggleBike(); g.P.x += 22; } g.SnapCamera(); break; // thêm "-bo": xuống xe đi bộ
                 }
                 case string st6 when st6.StartsWith("selftest6"): Test24.Go(g, st6.Length > 10 ? st6.Substring(10) : ""); break; // bản 2.1 đợt 5: Bãi Sông Lau, các map
+                case "selftest8": Test25.Rest(g); break; // bản 2.1.1: nằm giường hết buồn ngủ
+                case string ng when ng.StartsWith("ngu-") || ng.StartsWith("moi-"): Test25.SleepScene(g, ng); break;
                 case string st7 when st7.StartsWith("selftest7"): Test25.Go(g, st7.Length > 10 ? st7.Substring(10) : ""); break; // bản 2.1.1: nhà hàng xóm
                 case string nh when nh.StartsWith("nha-"): Test25.Scene(g, nh); break;
                 case string st5 when st5.StartsWith("selftest5"): Test23.Go(g, st5.Length > 10 ? st5.Substring(10) : ""); break; // bản 2.1 đợt 4: sân thượng
@@ -1010,7 +1012,7 @@ namespace Shipper
                     break;
                 case string tc when tc.StartsWith("toancanh"): // chụp cả map thành một tấm (toancanh0..7), để soi bố cục
                     At(g, 10f); Level.lv = 40; g.LeaveHome(); { int mi = tc[8] - '0'; if (Maps.All[mi].noel) g.day = Season.XM * Season.MONTH + 5; if (Maps.All[mi].camp) g.day = 14; g.SwitchMap(mi, 1); } g.mapTitleT = 0; break;
-                case "s21-cong": case "s21-vuon": case "s21-phelieu": case "s21-nha": case "s21-cau": case "s21-bo": case "s21-trau": case "s21-noi": case "s21-ngoi": case "s21-ghe": case "s21-bang": case "s21-cu": // Bãi Sông Lau dựng lại (Song21.cs), giờ theo -gamehour
+                case "s21-cong": case "s21-vuon": case "s21-phelieu": case "s21-nha": case "s21-cau": case "s21-bo": case "s21-trau": case "s21-noi": case "s21-ngoi": case "s21-ghe": case "s21-bang": case "s21-cu": case "s21-vo": case "s21-mua": // Bãi Sông Lau dựng lại (Song21.cs), giờ theo -gamehour
                     { var ly = RiverScene.Lay; SongLau.Fit(ly.beds.Count, ly.trees.Count, ly.traps.Count); }
                     SongLau.rod = 1; SongLau.trap = 2; SongLau.trapDay[0] = 0; SongLau.trapDay[1] = 1; SongLau.bedDay[2] = 0; SongLau.bedDay[4] = 1; Wear(g, 1, 4, 0);
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "-mua") >= 0) g.weather.ForceStorm(); else { g.weather.planned = false; g.weather.rain = 0; }

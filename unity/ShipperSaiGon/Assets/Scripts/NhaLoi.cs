@@ -39,14 +39,14 @@ namespace Shipper
         protected static int Buoi(Game g) { float h = g.Hour % 24; return h < 11 ? 0 : h < 14 ? 1 : h < 18 ? 2 : 3; } // sáng, trưa, chiều, tối
         protected static bool Dark(Game g) { float h = g.Hour % 24; return h >= 18.5f || h < 5.5f; }
         /// <summary>làm chung một việc: thân thêm chút xíu, mỗi ngày một lần</summary>
-        protected void Close(Game g) { if (Life.Today("nhav:" + key)) return; Life.Mark("nhav:" + key); Needs.Buff("vui"); var f = Array.Find(Friends.All, z => z.key == key); if (f != null) Friends.Add(g, f, 2, true); }
+        protected void Close(Game g) { if (Life.Today("nhav:" + key)) return; Life.Mark("nhav:" + key); Needs.Buff("vui"); var f = Array.Find(Friends.All, z => z.key == key); if (f != null) Friends.Add(g, f, 2, true); else if (gift != null) Life.Add("gp:" + gift); }
 
         /// <summary>tự thử: làm trọn việc nhỏ của nhà này, trả về lỗi, "" là chạy đúng</summary>
         public virtual string TestJob(Game g) => "";
 
         static readonly Dictionary<string, Loi> all = new Dictionary<string, Loi>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => all.Clear();
-        public static Loi Of(string key) { if (all.TryGetValue(key, out var l)) return l; l = key == "ba_tu" ? new NhaBaTu() : key == "be_na" ? new NhaBeNa() : key == "lan_nguoi_yeu" ? new NhaLan() : key == "chu_nam_ga" ? new NhaChuNam() : key == "chi_mai_chung_cu" ? new NhaMai() : (Loi)null; return all[key] = l; }
+        public static Loi Of(string key) { if (all.TryGetValue(key, out var l)) return l; l = key == "ba_tu" ? new NhaBaTu() : key == "be_na" ? new NhaBeNa() : key == "lan_nguoi_yeu" ? new NhaLan() : key == "chu_nam_ga" ? new NhaChuNam() : key == "chi_mai_chung_cu" ? new NhaMai() : key == "tu_rau" ? new NhaTuRau() : (Loi)null; return all[key] = l; }
     }
 
     // ---------------- Bà Tư ----------------
@@ -473,6 +473,94 @@ namespace Shipper
                 RealTime.offsetH += RealTime.MinutesUntil(h) / 60.0 + .02; var p = new PhoCao("to"); var n = p.Nen(g); int cham = 0, ngoai = 0; for (int i = 0; i < 40; i++) p.Xe(g, i * 2.5f, (x, y, c) => { if (x >= 0 && y >= 0 && x < n.w && y < n.h) cham++; else ngoai++; }); if (cham < 4000) bad += h + "h duong vang tanh " + cham + "; "; if (ngoai > cham) bad += h + "h xe chay ngoai khung; ";
             }
             Ngam(g, s); var w = s.viec as NgamPho; if (w == null) return bad + "khong ngo xuong pho duoc"; if (!w.Tick(s, .1f)) bad += "moi mo da dong; "; w.Press(s); if (!w.Tick(s, .6f)) bad += "bam som ma dong; "; w.Press(s); if (w.Tick(s, .1f)) bad += "bam roi ma khong dong; "; s.viec = null; return bad;
+        }
+    }
+
+    // ---------------- Chú Tư Râu ----------------
+    // Không nằm trong danh bạ khách quen: nhà ở Bãi Sông Lau (Song21.cs), chú rủ vô lúc ngồi thềm buổi trưa, hoặc trời mưa thì gõ cửa.
+    public class NhaTuRau : Loi
+    {
+        public NhaTuRau() { key = "tu_rau"; kind = "ped-rau"; face = "tu-rau"; gift = "rau"; }
+        public override string title => Lang.T("Nhà Chú Tư"); public override string who => Lang.T("Chú Tư Râu");
+        public override string first => Lang.T("Vô đi con. Sàn kêu cót két vậy chớ chắc lắm."); public override string refuse => Lang.T("Mưa vầy còn xuống đây chi con. Đứng dưới hiên đợi tạnh đi.");
+        public override string picLine => Lang.T("Tranh mình tặng. Chú đem từ chòi câu về treo ở đây rồi."); public override string Bye => Lang.T("Dạ, con ngồi chơi chút thôi"); public override string leave => Lang.T("Về hả con? Bước coi chừng, tấm ván thứ ba nó lung lay.");
+        static bool Mua(Game g) => g.weather.Raining; static bool Toi(Game g) => g.Dark() > .25f;
+        // tấm lưới lành dần: ba bữa vá là xong, rồi tới tấm khác
+        static int Lo(Game g) { int n = Life.N("valuoi"); return n % 3 == 0 && n > 0 && Life.Today("valuoi") ? 3 : n % 3; }
+        public override bool Show(Game g, string flag) => flag == "ngay" ? !Toi(g) : flag == "toi" ? Toi(g) : flag.StartsWith("luoi") ? flag[4] - '0' == Lo(g) : true;
+        bool qua; // mình ngỏ ý phụ lúc chú đang uống trà: chú qua chỗ tấm lưới ngồi
+        public override void Enter(NhaScene s) { qua = false; song = null; }
+        public override string Where(Game g) { float h = g.Hour % 24; return qua ? "luoi" : h < 10.5f ? "luoi" : h < 14 ? "tra" : h < 18 ? "luoi" : "tra"; }
+        public override string Hello(Game g) => Dark(g) && (!Mua(g) || Life.N("nha:" + key) % 2 == 0) ? Lang.T("Tối dưới này toàn nghe ếch kêu. Ngồi chơi đi con.") : Mua(g) ? Lang.T("Mưa vầy cá không ăn đâu. Vô đây uống trà, tạnh rồi tính.") : Buoi(g) <= 1 ? Lang.T("Nhà tôn trưa hơi hầm. Con ngồi chỗ cửa sổ có gió.") : first;
+        protected override string[] Lines(Game g, string at) => at == "tra"
+            ? new[] { Lang.T("Trà khổ qua đó, hơi đắng. Uống quen là ghiền."), Lang.T("Hồi lũ năm 2000 nước lên nửa vách. Chú với con chó ở trên ghe ba bữa."), Lang.T("Radio này bắt được có hai đài, mà đài nào cũng rè.") }
+            : new[] { Lang.T("Con cá tra nó đi rồi, để lại cho chú cái lỗ bằng cái thúng."), Lang.T("Chú làm tay thôi chứ vẫn nghe được. Con cứ nói chuyện đi."), Lang.T("Giờ ít đứa nào biết đan lưới. Con muốn học thì ngồi xuống đây.") };
+        protected override (string name, string[] say)? Thing(Game g, string id)
+        {
+            switch (id)
+            {
+                case "cua-so": return (Lang.T("Cửa sổ"), new[] { Dark(g) ? Lang.T("Ngoài sông tối thui, có đốm đèn ghe đi ngang.") : Lang.T("Cửa sổ ngó thẳng ra sông, thấy luôn cái cầu ván.") });
+                case "can-cau": return (Lang.T("Cần câu"), new[] { Lang.T("Ba cây cần câu dựng góc nhà, cây giữa quấn băng keo chỗ nứt.") });
+                case "ca-go": return (Lang.T("Con cá gỗ"), new[] { Lang.T("Con cá gỗ treo trên vách, dưới có khắc chữ: 9 ký.") });
+                case "tu": return (Lang.T("Tủ gỗ nhỏ"), new[] { Lang.T("Trong tủ có bịch trà, hũ muối ớt với cuộn cước mới.") });
+                case "den-bao": return (Lang.T("Đèn bão"), new[] { Lang.T("Đèn bão mới thay tim. Dưới này hay cúp điện.") });
+                case "bep": return (Lang.T("Bếp củi"), new[] { Lang.T("Bếp củi còn than đỏ, ấm nước đang sôi lụp bụp.") });
+                case "lu": return (Lang.T("Phuy nước mưa"), new[] { Lang.T("Phuy nước mưa, trên nắp úp cái gáo dừa.") });
+                case "chong": return (Lang.T("Chõng tre"), new[] { Lang.T("Chõng tre trải chiếu, có cái gối ôm cũ mèm.") });
+                case "meo": return (Lang.T("Con mèo"), new[] { Lang.T("Con mèo ở đâu qua ngủ ké, chú cũng không đuổi.") });
+                case "radio": return (Lang.T("Cái radio"), new[] { Lang.T("Radio gãy ăng ten, thay bằng khúc dây kẽm.") });
+                case "luoi": return (Lang.T("Tấm lưới"), new[] { Lo(g) == 3 ? Lang.T("Tấm lưới vá xong rồi, đợi nắng lên đem phơi.") : Lang.T("Tấm lưới đang vá dở, cây kim đan làm bằng tre.") });
+            }
+            return null;
+        }
+        // ---------- phụ chú vá lưới ----------
+        public override List<(string, Action)> Jobs(Game g, NhaScene s) => new List<(string, Action)> { (Lang.T("Thắt phụ chú mấy mắt lưới"), () => { if (Life.Today("valuoi")) s.Tell(Lang.T("Bữa nay vá vậy được rồi. Để mai làm tiếp.")); else if (s.At == "luoi" && s.HostYen) Va(g, s); else { qua = true; s.Tell(Lang.T("Giờ ít đứa nào biết đan lưới. Con muốn học thì ngồi xuống đây."), 3.6f); } }) };
+        public override void Tick(NhaScene s, float dt) { if (qua && s.viec == null && s.At == "luoi" && s.HostYen && !Life.Today("valuoi") && Vector2.Distance(s.Me, s.Host) < 56) { qua = false; Va(s.G, s); } }
+        void Va(Game g, NhaScene s)
+        {
+            s.Tell(Lang.T("Luồn qua, vòng lại, rồi siết. Vậy đó."), 4.5f);
+            s.viec = new CanhTay(Lang.T("Thắt mắt lưới"), Pad.On ? Lang.T("Bấm lúc kim ngay giữa vạch") : Lang.T("Bấm E lúc kim ngay giữa vạch"), .95f, (sc, miss) =>
+            {
+                if (miss < 99) { Life.Add("valuoi"); Life.Mark("valuoi"); Close(g); s.Dung(); } sc.Tell(miss == 0 ? Lang.T("Được đó. Mắt này chắc hơn mắt chú thắt.") : miss < 99 ? Lang.T("Được rồi. Hồi mới học chú còn thắt dính luôn ngón tay.") : Lang.T("Thôi đưa chú gỡ. Mắt này lỏng quá, cá chui lọt hết."));
+            }, 3);
+        }
+
+        // ---------- sông ngoài cửa sổ: props/nha/song.png gồm cảnh trọn, riêng mặt nước, chiếc xuồng (make_nha_v22.song_ngoai) ----------
+        const int W = 58, H = 24, HZ = 11; Img song; bool[] kinh; int gx, gy;
+        static int Bam(int n) { unchecked { int h = n * 0x5bd1e995; h ^= (h >> 13) & 0x7ffff; h *= 0x27d4eb2d; return (h >> 8) & 0xffff; } }
+        public override void Window(Game g, Img bg, List<int> glass, float t)
+        {
+            if (song == null) { song = Art.Img("props/nha/song"); kinh = new bool[bg.px.Length]; gx = gy = 9999; foreach (int i in glass) { kinh[i] = true; gx = Mathf.Min(gx, i % bg.w); gy = Mathf.Min(gy, i / bg.w); } }
+            float h = g.Hour % 24, toi = Mathf.Clamp01(g.Dark() / .5f), rain = g.weather.rain, chieu = Mathf.Clamp01(1 - Mathf.Abs(h - 17.5f) / 1.4f) * (1 - rain); RoofScene.SkyAt(h, out var top, out var low);
+            var xam = Color32.Lerp(new Color32(138, 150, 166, 255), new Color32(40, 44, 66, 255), toi); top = Color32.Lerp(top, xam, rain * .8f); low = Color32.Lerp(low, xam, rain * .75f); var trang = Color32.Lerp(Pal.White, low, .45f);
+            Color32 Mau(Color32 c) { if (chieu > 0) c = Color32.Lerp(c, PhoCao.Nhan(c, 1.16f, .92f, .72f), chieu * .75f); if (toi > 0) c = Color32.Lerp(c, PhoCao.Nhan(c, .32f, .38f, .62f), toi); return rain > 0 ? Color32.Lerp(c, low, rain * .3f) : c; }
+            Color32 P(int x, int y) => song.px[y * song.w + x]; bool Nuoc(int x, int y) => y >= HZ && P(x, y).Equals(P(x, y + H)); // chỗ thấy mặt nước, không bị lau với cầu che
+            foreach (int i in glass)
+            {
+                int x = i % bg.w - gx, y = i / bg.w - gy; if (x >= W || y >= H) continue; var p = P(x, y); if (p.a == 0) { bg.px[i] = Color32.Lerp(top, low, Mathf.Round(y * .5f) / 5); continue; }
+                if (y > HZ + 1 && Nuoc(x, y)) p = P((x + (int)(t * (1.1f + y % 3 * .4f)) + W) % W, y + H); bg.px[i] = Mau(p);
+            }
+            void Cham(int x, int y, Color32 c) { if (x < 0 || y < 0 || x >= W || y >= H) return; int i = (y + gy) * bg.w + x + gx; if (kinh[i]) bg.px[i] = c; }
+            float ky = toi > .5f ? 32 : 52, di = t % ky / 26; bool nguoc = (int)(t / ky) % 2 == 1; // lâu lâu có chiếc xuồng đi ngang, tối thì thấy đốm đèn
+            if (di < 1) { int bx = Mathf.RoundToInt(-14 + di * (W + 16)); if (nguoc) bx = W - 14 - bx; for (int y = 0; y < 6; y++) for (int x = 0; x < 13; x++) { var p = P(nguoc ? 12 - x : x, H * 2 + y); int X = bx + x; if (p.a > 0 && X >= 0 && X < W && Nuoc(X, HZ + 2 + y)) Cham(X, HZ + 2 + y, Mau(p)); } int lx = bx + (nguoc ? 2 : 10); if (toi > .3f && lx >= 0 && lx < W) { var den = new Color32(255, 206, 120, 255); if (Nuoc(lx, HZ + 2)) { Cham(lx, HZ + 1, den); Cham(lx, HZ + 2, den); } for (int y = HZ + 8; y < H; y += 2) if (Nuoc(lx, y) && ((int)(t * 3) + y / 2) % 3 != 0) Cham(lx, y, Color32.Lerp(den, Mau(P(lx, y)), .45f)); } }
+            for (int k = 0; k < (int)(rain * 24); k++) { int rx = Bam(k) % W, ry = (Bam(k + 99) + (int)(t * 70)) % (H + 6) - 3; for (int y = 0; y < 3; y++) Cham(rx, ry + y, trang); }
+        }
+        // đèn bão buổi tối: vách với sàn quanh đèn ấm lên
+        public override void Extra(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c)
+        {
+            if (!Toi(s.G)) return; var o = s.O("den-bao"); if (o.width == 0) return; int cx = s.SX(o.x + o.width / 2f), cy = s.SY(o.y + 10); var am = new Color32(255, 190, 96, 15); ls.Add((-.5f, () => { foreach (int r in new[] { 92, 66, 42, 22 }) for (int y = -r; y < r; y += 2) { int w = (int)Mathf.Sqrt(r * r - y * y) / 2 * 2; if (cy + y >= s.SY(7)) c.Fill(cx - w, cy + y, Mathf.Min(w * 2, s.SX(s.San.xMax) - cx + w), 2, am); } }));
+        }
+        public override string TestJob(Game g)
+        {
+            string bad = ""; foreach (float hr in new[] { 16f, 12f })
+            {
+                RealTime.offsetH += RealTime.MinutesUntil(hr) / 60.0 + .02; var s = NhaScene.Test(g, key); Life.Del("d:nhav:" + key); Life.Del("d:valuoi"); int n = Life.N("valuoi"), gp = Life.N("gp:rau"); s.TestQuiet(); Jobs(g, s)[0].Item2(); int k = 0;
+                if (hr == 12f) { if (s.viec != null) bad += "chu dang uong tra ma vo viec lien; "; s.TestAt(s.Cho("luoi").x + 24, s.Cho("luoi").y + 8); for (; k < 900 && s.viec == null; k++) { s.TestTick(.05f); Tick(s, .05f); } if (k >= 900) return bad + "chu khong qua cho tam luoi"; }
+                var v = s.viec as CanhTay; if (v == null) return bad + hr + "h khong mo duoc viec"; for (int i = 0; i < 3; i++) { if (!v.Tick(s, 0)) { bad += "chua du ba mat da xong; "; break; } v.TestCenter(); v.Tick(s, 0); v.Press(s); } if (v.Tick(s, .05f)) bad += "du ba mat ma chua xong; ";
+                s.viec = null; if (Life.N("valuoi") != n + 1 || !Life.Today("valuoi") || Life.N("gp:rau") <= gp) bad += "va xong ma khong ghi; "; Jobs(g, s)[0].Item2(); if (s.viec != null) bad += "mot ngay va hai lan; "; if (hr == 12f) { s.TestQuiet(); for (k = 0; k < 900 && s.At != "tra"; k++) s.TestTick(.05f); if (k >= 900) bad += "va xong chu khong ve uong tra; "; }
+            }
+            for (int i = 0; i < 7; i++) { Life.Set("valuoi", i); Life.Del("d:valuoi"); int a = Lo(g); Life.Mark("valuoi"); int b = Lo(g); if (a != i % 3 || b != (i > 0 && i % 3 == 0 ? 3 : i % 3)) bad += "tam luoi sai hinh " + i + "; "; }
+            var f = NhaScene.Test(g, key); Life.Del("d:valuoi"); int m = Life.N("valuoi"); Va(g, f); var u = f.viec as CanhTay; int z = 0; for (; z < 600 && u.Tick(f, .05f); z++) if (Mathf.Abs(u.TestPos) > .8f) u.Press(f); if (z >= 600) bad += "truot hoai ma khong het viec; "; if (Life.N("valuoi") != m || Life.Today("valuoi")) bad += "truot ma van tinh la va; "; f.viec = null; Life.Set("valuoi", 0); return bad;
         }
     }
 }

@@ -24,7 +24,7 @@ namespace Shipper
 
         /// <summary>chỗ này của bản đồ nằm ở đâu trong hình. d: cách chân trời mấy hàng, s: một điểm hình bằng mấy điểm bản đồ</summary>
         void Cho(float X, float Y, out float x, out float d, out float s) { d = (H - hz + d0) * Mathf.Exp(-(yn - Y) / K) - d0; s = K / Mathf.Max(1, d + d0); x = W * .5f + (X - xc) / s; }
-        static Color32 Nhan(Color32 c, float r, float g, float b) => new Color32((byte)Mathf.Min(255, c.r * r), (byte)Mathf.Min(255, c.g * g), (byte)Mathf.Min(255, c.b * b), 255);
+        internal static Color32 Nhan(Color32 c, float r, float g, float b) => new Color32((byte)Mathf.Min(255, c.r * r), (byte)Mathf.Min(255, c.g * g), (byte)Mathf.Min(255, c.b * b), 255);
         static float Toi(Game g) => Mathf.Clamp01(g.Dark() / .5f);
         float Mo(float d) => d < 0 ? .5f : .58f * Mathf.Exp(-d / (H * .13f));      // càng xa càng lẫn vô màu chân trời
 

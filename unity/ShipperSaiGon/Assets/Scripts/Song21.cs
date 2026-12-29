@@ -249,15 +249,17 @@ namespace Shipper
             }
             else { var l = tuNow == Tu.Pier ? _Pier.V : tuNow == Tu.Porch ? _Porch.V : _Fire.V; text = l[n % l.Length]; }
             if (tuNow == Tu.Pier && SongLau.rod > 0) ch.Add((Lang.T("Câu chung với chú"), () => Go(Lay.dock, null)));
+            if (tuNow == Tu.Porch && n > 1 && NhaScene.Has("tu_rau")) { ch.Add((Lang.T("Vô nhà chơi"), () => NhaScene.Open(g, "tu_rau"))); if (!Life.Today("tu-ru")) { Life.Mark("tu-ru"); text = Lang.T("Nắng quá, vô nhà chú uống ly trà đã."); } }
             if (tuNow == Tu.Fire) ch.Add((Lang.T("Kể nữa đi chú"), TalkTu));
             ch.Add((tuNow == Tu.Fire ? Lang.T("Ngồi yên ngắm lửa") : Lang.T("Dạ, con đi nha"), null));
             Life.Ask(g, title, "tu-rau", new[] { (who, text) }, ch.ToArray());
         }
 
+        static bool TuQuen => NhaScene.Has("tu_rau") && Life.N("tu_song") + Life.N("gs:rau") > 0; // đã nói chuyện với chú, hoặc chú đã ghé phòng
         void Door()
         {
             Sfx.Play("select"); float h = g.Hour % 24;
-            if (tuNow == Tu.Home && !tuWalk && g.weather.Raining && h >= 5 && h < 23) Life.Say(g, Lang.T("Nhà Chú Tư"), "tu-rau", Lang.T("Chú Tư Râu"), Lang.T("Mưa vầy còn xuống đây chi con. Đứng dưới hiên đợi tạnh đi."));
+            if (tuNow == Tu.Home && !tuWalk && g.weather.Raining && h >= 5 && h < 23) { if (TuQuen) NhaScene.Open(g, "tu_rau"); else Life.Say(g, Lang.T("Nhà Chú Tư"), "tu-rau", Lang.T("Chú Tư Râu"), Loi.Of("tu_rau").refuse); } // quen mặt rồi thì chú kêu vô nhà
             else g.ui.Toast(tuNow == Tu.Home && !tuWalk ? Lang.T("Đèn tắt rồi. Nghe tiếng ngáy đều đều sau cửa.") : tuTo == Tu.Porch ? Lang.T("Chú Tư đang ngồi ngay trước hiên.") : tuTo == Tu.Fire ? Lang.T("Cửa khép hờ. Chú Tư đang ngồi bên bếp lửa.") : Lang.T("Cửa khép hờ. Chú Tư đang câu ngoài cầu."));
         }
 
@@ -584,8 +586,20 @@ namespace Shipper
             var s = k == "vuon" ? new Vector2(330, 260) : k == "phelieu" ? new Vector2(1000, 330) : k == "nha" ? new Vector2(1100, 800) : k == "cau" ? new Vector2(556, 1066) : k == "bo" || k == "ngoi" ? new Vector2(852, 900) : k == "trau" ? new Vector2(380, 780) : k == "ghe" ? new Vector2(570, 1090) : k == "bang" ? new Vector2(800, 150) : new Vector2(724, 140);
             x = s.x; y = s.y; TuPut(TuWant(g)); if (k == "ngoi") SitAt(0); if (k == "bang") Sign(); if (k == "ghe") { boatGo = true; boatX = 440; }
             if (k == "noi") { x = tTu.stand.x; y = tTu.stand.y; TuTick(0); x = tTu.stand.x; y = tTu.stand.y; TalkTu(); }
+            if (k == "vo") { Life.Set("tu_song", 1); x = tTu.stand.x; y = tTu.stand.y; TalkTu(); }
+            if (k == "mua") { Life.Set("tu_song", 1); g.weather.ForceStorm(); TuPut(Tu.Home); x = Lay.door.x; y = Lay.door.y + 6; Door(); }
             if (k == "trau") { beasts[0].x = 330; beasts[0].y = 772; beasts[0].wait = 9; }
             Cam();
+        }
+
+        /// <summary>đường vô nhà chú Tư: thềm trưa thì chú rủ, mưa thì gõ cửa, chưa quen thì chú nói vọng ra; trả về chỗ sai</summary>
+        public string TestTuDoor()
+        {
+            string s = ""; void Clear() { g.ui.modal = null; g.ui.minigame = null; }
+            foreach (var kk in new[] { "tu_song", "gs:rau" }) Life.Del(kk); Clear(); g.weather.planned = false; g.weather.rain = 1; TuPut(Tu.Home); Door(); if (g.ui.minigame is NhaScene || g.ui.modal == null) s += "chua quen ma vo duoc; "; Clear();
+            Life.Set("gs:rau", 1); Door(); if (!(g.ui.minigame is NhaScene)) s += "chu da ghe phong ma mua khong vo duoc; "; Clear(); g.weather.rain = 0; TuPut(Tu.Porch);
+            TalkTu(); if (g.ui.modal == null) return s + "khong noi chuyen duoc; "; if (g.ui.modal.buttons.Exists(b => b.Contains(Lang.T("Vô nhà chơi")))) s += "lan dau noi chuyen da ru; "; Clear();
+            TalkTu(); int i = g.ui.modal == null ? -1 : g.ui.modal.buttons.FindIndex(b => b.Contains(Lang.T("Vô nhà chơi"))); if (i < 0) return s + "lan hai khong co nut; "; var m = g.ui.modal; g.ui.modal = null; m.cb(i); if (!(g.ui.minigame is NhaScene)) s += "bam nut ma khong vo; "; Clear(); if (g.river != this) s += "mat bai song; "; return s;
         }
 
         void Draw21(Ui u)
