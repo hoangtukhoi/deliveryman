@@ -111,6 +111,11 @@ namespace Shipper
                 if (Lay<bool>(m, "finished") || k < 20) return; float dx = Lay<float>(m, "cx") - Lay<float>(m, "px"), dy = Lay<float>(m, "cy") - Lay<float>(m, "py"); // rượt thẳng tới con gà, sát thì chộp
                 if (Mathf.Abs(dx) > 6) Shot.Gia.Add(dx > 0 ? K.Right : K.Left); if (Mathf.Abs(dy) > 6) Shot.Gia.Add(dy > 0 ? K.Down : K.Up); if (dx * dx + dy * dy < 55 * 55 && Lay<float>(m, "downT") <= 0) m.Key(-2);
             }
+            else if (m is BrickStack)
+            {
+                var ds = (List<(int x, int w)>)Truong(m, "rows").GetValue(m); if (k < 20 || Lay<bool>(m, "finished") || Lay<float>(m, "drop") >= 0) return; // canh ngay lớp dưới thì thả; cứ 4 lớp cố ý lệch một chút
+                int lech = Lay<int>(m, "curX") - ds[ds.Count - 1].x - (ds.Count % 4 == 2 ? 9 : 0); if (Mathf.Abs(lech) <= 3) m.Key(-2);
+            }
         }
     }
 }

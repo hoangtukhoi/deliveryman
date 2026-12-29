@@ -6,7 +6,7 @@ import random
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import make_le_v22 as LE
 import make_nha_v22 as N
@@ -853,6 +853,151 @@ def ga():
     for i, k in enumerate(("bg-boi", "bg-boi-ga", "bg-ghe", "bg-xe", "bg-ga-bay0", "bg-ga-bay1", "bg-ga-cot", "bg-long0", "bg-long1", "bg-thoc0", "bg-thoc1", "bg-thoc2")):
         dan(x, Image.open(OUT / (k + ".png")).convert("RGBA"), 26 + i * 25, 100 + i % 2 * 24)
     dan(x, "f:anim/shipper-walk-side/f0", 60, 140); dan(x, "f:anim/ga-nho/f5", 85, 140); return x
+
+
+MAU_GACH = {"k": "272443", "1": "f08a5c", "2": "ea7047", "3": "d14f37", "4": "b03432", "5": "80232b", "v": "d8c0a0", "V": "a88c78", "p": "d88a80", "Y": "f8d239", "y": "f2b22b", "o": "ed931e", "w": "ffe9a0", "g": "a9adc0", "m": "7c8098", "d": "4a4c62", "D": "36374c", "n": "e6a95c", "N": "b0743c", "x": "a8a498"}
+MOC = "...kk... ..kmdk.. .kkkkkk. kYyyyyok kYykkyok kYyykyok kYkyyyok kYykkyok kooooook .kkkkkk. ...km... ...kmk.. ....kmk. .kk..kmk kmk..kmk .kmkkmk. ..kmmk.. ...kk...".split()
+XO_VUA = "......kk. .....knk. .kkkkNkk. kgxxgxxgk kmgxxxgmk kdmmmmmdk kddmmdddk kDddddDDk .kDddDDk. .kDDDDDk. ..kkkkk..".split()
+GACH_VO = [".....kkkk....... ..kkk2113kk..... .k21k3344k2kk... k21334k44k113k.. k3344kkkk3344kk. .k44k2113k44k21k p.kkk33344kkk34k .p.p.kkkkk.p.kkp".split(), "...kkk....... ..k213kkkk... .k2334k113k.. .kk44k33344k. k213kkk444kk. k3344k2kkk.p. .kkkkk34k.p.. .p.p..kkp....".split()]
+CUC = [".kkkk. k2113k k3344k k3344k .kkkk.".split(), ".kkk. k213k k344k .kkk.".split(), ".kk. k23k .kk.".split()]
+NON_TRUOC = "....kkkkkkkk.... ..kkYYwwYYyykk.. .kYywYYYYyyyook. .kYywyYYyyyyook. kYyywyYYyyyyoook kYyyyyyyyyyyoook kwYYYYYYYYYYYyok koooooooooooooDk .kkkkkkkkkkkkkk.".split()
+NON_SAU = "....kkkkkkkk.... ..kkYYwwYYyykk.. .kYywYYYYyyyook. .kYywyYYyyyyook. kYyywyYYyyyyoook kYyyyyyyyyyyoook kYyyyyyyyyyyoook kooooooooooooook .kkkkkkkkkkkkkk.".split()
+NON_NGANG = "...kkkkkkk...... .kkYYwwYyykk.... kYywYYYYyyook... kYywyYYyyyyook.. kYywyYYyyyyook.. kYyyyyyyyyyyook. kYyyyyyyyyyyyyok kooowYYYYYYYYYYk .kkkkkkkkkkkkkk.".split()
+def cham_xg(rows, **mau):
+    giu = dict(MAU_HC); MAU_HC.update(MAU_GACH); MAU_HC.update(mau); im = cham_hc(rows); MAU_HC.clear(); MAU_HC.update(giu); return im
+
+
+def lop_gach(w):
+    """một lớp gạch: mặt trước cao 7 điểm (hai hàng gạch so le, mạch vữa), mặt trên sâu 6 điểm. Game cắt lấy đúng khúc cần"""
+    C = lambda k: tuple(bytes.fromhex(MAU_GACH[k])) + (255,); R = random.Random(8); t, m = Image.new("RGBA", (w, 7)), Image.new("RGBA", (w, 6)); T, P = t.load(), m.load()
+    for h, y0, lech in ((0, 0, 0), (1, 3, 4)):
+        for x in range(w):
+            o = (x + lech) % 8; vien = (x + lech) // 8; R.seed(vien * 7 + h * 3); dam = R.random() < .3
+            for j in range(3):
+                T[x, y0 + j] = C("V") if o == 7 else C("v") if j == 2 and h == 0 else C(("3", "4", "4")[j] if dam else ("2", "3", "4")[j])
+    for x in range(w):
+        T[x, 6] = C("5")
+    for y in range(6):
+        for x in range(w):
+            o = (x + (y // 3) * 4) % 8; P[x, y] = C("v") if o == 7 or y % 3 == 2 else C("1" if (x + y * 3) % 11 else "2")
+    return t, m
+
+
+def ke_gach(w=24):
+    """kệ gạch trên giá gỗ, nhìn thẳng 3/4 như đồ LimeZu"""
+    t, m = lop_gach(w); o = Image.new("RGBA", (w + 2, 25)); d = ImageDraw.Draw(o); C = lambda k: tuple(bytes.fromhex(MAU_GACH[k])) + (255,)
+    d.rectangle((0, 0, w + 1, 21), C("k")); o.paste(m, (1, 1)); o.paste(t, (1, 7)); o.paste(t.transpose(Image.FLIP_LEFT_RIGHT), (1, 14)); d.rectangle((0, 21, w + 1, 23), C("n")); d.line((0, 23, w + 1, 23), C("N")); d.line((0, 21, w + 1, 21), C("k"))
+    for x in (0, w // 2 - 1, w - 2):
+        d.rectangle((x, 22, x + 3, 24), C("k")); d.rectangle((x + 1, 22, x + 2, 23), C("N"))
+    return o
+
+
+def khung_cau(dai, doc=False):
+    """giàn thép vàng của cần cẩu tháp: hai thanh biên với thanh chéo, 12 điểm bề rộng. Màu lấy từ xe xúc LimeZu"""
+    C = lambda k: tuple(bytes.fromhex(MAU_GACH[k])) + (255,); o = Image.new("RGBA", (dai, 13)); P = o.load()
+    for x in range(dai):
+        k = x % 18; v = 3 + (k if k < 9 else 17 - k) * 6 // 8            # thanh chéo chữ V
+        for y in (v - 1, v, v + 1):
+            if 2 < y < 10:
+                P[x, y] = C("o") if y == v else C("k")
+    for x in range(dai):
+        for y, k in ((0, "k"), (1, "Y"), (2, "y"), (3, "k"), (9, "k"), (10, "y"), (11, "o"), (12, "k")):
+            P[x, y] = C(k)
+        if x % 18 in (8, 9):
+            for y in (1, 2, 10, 11):
+                P[x, y] = C("o")
+    return o.transpose(Image.ROTATE_90) if doc else o
+
+
+def tho_non(ai, ten, mau=None):
+    """thợ đội nón bảo hộ: chụp nón lên từng khung của người có sẵn. Mỗi hướng một dải 10 khung 16x28: 0-3 bước đi, 4-9 đứng thở"""
+    for huong, non in (("down", NON_TRUOC), ("up", NON_SAU), ("side", NON_NGANG)):
+        o = Image.new("RGBA", (160, 28)); non = cham_xg(non, **(mau or {})); duoi = "" if huong == "up" else "-" + huong
+        for i in range(10):
+            f = hinh_nguyen(f"anim/{ai}-{'walk' if i < 4 else 'idle'}{duoi}/f{i if i < 4 else i - 4}"); y = 28 - f.height; dinh = y + f.getbbox()[1]
+            k = Image.new("RGBA", (16, 28)); k.alpha_composite(f, ((16 - f.width) // 2, y)); P = k.load()
+            for x in range(16):                               # tóc bồng ra ngoài nón thì bỏ
+                for j in range(dinh, dinh + 6):
+                    P[x, j] = (0, 0, 0, 0)
+            k.alpha_composite(non, (0, max(0, dinh - 1))); o.paste(k, (i * 16, 0))
+        luu(o, f"xg-{ten}-{huong}")
+
+
+def hinh_nguyen(k):
+    return Image.open(ROOT / "art/final" / (k + ".png")).convert("RGBA")
+
+
+PHO_XG = ("m2-q-com", "m2-shop-3", "m2-q-pho", "m2-shop-7", "m2-shop-12", "m2-q-tea")
+@mg
+def gach():
+    """Xếp gạch: công trường nhìn 3/4, cao hơn khung hình 64 điểm vì camera leo theo chồng gạch. Hàng 214 là chân chồng gạch (BASE của luật).
+    xg-nen: phố, đất, móng; xg-san: rào lưới, nhà đang xây, cần cẩu, đồ công trường (khách ngoài phố nằm giữa hai lớp). Thêm -dem cho buổi tối"""
+    W, H = 320, 244; R = random.Random(23); im = Image.new("RGBA", (W, H), (188, 150, 102, 255)); w = "e:wo:"; T = "e:tp:"
+    P = im.load()
+    for _ in range(620):                                     # đất công trường
+        x, y, k = R.randrange(W), R.randrange(80, H), R.choice(((172, 134, 88), (178, 140, 93), (200, 163, 114), (200, 163, 114)))
+        for i in range(R.randrange(1, 5)):
+            if x + i < W:
+                P[x + i, y] = k + (255,)
+    for x, y, r in ((160, 226, 80), (250, 170, 44), (150, 128, 50), (40, 226, 40)):
+        for j in range(-r // 3, r // 3 + 1):
+            for i in range(-r, r + 1):
+                q = (i / r) ** 2 + (j * 3 / r) ** 2
+                if q < 1 and 86 <= y + j < H and 0 <= x + i < W and (q < .8 or (i + j) % 2) and P[x + i, y + j][:3] == (188, 150, 102):
+                    P[x + i, y + j] = (200, 163, 114, 255)
+    for x in range(0, W, 16):                                # phố phía sau: vỉa hè, mặt đường, vỉa hè bên mình
+        im.paste(o_duong("sidewalk-grey"), (x, 32)); im.paste(o_duong(f"road-{x // 16 * 7 % 4}"), (x, 46)); im.paste(o_duong("road-center-b" if x // 16 % 2 else "road-0"), (x, 56)); im.paste(o_duong("sidewalk-grey"), (x, 72))
+    for x in range(W):
+        P[x, 46] = P[x, 71] = (84, 86, 106, 255); P[x, 45] = P[x, 72] = (208, 208, 212, 255); P[x, 88] = (150, 112, 74, 255)
+    x = -6
+    for k in PHO_XG:
+        h = hinh("f:buildings/" + k); dan(im, h, x + h.width / 2, 40); x += h.width
+    for h, x, y in ((T + "Electric_Pole_1", 118, 45), (T + "Pot_3", 60, 44), (T + "Small_Full_Trash_Can", 206, 44)):
+        dan(im, h, x, y)
+    for k, x, y in (("Props_6", 226, 216), ("Props_5", 136, 160), ("Props_7", 190, 118), ("Props_2", 128, 100), ("Props_4", 224, 220), ("Props_4", 108, 232), ("Props_3", 176, 146)):
+        dan(im, w + k, x, y)
+    d = ImageDraw.Draw(im)
+    # móng bê tông dưới chồng gạch, sắt chờ hai đầu
+    d.rectangle((112, 200, 207, 226), (39, 36, 67)); d.rectangle((113, 201, 206, 218), (157, 163, 183)); d.rectangle((113, 201, 206, 201), (196, 200, 214)); d.rectangle((113, 219, 206, 225), (108, 110, 133)); d.line((113, 219, 206, 219), (39, 36, 67)); d.line((113, 225, 206, 225), (86, 89, 114))
+    for _ in range(40):
+        x, y = R.randrange(114, 204), R.randrange(202, 217); d.line((x, y, x + R.randrange(0, 3), y), R.choice(((139, 145, 168), (172, 178, 196))))
+    sa = Image.new("RGBA", im.size)
+    for i in range(20):                                      # rào lưới đỏ quanh công trường, cổng ở giữa
+        dan(sa, w + ("Fence_1_5", "Fence_1_6", "Fence_1_2")[i % 3], i * 16 + 8, 90)
+    sa.paste((0, 0, 0, 0), (144, 50, 192, 92)); dan(sa, w + "Door_1_2", 168, 90)
+    cot = khung_cau(190, True); dan(sa, cot, 226, 164)          # thân cần cẩu tháp, đế bê tông
+    d = ImageDraw.Draw(sa); d.rectangle((212, 158, 240, 172), (39, 36, 67)); d.rectangle((213, 159, 239, 165), (157, 163, 183)); d.rectangle((213, 167, 239, 171), (108, 110, 133)); sa.alpha_composite(cot.crop((0, 170, 13, 190)), (220, 143))
+    dan(sa, T + "Container_House_1", 284, 140); dan(sa, w + "Portable_Toilet_2", 128, 128)
+    dan(sa, w + "Building_Skeleton_2", 58, 204)
+    dan(sa, w + "Light_Tower_1", 256, 206)
+    for k, x, y in (("Stacked_Material_3", 118, 188), ("Stacked_Material_5", 197, 190), ("Tool_Box_2", 98, 214), ("Cone_1", 216, 230)):
+        dan(sa, w + k, x, y)
+    ke, dong = ke_gach(), cham_xg(GACH_VO[0]); [(d.rectangle((x + 10, y - 5, x + 16, y + 1), (31, 26, 36, 70)), dan(sa, ke, x, y)) for x, y in ((26, 224), (56, 230))]
+    xo = cham_xg(XO_VUA); dan(sa, T + "Barrel_1", 76, 214)
+    # đồ rời cho game vẽ
+    t, m = lop_gach(96); luu(t, "xg-lop"); luu(m, "xg-mat"); luu(cham_xg(MOC), "xg-moc"); luu(xo, "xg-xo"); luu(khung_cau(320), "xg-can")
+    for i in range(2):
+        luu(cham_xg(GACH_VO[i]), f"xg-vo{i}")
+    for i in range(3):
+        luu(cham_xg(CUC[i]), f"xg-cuc{i}")
+    n = hinh(w + "Scissor_Lifter_2"); luu(n.crop((0, 0, 46, 35)), "xg-gio"); luu(n.crop((0, 40, 46, 71)), "xg-de"); luu(n.crop((4, 37, 42, 51)), "xg-cheo"); luu(hinh(w + "Shovel_1"), "xg-xeng")
+    luu(hinh("e:xe:Car_Right_3"), "xg-oto0"); luu(hinh("e:xe:Car_Left_8"), "xg-oto1")
+    tho_non("ped-uncle", "cai", {"Y": "f4f4f8", "y": "dfe2ea", "o": "a9b0c4", "w": "ffffff"}); tho_non("ped-man", "tho0"); tho_non("ped-chunam", "tho1"); tho_non("ped-dinga", "tho2")
+    luu(im, "xg-nen"); luu(sa, "xg-san")
+    den = [(160, 170, 190, 1.0, (1.02, .97, .86)), (160, 110, 130, .8, (1.0, .97, .88)), (270, 160, 80, .9, (1.03, .97, .86)), (60, 130, 90, .8, (1.02, .96, .84)), (50, 226, 70, .8, (1.02, .95, .82)), (60, 40, 60, .8, (1.05, .95, .8)), (220, 40, 70, .8, (1.05, .95, .8))]
+    for h, ten in ((im, "xg-nen"), (sa, "xg-san")):
+        t = dem(h, den); t.putalpha(h.getchannel("A")); luu(t, ten + "-dem")
+    x = im.copy(); x.alpha_composite(sa); L = lambda k: Image.open(OUT / (k + ".png")).convert("RGBA")
+    for i in range(6):
+        for u in range(65):
+            for v in range(7):
+                x.putpixel((128 + u, 207 - i * 7 + v), L("xg-lop").getpixel((u, v))) if v or 1 else None
+        if i == 5:
+            x.paste(L("xg-mat").crop((0, 0, 65, 6)), (128, 166))
+    dan(x, L("xg-de"), 280, 242); dan(x, L("xg-gio"), 280, 223); dan(x, L("xg-moc"), 160, 140)
+    for i, k in enumerate(("xg-cai-down", "xg-tho0-side", "xg-tho1-up", "xg-tho2-side", "xg-tho0-down")):
+        dan(x, L(k).crop((16 * i, 0, 16 * i + 16, 28)), 130 + i * 18, 242)
+    dan(x, xo, 222, 242); dan(x, dong, 240, 242); dan(x, L("xg-can"), 160, 42); return x
 
 
 def ghi(ten, **k):
