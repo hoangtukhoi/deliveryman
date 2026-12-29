@@ -753,6 +753,108 @@ def do_chung():
     return h
 
 
+MAU_GA = {"K": "3a3a50", "R": "e1272b", "D": "b01a26", "G": "f37925", "g": "367d5f", "O": "febf35", "o": "254c51", "L": "f5593a"}
+CANH_LEN = "...KK..... ..KLRK.... KKKRLRK... KLRKRRLK.. .KRLRRRRK. KKRRLRRRK. KLRRRRRRDK .KKRRRRDK. ...KDDDDK. ....KKKK..".split()
+CANH_XOE = "....KKKKK. .KKKRLRRDK KLLRRRRRDK KRRLRRRRDK .KDRRLRRDK KRRRRRRDK. .KKDRDRDK. ...KKKKK..".split()
+LONG_1 = "....kk ..kLRk .kRRxk kRxxk. .kkk..".split()
+LONG_2 = ".kk... kGLk.. kRGLk. .kxRGk ..kkk.".split()
+THOC = ["....y..yn.... ..yoyyoyyo.y. .oyynyyoynyo. y.oyyoyyyoyon ..ynyoynyoyn. .y..nyoyo..y. .....n...o...",
+        "............. ....y..yo.... .o.ynyyoy..o. ...yyoynyoy.. ..y.ynyoyn..o ....n.yo..... .............",
+        "............. .....y....... ..o...yo..... .....yn..y... ...y....o.... ......o...... ............."]
+def boi_ga(co_ga):
+    """bội tre úp 20x17: nan ngang ba điểm một hàng, nan dọc so le, chừa mắt lỗ. co_ga: trong bội đang nhốt một con gà mái"""
+    rong = [4, 6, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 9]; im = Image.new("RGBA", (20, 17)); P = im.load(); h = lambda s: tuple(bytes.fromhex(s)) + (255,)
+    MAI = {(9, 6): "e8d9c0", (10, 6): "e1272b", (11, 6): "e1272b", (10, 7): "e8d9c0", (11, 7): "f7efe0", (12, 7): "febf35"}
+    for y, r in enumerate(rong):
+        for x in range(10 - r, 10 + r):
+            vien = x in (10 - r, 9 + r) or y in (0, 16) or y < 16 and abs(x - 9.5) > (rong[y - 1] if y else 0)
+            if vien:
+                m = "28264c"
+            elif y in (1, 15):
+                m = "f4c17e" if x < 13 else "dc9a5d"
+            elif y % 3 == 2:
+                m = "f4c17e" if (x + y) % 5 and x < 14 else "dc9a5d"
+            elif (x + y // 3 * 2) % 4 < 2:
+                m = "dc9a5d" if x < 14 else "bd7a4a"
+            else:
+                m = "5e3b36"
+                if co_ga and 5 <= x <= 13 and 6 <= y <= 13:
+                    m = MAI.get((x, y), "e1272b" if x > 9 and y < 8 else "f7efe0" if y < 12 else "d8c4a8")
+            P[x, y] = h(m)
+    for x in range(8, 12):                                   # miệng bội trên nóc
+        P[x, 1] = h("5e3b36")
+    return im
+
+
+@mg
+def ga():
+    """Bắt gà sổng: sân đất cạnh chợ. Phía sau là dãy tiệm với hàng rong, phía trước là hàng rào gỗ có người dựa coi. Giữa là sân trống cho mình rượt gà, bội với ghế với xe do game vẽ.
+    bg-nen: sân, dãy tiệm; bg-hang: xe hàng (người bán đứng phía sau); bg-rao: hàng rào trước. Thêm -dem cho buổi tối. Chỗ chân đứng trong sân: y 50..155"""
+    W, H = 320, 180; T = "e:tp:"; R = random.Random(41); im = Image.new("RGBA", (W, H), (188, 150, 102, 255)); P = im.load(); TE = lambda k, n: hinh(f"e:te:Props_{k}_{n}")
+    b = {k: map21.doi_mau(v, {(170, 143, 90): (188, 150, 102), (161, 125, 80): (172, 134, 88)}) for k, v in map21.CO_DAT["nau"][2].items()}
+    for _ in range(420):                                     # đất nện: lốm đốm từng vệt ngắn
+        x, y, k = R.randrange(W), R.randrange(52, H), R.choice(((172, 134, 88), (178, 140, 93), (200, 163, 114), (200, 163, 114)))
+        for i in range(R.randrange(1, 5)):
+            if x + i < W:
+                P[x + i, y] = k + (255,)
+    for x, y, r in ((70, 96, 46), (214, 120, 60), (150, 74, 40), (286, 84, 36)):      # mấy khoảng đất nhẵn, sáng hơn vì người ta đi hoài
+        for j in range(-r // 3, r // 3 + 1):
+            for i in range(-r, r + 1):
+                q = (i / r) ** 2 + (j * 3 / r) ** 2
+                if q < 1 and 52 <= y + j < H and 0 <= x + i < W and (q < .8 or (i + j) % 2) and P[x + i, y + j][:3] == (188, 150, 102):
+                    P[x + i, y + j] = (200, 163, 114, 255)
+    for x in range(0, W, 16):                                # lề đá trước dãy hàng
+        for y in (32, 48 - 12):
+            im.paste(map21.STONE[(x // 16) % 2 + (y // 16) % 2 * 2], (x, y))
+    for x in range(W):
+        P[x, 51] = (112, 114, 130, 255); P[x, 52] = (84, 86, 106, 255); P[x, 53] = (156, 114, 78, 255)
+        if x % 3:
+            P[x, 54] = (172, 134, 88, 255)
+    for x in range(0, W, 16):                                # cỏ dưới chân rào
+        im.paste(b["N"], (x, 158)); im.paste(b["full"], (x, 174))
+    for n, x, y in ((10, 6, 74), (11, 312, 104), (10, 150, 160), (11, 8, 130), (10, 262, 66), (10, 300, 152), (11, 92, 158)):
+        dan(im, TE("Grass", n), x, y)
+    for _ in range(26):                                      # đá cuội, chùm cỏ dại
+        dan(im, TE("Dirt", R.choice((2, 5, 6, 7, 8, 9, 7, 8, 9))), R.randrange(6, 314), R.randrange(62, 156))
+    # dãy tiệm phía sau
+    x = -10
+    for k in ("Shutter_2", "Building_1_Door_1", "Shutter_1", "Building_1_Door_2", "Shutter_5", "Building_1_Door_1", "Shutter_3"):
+        h = hinh("e:gs:" + k); im.alpha_composite(h.crop((max(0, -x), 0, h.width, h.height)), (max(0, x), 37 - h.height)) if 37 - h.height >= 0 else im.alpha_composite(h.crop((max(0, -x), h.height - 37, h.width, h.height)), (max(0, x), 0)); x += h.width
+    for h, x, y in ((T + "Pot_3", 100, 42), (T + "Pot_4", 250, 42), ("e:gs:Box_9", 196, 45), ("e:tr:Pier_Crates_1", 4, 46), (T + "Small_Full_Trash_Can", 316, 46)):
+        dan(im, h, x, y, True)
+    qu = Image.new("RGBA", im.size)
+    for h, x, y in (("e:xe:Fruit_Flowers_Cart_3", 34, 52), ("e:xe:Street_Food_Cart_4", 84, 51), ("e:xe:Fruit_Flowers_Cart_4", 176, 54), ("e:xe:Street_Food_Cart_2", 226, 51), ("e:xe:Street_Food_Cart_6", 292, 51)):
+        dan(qu, h, x, y)
+    trong, mai = boi_ga(False), boi_ga(True)                   # hàng gà: hai cái bội nhốt gà mái, một chồng bội không
+    dan(qu, mai, 122, 52); dan(qu, mai, 144, 53)
+    ra = Image.new("RGBA", im.size)                          # rào gỗ, chừa một khúc làm cổng
+    dan(ra, map21.rao_ngang("go", 9), 72, 170); dan(ra, map21.rao_ngang("go", 9), 248, 170)
+    for h, x in (("e:vu:Bush_18", 160),):
+        q = hinh(h); dan(ra, q, x, 182)
+    luu(trong, "bg-boi"); luu(mai, "bg-boi-ga"); luu(hinh("f:props/ghe-dau"), "bg-ghe")
+    luu(xe_dung("-wave", 0), "bg-xe"); goc = Image.open(ROOT / "art/final/anim/ga-nho/f5.png").convert("RGBA")
+    giu = dict(MAU_HC); MAU_HC.update(MAU_GA)
+    for i, (canh, cx, cy) in enumerate(((CANH_LEN, 3, 4), (CANH_XOE, 2, 9))):      # gà vỗ cánh: thân gà nhỏ, chồng cánh giơ lên rồi xoè ra
+        o = Image.new("RGBA", (23, 21)); o.alpha_composite(goc, (2, 21 - goc.height)); o.alpha_composite(cham_hc(canh), (cx, cy)); luu(o, f"bg-ga-bay{i}")
+    luu(cham_hc(LONG_1), "bg-long0"); luu(cham_hc(LONG_2), "bg-long1"); MAU_HC.clear(); MAU_HC.update(giu)
+    for i, k in enumerate(THOC):
+        luu(cham_hc(k.split()), f"bg-thoc{i}")
+    o = goc.copy(); Q = o.load(); bb = o.getbbox()            # gà bị cột: hai vòng dây quanh cánh, một vòng ở chân
+    for x in range(bb[0], bb[2]):
+        for y in range(bb[1], bb[3]):
+            r, g, bl, a = Q[x, y]
+            if a and r > 150 and g < 60 and y in (bb[3] - 6, bb[3] - 8):
+                Q[x, y] = (244, 193, 126, 255) if x % 3 else (189, 122, 74, 255)
+    luu(o, "bg-ga-cot"); luu(im, "bg-nen"); luu(qu, "bg-hang"); luu(ra, "bg-rao")
+    den = [(84, 40, 74, 1.0, (1.05, .96, .82)), (226, 40, 74, 1.0, (1.05, .96, .82)), (292, 40, 60, .9, (1.05, .95, .84)), (34, 44, 60, .85, (1.04, .96, .84)), (160, 44, 60, .8, (1.04, .96, .84)), (160, 104, 190, .78, (1.0, .97, .88)), (40, 140, 90, .55, (1.02, .95, .82)), (280, 140, 90, .55, (1.02, .95, .82))]
+    for h, ten in ((im, "bg-nen"), (qu, "bg-hang"), (ra, "bg-rao")):
+        t = dem(h, den); t.putalpha(h.getchannel("A")); luu(t, ten + "-dem")
+    x = im.copy(); x.alpha_composite(qu); x.alpha_composite(ra)
+    for i, k in enumerate(("bg-boi", "bg-boi-ga", "bg-ghe", "bg-xe", "bg-ga-bay0", "bg-ga-bay1", "bg-ga-cot", "bg-long0", "bg-long1", "bg-thoc0", "bg-thoc1", "bg-thoc2")):
+        dan(x, Image.open(OUT / (k + ".png")).convert("RGBA"), 26 + i * 25, 100 + i % 2 * 24)
+    dan(x, "f:anim/shipper-walk-side/f0", 60, 140); dan(x, "f:anim/ga-nho/f5", 85, 140); return x
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 

@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class CatchChicken : IMinigame, IPadDone
+    public partial class CatchChicken : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         struct Ob { public float x, y, r; public int kind; } // 0 giỏ tre, 1 ghế nhựa, 2 xe máy
@@ -186,6 +186,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("bg-nen")) { VeMoi(u, dt); return; } // hình mới, chỉ bản giờ thật: MgGa.cs
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
 

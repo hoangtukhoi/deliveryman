@@ -106,6 +106,11 @@ namespace Shipper
                 if (Lay<float>(m, "shown") > -.3f) return; if (gan < 8) { Shot.Gia.Add(K.Brake); return; }
                 var toi = Vector2.MoveTowards(new Vector2(x0, y0), new Vector2(fx, fy), 3); Dat(m, "ax", toi.x.ToString(CultureInfo.InvariantCulture)); Dat(m, "ay", toi.y.ToString(CultureInfo.InvariantCulture));
             }
+            else if (m is CatchChicken)
+            {
+                if (Lay<bool>(m, "finished") || k < 20) return; float dx = Lay<float>(m, "cx") - Lay<float>(m, "px"), dy = Lay<float>(m, "cy") - Lay<float>(m, "py"); // rượt thẳng tới con gà, sát thì chộp
+                if (Mathf.Abs(dx) > 6) Shot.Gia.Add(dx > 0 ? K.Right : K.Left); if (Mathf.Abs(dy) > 6) Shot.Gia.Add(dy > 0 ? K.Down : K.Up); if (dx * dx + dy * dy < 55 * 55 && Lay<float>(m, "downT") <= 0) m.Key(-2);
+            }
         }
     }
 }
