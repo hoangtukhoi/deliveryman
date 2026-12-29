@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class CrowdWeave : IMinigame, IPadDone
+    public partial class CrowdWeave : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         class Ped
@@ -273,6 +273,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("dd-nen")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
 

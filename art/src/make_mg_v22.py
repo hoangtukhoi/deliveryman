@@ -1000,6 +1000,87 @@ def gach():
     dan(x, xo, 222, 242); dan(x, dong, 240, 242); dan(x, L("xg-can"), 160, 42); return x
 
 
+DD_W, DD_H, DD_NHA, DD_DUONG, DD_LE = 846, 216, 68, 80, 188     # dãy phố 66B: rộng, cao; chân nhà; mép đường trên, mép đường dưới
+def khung_dai(ten, fw, sel, cao=None):
+    """rút mấy khung của một tờ hoạt ảnh ngoài trời thành dải ngang, cắt chung một khung bao: trả về (dải, bề rộng một khung)"""
+    im = Image.open(map21.AN / (ten + "_16x16.png")).convert("RGBA"); fr = [im.crop((i * fw, 0, i * fw + fw, cao or im.height)) for i in sel]
+    b = [f.getbbox() for f in fr]; b = (min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b)); w = b[2] - b[0]; o = Image.new("RGBA", (w * len(fr), b[3] - b[1]))
+    for i, f in enumerate(fr):
+        o.paste(f.crop(b), (i * w, 0))
+    return o, w
+
+
+def khung_san_khau(rong, cao):
+    """giàn đèn sân khấu hạ thấp chân cho vừa tầm nhìn: giữ xà trên với bóng đèn, bớt khúc cột ở giữa. rong: "Small" hay "Big" """
+    a = Image.open(map21.TS / f"21_Beach_Singles_16x16/21_Beach_16x16_Example_{rong}_Stage_Structure.png").convert("RGBA"); a = a.crop(a.getbbox()); o = Image.new("RGBA", (a.width, cao))
+    o.paste(a.crop((0, 0, a.width, 44)), (0, 0)); o.paste(a.crop((0, a.height - cao + 44, a.width, a.height)), (0, 44)); return o
+
+
+@mg
+def dam_dong():
+    """Len qua đám đông 66B: cả con hẻm nhìn 3/4, dài hơn một màn. Trên là dãy nhà có quán, một sân khấu nhỏ, một góc quay phim; dưới là mặt đường; cuối hẻm là sân nhà 66B.
+    dd-nen: điểm (x, y) của hình là (2x, 2y - 60) trong toạ độ chơi. Đồ chắn đường, người, máy quay là hình rời, game xếp theo khe ngẫu nhiên"""
+    B = "e:bi:21_Beach_16x16_"; P = "e:tp:"; X = "e:xe:"; ghe = "f:props/ghe-dau"; R = random.Random(66)
+    im = Image.new("RGBA", (DD_W, DD_H), TOI); le, bn, bs = o_duong("sidewalk-grey"), o_duong("edge-s"), o_duong("edge-n"); A = [o_duong(f"road-{i}") for i in range(4)]
+    for x in range(0, DD_W, 16):
+        for y in range(DD_DUONG - 80, DD_DUONG, 16):
+            im.paste(le, (x, y))
+        for y in range(DD_DUONG, DD_LE, 16):
+            im.paste(R.choice(A), (x, y))
+        im.paste(bn, (x, DD_DUONG - 16)); im.paste(le, (x, DD_LE + 12)); im.paste(bs, (x, DD_LE))
+    # ---- sân nhà 66B cuối hẻm: lát đá, rào sắt bên trái chừa lối vô y 116..146
+    for x in range(740, DD_W, 16):
+        for y in range(84, DD_H, 16):
+            im.paste(map21.STONE[(x // 16) % 2 + (y // 16) % 2 * 2], (x, y))
+    # ---- dãy nhà trên
+    nha = lambda ten, x, day=DD_NHA: im.alpha_composite((h := hinh("f:buildings/" + ten)).crop((0, max(0, h.height - day), h.width, h.height)), (x, max(0, day - h.height)))
+    for ten, x in (("m1-hai-1", 0), ("m2-q-pho", 96), ("m5-pho-16", 176), ("m2-q-tea", 256), ("m2-q-com", 474), ("m1-lau-14", 664)):
+        nha(ten, x)
+    # sân khấu nhỏ x 338..472
+    st = hinh(B + "Example_Small_Stage_2"); dan(im, st.crop((0, 0, st.width, st.height)), 409, 66); dan(im, khung_san_khau("Small", 66), 405, 66)
+    for k, x, y in (("Music_Box", 352, 74), ("Music_Box", 462, 74), ("Stage_Tool_1", 384, 73)):
+        dan(im, B + k, x, y)
+    # góc quay phim x 556..662: phông xanh, đèn softbox, biển quảng cáo
+    for i in range(6):
+        for j in range(4):
+            im.paste(map21.STONE[i % 2 + j % 2 * 2], (560 + i * 16, j * 16))
+    dan(im, P + "Billboard_6", 609, 46); dan(im, X + "Ice_Cream_Truck_1", 604, 66)
+    dan(im, "tv:8", 652, 74); dan(im, "tv:9", 562, 74)
+    # đồ trên lề
+    xe = xe_dung
+    for h, x, y in ((xe("", 1), 14, 77), (xe("-wave", 1), 30, 77), (xe("-dien", 1), 46, 77), (P + "Pot_3", 74, 76), (ghe, 124, 77), (X + "Street_Food_Table_2", 138, 78), (ghe, 152, 77), (P + "Small_Closed_Trash_Can", 172, 76),
+                    (X + "Street_Food_Sign_1", 186, 76), (P + "Pot_4", 250, 76), (ghe, 268, 77), (X + "Street_Food_Table_4", 282, 78), (ghe, 296, 77), (P + "Hydrant_1", 336, 77), (ghe, 486, 77), (X + "Street_Food_Table_7", 500, 78), (ghe, 514, 77),
+                    (xe("-exciter", 3), 678, 77), (xe("-wave", 3), 696, 77), (P + "Pot_4", 736, 76)):
+        dan(im, h, x, y, True)
+    for x in (84, 254, 474, 660):
+        dan(im, P + "Street_Lamp_5", x, 78, True)
+    # mặt đường: nắp cống, rác lặt vặt
+    for h, x, y in ((P + "Manhole_1", 60, 150), (P + "Manhole_5", 176, 104), (P + "Manhole_1", 372, 164), (P + "Manhole_5", 500, 120), (P + "Manhole_1", 590, 176), (P + "Paper_Trash", 146, 160), (P + "Paper_Trash", 446, 112), (P + "Milk_Trash_1", 286, 136), (P + "Paper_Trash", 676, 168)):
+        dan(im, h, x, y)
+    # lề dưới: bồn bông, băng ghế quay lưng
+    for i, x in enumerate(range(24, 736, 58)):
+        dan(im, P + ("Flower_Bush_1", "Hydrant_1", "Flower_Bush_2", "Pot_4")[i % 4], x, 211, True)
+    # ---- nhà 66B
+    nha("m1-hai-3", 744, 122); rx, ry = map21.RAO["trang"]          # rào trắng dọc bên trái, chừa lối vô
+    for y0, n in ((67, 3), (148, 5)):
+        for i in range(n):
+            o = map21.tile(rx, ry + 1); im.alpha_composite(o.crop((0, 0, 16, min(16, DD_H - y0 - i * 16))), (735, y0 + i * 16))
+    for h, x, y in ((P + "Pot_3", 757, 129), (P + "Pot_4", 806, 129), (ghe, 772, 176), (X + "Street_Food_Table_9", 786, 177), (X + "Street_Food_Table_2", 801, 177), (ghe, 816, 176), (P + "Flower_Bush_1", 830, 142), (B + "Music_Box", 834, 206)):
+        dan(im, h, x, y, True)
+    luu(im, "dd-nen")
+    # ---- đồ rời
+    for i, (m, h) in enumerate((("", 1), ("-wave", 1), ("-dien", 1), ("-exciter", 1))):
+        luu(xe(m, h), f"dd-xe{i}")
+    for i, k in enumerate((4, 7, 9)):
+        luu(hinh(X + f"Street_Food_Table_{k}"), f"dd-ban{i}")
+    for t, k in (("thung", "e:gs:Box_1"), ("rao", B + "Stage_Barrier_1"), ("loa", B + "Music_Box"), ("bien", P + "Traffic_Barrier_4"), ("non", P + "Cone_3"), ("hop", "e:gs:Box_1"), ("qt", "tv:1"), ("qp", "tv:2"), ("ql", "tv:5"), ("qx", "tv:6")):
+        luu(hinh(k), "dd-" + t)
+    ghi_kho = {}
+    for t, ten, fw, sel in (("dj", "Beach_Concert_DJ", 48, range(12)), ("ca1", "Beach_Concert_Singer", 16, range(6)), ("ca2", "Beach_Concert_Singer_2", 16, range(6)), ("dan", "Subway_Busker_1", 32, range(12)), ("trong", "Subway_Busker_3", 16, range(12)), ("bay", "Drone_4_Flying", 48, range(20, 23))):
+        o, w = khung_dai(ten, fw, sel, 26 if t == "bay" else None); luu(o, "dd-" + t); ghi_kho[t] = w
+    o, w = khung_dai("Beach_Stage_Laser_Machine", 128, range(20)); luu(o, "dd-laser"); ghi_kho["laser"] = w; print(ghi_kho); return im
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 
