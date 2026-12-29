@@ -46,6 +46,23 @@ namespace Shipper
                 }
         }
 
+        /// <summary>khách đi dạo: từ x0 tới x1, đứng ngó một chút rồi quay lại. t: đồng hồ của trò</summary>
+        public static void Dao(Canvas32 c, float t, string ai, int x0, int x1, int y, float toc, float lech)
+        {
+            float dai = Mathf.Abs(x1 - x0) / toc, k = (t + dai * .7f + lech) % (dai * 2 + 3); bool ve = k > dai + 3, dung = k > dai && !ve; float q = ve ? 1 - (k - dai - 3) / dai : Mathf.Min(1, k / dai);
+            TopView.Person(c, ai, dung ? TopView.DOWN : x1 > x0 != ve ? TopView.RIGHT : TopView.LEFT, dung ? 1 : (int)(t * 6) % 4, Mathf.RoundToInt(Mathf.Lerp(x0, x1, q)), y);
+        }
+
+        /// <summary>vé hội chợ bay từng tờ từ tay cô giữ trò (x0, y0) qua xếp hàng trên đầu mình (x1, y1). t: giây từ lúc bắt đầu đưa</summary>
+        public static void VeBay(Canvas32 c, int so, float t, float x0, float y0, float x1, float y1)
+        {
+            for (int i = 0; i < so; i++)
+            {
+                float k = Mathf.Clamp01((t - i * .16f) * 2.2f); if (k <= 0) continue;
+                Dan(c, "hc-ve", Mathf.Lerp(x0, x1 + (i - (so - 1) / 2f) * 25, k), Mathf.Lerp(y0, y1, k) - Mathf.Sin(k * Mathf.PI) * 14);
+            }
+        }
+
         // ---------- bảng gỗ trên đầu, thanh đo, bảng kết quả ----------
         public static void Bang(Ui u, string ten, string phai = null, bool gap = false, int cao = 38)
         {

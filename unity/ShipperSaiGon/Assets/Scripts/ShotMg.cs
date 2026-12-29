@@ -98,6 +98,14 @@ namespace Shipper
                 object b = null; foreach (var x in (System.Collections.IEnumerable)Truong(m, "bals").GetValue(m)) { float y = Lay<float>(x, "y"); if (Lay<float>(x, "pop") <= 0 && y > 110 && y < 270 && (b == null || y < Lay<float>(b, "y"))) b = x; }
                 if (b == null) return; Dat(m, "ax", Lay<float>(b, "x").ToString(CultureInfo.InvariantCulture)); Dat(m, "ay", (Lay<float>(b, "y") - 24).ToString(CultureInfo.InvariantCulture)); if (k % 40 == 39) m.Key(-2);
             }
+            else if (m is FishScoop)
+            {
+                if (k < 30) return; float x0 = Lay<float>(m, "ax"), y0 = Lay<float>(m, "ay"), gan = 9999, fx = 0, fy = 0; // rê vợt tới con gần nhất, nhúng xuống, nó bơi vô giữa thì nhấc
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "fish").GetValue(m)) { float dx = Lay<float>(x, "x"), dy = Lay<float>(x, "y"), d = Vector2.Distance(new Vector2(dx, dy), new Vector2(x0, y0)); if (d < gan) { gan = d; fx = dx; fy = dy; } }
+                if (Lay<bool>(m, "was")) { if (Lay<float>(m, "dip") < .15f || gan > 17) Shot.Gia.Add(K.Brake); return; }
+                if (Lay<float>(m, "shown") > -.3f) return; if (gan < 8) { Shot.Gia.Add(K.Brake); return; }
+                var toi = Vector2.MoveTowards(new Vector2(x0, y0), new Vector2(fx, fy), 3); Dat(m, "ax", toi.x.ToString(CultureInfo.InvariantCulture)); Dat(m, "ay", toi.y.ToString(CultureInfo.InvariantCulture));
+            }
         }
     }
 }

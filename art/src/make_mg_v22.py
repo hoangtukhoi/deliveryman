@@ -594,6 +594,165 @@ def phi_tieu():
     return xem
 
 
+MAU_HC = {"k": "28264c", "g": "b3b8be", "w": "d8dde0", "m": "848d9e", "d": "5b627e", "r": "e5242c", "R": "f75e51", "x": "b91b29", "o": "fc8430", "t": "e85c28", "c": "fddcb1", "b": "e99a4b", "l": "f5b96a", "n": "cd713e", "u": "3591d1", "y": "ffd65c", "Y": "e0a032"}
+VE_HC = ".kkkkkkkkk. kyyyyyYyyyk kyRRRyYyRyk .yRRRyyyRyk kyRRRyYyRyk kYYYYYYYYYk .kkkkkkkkk.".split()
+def cham_hc(rows):
+    im = Image.new("RGBA", (max(map(len, rows)), len(rows)))
+    for y, r in enumerate(rows):
+        for x, k in enumerate(r):
+            if k != ".":
+                im.putpixel((x, y), tuple(bytes.fromhex(MAU_HC[k])) + (255,))
+    return im
+
+
+def mai_sac(w, mau=((63, 120, 200), (42, 79, 138))):
+    """mái sọc của xe hàng rong LimeZu (Street Food Cart 3) kéo rộng ra w điểm, sọc đỏ đổi sang mau (sáng, tối). mau None thì giữ đỏ"""
+    m = hinh("e:xe:Street_Food_Cart_3").crop((0, 0, 44, 18)).copy(); P = m.load()
+    if mau:
+        for y in range(18):
+            for x in range(44):
+                r, g, b, a = P[x, y]
+                if a and r > g * 1.35 and r > b * 1.15:
+                    k = min(1, max(0, (r - 130) / 50)); P[x, y] = tuple(int(q + (p - q) * k) for p, q in zip(*mau)) + (255,)
+    o = Image.new("RGBA", (w, 18)); o.paste(m.crop((0, 0, 12, 18)), (0, 0)); x = 12
+    while x < w - 16:
+        o.paste(m.crop((12, 0, 12 + min(8, w - 16 - x), 18)), (x, 0)); x += 8
+    o.paste(m.crop((28, 0, 44, 18)), (w - 16, 0)); return o
+
+
+MAU_CA = [("f58a2e", "d85a1e"), ("dc3a3e", "a8242e"), ("ffd24a", "d8962a")]          # cam, đỏ, vàng: cùng thứ tự loài trong Fair.cs
+TO_CA = "..kkkkkkkk.. .kwqqqqqqwk. kwqaaaaaaqwk kwaak11a2awk kwaa1112aawk kwwaa1a2awwk kgwwwwwwwwgk .kwwwwwwggk. ..kwwwwggk.. ...kkkkkk...".split()
+CHONG_TO = "..kkkkkkkk.. .kwqqqqqqwk. kwqggggggqwk kwwqqqqqqwwk kqwwwwwwwwqk kwqqqqqqqqgk kwwwwwwwwggk kqwwwwwwwwqk kwqqqqqqqqgk .kwwwwwwggk. ..kwwwwggk.. ...kkkkkk...".split()
+TUI_CA = "...kkkk... ...kwgk... ...krrkrr. ..kwwggk.. .kwwwwggk. .kwaaaaak. kwaaaaaaak kaak11a2ak kaa1112aak kaaa1a2abk kwaaaaabbk .kkkkkkkk.".split()
+VOT_NHO = "..kkkkk..... .kPPPPpk.... kPpwwwppk... kPwwwwqpk... kPwwwwqpk... kPwwwqqpk... kPpwqqppk... .kPppppkk... ..kkkkkbnk.. .......kbnk. ........kbnk .........kk.".split()
+def cham_mau(rows, **mau):
+    giu = dict(MAU_HC); MAU_HC.update({"a": "8fd4ee", "q": "c0cdd5", "P": "ff6aa9", "p": "e5327a", "w": "f2f1ed", "g": "d4dee0"}); MAU_HC.update(mau); im = cham_hc(rows); MAU_HC.clear(); MAU_HC.update(giu); return im
+
+
+def vot_giay(rach, nhung=False):
+    """vợt giấy nhìn từ trên: viền hồng hai nước, giấy bóng xám phía dưới phải, lỗ rách hình sao như vợt rách của Gemini. rach 0..3; nhung: đang nằm dưới nước, ngả xanh"""
+    n = 28; im = Image.new("RGBA", (n, n)); P = im.load(); sao = {0: 0, 1: 2.6, 2: 5.2, 3: 9.2}[rach]; ox, oy = {1: (3.5, -2.5), 2: (1.5, -.5)}.get(rach, (0, 0))
+    for y in range(n):
+        for x in range(n):
+            u, v = x - 13.5, y - 13.5; d = (u * u + v * v) ** .5; g = np.arctan2(v - oy, u - ox); e = ((u - ox) ** 2 + (v - oy) ** 2) ** .5; r = sao * (.72 + .28 * np.cos(g * 7 + rach))
+            if d > 13.6:
+                continue
+            if d > 12.7:
+                m, a = (40, 38, 76), 255
+            elif d > 11.6:
+                m, a = (255, 106, 169) if u + v < 5 else (229, 50, 122), 255
+            elif d > 10.8:
+                m, a = (229, 50, 122) if u + v < 9 else (178, 34, 96), 255
+            elif e < r:
+                continue
+            else:
+                m, a = (192, 205, 213) if sao and e < r + 1 else (212, 222, 224) if u + v > 8 or d > 10.1 and u + v < -6 else (242, 241, 237), 190
+            if nhung:
+                m, a = tuple(int(p * .5 + q * .5) for p, q in zip(m, (52, 150, 176))), 255 if a == 255 else 120
+            P[x, y] = m + (a,)
+    return im
+
+
+def tach_gon(k):
+    """chỉ lấy gợn nước của ô nước LimeZu, bỏ màu nền"""
+    im = map21.pic(f"te:Props_Water_{k}").copy(); P = im.load(); nen = max(im.getcolors(999))[1]
+    for y in range(im.height):
+        for x in range(im.width):
+            if sum(abs(a - b) for a, b in zip(P[x, y][:3], nen[:3])) < 10:
+                P[x, y] = (0, 0, 0, 0)
+            elif k != 3:
+                P[x, y] = (104, 198, 208, 255)
+    return im
+
+
+def vong_nuoc(rx, ry):
+    """vòng nước loang quanh vợt, đứt khúc"""
+    im = Image.new("RGBA", (rx * 2 + 2, ry * 2 + 2)); P = im.load()
+    for i in range(720):
+        g = i * np.pi / 360
+        if np.sin(g * 3 + rx) > -.55:
+            P[int(round(rx + .5 + np.cos(g) * rx)), int(round(ry + .5 + np.sin(g) * ry))] = (176, 232, 236, 255)
+    return im
+
+
+@mg
+def ca():
+    """Vớt cá: hồ cá xây viền đá LimeZu đặt giữa công viên, mặt nước đúng toạ độ luật chơi (x 45..275, y 38..136) vì nhắm bằng chuột.
+    vc-nen: công viên, sạp, bàn; vc-ho: hồ, tách riêng để người đứng bên kia hồ khuất sau thành hồ. Thêm -dem cho buổi tối"""
+    W, H = 320, 180; im = Image.new("RGBA", (W, H), TOI); co(im); R = random.Random(33); T = "e:tp:"; X0, X1, Y0, Y1 = 45, 275, 42, 135
+    for _ in range(50):
+        x, y = R.choice((R.randrange(0, 40), R.randrange(280, 320))), R.randrange(20, 100)
+        dan(im, T + "Flowers_" + str(R.randrange(1, 6)), x, y) if R.random() < .35 else dan(im, "e:vi:Villa_Yard_Props_" + R.choice("4589"), x, y)
+    for y in list(range(16, 48, 16)) + list(range(96, H, 16)):                          # đường lát đá sau hồ với sân trước hồ
+        for x in range(0, W, 16):
+            im.paste(map21.STONE[(x // 16) % 2 + (y // 16) % 2 * 2], (x, y))
+    P = im.load()
+    for x in range(W):
+        P[x, 47] = (84, 86, 106, 255); P[x, 96] = (112, 114, 130, 255)
+    ho = Image.new("RGBA", im.size); o = lambda k: map21.ME / f"ME_Theme_Sorter_16x16/14_Swimming_Pool_Singles_16x16/ME_Singles_Swimming_Pool_16x16_Pool_{k}.png"; o = (lambda f: lambda k: Image.open(f(k)).convert("RGBA"))(o)
+    for y in range(Y0, Y1, 16):                             # đáy hồ gạch xanh, sát vách sau với vách trái có bóng
+        for x in range(X0, X1, 16):
+            q = o(19 if x == X0 and y > Y0 else 20 if x == X0 else 21 if y == Y0 else 24); ho.paste(q.crop((0, 0, min(16, X1 - x), min(16, Y1 + 2 - y))), (x, y))
+    for x in range(X0, X1, 16):
+        ho.paste(o(9).crop((0, 8, min(16, X1 - x), 16)), (x, Y0))
+    for x in range(X0, X1, 16):
+        k = min(16, X1 - x); ho.alpha_composite(o(2).crop((0, 0, k, 16)), (x, Y0 - 16)); ho.alpha_composite(o(6).crop((0, 0, k, 16)), (x, Y1))
+    for y in range(Y0, Y1, 16):
+        k = min(16, Y1 - y); ho.alpha_composite(o(8).crop((0, 0, 16, k)), (X0 - 15, y)); ho.alpha_composite(o(4).crop((0, 0, 16, k)), (X1 - 1, y))
+    for k, x, y in ((1, X0 - 15, Y0 - 16), (3, X1 - 1, Y0 - 16), (7, X0 - 15, Y1), (5, X1 - 1, Y1)):
+        ho.paste(o(k), (x, y), o(k))
+    cot = [y for y in range(H) if ho.getpixel((160, y))[3]]; day = cot[-1]; vai = mai_sac(X1 - X0 + 20, ((56, 170, 142), (28, 116, 104))).crop((0, 3, X1 - X0 + 20, 15))     # chân hồ quây vải sọc xanh lá như sạp cá ngoài phố
+    nen_vai = Image.new("RGBA", ho.size); nen_vai.alpha_composite(vai, (X0 - 10, day)); D = nen_vai.load()
+    for x in range(X0 - 10, X1 + 10):
+        for y in range(day, day + 3):
+            if D[x, y][3]:
+                r, g, b, a = D[x, y]; D[x, y] = (int(r * .72), int(g * .72), int(b * .78), 255)
+    nen_vai.alpha_composite(ho); ho = nen_vai
+    la = map21.pic("te:Props_Water_13").copy(); L = la.load(); nen = max(la.getcolors(999))[1]          # hai lá sen nép trong góc hồ, gần như khỏi vướng chỗ cá bơi
+    for y in range(la.height):
+        for x in range(la.width):
+            if L[x, y][2] > L[x, y][1] - 12:
+                L[x, y] = (0, 0, 0, 0)
+    la = la.crop(la.getbbox()); ho.alpha_composite(la, (47, 121)); ho.alpha_composite(la.transpose(Image.FLIP_LEFT_RIGHT), (261, 49))
+    P = im.load()                                            # bóng chân hồ đổ xuống sân
+    for x in range(X0 - 9, X1 + 12):
+        for y in range(day + 12, day + 15):
+            r, g, b, a = P[x, y]; P[x, y] = (int(r * .7), int(g * .7), int(b * .76), 255)
+    # hai bên hồ
+    dan(im, "f:fest/fair-balloon", 12, 60); dan(im, "f:fest/fair-can", 312, 60)
+    tr = "e:ho:Umbrella_3"; dan(im, tr, 303, 112, True); ban = keo("e:gs:Table_1", 32); dan(im, ban, 303, 124, True)
+    chong = cham_mau(CHONG_TO); dan(im, chong, 295, 115); dan(im, chong, 309, 114); dan(im, chong, 302, 118)
+    dan(im, "e:tr:Bucket_2", 312, 138, True); dan(im, "e:tr:Fish_Bucket_3", 10, 88, True); dan(im, "e:tr:Pier_Crates_1", 25, 92, True)
+    luu(ban, "vc-ban")
+    for k, (a, b) in enumerate(MAU_CA):
+        luu(cham_mau(TO_CA, **{"1": a, "2": b}), f"vc-to{k}"); luu(cham_mau(TUI_CA, **{"1": a, "2": b, "b": "6ab4de"}), f"vc-tui{k}")
+    luu(cham_mau(TO_CA, **{"1": "8fd4ee", "2": "8fd4ee"}), "vc-to"); P = Image.open(OUT / "vc-to.png").convert("RGBA"); P.putpixel((4, 3), (0x8f, 0xd4, 0xee, 255)); luu(P, "vc-to")
+    luu(cham_mau(VOT_NHO), "vc-vot-nho")
+    for k in range(4):
+        luu(vot_giay(k), f"vc-vot{k}"); luu(vot_giay(k, True), f"vc-vot-n{k}")
+    for i, k in enumerate((3, 9, 5)):
+        luu(tach_gon(k), f"vc-gon{i}")
+    for i, (a, b) in enumerate(((14, 12), (18, 15), (22, 18))):
+        luu(vong_nuoc(a, b), f"vc-vong{i}")
+    luu(im, "vc-nen"); luu(ho, "vc-ho")
+    den = [(160, 84, 170, 1.0, (1.03, .98, .88)), (70, 100, 90, .7, (1.03, .97, .85)), (250, 100, 90, .7, (1.03, .97, .85)), (12, 50, 50, .95, (1.05, .96, .82)), (308, 50, 50, .95, (1.05, .96, .82)), (18, 146, 64, .9, (1.03, .95, .80)), (304, 146, 64, .9, (1.03, .95, .80)), (160, 165, 110, .85, (1.02, .95, .82))]
+    for goc, ten in ((im, "vc-nen"), (ho, "vc-ho")):
+        t = dem(goc, den); t.putalpha(goc.getchannel("A")); luu(t, ten + "-dem")
+    ra = im.copy(); ra.alpha_composite(ho); ra.alpha_composite(vot_giay(0), (100, 70)); ra.alpha_composite(vot_giay(1), (135, 70)); ra.alpha_composite(vot_giay(2, True), (170, 70)); ra.alpha_composite(vot_giay(3), (205, 70))
+    for i in range(3):
+        dan(ra, f"f:props/mg/vc-to{i}", 70 + i * 14, 145); dan(ra, f"f:props/mg/vc-tui{i}", 120 + i * 12, 145); dan(ra, f"f:props/mg/vc-vong{i}", 80 + i * 50, 125); dan(ra, f"f:props/mg/vc-gon{i}", 80 + i * 50, 66)
+    dan(ra, "f:props/mg/vc-to", 170, 145); dan(ra, "f:props/mg/vc-vot-nho", 190, 145); return ra
+
+
+# hình dùng chung cho mấy trò: vé với bảng ở hội chợ, đồ lặt vặt trong trò Nhảy trend, Năn nỉ
+@mg
+def do_chung():
+    X = "e:xe:"
+    for ten, h in (("hc-ve", cham_hc(VE_HC)), ("hc-bang", hinh(X + "Street_Food_Sign_2")), ("nt-may-quay", hinh("tv:6")), ("nn-hop", hinh("e:gs:Table_2").crop((7, 13, 18, 20))), ("nn-ban", hinh(X + "Street_Food_Table_2")), ("nn-xe", xe_dung("", 1))):
+        luu(h, ten)
+    return h
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 
