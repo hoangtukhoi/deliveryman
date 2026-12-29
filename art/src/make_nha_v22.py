@@ -293,7 +293,7 @@ def ba_tu():
     n.vat("tu-bep", ke_bep("kt:80", "kt:94"), 233, 65, 9); n.vat("bep", bep_noi(), 250, 65, 9)
     n.vat("lu-nuoc", "ar:9", 245, 142, 8)
     # giường
-    n.vat("giuong", "bd:97", 31, 106, 14); n.vat("quat", "f:props/room2-quat", 62, 92, 5)
+    n.vat("giuong", "bd:97", 31, 106, 14); n.vat("quat", "f:props/room2-quat", 75, 83, 5)
     # bàn ăn
     chen = hinh("kt:379"); n.vat("ghe-trai", "kt:282", 78, 115, 5); n.vat("ghe-phai", lat("kt:282"), 130, 115, 5)
     n.vat("ban-an", "kt:309", 104, 118, 16); n.vat("chen-1", chen, 96, 105, 0, 20); n.vat("chen-2", chen, 112, 105, 0, 20); n.vat("chen-3", chen, 104, 110, 0, 20, "hieu")
