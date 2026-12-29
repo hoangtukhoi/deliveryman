@@ -421,8 +421,11 @@ for i in range(4):
 F["can"], F["fish-red"], F["fish-orange"], F["fish-gold"] = can(), goldfish(RED, WHT), goldfish(), goldfish(GOLD, WHT)
 for i, b in enumerate(bl):
     F[f"balloon{i}"] = b
+MOI = {"tet-mai", "tet-dao", "tet-quat", "tet-doi-l", "tet-doi-r", "carp", "stall-tet", "stall-tt", "cay-mai", "cau-doi", "den-ca-chep", "d-banh-chung"} | {f"lion{a}{i}" for a in ("", "-b") for i in range(4)}
+# bản 2.1.1 vẽ lại mấy món trong MOI (make_lan_v22.py, make_le_v22.py): chạy lại file này thì không ghi đè lên
 for k, im in F.items():
-    im.save(FEST / f"{k}.png")
+    if k not in MOI:
+        im.save(FEST / f"{k}.png")
 
 # ---------- đồ trưng phòng ----------
 wide = Image.new("RGBA", (62, 34)); wide.alpha_composite(F["tet-doi-l"], (0, 2)); wide.alpha_composite(F["tet-doi-r"], (54, 2))
@@ -438,7 +441,8 @@ ImageDraw.Draw(aq).line((x0, y1, x1, y1), fill=H("d8c294"))
 ROOM = {"den-ong-sao": F["star-red"], "den-ca-chep": F["carp"], "dau-bi": F["hw-pumpkins"], "ma-treo": single(11, 74), "cay-thong": F["xm-tree"], "vong-noel": F["xm-wreath"],
         "cay-mai": blossom_tree(38, 52, H("ffd84a"), H("fff2a8"), H("e8aa30"), GRN_L, 8, 17), "cau-doi": wide, "gau-bong": teddy(), "be-ca": aq}
 for k, im in ROOM.items():
-    im.save(OUT / f"props/room2-{k}.png"); print(k, im.size)
+    if k not in MOI:
+        im.save(OUT / f"props/room2-{k}.png"); print(k, im.size)
 
 
 # ---------- icon ----------

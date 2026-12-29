@@ -832,7 +832,7 @@ def moc_truoc(c):
     return "den-moc-truoc"
 
 
-def den_duong(c, key="tp:Street_Lamp_5", r=60, bo=(), cach=(2.8, 9.0, 15.2), doc=(5.2, 12.6)):
+def den_duong(c, key="tp:Street_Lamp_5", r=60, bo=(), cach=(2.8, 9.0, 15.2), doc=(5.2, 12.6), cong_vien=None):
     """đèn đường: chân cột nằm gọn trong vỉa hè, đèn quay ra đường. Né cây, xe đẩy, cửa nhà, chỗ bấm được. Cột mảnh, không chặn đường.
     Mép dưới khối: hình nhìn thẳng (đường nằm phía trước). Mép trái, mép phải: đèn móc thì tay chìa ra đường.
     Mép trên khối không đặt đèn: cột cao gần bốn ô, đứng đó thì thân cột vẽ đè lên mặt đường phía sau."""
@@ -843,7 +843,8 @@ def den_duong(c, key="tp:Street_Lamp_5", r=60, bo=(), cach=(2.8, 9.0, 15.2), doc
         if (bx, by) in bo:
             continue
         # mép dưới, mép trái, mép phải của vòng vỉa hè. Vướng thì nhích sang một chút
-        for lx, ly, ngang in [(u, 17.8, 1) for u in cach] + [(.5, v, 0) for v in doc] + [(17.5, v, 0) for v in doc]:
+        # công viên thì chừa lối vào ở giữa: sạp lễ và hai món trang trí đứng ngay đó, cột đèn giữa là che mất sạp
+        for lx, ly, ngang in [(u, 17.8, 1) for u in (cong_vien if loai == 2 and cong_vien else cach)] + [(.5, v, 0) for v in doc] + [(17.5, v, 0) for v in doc]:
             k = key if not moc else moc_truoc(c) if ngang else "tp:Street_Lamp_2" if lx < 1 else "tp:Street_Lamp_1"; u = MOC.get(k, 0); cao = (c.sp[k][0][0] if k in c.sp else pic(k)).height
             for d in (0, -1.2, 1.2, -2.2, 2.2):
                 x, y = c.P(bx, by, lx + d * ngang, ly + d * (1 - ngang))
