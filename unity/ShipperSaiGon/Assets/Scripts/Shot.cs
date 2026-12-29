@@ -818,6 +818,8 @@ namespace Shipper
                     var pa = pho.Split('-'); g.weather.planned = false; g.weather.rain = 0; g.SwitchMap(int.Parse(pa[1]), 1); g.P.x = int.Parse(pa[2]); g.P.y = int.Parse(pa[3]); g.P.a = 0; g.P.sp = 0; g.fade = 0; g.mapTitleT = 0; if (pa.Length > 4 && pa[4] == "bo") { g.P.ToggleBike(); g.P.x += 22; } g.SnapCamera(); break; // thêm "-bo": xuống xe đi bộ
                 }
                 case string st6 when st6.StartsWith("selftest6"): Test24.Go(g, st6.Length > 10 ? st6.Substring(10) : ""); break; // bản 2.1 đợt 5: Bãi Sông Lau, các map
+                case string st7 when st7.StartsWith("selftest7"): Test25.Go(g, st7.Length > 10 ? st7.Substring(10) : ""); break; // bản 2.1.1: nhà hàng xóm
+                case string nh when nh.StartsWith("nha-"): Test25.Scene(g, nh); break;
                 case string st5 when st5.StartsWith("selftest5"): Test23.Go(g, st5.Length > 10 ? st5.Substring(10) : ""); break; // bản 2.1 đợt 4: sân thượng
                 case string m22 when m22.StartsWith("m22-"): Test22.Scene(g, m22); break;
                 case string m23 when m23.StartsWith("m23-"): Test23.Scene(g, m23); break;

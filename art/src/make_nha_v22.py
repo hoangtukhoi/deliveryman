@@ -1,0 +1,223 @@
+"""Bản 2.1.1: bên trong nhà hàng xóm (Nha.cs). Ghép toàn bộ từ LimeZu Modern Interiors / Exteriors (bắt buộc credit), không vẽ tay.
+Mỗi nhà một phòng 1x, game phóng 2 lần. Ra: art/final/props/nha/<mã>.png (tường, sàn, thảm, đồ treo tường), do.png (đồ vật xếp chung một tờ), nha.json (đồ đứng ở đâu, chặn chỗ nào)
+Toạ độ: px của phòng, gốc góc trên trái; đồ vật tính theo giữa đáy.
+Chạy:  python -X utf8 art/src/make_nha_v22.py [mã nhà...]   rồi  python -X utf8 art/work/v21/sync.py"""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+MI = Path("F:/moderninteriors-win/1_Interiors/16x16")
+RB, SI, AO = MI / "Room_Builder_subfiles", MI / "Theme_Sorter_Shadowless_Singles", Path("F:/moderninteriors-win/3_Animated_objects/16x16/spritesheets")
+OUT = ROOT / "art/final/props/nha"
+INK, TRANG = (58, 58, 80, 255), (248, 248, 248, 255)
+VIEN, TREN, TUONG, DUOI = 8, 6, 34, 8                 # viền hai bên, viền trên, tường cao, viền dưới
+WALLS = Image.open(RB / "Room_Builder_Walls_16x16.png").convert("RGBA")
+FLOORS = Image.open(RB / "Room_Builder_Floors_16x16.png").convert("RGBA")
+GEN = Image.open(MI / "Theme_Sorter/1_Generic_16x16.png").convert("RGBA")
+BO = {"lr": "2_Living_Room_Singles_Shadowless", "bd": "4_Bedroom_Singles_Shadowless", "kt": "12_Kitchen_Singles_Shadowless", "lb": "5_Classroom_and_Library_Singles_Shadowless", "ar": "7_Art_Singles_Shadowless",
+      "jp": "20_Japanese_Interiors_Singles_Shadowless", "bs": "14_Basement_Singles_Shadowless", "fi": "9_Fishing_Singles_Shadowless", "cd": "26_Condominium_Singles_Shadowless", "gr": "16_Grocery_Store_Singles_Shadowless",
+      "mu": "22_Museum_Singles_Shadowless", "ms": "6_Music_and_Sport_Shadowless", "cl": "21_Clothing_Store_Singles_Shadowless", "bt": "3_Bathroom_Singles_Shadowless", "by": "10_Birthday_Party_Singles_Shadowless"}
+_f, _p = {}, {}
+
+
+def hinh(k):
+    """'lr:90' đồ rời LimeZu; 'g:x0,y0,x1,y1' cắt từ tờ Generic; 'f:đường dẫn' ảnh trong art/final; 'e:Tên' đồ ngoài trời (xem map21.pic)"""
+    if k in _p:
+        return _p[k]
+    t, n = k.split(":", 1)
+    if t == "g":
+        im = GEN.crop(tuple(int(v) for v in n.split(",")))
+    elif t == "f":
+        im = Image.open(ROOT / "art/final" / (n + ".png")).convert("RGBA")
+    elif t == "e":
+        import map21
+        im = map21.pic(n)
+    else:
+        if t not in _f:
+            _f[t] = {p.stem.split("_")[-1]: p for p in (SI / BO[t]).glob("*.png")}
+        im = Image.open(_f[t][n]).convert("RGBA")
+    _p[k] = im.crop(im.getbbox())
+    return _p[k]
+
+
+def khung(ten, fw, i, sel=None):
+    """một khung (hay nhiều khung) của tờ hoạt ảnh nội thất, cắt chung một khung bao"""
+    im = Image.open(AO / (ten + ".png")).convert("RGBA"); fr = [im.crop((k * fw, 0, k * fw + fw, im.height)) for k in (sel or [i])]
+    b = [f.getbbox() for f in fr]; b = (min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b)); return [f.crop(b) for f in fr]
+
+
+def dat_len(duoi, *tren):
+    """đặt đồ nhỏ lên mặt bàn, mặt tủ: (hình, lệch x so với giữa, đáy cách đỉnh hình dưới mấy điểm)"""
+    top = max(0, max(h.height - y for h, x, y in tren)); im = Image.new("RGBA", (duoi.width, duoi.height + top)); im.alpha_composite(duoi, (0, top))
+    for h, x, y in tren:
+        im.alpha_composite(h, (duoi.width // 2 + x - h.width // 2, top + y - h.height))
+    return im
+
+
+def ke_bep(mat, truoc):
+    """một khúc kệ bếp: mặt bàn trên, mặt trước dưới"""
+    a, b = hinh(mat), hinh(truoc); im = Image.new("RGBA", (max(a.width, b.width), a.height + b.height - 1)); im.alpha_composite(a, (0, 0)); im.alpha_composite(b, (0, a.height - 1)); return im
+
+
+def cua_so():
+    """cửa sổ rèm trắng (Bedroom 425 + 426); kính tô màu đêm (15,20,55) để game đổi theo trời"""
+    w = Image.new("RGBA", (48, 48)); w.alpha_composite(Image.open(SI / BO["bd"] / "Bedroom_Singles_Shadowless_425.png").convert("RGBA") if (SI / BO["bd"] / "Bedroom_Singles_Shadowless_425.png").exists() else _dai("bd", 425), (0, 0)); w.alpha_composite(_dai("bd", 426), (32, 0)); return to_kinh(w.crop(w.getbbox()))
+
+
+def _dai(t, n):
+    """đồ rời, giữ nguyên khung gốc (để ghép nhiều khúc)"""
+    hinh(f"{t}:{n}"); return Image.open(_f[t][str(n)]).convert("RGBA")
+
+
+def to_kinh(w):
+    px = w.load()
+    for y in range(w.height):
+        for x in range(w.width):
+            r, g, b, a = px[x, y]
+            if a and b > r + 25 and b > 150:
+                px[x, y] = (15, 20, 55, 255)
+    return w
+
+
+def lat(k):
+    """lật trái phải"""
+    return (hinh(k) if isinstance(k, str) else k).transpose(Image.FLIP_LEFT_RIGHT)
+
+
+def anh_cu(loai="ped-man"):
+    """ảnh chân dung cũ: khung vàng của bảo tàng (xoay đứng), trong là đầu với vai của một nhân vật LimeZu đổi sang trắng đen"""
+    k0 = hinh("mu:91").transpose(Image.ROTATE_90); k = Image.new("RGBA", (k0.width, 23)); k.paste(k0.crop((0, 0, k0.width, 12)), (0, 0)); k.paste(k0.crop((0, k0.height - 11, k0.width, k0.height)), (0, 12)); im = k.copy(); w, h = k.size; ng = Image.open(ROOT / f"art/final/anim/{loai}-idle-down/f0.png").convert("RGBA")
+    trong = Image.new("RGBA", (w - 6, h - 6), (196, 192, 186, 255)); ng = ng.crop(ng.getbbox()); trong.alpha_composite(ng, ((trong.width - ng.width) // 2, 1)); px = trong.load()
+    for y in range(trong.height):
+        for x in range(trong.width):
+            r, g, b, a = px[x, y]; v = min(240, int(max(0, r * .3 + g * .55 + b * .15 - 34) * 1.3 + 22)) if (r, g, b) != (196, 192, 186) else 150; px[x, y] = (min(255, v + 10), v, max(0, v - 14), 255)
+    im.paste(trong, (3, 3)); return im
+
+
+class Nha:
+    X0, TOP, WB = 10, 5, 42                              # sàn bắt đầu từ cột 10, tường từ hàng 5 tới hàng 42
+
+    def __init__(self, ma, W, H, tuong, san, cua=None):
+        self.ma, self.W, self.H, self.X1, self.FB = ma, W, H, W - 11, H - 9
+        self.cua = cua or (W // 2 - 16, W // 2 + 16); self.do, self.treo, self.cho = [], [], {}
+        im = self.im = Image.new("RGBA", (W, H), (31, 26, 36, 255)); px = im.load()
+        cot, hang = tuong; t = WALLS.crop((cot * 176 + 8, hang * 32, cot * 176 + 24, hang * 32 + 32)); cao = self.WB - self.TOP      # 16x32: nét, mép trắng, thân tường, chân tường
+        giua = 17 if len({t.getpixel((x, 17)) for x in range(16)}) == 1 or True else 17
+        seq = list(range(0, 18)) + [giua] * (cao - 32) + list(range(18, 32)); T = t.load()
+        for y, s in enumerate(seq):
+            for x in range(self.X0 - 6, self.X1 + 6):
+                px[x, self.TOP + y] = T[(x - self.X0) % 16, s]
+        c, h = san; f = FLOORS.crop((c * 64, h * 32, c * 64 + 48, h * 32 + 32)); F = f.load()
+        for y in range(self.WB, self.FB):
+            k = (.72, .82, .9)[y - self.WB] if y < self.WB + 3 else 1
+            for x in range(self.X0, self.X1):
+                p = F[(x - self.X0) % 48, (y - self.WB) % 32]; px[x, y] = tuple(int(v * k) for v in p[:3]) + (255,)
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(im); a, b = self.cua
+        d.rectangle((self.X0 - 6, self.TOP, self.X0 - 1, self.FB + 6), fill=TRANG, outline=INK); d.rectangle((self.X1, self.TOP, self.X1 + 5, self.FB + 6), fill=TRANG, outline=INK)
+        d.rectangle((self.X0 - 6, self.FB, a - 1, self.FB + 6), fill=TRANG, outline=INK); d.rectangle((b, self.FB, self.X1 + 5, self.FB + 6), fill=TRANG, outline=INK); d.line((self.X0 - 6, self.TOP, self.X1 + 5, self.TOP), fill=INK)
+        self.tham(hinh("g:148,169,172,187"), (a + b) / 2, self.FB + 4)
+
+    def tham(self, im, cx, by):
+        im = hinh(im) if isinstance(im, str) else im; self.im.alpha_composite(im, (int(round(cx - im.width / 2)), int(by - im.height)))
+
+    def tuong(self, id, im, cx, by, dieu_kien=None):
+        """đồ treo trên tường. dieu_kien: tên cờ để game quyết có hiện hay không (vẽ rời), không có thì nướng vào nền"""
+        im = hinh(im) if isinstance(im, str) else im; x, y = int(round(cx - im.width / 2)), int(by - im.height)
+        if dieu_kien:
+            self.do.append([id, im, cx, by, 0, 0, -999, dieu_kien]); return
+        self.im.alpha_composite(im, (x, y)); self.treo.append([id, x, y, im.width, im.height])
+
+    def vat(self, id, im, cx, by, sau=8, so=0, khi=None, rong=None):
+        """đồ đứng dưới sàn. sau: bề dày chân chặn lối đi (0: đi xuyên), so: xếp lớp cộng thêm, khi: cờ hiện/ẩn"""
+        fr = im if isinstance(im, list) else [hinh(im) if isinstance(im, str) else im]; self.do.append([id, fr if len(fr) > 1 else fr[0], cx, by, sau, rong, so, khi])
+        if so > -900 and sau and not khi:                # bóng dưới chân đồ
+            m = fr[0]; px, ap = self.im.load(), m.load(); x0, y0 = int(round(cx - m.width / 2)) + 1, int(by - m.height) + 2
+            for y in range(max(0, m.height - 9), m.height):
+                for x in range(m.width):
+                    X, Y = x0 + x, y0 + y
+                    if ap[x, y][3] and self.X0 <= X < self.X1 and self.WB <= Y < self.FB:
+                        p = px[X, Y]; px[X, Y] = (int(p[0] * .84), int(p[1] * .82), int(p[2] * .86), 255)
+
+    def nguoi(self, cho, x, y, huong, ngoi=False):
+        """chỗ chủ nhà đứng, ngồi theo giờ"""
+        self.cho[cho] = [x, y, huong, int(ngoi)]
+
+
+NHA = {}
+
+
+def nha(f):
+    NHA[f.__name__] = f; return f
+
+
+@nha
+def ba_tu():
+    n = Nha("ba_tu", 272, 152, (2, 12), (0, 13))
+    n.tuong("cua-so", cua_so(), 76, 37)
+    n.vat("tivi", dat_len(hinh("lr:69"), (khung("animated_old_tv", 32, 0)[0], 0, 6)), 28, 55, 8)
+    n.vat("dong-ho", "lr:90", 110, 52, 6, khi="dong-ho"); n.vat("tu-tho", khung("animated_japanese_shrine", 48, 4)[0], 137, 51, 6)
+    n.tuong("hinh-ong", anh_cu(), 163, 34); n.cho["tranh"] = [191, 33]
+    # góc bếp
+    n.vat("tu-bep", ke_bep("kt:80", "kt:92"), 217, 57, 9); n.vat("tu-bep-2", ke_bep("kt:80", "kt:94"), 233, 57, 9); n.vat("bep", dat_len(hinh("kt:148"), (hinh("kt:195"), 1, 9)), 250, 57, 9)
+    n.vat("lu-nuoc", "ar:9", 246, 90, 8)
+    # giường
+    n.vat("giuong", "bd:97", 31, 98, 14); n.vat("quat", "f:props/room2-quat", 22, 134, 5)
+    # bàn ăn
+    chen = hinh("kt:379"); n.vat("ghe-trai", "kt:282", 78, 107, 5); n.vat("ghe-phai", lat("kt:282"), 130, 107, 5)
+    n.vat("ban-an", "kt:309", 104, 110, 16); n.vat("chen-1", chen, 96, 97, 0, 20); n.vat("chen-2", chen, 112, 97, 0, 20); n.vat("chen-3", chen, 104, 102, 0, 20, "hieu")
+    # chỗ ngồi may, ghế cho khách
+    n.vat("ghe-may", "f:props/ghe-dau", 196, 100, 5); n.vat("ro-khau", "cl:198", 214, 101, 5); n.vat("ghe-khach", "f:props/ghe-dau", 174, 101, 5)
+    n.vat("trai-cay", dat_len(hinh("lr:65"), (hinh("lr:48"), 0, 7)), 249, 132, 8); n.vat("cay", "lr:16", 230, 134, 6)
+    n.nguoi("bep", 224, 70, "len"); n.nguoi("an", 129, 105, "trai", True); n.nguoi("may", 196, 99, "xuong", True)
+    n.cho["ngoi"] = [79, 105, "phai", 1]; n.cho["ngoi2"] = [174, 100, "xuong", 1]
+    return n
+
+
+def xem(n, ten=None):
+    """ảnh xem thử: có chủ nhà với mình đứng trong phòng"""
+    im = n.im.copy(); A = ROOT / "art/final/anim"; L = [(q[3] + (q[6] or 0), q[1][0] if isinstance(q[1], list) else q[1], q[2], q[3]) for q in n.do]
+    for k, v in n.cho.items():
+        if k == "tranh" or len(v) < 4:
+            continue
+        loai = "shipper" if k.startswith("ngoi") else CHU[n.ma]; bo = ("-sit-down" if v[2] == "xuong" else "-sit-side") if v[3] else {"len": "-idle" if loai != "shipper" else "-idle-cycle", "xuong": "-idle-down"}.get(v[2], "-idle-side")
+        f = Image.open(A / f"{loai}{bo}/f0.png").convert("RGBA"); f = f.transpose(Image.FLIP_LEFT_RIGHT) if v[2] == "trai" else f; L.append((v[1] + 4, f, v[0], v[1]))
+    for _, f, cx, by in sorted(L, key=lambda q: q[0]):
+        im.alpha_composite(f, (max(0, int(round(cx - f.width / 2))), max(0, int(by - f.height))))
+    im.resize((im.width * 4, im.height * 4), Image.NEAREST).convert("RGB").save(ROOT / f"art/work/v22/soi/nha-{n.ma}.png")
+
+
+CHU = {"ba_tu": "ped-batu", "be_na": "ped-bena", "lan_nguoi_yeu": "ped-lan", "chu_nam_ga": "ped-chunam", "chi_mai_chung_cu": "ped-chimai", "tu_rau": "ped-rau"}
+
+
+def xuat():
+    """tất cả đồ của mọi nhà xếp chung một tờ; nền mỗi nhà một ảnh"""
+    OUT.mkdir(parents=True, exist_ok=True); ds = {k: f() for k, f in NHA.items()}; khoi, so = {}, {}
+    for n in ds.values():
+        for q in n.do:
+            fr = q[1] if isinstance(q[1], list) else [q[1]]; w, h = fr[0].size; im = Image.new("RGBA", (w * len(fr), h))
+            for i, f in enumerate(fr):
+                im.alpha_composite(f, (i * w, 0))
+            b = (im.size, im.tobytes()); khoi.setdefault(b, im); so[id(q)] = (b, w, h, len(fr))
+    AW, x, y, cao, cho = 512, 0, 0, 0, {}
+    for b, im in sorted(khoi.items(), key=lambda t: -t[1].height):
+        if x + im.width > AW:
+            x, y, cao = 0, y + cao + 1, 0
+        cho[b] = (x, y); x += im.width + 1; cao = max(cao, im.height)
+    to = Image.new("RGBA", (AW, y + cao + 1))
+    for b, (X, Y) in cho.items():
+        to.paste(khoi[b], (X, Y))
+    to.save(OUT / "do.png", optimize=True); J = {}
+    for k, n in ds.items():
+        n.im.convert("RGB").save(OUT / (k + ".png"), optimize=True); xem(n); o = []
+        for q in n.do:
+            b, w, h, f = so[id(q)]; id_, _, cx, by, sau, rong, xl, khi = q; o.append([id_, *cho[b], w, h, f, round(cx), round(by), sau or 0, rong if rong is not None and not isinstance(rong, str) else w, xl or 0, khi or ""])
+        J[k] = {"w": n.W, "h": n.H, "x0": n.X0, "x1": n.X1, "wb": n.WB, "fb": n.FB, "cua": list(n.cua), "do": o, "treo": n.treo, "cho": n.cho}
+    (OUT / "nha.json").write_text(json.dumps(J, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); print("tờ đồ", to.size, {k: (n.im.size, len(n.do)) for k, n in ds.items()})
+
+
+if __name__ == "__main__":
+    xuat()

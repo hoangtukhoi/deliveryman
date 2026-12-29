@@ -221,6 +221,7 @@ namespace Shipper
             var er = Today(g);
             bool mine = er != null && er.f == f;
             if (mine) opts.Add((Lang.T("Đưa đồ đã nhờ") + " (" + Data.K(er.pay) + ")", () => DoErrand(g, er)));
+            if (RealTime.On && NhaScene.Has(f.key)) opts.Add((Lang.T("Vô nhà chơi"), () => { if (f.Hearts >= 2) NhaScene.Open(g, f.key); else Life.Say(g, f.name, f.face, f.name, Loi.Of(f.key).refuse, () => g.ui.Toast(Lang.T("Thân hơn chút nữa (2 tim) là được mời vô nhà"))); }));
             opts.Add((Lang.T("Tặng món"), () => Gifts(g, f)));
             if (f.Hearts >= 4 && !Life.Today("meal:" + f.key)) opts.Add((Lang.T("Ăn cơm ké"), () =>
             {
