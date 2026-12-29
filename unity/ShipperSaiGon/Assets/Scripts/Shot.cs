@@ -13,6 +13,9 @@ namespace Shipper
         static readonly System.Collections.Generic.HashSet<string> cuts = new System.Collections.Generic.HashSet<string>();
         /// <summary>câu bị cắt bớt vì quá dài: ghi ra log một lần để sửa (chỉ lúc chụp, lúc tự thử)</summary>
         public static void Cut(string s) { if (On && cuts.Add(s)) Debug.Log("CAT CHU: " + s); }
+        /// <summary>-tro x,y: rê chuột (hay ngón tay vừa chạm) để yên ở đó mà không bấm, chụp coi món dưới con trỏ hiện ra sao</summary>
+        public static Vector2Int? Tro { get { if (!troRead) { troRead = true; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-tro"); if (i >= 0 && i + 1 < a.Length) { var p = a[i + 1].Split(','); tro = new Vector2Int(int.Parse(p[0]), int.Parse(p[1])); } } return tro; } }
+        static Vector2Int? tro; static bool troRead;
         static string scene, file;
         static int frame;
         static int capAt = -1;
@@ -818,6 +821,8 @@ namespace Shipper
                     var pa = pho.Split('-'); g.weather.planned = false; g.weather.rain = 0; g.SwitchMap(int.Parse(pa[1]), 1); g.P.x = int.Parse(pa[2]); g.P.y = int.Parse(pa[3]); g.P.a = 0; g.P.sp = 0; g.fade = 0; g.mapTitleT = 0; if (pa.Length > 4 && pa[4] == "bo") { g.P.ToggleBike(); g.P.x += 22; } g.SnapCamera(); break; // thêm "-bo": xuống xe đi bộ
                 }
                 case string st6 when st6.StartsWith("selftest6"): Test24.Go(g, st6.Length > 10 ? st6.Substring(10) : ""); break; // bản 2.1 đợt 5: Bãi Sông Lau, các map
+                case "selftest8": Test25.Rest(g); break; // bản 2.1.1: nằm giường hết buồn ngủ
+                case string ng when ng.StartsWith("ngu-") || ng.StartsWith("moi-"): Test25.SleepScene(g, ng); break;
                 case string st7 when st7.StartsWith("selftest7"): Test25.Go(g, st7.Length > 10 ? st7.Substring(10) : ""); break; // bản 2.1.1: nhà hàng xóm
                 case string nh when nh.StartsWith("nha-"): Test25.Scene(g, nh); break;
                 case string st5 when st5.StartsWith("selftest5"): Test23.Go(g, st5.Length > 10 ? st5.Substring(10) : ""); break; // bản 2.1 đợt 4: sân thượng
@@ -900,6 +905,8 @@ namespace Shipper
                 case "test22": At(g, 12f); g.EnterHome(); TestMenu22.RunAll(g); break;
                 case "test22-menu": At(g, 12f); g.ui.minigame = new TestMenu22(g); break;
                 case "test23": At(g, 12f); g.EnterHome(); TestMenu23.RunAll(g); break;
+                case "test25": At(g, 12f); g.EnterHome(); TestMenu25.RunAll(g); break;
+                case "test25-menu": At(g, 12f); g.ui.minigame = new TestMenu25(g); break;
                 case "test23-menu": At(g, 12f); g.ui.minigame = new TestMenu23(g); break;
                 case "test20-menu": At(g, 12f); g.ui.minigame = new TestMenu20(g); break;
                 case "dump-21": // ghi ra một bản lưu có đủ đồ của 2.1 (bốn phòng đầy đồ, tranh, cá, cây, sao, thư, câu anh Chín...); lần sau nạp bằng filesave -saveso
@@ -1007,7 +1014,7 @@ namespace Shipper
                     break;
                 case string tc when tc.StartsWith("toancanh"): // chụp cả map thành một tấm (toancanh0..7), để soi bố cục
                     At(g, 10f); Level.lv = 40; g.LeaveHome(); { int mi = tc[8] - '0'; if (Maps.All[mi].noel) g.day = Season.XM * Season.MONTH + 5; if (Maps.All[mi].camp) g.day = 14; g.SwitchMap(mi, 1); } g.mapTitleT = 0; break;
-                case "s21-cong": case "s21-vuon": case "s21-phelieu": case "s21-nha": case "s21-cau": case "s21-bo": case "s21-trau": case "s21-noi": case "s21-ngoi": case "s21-ghe": case "s21-bang": case "s21-cu": // Bãi Sông Lau dựng lại (Song21.cs), giờ theo -gamehour
+                case "s21-cong": case "s21-vuon": case "s21-phelieu": case "s21-nha": case "s21-cau": case "s21-bo": case "s21-trau": case "s21-noi": case "s21-ngoi": case "s21-ghe": case "s21-bang": case "s21-cu": case "s21-vo": case "s21-mua": // Bãi Sông Lau dựng lại (Song21.cs), giờ theo -gamehour
                     { var ly = RiverScene.Lay; SongLau.Fit(ly.beds.Count, ly.trees.Count, ly.traps.Count); }
                     SongLau.rod = 1; SongLau.trap = 2; SongLau.trapDay[0] = 0; SongLau.trapDay[1] = 1; SongLau.bedDay[2] = 0; SongLau.bedDay[4] = 1; Wear(g, 1, 4, 0);
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "-mua") >= 0) g.weather.ForceStorm(); else { g.weather.planned = false; g.weather.rain = 0; }

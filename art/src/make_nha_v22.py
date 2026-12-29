@@ -8,6 +8,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from meo_moi import khung as meo
+
 ROOT = Path(__file__).resolve().parents[2]
 MI = Path("F:/moderninteriors-win/1_Interiors/16x16")
 RB, SI, AO = MI / "Room_Builder_subfiles", MI / "Theme_Sorter_Shadowless_Singles", Path("F:/moderninteriors-win/3_Animated_objects/16x16/spritesheets")
@@ -311,6 +313,121 @@ def chi_mai_chung_cu():
     n.vat("sofa", dat_len(_ghep("bs:4", "bs:5", "bs:6"), (hinh("bs:24"), -14, 18), (vien, 15, 21)), 52, 110, 12); n.vat("ban-tra", dat_len(hinh("lr:33"), (hinh("kt:394"), -7, 9), (hinh("lr:28"), 7, 11)), 52, 134, 9); n.vat("ghe-khach", "bs:212", 88, 122, 8)
     n.vat("ke", "lb:63", 246, 106, 9); n.vat("giuong", "bd:15", 232, 136, 14); n.vat("cay", "f:props/room2-cay-sanh", 184, 62, 5, khi="sanh"); n.vat("cay-nhua", "lr:14", 184, 62, 5, khi="nhua"); n.vat("giay", "cl:151", 111, 139, 0)
     n.nguoi("may", 216, 78, "len", True); n.nguoi("sofa", 66, 110, "xuong", True); n.nguoi("bac-sau", 38, 110, "xuong", True); n.nguoi("cua-so", 119, 52, "len"); n.cho["ngoi"] = [88, 122, "trai", 1]
+    return n
+
+
+def cua_go(w, h, chia):
+    """cửa sổ gỗ mở toang: khung lấy từng hàng từng cột của khung gỗ bảo tàng (Museum 91), ở giữa để trống cho game vẽ sông vô"""
+    a = hinh("mu:91"); o = Image.new("RGBA", (w, h), (15, 20, 55, 255)); D = 4
+    for i in range(D):
+        o.paste(a.crop((10, i, 11, i + 1)).resize((w, 1)), (0, i)); o.paste(a.crop((10, a.height - D + i, 11, a.height - D + i + 1)).resize((w, 1)), (0, h - D + i))
+    for i in range(D):
+        o.paste(a.crop((i, 10, i + 1, 11)).resize((1, h - 2)), (i, 1)); o.paste(a.crop((a.width - D + i, 10, a.width - D + i + 1, 11)).resize((1, h - 2)), (w - D + i, 1))
+    for x, y in ((0, 0), (w - D, 0), (0, h - D), (w - D, h - D)):
+        sx, sy = (0 if x == 0 else a.width - D), (0 if y == 0 else a.height - D); o.paste(a.crop((sx, sy, sx + D, sy + D)), (x, y))
+    for c in chia:
+        o.paste(a.crop((0, 10, 1, 11)).resize((1, h - 2 * D + 2)), (c - 2, D - 1)); o.paste(a.crop((1, 10, 3, 11)).resize((2, h - 2 * D + 2)), (c - 1, D - 1)); o.paste(a.crop((0, 10, 1, 11)).resize((1, h - 2 * D + 2)), (c + 1, D - 1))
+    return o
+
+
+def nho(im, k):
+    """thu nhỏ một hình LimeZu làm cảnh ở xa: gộp điểm rồi kéo về đúng bảng màu của chính nó"""
+    im = hinh(im) if isinstance(im, str) else im; w, h = max(1, round(im.width * k)), max(1, round(im.height * k)); s = im.convert("RGBa").resize((w, h), Image.BOX).convert("RGBA"); mau = list({p[:3] for p in im.getdata() if p[3] == 255}); px = s.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]; px[x, y] = min(mau, key=lambda m: (m[0] - r) ** 2 + (m[1] - g) ** 2 + (m[2] - b) ** 2) + (255,) if a > 120 else (0, 0, 0, 0)
+    return s
+
+
+def song_ngoai(w, h):
+    """cảnh sông ngó từ cửa sổ nhà chú Tư: bờ bên kia thu nhỏ từ cây LimeZu, nước với cầu ván là hình LimeZu, bụi lau là hình của bãi sông. Chỗ trống là trời.
+    Ảnh ra có ba phần chồng dọc: cảnh trọn (w x h), riêng mặt nước (w x h, để game cho nước trôi), chiếc xuồng nhỏ (hàng cuối)"""
+    o = Image.new("RGBA", (w, h), (0, 0, 0, 0)); nuoc = hinh("e:tr:Pier_5").getpixel((8, 38)); sang = (94, 196, 206, 255); hz = 11
+    o.paste(nuoc, (0, hz, w, h)); co = hinh("e:tr:Pier_Bridge_1"); xanh = max(((c, p) for c, p in co.getcolors(9999) if p[3] and p[1] > p[0] + 30 and p[1] > p[2] + 20), key=lambda q: q[0])[1]
+    o.paste(xanh, (0, hz - 1, w, hz)); r = __import__("random").Random(5); x = -3
+    while x < w:
+        c = nho(f"e:tr:Tree_{r.choice((13, 25, 37, 49, 73, 121))}", r.uniform(.14, .22)); o.alpha_composite(c, (max(0, x), max(0, hz - c.height)), (max(0, -x), max(0, c.height - hz))) if x + c.width <= w else None; x += c.width - r.randint(0, 2)
+    toi = tuple(int(v * .8) for v in nuoc[:3]) + (255,)
+    for i in range(0, w):                                # bóng bờ bên kia in xuống nước
+        if o.getpixel((i, hz - 3))[3]:
+            o.putpixel((i, hz), toi)
+            if i % 3:
+                o.putpixel((i, hz + 1), toi)
+    for y in range(hz + 2, h - 1, 2):                    # vệt sáng trên mặt nước, càng gần càng dài
+        for _ in range(3):
+            x0, d = r.randint(0, w - 1), 2 + (y - hz) // 3; [o.putpixel((q % w, y), sang) for q in range(x0, x0 + d)]
+    mat = o.crop((0, hz, w, h))
+    coc = hinh("e:tr:Pier_Pole_1").crop((5, 0, 12, 14)); van = hinh("e:tr:Pier_12").crop((0, 0, 32, 5)); y0 = h - 9
+    for x in range(w - 26, w, 32):                       # cầu ván
+        o.alpha_composite(van, (x, y0)) if x + 32 <= w else o.alpha_composite(van.crop((0, 0, w - x, 5)), (x, y0))
+    ria = hinh("e:tr:Pier_16").crop((0, 5, 32, 9)); o.alpha_composite(ria.crop((0, 0, 26, 4)), (w - 26, y0 + 5)); o.alpha_composite(coc, (w - 28, y0 - 5)); o.alpha_composite(coc, (w - 11, y0 - 5))
+    lau = hinh("f:props/song21/lau-nho"); o.alpha_composite(lau.crop((0, 0, lau.width, h - 4)), (1, 4)); g = hinh("f:props/song21/ghe-di"); xuong = nho(g.crop((0, 0, 54, 25)), .24); [xuong.putpixel((i, j), (0, 0, 0, 0)) for j in range(xuong.height) for i in range(xuong.width) if xuong.getpixel((i, j))[2] > xuong.getpixel((i, j))[0]]
+    ra = Image.new("RGBA", (w, h * 2 + 8), (0, 0, 0, 0)); ra.paste(o, (0, 0)); ra.paste(mat, (0, h + hz)); ra.paste(xuong, (0, h * 2)); print("cảnh sông", (w, h), "xuồng", xuong.size); return ra
+
+
+def chong_tre():
+    """chõng: cái bàn mây xếp LimeZu (Camping Table 6) kéo dài, thêm gối ôm; mặt mây coi như chiếu"""
+    c = keo("e:tr:Table_6", 46); px = c.load()
+    for y in range(c.height):                            # bóng đổ nướng sẵn dưới gầm: bỏ
+        for x in range(c.width):
+            if 0 < px[x, y][3] < 255:
+                px[x, y] = (0, 0, 0, 0)
+    g = hinh("bd:86").crop((4, 2, 13, 17)); return dat_len(c.crop(c.getbbox()), (g, -17, 14))
+
+
+def luoi_san(lo):
+    """tấm lưới trải dưới sàn: mắt lưới là lưới bóng chuyền LimeZu (Beach Volley Net) xoay chéo 45 độ rồi lặp lại, viền bằng màu cuộn dây thừng. lo: cỡ lỗ rách chưa vá (0: lành)"""
+    import math
+    o_ = hinh("e:bi:Beach_Volley_Net_Middle_Modular"); W, H = 62, 27; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); day = [(192, 120, 72, 255), (136, 82, 60, 255)]
+    trong = lambda x, y: ((x - 31) / (29.5 + 1.6 * math.sin(y * .5))) ** 4 + ((y - 13) / (11.6 + 1.3 * math.sin(x * .31 + 1))) ** 4 < 1
+    rach = lambda x, y: lo > 0 and ((x - 38) / (lo * 1.5 + math.sin(y * 1.7))) ** 2 + ((y - 13) / (lo + .8 * math.sin(x * 1.3))) ** 2 < 1
+    for y in range(H):
+        for x in range(W):
+            if not trong(x, y):
+                continue
+            if not all(trong(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                im.putpixel((x, y), day[(x + y) // 2 % 2]); continue
+            if rach(x, y):
+                continue
+            if (x + y) % 6 == 0 or (x - y) % 6 == 0:     # sợi ngang của lưới gốc nằm ở hàng 6, sợi dọc ở cột 6
+                im.putpixel((x, y), o_.getpixel((6 if (x + y) % 6 == 0 else 4, 6 if (x - y) % 6 == 0 else 7) if (x + y) % 6 == 0 else (4, 6)))
+    phao = hinh("fi:12").crop((11, 25, 15, 29))          # phao gắn dọc mép lưới
+    for x, y in ((6, 3), (18, 0), (31, 0), (45, 0), (55, 4)):
+        im.alpha_composite(phao, (x, y))
+    return im
+
+
+def bo_co(k):
+    """bỏ mấy cọng cỏ dính dưới chân đồ ngoài trời"""
+    im = hinh(k).copy(); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and g > r + 12:
+                px[x, y] = (0, 0, 0, 0) if y > im.height - 4 or x > im.width - 3 or x < 1 else (107, 80, 82, 255)
+    return im.crop(im.getbbox())
+
+
+@nha
+def tu_rau():
+    n = Nha("tu_rau", 272, 152, (1, 9), (0, 16))
+    n.tuong("cua-so", cua_go(66, 32, (33,)), 108, 40); song_ngoai(58, 24).save(OUT / "song.png", optimize=True)
+    # góc trái: ba cây cần câu dựng sát vách, xô cá
+    can = Image.new("RGBA", (40, 34)); [can.alpha_composite(hinh(f"fi:{k}"), (x, y)) for k, x, y in ((12, 0, 1), (13, 11, 0), (14, 22, 2))]; [can.putpixel((x, y), (235, 228, 242, 255)) for x, y in ((14, 15), (15, 15), (14, 16), (15, 16), (15, 14))]; n.vat("can-cau", can, 32, 57, 4)   # cây giữa quấn băng keo trắng
+    n.tuong("ca-go", "fi:55", 60, 26); n.cho["tranh"] = [162, 33]
+    n.vat("tu", "lr:51", 194, 57, 8); [n.im.putpixel((194, y), INK) for y in range(9, 15)]; n.tuong("den-bao", "e:tr:Lantern_3", 194, 30, "ngay"); den = Image.open("F:/modernexteriors-win/Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Camping_Lantern_4.png").convert("RGBA")
+    n.tuong("den-bao", hinh("e:tr:Lantern_4"), 194, 30, "toi")
+    # bếp than, củi, lu nước mưa
+    n.vat("bep", dat_len(hinh("jp:46"), (hinh("jp:41"), 0, 5)), 226, 57, 8); n.vat("cui", bo_co("e:tr:Cut_Wood_3"), 248, 56, 7); n.vat("lu", "e:tp:Brown_Barrel_1", 251, 84, 8)
+    # bàn trà thấp sát cửa sổ
+    n.tham(keo("jp:13", 90), 108, 97)
+    n.vat("ghe-trai", "f:props/ghe-dau", 82, 86, 5); n.vat("ghe-phai", "f:props/ghe-dau", 134, 86, 5); n.vat("ban-tra", "jp:39", 108, 90, 10)
+    # chõng tre với con mèo ngủ ké
+    n.vat("chong", chong_tre(), 37, 128, 13); n.vat("meo", meo("tu", "ngu"), 47, 119, 0, 20)
+    # chỗ vá lưới
+    n.vat("ghe-luoi", "f:props/ghe-dau", 210, 104, 5); [n.vat("luoi", luoi_san(lo), 208, 128, 17, -14, khi=f"luoi{i}", rong=52) for i, lo in enumerate((6.5, 4.4, 2.6, 0))]
+    n.vat("radio", dat_len(hinh("e:tr:Pier_Crates_1"), (hinh("f:props/room2-kv-dai"), 0, 7)), 178, 98, 7); n.vat("gio", dat_len(bo_co("e:tr:Basket_1"), (hinh("e:tr:Rope_1"), 0, 8)), 244, 112, 6); n.vat("ghe-k", "f:props/ghe-dau", 168, 126, 5)
+    n.nguoi("tra", 134, 85, "trai", True); n.nguoi("luoi", 210, 103, "xuong", True); n.cho["ngoi"] = [82, 85, "phai", 1]; n.cho["ngoi2"] = [168, 125, "phai", 1]
     return n
 
 

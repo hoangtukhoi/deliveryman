@@ -12,6 +12,7 @@ namespace Shipper
             title = "TEST (chỉ có ở bản thử)";
             sub = "Enter: chọn · Esc: đóng. Bấm FULL HẾT là có đủ mọi thứ.";
             onBack = () => g.ui.minigame = null;
+            if (RealTime.On) Add("Sang nhà hàng xóm, nằm giường ...", () => g.ui.minigame = new TestMenu25(g), "Bản 2.1.1: vô thẳng từng nhà, khỏi chờ quen");
             if (Market.On(g)) Add("Đồ mới bản 2.1 ...", () => g.ui.minigame = new TestMenu21(g), "Chợ Đồ Cũ, đồ theo bộ, kỷ vật, thuê thêm phòng, mèo đi lạc");
             if (Market.On(g)) Add("Đồ xài được, nhạc, tranh, cá, mèo ghé ...", () => g.ui.minigame = new TestMenu22(g), "Bản 2.1 đợt hai: thử từng món, khỏi chờ");
             if (Roof.On(g)) Add("Sân thượng, ngắm sao, cúp điện ...", () => g.ui.minigame = new TestMenu23(g), "Bản 2.1 đợt bốn: trồng cây, bà con, bầu trời");
@@ -233,6 +234,41 @@ namespace Shipper
         static void Pots() { Life.Set("vp", Roof.POTS - Roof.FREE); if (Life.N("vh_n") < 18) Life.Set("vh_n", 18); }
         static void Go(float h) => RealTime.offsetH += RealTime.MinutesUntil(h) / 60.0 + .02;
         static void Up(Game g, bool top = true) { g.ui.minigame = null; g.orders.active.Clear(); Life.Set("st", 1); if (Maps.cur != Maps.homeMap) g.SwitchMap(Maps.homeMap, 0); if (g.home == null) g.EnterHome(); if (g.home.Top != null) g.home.LeaveRoof(); g.home.Go(0); g.home.Refresh(); if (top) g.home.GoRoof(); g.ui.modal = null; }
+        public override void Draw(Ui u, float dt) { Nav(); u.c.Fill(0, 0, Ui.SW, Ui.SH, Pal.A(Pal.Outline, 170)); DrawList(u, Ui.SW / 2 - 150, Scroll(68, dt), 300); }
+    }
+
+    // Menu thử cho bản 2.1.1: vô thẳng nhà hàng xóm, nằm giường
+    public class TestMenu25 : MenuScreen
+    {
+        static readonly string[] Nha = { "ba_tu", "be_na", "lan_nguoi_yeu", "chu_nam_ga", "chi_mai_chung_cu", "tu_rau" }, Xong = { "kq_ba_tu_3", "kq_be_na_3", "kq_lan_1", "kq_lan_3", "kq_chu_nam_3", "kq_chi_mai_3" };
+        /// <summary>Shot "test25": chạy thử từng dòng</summary>
+        public static void RunAll(Game g)
+        {
+            for (int i = 0, n = new TestMenu25(g).items.Count; i < n; i++)
+            {
+                var m = new TestMenu25(g); g.ui.modal = null; g.ui.minigame = m; string l = m.items[i].label; m.items[i].act(); for (int k = 0; k < 3; k++) { g.home?.Draw(g.ui); g.ui.minigame?.Draw(g.ui, .02f); }
+                Debug.Log("TEST dat menu 2.1.1: " + l + " -> " + (g.ui.minigame is NhaScene s ? "nhà " + s.House : g.ui.minigame?.GetType().Name ?? "-") + ", phòng " + (g.home != null) + ", giờ " + g.Hour.ToString("0.0") + ", nằm " + (g.home?.Lying ?? false) + ", buồn ngủ " + Needs.Sleepy);
+            }
+        }
+        public TestMenu25(Game g)
+        {
+            title = "TEST · sang nhà hàng xóm, nằm giường"; sub = "Enter: chọn · Esc: quay lại"; onBack = () => g.ui.minigame = new TestMenu(g);
+            foreach (var k in Nha) { string key = k; if (NhaScene.Has(key)) Add("Vô " + Loi.Of(key).title, () => Vo(g, key), key == "tu_rau" ? "Bình thường: ra Bãi Sông Lau, trưa ngồi thềm hoặc mưa" : "Bình thường: gõ cửa, từ 2 tim"); }
+            Add("Năm nhà: xong chuyện / chưa xong", () => { bool co = g.story.done.Contains(Xong[0]); foreach (var e in Xong) if (co) g.story.done.Remove(e); else g.story.done.Add(e); TestMenu.Close(g, co ? "Trở lại lúc chưa làm nhiệm vụ" : "Xong hết chuyện riêng, vô nhà coi có gì khác"); }, "Trong nhà đổi theo chuyện của từng người");
+            Add("Tặng tranh cho cả sáu nhà", () => { foreach (var k in Nha) Tranh(Loi.Of(k).gift); TestMenu.Close(g, "Vô nhà nào cũng thấy tranh treo trên tường"); });
+            Add("Sang buổi kế (sáng, trưa, chiều, tối)", () => { float h = g.Hour % 24; Toi(h < 8 ? 8.1f : h < 12 ? 12.2f : h < 16 ? 16.1f : h < 20 ? 20.1f : 8.1f); TestMenu.Close(g, "Giờ phố: " + g.Hhmm()); }, "Chủ nhà mỗi buổi ở một chỗ");
+            Add("Mưa / tạnh mưa", () => { bool on = !g.weather.Raining; g.weather.planned = on; g.weather.storm = false; g.weather.startH = 0; g.weather.endH = on ? 29 : 0; g.weather.rain = on ? .8f : 0; TestMenu.Close(g, on ? "Mưa rồi" : "Tạnh rồi"); });
+            Add("Một giờ sáng, đang buồn ngủ, đứng trong phòng", () => { Phong(g); Toi(1.1f); Life.Del("du_giac"); Life.Del("d:rtsleep"); TestMenu.Close(g, "Bấm vô giường là nằm được"); });
+            Add("Đang nằm: qua 3 tiếng phố", () => { RealTime.offsetH += 3 * RealTime.RealMinPerGameHour / 60; TestMenu.Close(g, "Bấm hai lần là đủ 6 tiếng"); });
+        }
+        static void Toi(float h) => RealTime.offsetH += RealTime.MinutesUntil(h) / 60.0 + .02;
+        static void Phong(Game g) { g.ui.minigame = null; g.orders.active.Clear(); if (Maps.cur != Maps.homeMap) g.SwitchMap(Maps.homeMap, 0); if (g.home == null) g.EnterHome(); g.ui.modal = null; }
+        static void Vo(Game g, string key) { g.ui.minigame = null; g.orders.active.Clear(); if (Life.N("fr:" + key) == 0) Life.Set("fr:" + key, 1); if (!g.story.rel.ContainsKey(key) || g.story.rel[key] < 60) g.story.rel[key] = 60; NhaScene.Open(g, key); }
+        static void Tranh(string who)
+        {
+            if (who == null || Gallery.given.Exists(z => z.who == who)) return; var p = new Gallery.Pic(); if (p.px == null || p.px.Length == 0) return;
+            for (int i = 0; i < p.px.Length; i++) p.px[i] = (byte)(i / 24 < 5 ? 5 : i / 24 < 10 ? 3 : 4); Gallery.given.Add(new Gallery.Gift { who = who, day = 1, pic = p });
+        }
         public override void Draw(Ui u, float dt) { Nav(); u.c.Fill(0, 0, Ui.SW, Ui.SH, Pal.A(Pal.Outline, 170)); DrawList(u, Ui.SW / 2 - 150, Scroll(68, dt), 300); }
     }
 

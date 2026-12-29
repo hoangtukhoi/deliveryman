@@ -7,6 +7,7 @@ namespace Shipper
     public static class Shot
     {
         public const bool On = false;
+        public static readonly UnityEngine.Vector2Int? Tro = null;
         public static void Begin(Game g) { }
         public static void Tick(Game g) { }
         public static void Cut(string s) { }

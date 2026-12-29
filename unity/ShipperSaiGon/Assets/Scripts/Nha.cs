@@ -85,7 +85,7 @@ namespace Shipper
         void Add(string id, RectInt r, Vector2 stand, bool wall, Obj o = null)
         {
             if (o != null) stand = Side(new Vector2(o.x, o.y), o.wide / 2f + 7, Mathf.Max(8, o.deep + 5));
-            things.Add(new Thing { id = id, r = r, stand = stand, wall = wall, uu = wall && stand.y > m.wb + 10 ? 4 : 0, verb = () => l.Verb(g, id), act = () => Use(id) });
+            things.Add(new Thing { id = id, r = r, stand = stand, wall = wall, uu = wall ? stand.y > m.wb + 10 ? 4 : 0 : o != null && o.so >= 20 ? 3 : 0, verb = () => l.Verb(g, id), act = () => Use(id) });
         }
         // đứng coi đồ treo tường: sát tường, có bàn tủ chắn thì lùi ra trước nó
         Vector2 Truoc(float cx) { for (int y = m.wb + 9; y < m.wb + 50; y++) if (Free(cx, y)) return new Vector2(cx, y == m.wb + 9 ? y : y + 1); return new Vector2(cx, m.wb + 9); }
@@ -109,6 +109,8 @@ namespace Shipper
         /// <summary>chủ nhà nói (bong bóng trắng); dòng ngắm đồ (bảng gỗ)</summary>
         public void Tell(string s, float sec = 0) { if (string.IsNullOrEmpty(s)) return; say = s; sayAt = null; sayT = sec > 0 ? sec : Mathf.Clamp(2.6f + s.Length * .055f, 3.5f, 8); chatT = sayT + Random.Range(5f, 9f); }
         public void Note(string head, string s, float sec = 0) { noteHead = head; note = s; noteT = sec > 0 ? sec : Mathf.Clamp(3 + s.Length * .05f, 4, 8); }
+        /// <summary>đồ trong nhà vừa đổi (tấm lưới lành thêm): xếp lại danh sách món bấm được</summary>
+        public void Dung() => Build();
         /// <summary>món đồ này nằm ở x mấy</summary>
         public float Where(string id) { var th = things.Find(z => z.id == id); return th == null ? 0 : th.r.x + th.r.width / 2f; }
         /// <summary>khung hình của món đồ, tính theo điểm trong phòng</summary>
@@ -118,7 +120,7 @@ namespace Shipper
         /// <summary>đang đi tới món nào (chạm để đi)</summary>
         public string Toi => pending?.id; public int Dir => dir;
         public bool Di(Vector2 p) => Free(p.x, p.y); public List<Vector2> Duong(Vector2 a, Vector2 b) => Path(a, b); public Vector2 Cho(string id) => m.spot.TryGetValue(id, out var s) ? s.at : h; public RectInt San => new RectInt(m.x0, m.wb, m.x1 - m.x0, m.fb - m.wb);
-        public Game G => g; public string House => key; public Vector2 Me => new Vector2(x, y); public Vector2 Host => h; public string At => spot; public float T => t;
+        public Game G => g; public string House => key; public Vector2 Me => new Vector2(x, y); public Vector2 Host => h; public string At => spot; public float T => t; public bool HostYen => hway == null && spot != "?";
 
         void Talk()
         {
@@ -272,7 +274,7 @@ namespace Shipper
 
         // ---------- tự thử ----------
         public static NhaScene Test(Game g, string key) { Open(g, key); return g.ui.minigame as NhaScene; }
-        public void TestAt(float a, float b) { x = a; y = b; } public void TestSit(string s) => Sit(m.spot[s]); public void TestSay(string s) => Tell(s, 99); public void TestUse(string id) => Use(id); public void TestQuiet() { sayT = 0; chatT = 99; }
+        public void TestAt(float a, float b) { x = a; y = b; } public void TestSit(string s) => Sit(m.spot[s]); public void TestSay(string s) => Tell(s, 99); public void TestUse(string id) => Use(id); public void TestQuiet() { sayT = 0; chatT = 99; } public void TestTick(float dt) { t += dt; if (sayT > 0) sayT -= dt; HostTick(dt); }
         /// <summary>chỗ nào không đi tới được, chỗ ngồi hay chỗ chủ nhà đứng bị kẹt</summary>
         public string TestWay() { string s = ""; var a = new Vector2((m.c0 + m.c1) / 2f, m.fb - 6); foreach (var th in things) if (Path(a, th.stand) == null) s += th.id + " "; foreach (var kv in m.spot) if (!kv.Value.sit && !kv.Key.StartsWith("ga-") && !Free(kv.Value.at.x, kv.Value.at.y)) s += "cho:" + kv.Key + " "; return s; }
         public bool TestSitStand() { foreach (var kv in m.spot) { if (!kv.Key.StartsWith("ngoi")) continue; x = (m.c0 + m.c1) / 2f; y = m.fb - 6; Sit(kv.Value); if (seat == null) return false; Stand(); if (seat != null || !Free(x, y)) return false; } return true; }
@@ -280,7 +282,7 @@ namespace Shipper
         public void TestShot(string k)
         {
             string s0 = null; foreach (var kv in m.spot) if (kv.Key.StartsWith("ngoi") && s0 == null) s0 = kv.Key; x = Mathf.Clamp(h.x + 26, m.x0 + 8, m.x1 - 8); y = Mathf.Min(m.fb - 8, h.y + 16); dir = TopView.LEFT;
-            if (k == "ngoi") { TestSit(s0); Tell(l.Chat(g, this), 99); } else if (k == "noi") { TestQuiet(); Talk(); } else if (k == "viec") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[0].Item2(); if (viec is RaiThoc r) { x = 104; y = 116; dir = TopView.RIGHT; r.Press(this); x = 140; y = 122; r.Press(this); } } else if (k == "viec2") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[j.Count - 1].Item2(); }
+            if (k == "ngoi") { TestSit(s0); Tell(l.Chat(g, this), 99); } else if (k == "noi") { TestQuiet(); Talk(); } else if (k == "viec") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[0].Item2(); if (key == "tu_rau") TestSit("ngoi2"); if (viec is RaiThoc r) { x = 104; y = 116; dir = TopView.RIGHT; r.Press(this); x = 140; y = 122; r.Press(this); } } else if (k == "viec2") { TestQuiet(); var j = l.Jobs(g, this); if (j.Count > 0) j[j.Count - 1].Item2(); }
             else if (k == "tim" || k == "ra") { TestQuiet(); l.Jobs(g, this)[0].Item2(); var tt = viec as TronTim; if (tt != null) { tt.TestSkip(); tt.Tick(this, .01f); var a = things.Find(z => z.id == (k == "ra" ? tt.TestAt : tt.TestAt == "gau" ? "thung" : "gau")); x = a.stand.x; y = a.stand.y; dir = TopView.Dir(a.r.x + a.r.width / 2f - x, a.r.yMax - 4 - y); tt.Use(this, a.id); noteT = sayT = 99; } }
             else if (k == "pho" || k == "mua") { if (k == "mua") g.weather.rain = 1; TestQuiet(); Use("cua-so"); if (viec is NgamPho np) np.TestT = 3; } // ngó xuống phố nhà chị Mai
             else if (k == "ho") { TestQuiet(); foreach (var o in others) { x = o.s.at.x - 20; y = o.s.at.y + 8; dir = TopView.RIGHT; things.Find(z => z.id == o.id).act(); sayT = 99; break; } } // người khác trong nhà nói chuyện
@@ -362,27 +364,27 @@ namespace Shipper
         }
     }
 
-    /// <summary>canh tay: đầu chỉ (dấu đỏ) đưa qua đưa lại, bấm đúng lúc nó nằm giữa vạch</summary>
+    /// <summary>canh tay: đầu chỉ (dấu đỏ) đưa qua đưa lại, bấm đúng lúc nó nằm giữa vạch. luot: làm mấy lượt liền (thắt ba mắt lưới)</summary>
     public class CanhTay : INhaViec
     {
-        readonly string head, tip; readonly Action<NhaScene, int> done; float p, t, wait; int miss; readonly float speed; string msg; bool end;
-        public CanhTay(string head, string tip, float speed, Action<NhaScene, int> done) { this.head = head; this.tip = tip; this.speed = speed; this.done = done; }
+        readonly string head, tip; readonly Action<NhaScene, int> done; float p, t, wait; int miss, xong; readonly int luot; readonly float speed; string msg; bool end;
+        public CanhTay(string head, string tip, float speed, Action<NhaScene, int> done, int luot = 1) { this.head = head; this.tip = tip; this.speed = speed; this.done = done; this.luot = luot; }
         public string Verb => Lang.T("Bấm"); public bool Lock => true; public bool HideHost => false; public string VerbFor(string id) => null; public void Use(NhaScene s, string id) { } public int Shake(string id) => 0;
         public float TestPos => p; public void TestCenter() => t = 0;
         const float OK = .11f;
         public bool Press(NhaScene s)
         {
             if (wait > 0 || end) return true;
-            if (Mathf.Abs(p) <= OK) { Sfx.Play("coin", .5f); end = true; done(s, miss); return true; }
-            miss++; Sfx.Play("lose", .35f, 1.3f); wait = .6f; msg = Mathf.Abs(p) < .35f ? Lang.T("Hụt chút xíu!") : p < 0 ? Lang.T("Sớm quá!") : Lang.T("Trễ rồi!"); if (miss >= 3) { end = true; done(s, 3); }
+            if (Mathf.Abs(p) <= OK) { Sfx.Play("coin", .5f, 1 + xong * .08f); if (++xong < luot) { t = -Mathf.PI / 4 - xong * .3f; return true; } end = true; done(s, miss); return true; }
+            miss++; Sfx.Play("lose", .35f, 1.3f); wait = .6f; msg = Mathf.Abs(p) < .35f ? Lang.T("Hụt chút xíu!") : p < 0 ? Lang.T("Sớm quá!") : Lang.T("Trễ rồi!"); if (miss >= 2 + luot) { end = true; done(s, 99); }
             return true;
         }
-        public bool Tick(NhaScene s, float dt) { if (end) return false; if (wait > 0) { wait -= dt; return true; } t += dt * (speed + miss * .15f); p = Mathf.Sin(t * 2); return true; }
+        public bool Tick(NhaScene s, float dt) { if (end) return false; if (wait > 0) { wait -= dt; return true; } t += dt * Mathf.Max(.6f, speed - miss * .08f); p = Mathf.Sin(t * 2); return true; }
         public void Layers(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c) { }
         public void Over(NhaScene s, Ui u)
         {
             var c = u.c; const int W = 300, H = 58; int x0 = (Ui.SW - W) / 2, y0 = Ui.SH - H - 8, bx = x0 + 20, bw = W - 40, by = y0 + 36; GridShop.Wood(c, x0, y0, W, H);
-            c.TextOutlined(u.F10, head, x0 + 12, y0 + 5, Pal.WallYLight, 0); c.TextOutlined(u.F10, wait > 0 ? msg : tip, x0 + W - 12, y0 + 5, Pal.White, 2);
+            c.TextOutlined(u.F10, head + (luot > 1 ? " " + Mathf.Min(luot, xong + 1) + "/" + luot : ""), x0 + 12, y0 + 5, Pal.WallYLight, 0); c.TextOutlined(u.F10, wait > 0 ? msg : tip, x0 + W - 12, y0 + 5, Pal.White, 2);
             c.Fill(bx - 1, by - 1, bw + 2, 10, Pal.Outline); c.Fill(bx, by, bw, 8, new Color32(0x6c, 0x3a, 0x34, 255)); int z = (int)(bw * OK / 2); c.Fill(bx + bw / 2 - z, by, z * 2, 8, Pal.WallYLight); c.Fill(bx + bw / 2 - z, by - 4, 2, 16, Pal.White); c.Fill(bx + bw / 2 + z - 2, by - 4, 2, 16, Pal.White);
             int px = bx + bw / 2 + (int)(p * bw / 2) - 2; c.Fill(px - 1, by - 5, 6, 18, Pal.Outline); c.Fill(px, by - 4, 4, 16, Pal.RedLight);
         }

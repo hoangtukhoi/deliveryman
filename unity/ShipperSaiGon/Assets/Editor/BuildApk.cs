@@ -13,8 +13,8 @@ using UnityEditor.Android;
 
 public static class BuildApk
 {
-    const string Version = "2.1.0";
-    const int Code = 20100;
+    const string Version = "2.1.1";
+    const int Code = 20101;
 
 #if UNITY_ANDROID
     // Bản chính từ 1.8: giờ thật (1 ngày = 5h40). Bật cờ realtime.txt trong lúc build rồi xoá đi.

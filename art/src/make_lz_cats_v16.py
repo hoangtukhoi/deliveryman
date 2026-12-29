@@ -1,7 +1,10 @@
 """Bản 1.6 "Dạo phố": mèo phố. Sprite mèo nằm vẫy đuôi của LimeZu Interiors (3_Animated_objects/animated_cat, 12 khung 48x16),
 đổi màu lông thành 5 bộ. Không vẽ tay: chỉ thay 5 tông màu thân, giữ viền và bóng của bộ.
 Ra: art/final/props/cat-<lông>.png (dải 12 khung 48x16, cho ngoài phố), art/final/props/room2-meo-<mã mèo>.png (1 khung, nằm trong phòng trọ).
-Chạy: python -X utf8 art/src/make_lz_cats_v16.py"""
+Chạy: python -X utf8 art/src/make_lz_cats_v16.py
+
+BỎ TỪ BẢN 2.0: mèo giờ lấy ở make_cats_v20.py, make_cats_v21.py, meo_moi.py. Chạy lại file này là đè mèo kiểu cũ lên mèo mới."""
+raise SystemExit("bỏ từ bản 2.0, dùng make_cats_v20.py / make_cats_v21.py / meo_moi.py")
 from pathlib import Path
 
 from PIL import Image

@@ -4,6 +4,7 @@
 2. anim/<loại>-sit-down/f0..5   ngồi nhìn thẳng: LimeZu không có dáng này, nên lấy hình đứng rồi chèn 2 hàng ống chân (hàng giày đổi sang màu quần) cho chân thòng xuống
 3. anim/shipper-lie/f0..1       nằm ngửa, đầu bên trái, mở mắt / nhắm mắt: xoay hình nhìn thẳng 90 độ như LimeZu làm với người nằm cáng (Hospital_Stretcher_Character)
 4. anim/<loại>-row/f0..5        đứng chèo đò: hàng "push cart" của LimeZu; props/mai-cheo.png 6 khung mái chèo cắt từ ghe đánh cá (Fishing_Boat_2)
+6. anim/shipper-ngu<0|1|2>/f0..5  ngủ trên chiếu / nệm / giường gỗ: đầu là hàng "sleep" của LimeZu, mền đắp là mền có người nằm trong bộ Bedroom (chiếu dùng mền một người, giường dùng mền đôi gồ bên trái). Khung cùng đáy với cái giường, chừa thêm 8 điểm phía trên cho cái đầu
 5. props/co-tuong.png, props/ghe-dau.png   bàn gỗ, ô kẻ của cửa lùa Nhật làm mặt bàn cờ, quân cờ là chấm 2x2; ghế đẩu tròn
 Chạy:  python -X utf8 art/src/make_dang_v22.py   rồi  python -X utf8 art/work/v21/sync.py
 """
@@ -111,6 +112,22 @@ def nam():
     ghi("shipper-lie", [ngoi_truoc(q, 3).transpose(Image.ROTATE_90) for q in (f, n)]); return best
 
 
+# ---------------- ngủ trên giường
+def ngu_giuong():
+    BD = MI / "Theme_Sorter_Shadowless_Singles/4_Bedroom_Singles_Shadowless"; P = OUT / "props"
+
+    def men(k):
+        im = Image.open(next(BD.glob(f"*_{k}.png"))).convert("RGBA"); return im.crop(im.getbbox())
+    nem = Image.open(P / "room2-nem.png").convert("RGBA"); W, T = 32, 8
+    #        cỡ chỗ nằm, giữa đầu, đáy cằm, mền, chỗ đặt mền
+    for lv, (h, cx, cam, m, mx, my) in enumerate(((32, 16, 12, men(197), 8, 11), (25, 16, 12, nem.crop((0, 11, 32, 25)), 0, 11), (38, 8, 17, men(286).crop((0, 0, 32, 14)), 0, 16))):
+        fr = []
+        for k in range(6):
+            f = SH["recolor"](SH["raw"](3, k)); nh = 1 if k in (2, 3) else 0; f = f.crop(f.getbbox()); q = Image.new("RGBA", (W, h + T))
+            q.alpha_composite(f, (cx - f.width // 2, T + cam - f.height - nh)); q.alpha_composite(m, (mx, T + my)); fr.append(q)
+        ghi(f"shipper-ngu{lv}", fr)
+
+
 # ---------------- chèo đò
 BUOC = [(2, 0), (0, 1), (3, 2), (3, 2), (0, 1), (2, 0)]       # (khung push cart, người nhích tới mấy điểm)
 
@@ -186,4 +203,4 @@ def ban_co():
 
 
 if __name__ == "__main__":
-    bo_be(); print("ngồi thẳng", bo_truoc(), "loại; ngồi ngang", bo_ngang(), "loại; nằm", nam()); cheo_nguoi(); print("chiếu", chieu(), "mái chèo", mai_cheo(), "bàn cờ, ghế", ban_co())
+    bo_be(); print("ngồi thẳng", bo_truoc(), "loại; ngồi ngang", bo_ngang(), "loại; nằm", nam()); ngu_giuong(); cheo_nguoi(); print("chiếu", chieu(), "mái chèo", mai_cheo(), "bàn cờ, ghế", ban_co())
