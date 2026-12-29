@@ -389,6 +389,137 @@ def hem():
     return im
 
 
+def cham(hang, bang):
+    """chấm từng điểm theo bảng chữ, '.' là trong suốt"""
+    im = Image.new("RGBA", (max(map(len, hang)), len(hang)))
+    for y, h in enumerate(hang):
+        for x, k in enumerate(h):
+            if k != ".":
+                im.putpixel((x, y), tuple(bytes.fromhex(bang[k])) + (255,))
+    return im
+
+
+LON = {"7": "27254c", "0": "d8dde0", "1": "b4b9bd", "2": "848d9e", "4": "585e7a", "5": "e4252c", "3": "f75d51", "6": "bc1a29"}     # màu lấy từ tờ lon-1x.png của Gemini
+BANH = {"7": "27254c", "0": "fcb574", "2": "fc8630", "4": "e85d28"}
+def lon_nghieng(goc):
+    """cái lon 10x14 đang lộn, chấm theo khung lon-bay.png của Gemini: tính từng điểm nằm ở khúc nào của lon, không xoay ảnh"""
+    import math
+    n = 17; im = Image.new("RGBA", (n, n)); s, c = math.sin(math.radians(goc)), math.cos(math.radians(goc)); trong = {}
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x - n // 2, y - n // 2; u, v = -dx * s + dy * c, dx * c + dy * s           # u dọc thân lon (âm là miệng), v ngang thân
+            nap = (v / 4.6) ** 2 + ((u + 4.6) / 2.3) ** 2; cong = 4.9 + 1.5 * math.sqrt(max(0, 1 - (v / 4.6) ** 2))
+            if nap <= 1:
+                trong[x, y] = "2" if (v / 3.2) ** 2 + ((u + 4.6) / 1.3) ** 2 <= 1 else "0"
+            elif abs(v) <= 4.6 and -4.6 <= u <= cong:
+                k = u - (cong - 4.9); trong[x, y] = ("0" if v < -2 else "1" if v < 2 else "2") if k < -1.9 or k > 3 else "3" if -3.4 < v < -2 else "5" if v < 2.2 else "6"
+    for (x, y), k in trong.items():
+        im.putpixel((x, y), tuple(bytes.fromhex(LON[k])) + (255,))
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + a, y + b)
+            if q not in trong and 0 <= q[0] < n and 0 <= q[1] < n:
+                im.putpixel(q, tuple(bytes.fromhex(LON["7"])) + (255,))
+    return im.crop(im.getbbox())
+
+
+def quay_keo(ten, w):
+    """kéo dài quầy hội chợ ngoài phố (fest/fair-*.png) tới w điểm: trả về (mái, cột với mặt quầy). Hai đầu giữ nguyên cột, giữa lặp sọc mái 8 điểm, sọc khăn 3 điểm"""
+    q = Image.open(ROOT / f"art/final/fest/{ten}.png").convert("RGBA"); W = q.width; o = Image.new("RGBA", (w, q.height))
+    for x in range(w):
+        for y in range(8, q.height):
+            k = x if x < 8 else W - (w - x) if x >= w - 8 else 8 + x % 8 if y < 20 else 8 + x % 3 if y < 35 else 12 + x % 3
+            if y >= 20 or 8 <= x < w - 8 or x < 8 or x >= w - 8:
+                o.putpixel((x, y), q.getpixel((k, y)))
+    return o.crop((0, 8, w, 20)), o.crop((0, 20, w, 46))
+
+
+def den_sang(im, day, *xs):
+    """thắp bóng cho mấy cây đèn đường Street_Lamp_5 đã dán ở (x, day)"""
+    p, cot = im.load(), hinh("e:tp:Street_Lamp_5")
+    for x0 in xs:
+        for y in range(11, 17):
+            for x in range(3, 11):
+                X = x0 - cot.width // 2 + x
+                if x < cot.width and min(cot.getpixel((x, y))[:3]) > 120 and 0 <= X < im.width:
+                    p[X, day - cot.height + y] = (255, 236, 168, 255)
+
+
+def dai_nguoi(ten, ai, dang, T, D=(0, 0, 4)):
+    """dải 6 khung một người đứng (dang: "" quay lưng, "-down" nhìn ra, "-side" nhìn phải), tô theo ánh đèn chỗ đứng: mg/<ten>.png"""
+    g = Image.new("RGBA", (96, 32))
+    for i in range(6):
+        f = Image.open(ROOT / f"art/final/anim/ped-{ai}-idle{dang}/f{i}.png").convert("RGBA"); g.alpha_composite(f, (i * 16 + 8 - f.width // 2, 32 - f.height))
+    a = np.asarray(g).astype(float); a[..., :3] = np.clip(a[..., :3] * np.array(T) + np.array(D), 0, 255); luu(Image.fromarray(a.astype(np.uint8)), ten)
+
+
+@mg
+def nem_lon():
+    """Ném lon ở hội chợ đêm: quầy xanh giữa màn (đúng quầy ngoài phố, kéo rộng), trong có kệ quà với bàn để lon; hai bên là quầy bóng bay, quầy vớt cá, cây với đèn.
+    Lớp: nl-nen, nl-ban (bàn để lon), nl-mai (mái, banh bay cao thì khuất sau mái), nl-quay (cột với mặt quầy). Chân lon ở y 112, bàn x 112..208."""
+    W, H, X0, X1, Y = 320, 180, 84, 236, 90; im = Image.new("RGBA", (W, H), TOI); co(im); R = random.Random(12); V = lambda k: "e:vi:Villa_Yard_Props_" + k
+    for _ in range(26):
+        dan(im, V(R.choice("4589")), R.choice((R.randrange(2, 82), R.randrange(238, 318))), R.randrange(50, 92))
+    for x, y, k in ((6, 74, 1), (76, 76, 3), (244, 76, 3), (314, 74, 1), (40, 62, 1), (280, 62, 1)):
+        dan(im, f"e:tp:Tree_{k}", x, y)
+    for j in range(6):                                       # sân gạch trước mấy quầy
+        for i in range(20):
+            im.paste(map21.STONE[(i % 2) + (j % 2) * 2], (i * 16, 94 + j * 16))
+    d = im.load()
+    for x in range(W):
+        d[x, 93] = (92, 84, 92, 255); d[x, 94] = tuple(int(v * .8) for v in d[x, 94][:3]) + (255,)
+    dan(im, "f:fest/fair-balloon", 40, 98); dan(im, "f:fest/fair-fish", 281, 98)
+    for x in (8, 312):
+        dan(im, "e:tp:Street_Lamp_5", x, 132, True)
+    dan(im, "e:tp:Small_Closed_Trash_Can", 74, 118, True); dan(im, "by:22", 68, 88); dan(im, "by:24", 60, 86); dan(im, "e:tr:Pier_Crates_3", 250, 118, True)
+    # trong quầy: vách ván, sàn gỗ, kệ quà hai bên
+    lat_tuong(im, 1, 9, X0 + 2, X1 - 2, 24, Y - 24, (12, 28)); lat_san(im, 0, 14, X0 + 2, X1 - 2, Y, 148)
+    van = hinh("kt:66").crop((1, 2, 15, 5))
+    def ke(x0, x1, y, *do):
+        for x in range(x0, x1):
+            for j in range(5):
+                im.putpixel((x, y + j), INK if j in (0, 4) or x in (x0, x1 - 1) else van.getpixel((x % 14, j - 1)))
+            for j in (5, 6):
+                im.putpixel((x, y + j), tuple(int(v * .75) for v in im.getpixel((x, y + j))[:3]) + (255,))
+        for h, x in do:
+            dan(im, h, x, y + 2)
+    gau = Image.open(RAW / "cat/gau.png").convert("RGBA")
+    ke(88, 130, 58, ("by:1", 98), (gau, 117)); ke(190, 232, 58, (gau, 203), ("by:2", 222))
+    ke(88, 130, 81, ("f:props/room2-mo-thubong", 109)); ke(190, 232, 81, ("f:props/room2-choi-hiepsi", 204), ("f:props/room2-kv-hopnhac", 222))
+    dan(im, "by:16", 147, 46); dan(im, "by:16", 173, 46)
+    im = dem(im, [(160, 96, 128, 1.0, (1.04, .97, .86)), (40, 92, 62, .95, (1.05, .95, .84)), (281, 92, 62, .95, (1.05, .95, .84)), (8, 92, 34, .8, (1.05, .98, .84)), (312, 92, 34, .8, (1.05, .98, .84)), (60, 164, 110, .85, (1.0, .92, .84)), (260, 164, 110, .85, (1.0, .92, .84)), (160, 170, 70, .8, (1.0, .92, .84))])
+    den_sang(im, 132, 8, 312)
+    luu(im, "nl-nen")
+    ban = Image.new("RGBA", (98, 25)); khuc = [N.ke_bep("kt:66", k) for k in ("kt:93", "kt:94")]
+    for x in range(98):                                      # một tấm mặt bàn liền, bỏ viền từng khúc, dưới là hộc tủ
+        ban.paste(khuc[0].crop((2 + x % 12, 0, 3 + x % 12, 25)), (x, 0)); k = khuc[(x // 14) % 2]; ban.paste(k.crop((1 + x % 14, 15, 2 + x % 14, 25)), (x, 15))
+    for y in range(25):
+        ban.putpixel((0, y), INK); ban.putpixel((97, y), INK)
+    luu(ban, "nl-ban"); mai, quay = quay_keo("fair-can", X1 - X0); luu(mai, "nl-mai")
+    keo_ra = Image.new("RGBA", (quay.width, 128)); keo_ra.alpha_composite(quay, (0, 128 - quay.height))
+    for y in range(0, 128 - quay.height + 8):                  # cột cao lên tới mái
+        keo_ra.paste(quay.crop((0, 4, 8, 5)), (0, y)); keo_ra.paste(quay.crop((quay.width - 8, 4, quay.width, 5)), (quay.width - 8, y))
+    luu(keo_ra, "nl-quay")
+    # cái lon với trái banh: hình Gemini to bằng nửa người nên chấm lại đúng cỡ
+    luu(cham(["...77777...", ".770000177.", "70122222217", "70124422217", "71012222127", "72100111227", "75210112267", "75552222667", "75355555667", "75355555667", "75355555667", "75355555667", "72555556627", "72100111227", ".772111277.", "...77777..."], LON), "nl-lon")
+    luu(cham(["..7777777777777.", ".70173355530017.", "7011733555300117", "7122755555511127", "7122755555511127", "7142755555511127", "7122755555511127", "7122755555522227", "7112766666622227", ".71276666662227.", "..7777777777777."], LON), "nl-lon-nam")
+    luu(lon_nghieng(45), "nl-lon-bay"); luu(lon_nghieng(-20), "nl-lon-lech")
+    luu(cham(["..7777..", ".700227.", "70022427", "70224247", "72242247", "74422447", ".744447.", "..7777.."], BANH), "nl-banh"); luu(cham([".7777.", "700227", "702427", "724247", "744447", ".7777."], BANH), "nl-banh-xa")
+    # người: hai bên đứng coi, xa hơn là khách của hai quầy kia
+    gan, xa = (.97, .92, .88), (.88, .82, .82)
+    for i, (ai, dang, T) in enumerate((("nhoc", "", gan), ("tit", "", gan), ("coba", "", gan), ("girl", "", gan), ("long", "", gan), ("be", "", gan), ("duy", "", xa), ("lan", "", xa), ("sau", "", xa), ("ut", "", xa))):
+        dai_nguoi(f"nl-k{i}", ai, dang, T)
+    ns = {"__file__": str(ROOT / "art/src/make_shipper_limezu.py")}; exec((ROOT / "art/src/make_shipper_limezu.py").read_text(encoding="utf-8").split("\ndef save(name")[0], ns)
+    g = Image.new("RGBA", (16 * 14, 32))                     # anh shipper quay lưng ném (hàng "throw" của LimeZu)
+    for i in range(14):
+        g.paste(ns["recolor"](ns["raw"](12, 14 + i)), (i * 16, 0))
+    luu(g, "nl-nem"); xem = im.copy(); xem.alpha_composite(ban, (111, 99)); xem.alpha_composite(mai, (X0, 20)); xem.alpha_composite(keo_ra, (X0, 24))
+    L = Image.open(OUT / "nl-lon.png")
+    for r in range(3):
+        for i in range(3 - r):
+            dan(xem, L, 160 + (i - (2 - r) / 2) * 12, 112 - r * 14)
+    return xem
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 

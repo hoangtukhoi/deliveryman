@@ -138,7 +138,7 @@ namespace Shipper
     }
 
     // khung chung của ba trò: quầy có mái sọc, dòng nhắc, bảng kết quả
-    public abstract class FairGame : IMinigame, IPadDone
+    public abstract partial class FairGame : IMinigame, IPadDone
     {
         public bool PadDone => over;
         readonly Action<int> done;
@@ -178,6 +178,8 @@ namespace Shipper
             t += dt;
             if (!over) Step(dt);
             space = enter = false;
+            veT += dt; if (over) xongT += dt;
+            if (VeMoi(u, dt)) return;
             Paint(u, c);
             // dây đèn hội chợ võng dưới mái, nhấp nháy luân phiên
             {
@@ -219,6 +221,9 @@ namespace Shipper
 
         protected abstract void Step(float dt);
         protected abstract void Paint(Ui u, Canvas32 c);
+        /// <summary>hình mới ở bản giờ thật (Mg*.cs): vẽ rồi thì trả về true, khỏi vẽ kiểu cũ</summary>
+        protected virtual bool VeMoi(Ui u, float dt) => false;
+        protected void Xong() { if (t > .4f) done(tickets); }
 
         protected static readonly Color32 WoodA = new Color32(0xb0, 0x6a, 0x42, 255), WoodB = new Color32(0x9c, 0x5a, 0x38, 255), WoodD = new Color32(0x74, 0x3e, 0x2a, 255), WoodL = new Color32(0xd0, 0x8a, 0x58, 255);
         // vách gỗ phía sau quầy
@@ -238,7 +243,7 @@ namespace Shipper
     }
 
     // ---------- Ném lon: bấm lần một chọn hướng, lần hai chọn lực ----------
-    public class CanToss : FairGame
+    public partial class CanToss : FairGame
     {
         const int THROWS = 3, SHELF = 224, S = 4; // lon vẽ phóng S lần
         class Can { public float x, y, vx, vy, rot; public int row, col; public bool down; }
@@ -336,7 +341,7 @@ namespace Shipper
     }
 
     // ---------- Phi tiêu bong bóng ----------
-    public class BalloonPop : FairGame
+    public partial class BalloonPop : FairGame
     {
         const int DARTS = 8;
         const float TIME = 32;
@@ -401,7 +406,7 @@ namespace Shipper
     }
 
     // ---------- Vớt cá: giữ Space nhúng vợt, thả ra là nhấc lên ----------
-    public class FishScoop : FairGame
+    public partial class FishScoop : FairGame
     {
         const float TIME = 34, R = 25;
         class Fish { public float x, y, a, v, turn; public int k; public bool gone; }
