@@ -63,6 +63,27 @@ namespace Shipper
             }
         }
 
+        // ---------- ban đêm: mỗi ô 2x2 một mức tối 0..8 ----------
+        static readonly int[] bay = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+        /// <summary>bảng mức tối, chỗ gần đèn thì sáng. Toạ độ đèn tính theo nền 320x180</summary>
+        public static byte[] Den(params (int x, int y, int r)[] den)
+        {
+            int W = Ui.SW / 2, H = Ui.SH / 2; var o = new byte[W * H];
+            for (int y = 0, i = 0; y < H; y++) for (int x = 0; x < W; x++, i++) { float s = 0; foreach (var d in den) { float ex = x - d.x, ey = (y - d.y) * 1.2f, q = 1 - Mathf.Sqrt(ex * ex + ey * ey) / d.r; if (q > 0) s += q * 1.3f; } o[i] = (byte)Mathf.Clamp((1 - Mathf.Min(1, s)) * 8 + bay[(y & 3) * 4 + (x & 3)] / 16f, 0, 8); }
+            return o;
+        }
+        /// <summary>phủ tối cả màn theo bảng của Den. muc 0..1: đậm nhạt. Gọi sau khi vẽ người với đồ, trước bảng gỗ</summary>
+        public static void Dem(Canvas32 c, byte[] toi, float muc = 1)
+        {
+            var bang = new byte[27][]; var n = Pal.Night;
+            for (int k = 0; k <= 8; k++) for (int m = 0; m < 3; m++) { int A = (int)(k * 17 * muc), v = m == 0 ? n.r : m == 1 ? n.g : n.b; var b = bang[k * 3 + m] = new byte[256]; for (int j = 0; j < 256; j++) b[j] = (byte)((j * (256 - A) + v * A) >> 8); }
+            var buf = c.buf; int w = Ui.SW, W = w / 2;
+            for (int y = 0; y < Ui.SH; y++) for (int x = 0, i = y * w, o = (y >> 1) * W; x < w; x += 2, o++)
+            {
+                int k = toi[o] * 3; if (k == 0) { i += 2; continue; } var r = bang[k]; var g = bang[k + 1]; var b = bang[k + 2]; var p = buf[i]; buf[i++] = new Color32(r[p.r], g[p.g], b[p.b], 255); p = buf[i]; buf[i++] = new Color32(r[p.r], g[p.g], b[p.b], 255);
+            }
+        }
+
         // ---------- bảng gỗ trên đầu, thanh đo, bảng kết quả ----------
         public static void Bang(Ui u, string ten, string phai = null, bool gap = false, int cao = 38)
         {

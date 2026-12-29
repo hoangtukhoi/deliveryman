@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class StreetSell : IMinigame, IPadDone
+    public partial class StreetSell : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         enum P { Walk, Come, Wait, Leave }
@@ -219,6 +219,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("bp-nen")) { VeMoi(u, dt); return; } // bản giờ thật: hình mới ở MgPizza.cs
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             int sx = shake > 0 ? (((int)(t * 40)) % 2 == 0 ? 2 : -2) : 0;

@@ -1209,6 +1209,62 @@ def nhay():
     im = F[0].copy(); im.alpha_composite(m, (220, 0)); im.alpha_composite(mui, (240, 20)); im.alpha_composite(o, (24, 100)); im.alpha_composite(dang(lambda h, c: V.cell(sh, h, c)), (24, 140)); return im
 
 
+def trat_tu():
+    """trật tự đô thị đi bộ sang phải (hàng 0) và đứng (hàng 1), 6 khung mỗi hàng: cùng bộ đồ với people/police-stand (make_cops_workers_limezu.py)"""
+    G = N.MI.parents[1] / "2_Characters/Character_Generator"; o = Image.new("RGBA", (96, 64)); H = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+    lum = lambda c: .3 * c[0] + .59 * c[1] + .11 * c[2]; ao, quan = [H("f6efc4"), H("dcd29a"), H("b0a670")], [H("4f7a48"), H("3d6038"), H("2c4528")]; non = [H("fafafa"), H("dcdce6"), H("b4b4c4")]
+    lop = [Image.open(G / f).convert("RGBA") for f in ("Bodies/16x16/Body_04.png", "Eyes/16x16/Eyes_01.png", "Outfits/16x16/Outfit_09_01.png", "Hairstyles/16x16/Hairstyle_02_05.png", "Accessories/16x16/Accessory_06_Policeman_Hat_01.png")]
+    for hang, y0 in enumerate((64, 32)):
+        for i in range(6):
+            for k, l in enumerate(lop):
+                f = l.crop((i * 16, y0, i * 16 + 16, y0 + 32)); q = f.load()
+                for vung, tong in (((0, 27), ao), ((27, 32), quan)) if k == 2 else ():
+                    ds = [(x, y) for y in range(*vung) for x in range(16) if q[x, y][3] and lum(q[x, y]) > 80]; v = [lum(q[d]) for d in ds] or [0]
+                    for d, g in zip(ds, v):
+                        t = (g - min(v)) / max(1, max(v) - min(v)); q[d] = tong[0] if t > .66 else tong[1] if t > .33 else tong[2]
+                if k == 4:
+                    for y in range(32):
+                        for x in range(16):
+                            c = q[x, y][:3]
+                            if not q[x, y][3] or c == (58, 58, 80):
+                                continue
+                            q[x, y] = (0, 0, 0, 0) if y >= 17 else H("ffe066") if c == (235, 228, 242) else H("d8a030") if c in ((186, 210, 224), (164, 187, 213)) else H("3d6038") if y >= 15 else non[0] if c == (108, 110, 133) else non[1] if c in ((86, 89, 114), (139, 139, 171)) else non[2]
+                o.alpha_composite(f, (i * 16, hang * 32))
+    return o
+
+
+BP_LE, BP_NHA = 141, 70                                          # mép vỉa hè; chân dãy nhà
+@mg
+def ban_pizza():
+    """Bán pizza ven đường: dãy tiệm, vỉa hè rộng, lòng đường ở dưới. bp-nen: nền 320x180. bp-xe0: xe ba gác pizza đang mở quầy, bp-xe1: kéo cửa xuống (lúc dọn hàng). bp-tt: trật tự đô thị"""
+    P, X = "e:tp:", "e:xe:"; R = random.Random(4); im = Image.new("RGBA", (320, 180), TOI); le, bn = o_duong("sidewalk-grey"), o_duong("edge-s"); A = [o_duong(f"road-{i}") for i in range(4)]
+    for x in range(0, 320, 16):
+        for y in range(BP_LE - 80, BP_LE - 16, 16):
+            im.paste(le, (x, y))
+        im.paste(bn, (x, BP_LE - 16))
+        for y in range(BP_LE, 180, 16):
+            im.paste(R.choice(A), (x, y))
+    for ten, x, thua in (("m2-q-pho", -26, 11), ("m2-q-cake", 54, 0), ("m2-q-flower", 166, 8), ("m2-q-tea", 246, 11)):
+        h = hinh("f:buildings/" + ten); y = BP_NHA + thua - h.height; im.alpha_composite(h.crop((max(0, -x), max(0, -y), min(h.width, 320 - x), h.height)), (max(0, x), max(0, y)))
+    for h, x, y in ((P + "Street_Lamp_5", 171, 84), (P + "Street_Lamp_5", 8, 84), (P + "Small_Closed_Trash_Can", 184, 82), (X + "Street_Food_Table_6", 276, 96)):
+        dan(im, h, x, y, True)
+    for h, x, y in ((P + "Manhole_1", 70, 160), (P + "Manhole_5", 236, 156), (P + "Pizza_Trash", 186, 122), (P + "Paper_Trash", 24, 136)):
+        dan(im, h, x, y)
+    luu(im, "bp-nen")
+    bien = hinh(X + "Pizza_Tuk_Tuk_1"); than = hinh(X + "Pizza_Tuk_Tuk_3"); a, b = bien.load(), than.load(); d = bien.height - than.height; B = Image.new("RGBA", bien.size)
+    for y in range(44):                                          # cái bánh pizza trên nóc: chỗ khác nhau giữa xe có biển với xe không biển
+        for x in range(56):
+            if a[x, y][3] and (y < d or a[x, y] != b[x, y - d]):
+                B.putpixel((x, y), a[x, y])
+    B = B.crop(B.getbbox()); print("bien", B.size)
+    for i, k in enumerate((3, 4)):                               # hạ bánh thấp xuống nóc xe cho khỏi đụng bảng trên đầu màn
+        t = hinh(X + f"Pizza_Tuk_Tuk_{k}"); o = Image.new("RGBA", (96, 77)); o.alpha_composite(t, (0, 77 - t.height)); o.alpha_composite(B, (8, 0)); luu(o, f"bp-xe{i}")
+    h = Image.new("RGBA", (13, 6), INK); h.paste((224, 168, 122, 255), (1, 1, 12, 3)); h.paste((190, 122, 84, 255), (1, 3, 12, 5)); h.putpixel((6, 3), (214, 62, 72, 255)); h.putpixel((5, 3), (214, 62, 72, 255)); luu(h, "bp-hop")
+    h = hinh("f:props/mini/pizza-few").copy(); h.paste((137, 150, 161, 255), (1, 2, h.width - 1, 19)); luu(h, "bp-ban")      # bàn trống khi bán hết: lấp màu mặt bàn lên chỗ để hộp
+    luu(trat_tu(), "bp-tt")
+    x = im.copy(); dan(x, "f:props/mg/bp-xe0", 95, 98); dan(x, "f:props/mini/pizza-many", 140, 105); dan(x, "f:props/mg/bp-tt", 250, 160); return x
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 

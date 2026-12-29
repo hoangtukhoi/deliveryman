@@ -126,6 +126,14 @@ namespace Shipper
                 float t = Lay<float>(m, "t"); int j = 0;
                 foreach (var x in (System.Collections.IEnumerable)Truong(m, "notes").GetValue(m)) if (++j % 9 != 0 && Lay<int>(x, "res") < 0 && Mathf.Abs(Lay<float>(x, "at") - t) < .02f) Shot.Gia.Add(new[] { K.Left, K.Down, K.Up, K.Right }[Lay<int>(x, "lane")]);
             }
+            else if (m is StreetSell)
+            {
+                bool don = Lay<bool>(m, "packed"); float cx = Lay<float>(m, "copX"); bool tuan = Lay<bool>(m, "copWalking"), nguy = Lay<float>(m, "warnT") > 0 && Lay<float>(m, "warnT") < .8f || tuan && cx < 340; // nghe loa thì dọn, đi qua thì bày lại
+                if (don != nguy) { m.Key(-1); return; }
+                if (don) return; var q0 = ((Array)Truong(m, "queue").GetValue(m)).GetValue(0);
+                if (Lay<bool>(m, "charging")) { if (Lay<float>(m, "charge") < .6f) Shot.Gia.Add(K.Brake); } else if (Lay<float>(m, "voice") > 40 && k % 40 == 0) { m.Key(-2); Shot.Gia.Add(K.Brake); }
+                if (q0 != null && k % 35 == 0) m.Key(Lay<int>(q0, "want") - 1);
+            }
         }
     }
 }
