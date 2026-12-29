@@ -309,6 +309,86 @@ def ca_phe():
     luu(im, "cp-nen"); luu(hinh("f:props/ghe-dau"), "cp-ghe"); return im
 
 
+def xe_dung(mau="", h=3):
+    """xe máy dựng không người (màu: "", "-wave", "-dien", "-exciter"; h như map21_phuong.xe_may)"""
+    import map21_phuong as F
+    class C: sp = {}; add = lambda s, n, q: None
+    n = F.xe_may(C(), mau, h); return F._XE[n]
+
+
+def o_duong(ten, phuong="hem_roi"):
+    """ô 16x16 của bộ đường, vỉa hè trong bản đồ"""
+    j = json.loads((ROOT / f"art/final/tiles/tiles-road-{phuong}.json").read_text(encoding="utf-8"))["tiles"][ten]
+    return Image.open(ROOT / f"art/final/tiles/tiles-road-{phuong}.png").convert("RGBA").crop((j[0] * 16, j[1] * 16, j[0] * 16 + 16, j[1] * 16 + 16))
+
+
+HEM_W, HEM_H, HEM_DU, HEM_NGO = 114, 128, 24, 44        # một đoạn dãy nhà: rộng, cao; phần mái lấn lên đoạn trên; bề cao miệng hẻm rẽ
+
+
+def rut_mai(h, cao, tu=8, toi=.5):
+    """nhà cao quá thì bỏ bớt mấy hàng mái ở chỗ hoa văn lặp lại (hàng trên với hàng dưới vết cắt giống nhau nhất), không thu nhỏ"""
+    a = np.asarray(h).astype(int); bo = h.height - cao
+    if bo <= 0:
+        return h
+    tot = min(((np.abs(a[y - 1:y + 2] - a[y + n - 1:y + n + 2]).sum() + abs(n - bo) * 60, y, n) for n in range(max(1, bo - 4), bo + 5) for y in range(tu, int(h.height * toi) - n)), default=None)
+    if not tot:
+        return h
+    _, y, n = tot; o = Image.new("RGBA", (h.width, h.height - n)); o.paste(h.crop((0, 0, h.width, y)), (0, 0)); o.paste(h.crop((0, y + n, h.width, h.height)), (0, y)); return o
+
+
+def doan_hem(phai, nha, do, ngo=False):
+    """một đoạn dãy nhà bên hẻm. nha: (tên nhà, cách mép đường); do: [(hình, x tính từ mép đường, đáy tính từ chân đoạn)]; ngo: chân đoạn là miệng hẻm rẽ lát gạch"""
+    im = Image.new("RGBA", (HEM_W, HEM_H + HEM_DU), (0, 0, 0, 0)); nen, bia = o_duong("sidewalk-grey"), o_duong("edge-w" if phai else "edge-e"); mep = 0 if phai else HEM_W - 16
+    for y in range(HEM_DU, HEM_DU + HEM_H, 16):
+        for x in range(0 if phai else HEM_W % 16 - 16, HEM_W, 16):
+            im.paste(nen, (x, y))
+        im.paste(bia, (mep, y))
+    X = (lambda d: d) if phai else (lambda d: HEM_W - d)
+    if ngo:                                                 # miệng hẻm: gạch tàu đỏ, viền theo bộ ô của tờ Terrains, mở ra phía đường
+        kit = map21.M.block_set(304, 672); y0 = HEM_DU + HEM_H - HEM_NGO
+        for j in range(3):
+            for x in range(0 if phai else HEM_W % 16 - 16, HEM_W, 16):
+                k = "N" if j == 0 else "S" if j == 2 else "full"; o = kit[k]; cao = 16 if j < 2 else HEM_NGO - 32
+                o = o.crop((0, 16 - cao, 16, 16)) if j == 2 else o; q = (x, y0 + (j * 16 if j < 2 else 32)); im.paste(Image.alpha_composite(im.crop((*q, q[0] + 16, q[1] + o.height)), o), q)
+    day = HEM_DU + HEM_H - (HEM_NGO + 3 if ngo else 22)
+    for ten, d in nha:
+        h = rut_mai(hinh("f:buildings/" + ten), 78 if ngo else 98); im.alpha_composite(h, (X(d) if phai else X(d) - h.width, day - h.height)) if (X(d) if phai else X(d) - h.width) >= 0 else im.alpha_composite(h.crop((h.width - X(d), 0, h.width, h.height)), (0, day - h.height))
+    for h, d, b in do:
+        dan(im, h, X(d), HEM_DU + HEM_H - b, True)
+    return im
+
+
+@mg
+def hem():
+    """Cắt đuôi trong hẻm: mặt đường, sáu đoạn dãy nhà mỗi bên, thêm đoạn có miệng hẻm rẽ. Game nối các đoạn lại khi xe chạy"""
+    r = random.Random(5); d = Image.new("RGBA", (92, 128)); A = [o_duong(f"road-{i}") for i in range(4)]
+    for y in range(0, 128, 16):
+        for x in range(-2, 92, 16):
+            d.paste(r.choice(A), (x, y))
+    dan(d, "e:tp:Manhole_1", 30, 44); dan(d, "e:tp:Manhole_5", 10, 104); luu(d, "hem-duong")
+    xe = xe_dung; P = "e:tp:"
+    ghe = "f:props/ghe-dau"; ban = "e:xe:Street_Food_Table_"
+    T = [doan_hem(False, [("m1-nha-5", 14)], [(P + "Pot_3", 90, 13), (xe("-wave", 3), 22, 6), (xe("", 3), 40, 6), (P + "Small_Closed_Trash_Can", 102, 7)]),
+         doan_hem(False, [("m1-lau-9", 98), ("m2-q-com", 14)], [(ghe, 46, 6), (ban + "2", 58, 5), (ghe, 70, 6), (P + "Pot_3", 101, 12), (P + "Hydrant_1", 12, 6)]),
+         doan_hem(False, [("m1-nha-11", 14)], [(P + "Small_Trash_Pile_2", 96, 6), (P + "Bench_1", 40, 8), (P + "Pot_3", 18, 11)]),
+         doan_hem(False, [("m1-lau-18", 98), ("m2-q-flower", 14)], [(P + "Small_Full_Trash_Can", 98, 6), (xe("-dien", 1), 22, 6)]),
+         doan_hem(False, [("m1-nha-12", 14)], [(P + "Hanging_Clothes_5", 112, 8), (P + "Pot_4", 50, 12), (P + "Pot_3", 38, 12), (P + "Small_Closed_Trash_Can", 20, 7)]),
+         doan_hem(False, [("m1-lau-13", 98), ("m2-q-pho", 14)], [(ghe, 22, 6), (ban + "7", 34, 5), (ghe, 46, 6), (xe("-exciter", 3), 76, 6), (P + "Pot_3", 102, 12)])]
+    Q = [doan_hem(True, [("m1-nha-3", 14)], [(P + "Hanging_Clothes_7", 98, 8), (P + "Pot_4", 20, 12), (P + "Small_Full_Trash_Can", 32, 6)]),
+         doan_hem(True, [("m2-shop-9", 14)], [(xe("-exciter", 1), 30, 6), (xe("", 1), 48, 6), (xe("-wave", 1), 66, 6), (P + "Pot_3", 98, 12)]),
+         doan_hem(True, [("m1-lau-1", 98), ("m2-q-tea", 14)], [(ghe, 32, 6), (ban + "4", 44, 5), (ghe, 56, 6), ("e:xe:Fruit_Flowers_Cart_2", 92, 4)]),
+         doan_hem(True, [("m1-nha-7", 14)], [(P + "Small_Trash_Pile_3", 98, 6), (P + "Hydrant_1", 14, 6), (xe("-dien", 3), 78, 6)]),
+         doan_hem(True, [("m1-lau-16", 98), ("m2-q-pizza", 14)], [("e:xe:Street_Food_Cart_6", 82, 4), (P + "Pot_3", 20, 12), (P + "Pot_4", 30, 12)]),
+         doan_hem(True, [("m1-nha-1", 14)], [(P + "Bench_1", 86, 8), (P + "Pot_4", 22, 12), (P + "Pot_3", 32, 12)])]
+    for i in range(6):
+        luu(T[i], f"hem-t{i}"); luu(Q[i], f"hem-p{i}")
+    luu(doan_hem(False, [("m1-nha-6", 14)], [], True), "hem-tm"); luu(doan_hem(True, [("m1-nha-9", 14)], [], True), "hem-pm")
+    im = Image.new("RGBA", (320, 128 * 3 + 24)); H = [("t4", "p4"), ("t5", "p5"), ("tm", "p0")]                # hình xem thử
+    for i, (a, b) in enumerate(H):
+        im.paste(d, (114, 24 + i * 128)); im.alpha_composite(Image.open(OUT / f"hem-{a}.png"), (0, i * 128)); im.alpha_composite(Image.open(OUT / f"hem-{b}.png"), (206, i * 128))
+    return im
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 

@@ -68,6 +68,13 @@ namespace Shipper
             {
                 if (k % 20 == 0 && k < 200 && !Lay<bool>(m, "finished")) { int j = 0; foreach (var x in (System.Collections.IEnumerable)Truong(m, "shown").GetValue(m)) { if (Lay<bool>(x, "ok")) { m.Key(j); break; } j++; } } // cứ 20 khung nói đúng một câu
             }
+            else if (m is ChaseEscape)
+            {
+                int lane = Lay<int>(m, "lane"), dich = lane, phia = Lay<int>(m, "openSide"); var ban = new bool[3]; // né món gần nhất, thấy hẻm thì ôm sát làn ngoài
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "obs").GetValue(m)) { float oy = Lay<float>(x, "y"); if (oy > 0 && oy < 230) ban[Mathf.Clamp(Mathf.RoundToInt((Lay<float>(x, "x") - 320) / 56f) + 1, 0, 2)] = true; }
+                if (Lay<bool>(m, "openActive")) dich = phia < 0 ? 0 : 2; else if (ban[lane]) dich = !ban[1] ? 1 : !ban[0] ? 0 : 2;
+                if (k % 6 == 0 && dich != lane) Shot.Gia.Add(dich < lane ? K.Left : K.Right);
+            }
             else if (m is PoemRhythm)
             {
                 float t = Lay<float>(m, "t"); int j = 0; // đọc đúng nhịp, lâu lâu vấp một tiếng

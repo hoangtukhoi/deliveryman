@@ -9,11 +9,11 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class ChaseEscape : IMinigame, IPadDone
+    public partial class ChaseEscape : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         // 0 xe bánh mì, 1 xe mía, 2 ghế nhựa, 3 vũng nước, 4 chó chạy ngang, 5 xe ngược chiều, 6 đồng bọn
-        class Ob { public int kind; public float x, y, vx, vy, anim; public bool hit; }
+        class Ob { public int kind; public float x, y, vx, vy, anim, va = -1; public bool hit; public int so = -1; }
 
         const int CX = 320, LW = 56, RL = CX - 92, RR = CX + 92, PY = 214, SEG = 256, NEED = 3;
         const float SPD = 165, BOOST = 240, STUMBLE = 70, CHASE = 180;
@@ -183,6 +183,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("hem-duong")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
 
