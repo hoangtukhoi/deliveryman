@@ -1,6 +1,6 @@
 """Bản 1.7: 5 phòng trong Biệt thự ma (Đồi Sương Mù), ghép toàn bộ từ LimeZu Modern Interiors, không vẽ tay.
   tường, sàn: Room_Builder_subfiles (Walls, Floors), vòm cửa: Room_Builder_Arched_Entryways
-  đồ đạc: bộ 11_Halloween (quan tài, vạc, kệ sách, nến, mạng nhện, bí ngô, tranh, gương, ma trùm khăn, mèo đen)
+  đồ đạc: bộ 11_Halloween (quan tài, vạc, kệ sách, nến, mạng nhện, bí ngô, tranh, gương, ma trùm khăn); mèo đen lấy từ meo_moi.py cho giống mèo ngoài phố
   cửa hầm: Haunted_House_Basement_Door (Modern Exteriors, Animated_sheets)
 Viền phòng là màu mực tối của bộ LimeZu (58,58,80) tô trơn: chỗ ngoài phòng là bóng tối.
 Mỗi phòng 288x152 px (1x), game phóng 2 lần. Ra: art/final/props/haunt/room-<id>.png + rooms.json (khung từng món đồ để bấm, chỗ chặn đi)
@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 
 from PIL import Image
+
+from meo_moi import khung as meo
 
 ROOT = Path(__file__).resolve().parents[2]
 MI = Path("F:/moderninteriors-win/1_Interiors/16x16")
@@ -28,7 +30,7 @@ P = {
     "coffin-grey": (192, 64, 224, 112), "coffin-white": (224, 64, 256, 112), "cauldron": (32, 96, 64, 128), "cauldron-green": (32, 128, 64, 160),
     "slab": (64, 128, 112, 192), "window": (112, 128, 144, 160), "shelf-jar": (176, 120, 208, 160), "shelf-jar2": (212, 120, 240, 160),
     "sheet-ghost": (224, 164, 240, 196), "sheet-ghost2": (240, 164, 256, 196), "table-long": (0, 208, 56, 248), "mirror": (160, 200, 176, 224),
-    "coffin-bed": (228, 212, 256, 252), "tv": (116, 166, 140, 190), "candy": (140, 166, 160, 192), "cat": (184, 252, 212, 272),
+    "coffin-bed": (228, 212, 256, 252), "tv": (116, 166, 140, 190), "candy": (140, 166, 160, 192),
     "bed": (228, 268, 256, 318), "candles2": (230, 360, 250, 378), "crosses": (192, 438, 240, 456), "rug": (178, 462, 224, 498),
     "skel-coffin": (36, 496, 60, 540), "pumpkin-big": (144, 496, 176, 524), "rug2": (176, 496, 226, 528),
     "paint1": (192, 532, 208, 556), "paint2": (208, 532, 222, 556), "paint3": (224, 532, 242, 556), "shelf-a": (0, 544, 48, 588),
@@ -139,7 +141,7 @@ put(r, im, "shelf-3", hw("shelf-wide"), 190, 66, True)
 put(r, im, "window", hw("window"), 250, 30)
 put(r, im, "rug", hw("rug"), 140, 128)
 put(r, im, "books", hw("books"), 238, 100, True)
-put(r, im, "cat", hw("cat"), 100, 120)
+put(r, im, "cat", meo("ma", "ngoi")[0], 100, 122)
 put(r, im, "candles", hw("candles2"), 262, 60)
 put(r, im, "web", hw("web"), 248, 18)
 save("lib", im, r)
