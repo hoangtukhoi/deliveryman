@@ -116,6 +116,11 @@ namespace Shipper
                 var ds = (List<(int x, int w)>)Truong(m, "rows").GetValue(m); if (k < 20 || Lay<bool>(m, "finished") || Lay<float>(m, "drop") >= 0) return; // canh ngay lớp dưới thì thả; cứ 4 lớp cố ý lệch một chút
                 int lech = Lay<int>(m, "curX") - ds[ds.Count - 1].x - (ds.Count % 4 == 2 ? 9 : 0); if (Mathf.Abs(lech) <= 3) m.Key(-2);
             }
+            else if (m is FireHose)
+            {
+                var lua = Lay<float[]>(m, "fire"); int to = 0; for (int j = 1; j < lua.Length; j++) if (lua[j] > lua[to]) to = j; int s = Lay<int>(m, "sel"); // dập xong đám này mới qua đám to nhất còn lại
+                if (lua[s] <= 0) Truong(m, "sel").SetValue(m, to); if (Lay<bool>(m, "empty") == false) Shot.Gia.Add(K.Brake);
+            }
         }
     }
 }

@@ -1081,6 +1081,47 @@ def dam_dong():
     o, w = khung_dai("Beach_Stage_Laser_Machine", 128, range(20)); luu(o, "dd-laser"); ghi_kho["laser"] = w; print(ghi_kho); return im
 
 
+CC_CHAN, CC_NHA = 132, 74                                        # chân dãy nhà; mép trái nhà thứ nhất
+CC_O = [(28, 57), (84, 57), (28, 109), (84, 109)]                # bốn ô cháy của một căn: giữa ô, bậu cửa, tính trong hình nhà
+@mg
+def chua_chay():
+    """Chữa cháy (buổi diễn tập): sân trạm cứu hỏa bên trái có xe chữa cháy đậu, hai căn nhà lầu bên phải, trước mặt là vỉa hè với đường.
+    cc-nen: nền 320x180. cc-den: phần tường bị khói ám và ô cửa cháy đen, trong suốt ở chỗ không ám. cc-linh: lính cứu hỏa 24 khung x (đứng, đi), thứ tự phải, lên, trái, xuống"""
+    P = "e:tp:"; R = random.Random(10); im = Image.new("RGBA", (320, 180), TOI); le, bn = o_duong("sidewalk-grey"), o_duong("edge-s"); A = [o_duong(f"road-{i}") for i in range(4)]
+    for x in range(0, 320, 16):
+        for y in range(132, 180, 16):
+            im.paste(R.choice(A), (x, y))
+        im.paste(le, (x, CC_CHAN - 16)); im.paste(le, (x, CC_CHAN - 4)); im.paste(bn, (x, CC_CHAN - 2))
+    tr = hinh("e:fs:Building"); tr = tr.crop((0, 0, tr.width, 197)); im.alpha_composite(tr.crop((tr.width - 3 - CC_NHA, 197 - CC_CHAN, tr.width - 3, 197)), (0, 0))
+    nha = [hinh("f:buildings/m5-cu-14"), hinh("f:buildings/m5-cu-8")]; phai = hinh("f:buildings/m5-pho-24")
+    im.alpha_composite(phai.crop((0, 0, 320 - CC_NHA - 224, phai.height)), (CC_NHA + 224, CC_CHAN - phai.height))
+    for i, h in enumerate(nha):
+        im.alpha_composite(h, (CC_NHA + i * 112, CC_CHAN - h.height))
+    for h, x, y in ((P + "Pot_3", 130, 137), (P + "Pot_3", 242, 137), (P + "Manhole_1", 196, 172), (P + "Manhole_5", 100, 170), ("e:fs:Fire_Hydrant", 186, 143)):
+        dan(im, h, x, y, "Manhole" not in h)
+    for k, x, y in (("Big_Bubble_3_Vers_2", 152, 168), ("Big_Bubble_2_Vers_2", 232, 160), ("Big_Bubble_1_Vers_2", 262, 172)):          # vũng nước trên đường
+        dan(im, "e:fs:Fire_" + k, x, y)
+    luu(im, "cc-nen")
+    # khói ám: tối dần quanh ô cửa, bốc lên trên; kính trong ô thì đen hẳn
+    d = Image.new("RGBA", im.size); D, N0 = d.load(), im.load(); B = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+    for i, h in enumerate(nha):
+        for cx, cy in CC_O:
+            X, Y = CC_NHA + i * 112 + cx, CC_CHAN - h.height + cy
+            for y in range(max(0, Y - 44), Y + 6):
+                for x in range(X - 27, X + 28):
+                    ex, ey = (x - X) / 27, (y - (Y - 16)) / (26 if y < Y - 16 else 21); v = 1 - (ex * ex + ey * ey) ** .5
+                    if v <= 0 or v * 2.4 < B[y % 4][x % 4] / 16:
+                        continue
+                    p = N0[x, y]; kinh = p[2] > p[0] + 22 and p[2] > 110 and v > .04; k = .2 if kinh else .42 if v * 2.4 - .5 > B[x % 4][y % 4] / 16 else .62
+                    D[x, y] = (int(p[0] * k + 8), int(p[1] * k + 6), int(p[2] * k + 10), 255)
+    luu(d, "cc-den")
+    luu(hinh("e:fs:Fire_Truck_Ladder_1_Right"), "cc-xe"); luu(hinh(P + "Cone_3"), "cc-non"); luu(hinh("e:fs:Tube_Mouth"), "cc-voi")
+    o, w = khung_dai("Fire_Hydrant_Water_Jet_Modular_Top_Part", 48, range(4), 32); luu(o, "cc-toe"); print(w)
+    b = Image.open(N.MI.parents[1] / "2_Characters/Character_Generator/Bodies/16x16/Body_02.png").convert("RGBA"); e = Image.open(N.MI.parents[1] / "2_Characters/Character_Generator/Eyes/16x16/Eyes_01.png").convert("RGBA")
+    a = Image.open(map21.ME.parent / "Modern_Exteriors_16x16/Character_Generator_Addons_16x16/Outfit_Firefighter_16x16.png").convert("RGBA"); k = (0, 32, 384, 96); l = b.crop(k); l.alpha_composite(e.crop(k)); l.alpha_composite(a.crop(k)); luu(l, "cc-linh")
+    x = im.copy(); x.alpha_composite(d); return x
+
+
 def ghi(ten, **k):
     p = OUT / "mg.json"; j = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; j[ten] = k; p.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
 

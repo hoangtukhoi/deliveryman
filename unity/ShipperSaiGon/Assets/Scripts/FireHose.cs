@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class FireHose : IMinigame, IPadDone
+    public partial class FireHose : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         const float LIMIT = 45;
@@ -89,6 +89,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("cc-nen")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             c.Fill(0, 0, SW, SH, Pal.AsphaltLight);
