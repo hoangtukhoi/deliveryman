@@ -373,6 +373,21 @@ namespace Shipper
 
         public void Blit(Img src, int dx, int dy) => Blit(src, 0, 0, src.w, src.h, dx, dy);
 
+        /// <summary>nền phóng 2 lần phủ kín màn: (ox, oy) là điểm của nền nằm ở góc trên trái, tính theo điểm màn hình; chỗ ngoài hình tô màu trong. Ghi thẳng một lượt và xoá luôn chữ cũ nên nhẹ hơn Fill rồi Blit</summary>
+        public void Nen2(Img im, int ox, int oy, Color32 trong)
+        {
+            for (int y = 0, i = 0; y < h; y++)
+            {
+                int sy = y + oy, r = (sy >> 1) * im.w; bool ok = sy >= 0 && sy >> 1 < im.h;
+                for (int x = 0; x < w; x++, i++)
+                {
+                    int sx = x + ox; var k = ok && sx >= 0 && sx >> 1 < im.w ? im.px[r + (sx >> 1)] : trong; if (k.a != 255) k = trong;
+                    if (has[i]) Cover(x, y, k);
+                    buf[i] = k;
+                }
+            }
+        }
+
         // Vẽ một vùng ảnh, kéo giãn kiểu "lấy pixel gần nhất" (dùng cho 9-slice).
         void Stretch(Img src, int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh)
         {

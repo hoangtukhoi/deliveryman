@@ -1,0 +1,67 @@
+#if !(UNITY_WEBGL || UNITY_ANDROID) || UNITY_EDITOR
+// Chụp nhiều cảnh minigame trong một lần mở game:  -shot mgs <file.png> -mg "6:90;6:200:step=57,heart=80;3:240:lai"
+//   số minigame (thứ tự trong MinigameMenu) : số khung chạy trước khi chụp : trường muốn đặt sẵn (a=b), "lai" là cho máy tự lái, "+Left+Brake" là giữ phím
+// Ra <file>-0.png, <file>-1.png ... Chạy trước bằng cách gọi Draw liên tiếp nên không phải chờ.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using UnityEngine;
+
+namespace Shipper
+{
+    static class ShotMg
+    {
+        const BindingFlags MOI = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.FlattenHierarchy;
+        static string file; static string[] ds; static int i, buoc;
+
+        public static void Begin(Game g, string f)
+        {
+            file = f; var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, "-mg"); ds = k >= 0 && k + 1 < a.Length ? a[k + 1].Split(';') : new[] { "0:60" }; i = -1; buoc = 0; Shot.Gia = new HashSet<K>();
+        }
+
+        public static void Tick(Game g)
+        {
+            buoc++; if (i < 0) { if (buoc > 45) { i = 0; buoc = 0; Mo(g); } return; }
+            if (buoc == 2) ScreenCapture.CaptureScreenshot(file.Replace(".png", "-" + i + ".png"));
+            if (buoc < 5) return;
+            i++; buoc = 0; if (i >= ds.Length) { Application.Quit(); i = ds.Length - 1; buoc = -9999; return; }
+            Mo(g);
+        }
+
+        static FieldInfo Truong(object o, string ten) { for (var t = o.GetType(); t != null; t = t.BaseType) { var f = t.GetField(ten, MOI | BindingFlags.DeclaredOnly); if (f != null) return f; } return null; }
+        static T Lay<T>(object o, string ten) => (T)Truong(o, ten).GetValue(o);
+        static void Dat(object o, string ten, string v)
+        {
+            var f = Truong(o, ten); if (f == null) { Debug.Log("MG khong co truong " + ten); return; }
+            f.SetValue(o, f.FieldType == typeof(int) ? int.Parse(v) : f.FieldType == typeof(float) ? float.Parse(v, CultureInfo.InvariantCulture) : f.FieldType == typeof(bool) ? v == "1" : (object)v);
+        }
+
+        static void Mo(Game g)
+        {
+            var p = ds[i].Split(':'); g.ui.modal = null; Shot.Gia.Clear(); UnityEngine.Random.InitState(7 + i);
+            MinigameMenu.Launch(g, int.Parse(p[0])); var m = g.ui.minigame is MinigameTest t ? t.inner : g.ui.minigame; int n = p.Length > 1 ? int.Parse(p[1]) : 60; bool lai = false; var giu = new List<K>();
+            if (p.Length > 2) foreach (var s in p[2].Split(',')) { if (s == "lai") lai = true; else if (s.StartsWith("+")) foreach (var q in s.Substring(1).Split('+')) giu.Add((K)Enum.Parse(typeof(K), q)); else if (s.Contains("=")) { var q = s.Split('='); Dat(m, q[0], q[1]); } }
+            try
+            {
+                for (int k = 0; k < n && g.ui.modal == null; k++)
+                {
+                    Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q); if (lai) Lai(m, k); g.ui.c.Clear(); m.Draw(g.ui, 1 / 60f);
+                }
+            }
+            catch (Exception e) { Debug.LogException(e); }
+            Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q);
+        }
+
+        // máy lái giùm từng trò, đủ để tới đoạn giữa trò mà chụp
+        static void Lai(IMinigame m, int k)
+        {
+            if (m is StairClimb sc)
+            {
+                if (k % 17 != 0 || Lay<float>(sc, "heart") > 90) return;
+                if ((bool)typeof(StairClimb).GetProperty("Blocked", MOI).GetValue(sc)) sc.Key(-2); else Shot.Gia.Add(Lay<int>(sc, "lastFoot") == 0 ? K.Right : K.Left);
+            }
+        }
+    }
+}
+#endif

@@ -22,7 +22,7 @@ namespace Shipper
         };
 
         public static bool Held(K k)
-        { if (Film.On) return Film.Held(k); if (Bot.On) return Bot.Held(k);
+        { if (Film.On) return Film.Held(k); if (Bot.On) return Bot.Held(k); if (Shot.Gia != null) return Shot.Gia.Contains(k);
             var kb = Keyboard.current;
             if (kb == null) return false;
             foreach (var key in map[(int)k]) if (kb[key].isPressed) return true;
@@ -30,7 +30,7 @@ namespace Shipper
         }
 
         public static bool Down(K k)
-        { if (Film.On) return Film.Down(k); if (Bot.On) return Bot.Down(k);
+        { if (Film.On) return Film.Down(k); if (Bot.On) return Bot.Down(k); if (Shot.Gia != null) return Shot.Gia.Contains(k);
             var kb = Keyboard.current;
             if (kb == null) return false;
             foreach (var key in map[(int)k]) if (kb[key].wasPressedThisFrame) return true;
@@ -48,14 +48,14 @@ namespace Shipper
         };
 
         public static bool Held(K k)
-        { if (Film.On) return Film.Held(k); if (Bot.On) return Bot.Held(k);
+        { if (Film.On) return Film.Held(k); if (Bot.On) return Bot.Held(k); if (Shot.Gia != null) return Shot.Gia.Contains(k);
             if (Web.Busy) return false;
             foreach (var key in map[(int)k]) if (Input.GetKey(key)) return true;
             return Pad.Held(k);
         }
 
         public static bool Down(K k)
-        { if (Film.On) return Film.Down(k); if (Bot.On) return Bot.Down(k);
+        { if (Film.On) return Film.Down(k); if (Bot.On) return Bot.Down(k); if (Shot.Gia != null) return Shot.Gia.Contains(k);
             if (Web.Busy) return false;
             foreach (var key in map[(int)k]) if (Input.GetKeyDown(key)) return true;
             return Pad.Down(k);
