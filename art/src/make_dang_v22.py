@@ -81,6 +81,23 @@ def bo_ngang():
     return n + 3
 
 
+def ngoi_ngang_be(im):
+    """bộ con nít của LimeZu không có dáng ngồi: giữ thân đứng nhìn ngang, thay ba hàng chân bằng khúc chân duỗi vẽ y theo hàng "sit" của người lớn"""
+    q = im.copy(); px = q.load(); b = im.getbbox()[3]; V = (58, 58, 80, 255); quan, giay = px[9, b - 3], px[6, b - 2]
+    for y in range(b - 2, b):
+        for x in range(im.width):
+            px[x, y] = (0, 0, 0, 0)
+    for dy, o in ((5, {12: V, 13: V}), (4, {12: V, 13: giay, 14: V}), (3, {11: V, 12: quan, 13: giay, 14: V}), (2, {5: V, **{x: quan for x in range(6, 13)}, 13: giay, 14: V}), (1, {x: V for x in range(6, 14)})):
+        for x, c in o.items():
+            px[x, b - dy] = c
+    return q
+
+
+def bo_be():
+    for kind in ("ped-be", "ped-nhoc", "ped-tit", "ped-bena"):
+        ghi(kind + "-sit-side", [ngoi_ngang_be(Image.open(OUT / f"anim/{kind}-idle-side/f{i}.png").convert("RGBA")) for i in range(6)])
+
+
 # ---------------- nằm ngửa
 def nam():
     f = Image.open(OUT / "anim/shipper-idle-down/f0.png").convert("RGBA"); ngu = SH["recolor"](SH["raw"](3, 0)); b = ngu.getbbox(); ngu = ngu.crop(b); n = f.copy()
@@ -169,4 +186,4 @@ def ban_co():
 
 
 if __name__ == "__main__":
-    print("ngồi thẳng", bo_truoc(), "loại; ngồi ngang", bo_ngang(), "loại; nằm", nam()); cheo_nguoi(); print("chiếu", chieu(), "mái chèo", mai_cheo(), "bàn cờ, ghế", ban_co())
+    bo_be(); print("ngồi thẳng", bo_truoc(), "loại; ngồi ngang", bo_ngang(), "loại; nằm", nam()); cheo_nguoi(); print("chiếu", chieu(), "mái chèo", mai_cheo(), "bàn cờ, ghế", ban_co())

@@ -127,11 +127,11 @@ namespace Shipper
                 var r = new System.Random(mobs.Count * 31 + 5); m.x = m.home.x + (float)r.NextDouble() * m.home.width; m.y = m.home.y + (float)r.NextDouble() * m.home.height; m.wait = (float)r.NextDouble() * 4; Aim(m);
                 m.sr = Art.SR(name, m.idle[0], m.x, m.y, Art.Sort(m.y), root); mobs.Add(m);
             }
-            foreach (var o in L("nguoi")) // bà con đứng chơi: loại, x, y, hướng (0 trước 1 sau 2 phải 3 trái), từ giờ, tới giờ, mưa vẫn đứng
+            foreach (var o in L("nguoi")) // bà con đứng chơi: loại, x, y, hướng (0 trước 1 sau 2 phải 3 trái, cộng 4 là ngồi), từ giờ, tới giờ, mưa vẫn đứng
             {
-                var l = (List<object>)o; string kind = (string)l[0]; int d = Convert.ToInt32(l[3]); string set = "anim/" + kind + (d == 1 ? "-idle" : d == 0 ? "-idle-down" : "-idle-side"); var fr = new List<Sprite>();
+                var l = (List<object>)o; string kind = (string)l[0]; int d = Convert.ToInt32(l[3]); bool ngoi = d >= 4; d &= 3; string set = "anim/" + kind + (ngoi ? d == 0 ? "-sit-down" : "-sit-side" : d == 1 ? "-idle" : d == 0 ? "-idle-down" : "-idle-side"); var fr = new List<Sprite>();
                 for (int i = 0; i < 6 && Art.Has(set + "/f" + i); i++) fr.Add(Art.Spr(set + "/f" + i, Art.Bottom)); if (fr.Count == 0) continue;
-                float x = Convert.ToSingle(l[1]), y = Convert.ToSingle(l[2]); var sr = Art.SR("nguoi", fr[0], x, y, Art.Sort(y), root); sr.flipX = d == 3;
+                float x = Convert.ToSingle(l[1]), y = Convert.ToSingle(l[2]); var sr = Art.SR("nguoi", fr[0], x, y, Art.Sort(y + (l.Count > 7 ? Convert.ToSingle(l[7]) : 0)), root); sr.flipX = d == 3;
                 men.Add(new Man { sr = sr, fr = fr.ToArray(), from = Convert.ToSingle(l[4]), to = Convert.ToSingle(l[5]), rain = l.Count > 6 && Convert.ToInt32(l[6]) == 1, ph = men.Count * 1.3f });
             }
             Tick(0); litT = 0;
