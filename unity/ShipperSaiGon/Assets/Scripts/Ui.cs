@@ -331,8 +331,9 @@ namespace Shipper
                 c.Fill(0, 0, SW, SH, Pal.A(new Color32(150, 156, 196, 255), (byte)(34 + 14 * Mathf.Sin(g.clock * .21f))));
             if (dark > 0)
             {
-                var hp = S(pl.x + Mathf.Cos(pl.a) * 36, pl.y + Mathf.Sin(pl.a) * 36);
-                c.NightOverlay(dark, hp.x, hp.y, Upgrades.LightR);
+                float ahead = pl.NoBike ? 0 : 36; // đi bộ: tắt đèn pha; đang chèo thuyền: đèn bão treo trên thuyền, sáng quanh mình
+                var hp = S(pl.x + Mathf.Cos(pl.a) * ahead, pl.y + Mathf.Sin(pl.a) * ahead);
+                c.NightOverlay(dark, hp.x, hp.y, !pl.NoBike ? Upgrades.LightR : pl.boat ? 48 : 0);
                 foreach (var l in Season.Lights)
                 {
                     var q = S(l.x, l.y);

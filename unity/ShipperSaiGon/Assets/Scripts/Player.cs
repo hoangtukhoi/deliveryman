@@ -91,6 +91,8 @@ namespace Shipper
             if (bikeSr != null) bikeSr.sprite = bikeEmpty;
         }
 
+        /// <summary>bản giờ thật: xuống xe đi bộ thì không có đèn pha, không có còi</summary>
+        public bool NoBike => onFoot && RealTime.On;
         public bool NearBike => onFoot && (x - bx) * (x - bx) + (y - by) * (y - by) < 24 * 24;
 
         // phím F: xuống xe / lên xe. Trả về lỗi (null nếu được).

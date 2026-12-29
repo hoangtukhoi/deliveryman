@@ -278,7 +278,7 @@ namespace Shipper
             {
                 u.Mark(cx, ry - 52, Lang.T("Đoàn múa lân"), Pal.WallYLight);
                 if (drumT < .16f) u.Mark(cx + 6, ry - 38, Lang.T("TÙNG!"), Pal.OrangeLight);
-                if (close && !done3) u.Mark(cx, ry + RW + 24, Lang.T("Dừng coi một lát · hoặc bấm H đúng nhịp trống 3 lần"), Pal.White);
+                if (close && !done3) u.Mark(cx, ry + RW + 24, G.P.NoBike ? Lang.T("Đứng coi một lát") : Lang.T("Dừng coi một lát · hoặc bấm H đúng nhịp trống 3 lần"), Pal.White);
                 if (s2T > 0 && !done3) u.RingAt(P.x, P.y - 28, s2T / 5);
             }
             else if (show == KIDS)
