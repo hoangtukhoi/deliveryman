@@ -227,10 +227,11 @@ namespace Shipper
             B1(K.Tab, ph ? Lang.T("Cất máy") : Lang.T("Máy")); B2(K.Q, Lang.T("Túi"));
             if (WorldFish.On) { Big(K.E, Lang.T("CÂU")); if (!ph || col) B3(K.B, Lang.T("Sổ cá")); return; } // câu cá: cần lái bên trái (đi là thu cần), chạm chỗ trống nào cũng câu được
             // ngoài đường
-            Big(K.Brake, Lang.T("PHANH"));
-            if (Food.Near(g) != null) Round(K.E, Lang.T("VÀO"), col ? PhoneUI.Left - 40 : px - 84, 300, 28);
+            bool near = Food.Near(g) != null; // đi bộ thì không có phanh, nút to thành nút vào quán
+            if (g.P.NoBike) { if (near) Big(K.E, Lang.T("VÀO")); }
+            else { Big(K.Brake, Lang.T("PHANH")); if (near) Round(K.E, Lang.T("VÀO"), col ? PhoneUI.Left - 40 : px - 84, 300, 28); }
             if (!ph && Life.CanReroll(g)) Round(K.R, Lang.T("Đổi đơn"), px - 106, 234, 22);
-            Round(K.H, Lang.T("Còi"), center.x - 26, 188, 20); Round(K.F, g.P.onFoot ? Lang.T("Lên xe") : Lang.T("Xuống xe"), center.x + 28, 184, 24);
+            if (!g.P.NoBike) Round(K.H, Lang.T("Còi"), center.x - 26, 188, 20); Round(K.F, g.P.onFoot ? Lang.T("Lên xe") : Lang.T("Xuống xe"), center.x + 28, 184, 24);
         }
         static int badge, ripe; // số mèo đang đói, hiện ở góc nút Cho mèo ăn; số chậu cây chín, ở góc nút Sân thượng
 

@@ -36,7 +36,7 @@ namespace Shipper
         // thuyền: buộc ở cầu ván, lên thuyền thì M7 lái, người đứng yên trên thuyền (Player.boat)
         public static bool boating;
         public static bool campWake; // ngủ lều qua đêm: Game.NextDay không đưa về phòng trọ
-        static SpriteRenderer boatSr;
+        static SpriteRenderer boatSr, oarSr; static Sprite[] oarFr; // mái chèo: chỉ bản giờ thật
         static Sprite[] boatL, boatR;
         static Vector2 boatPos, boatV;
         static bool boatLeft = true;
@@ -136,7 +136,7 @@ namespace Shipper
                 Season.Lights.Add(new Vector3(l.door.x, l.bottom - 30, 34));
             }
             lanternFr = Art.Strip("props/m7-lantern", 48, Art.Center);
-            boating = false; floaters.Clear(); dockStop = null; boatSr = null;
+            boating = false; floaters.Clear(); dockStop = null; boatSr = oarSr = null;
             if (Game.I?.P != null) Game.I.P.boat = false;
             boatL = Art.Strip("props/m7-boat-left", 64, Art.Center);
             boatR = Art.Strip("props/m7-boat-right", 64, Art.Center);
@@ -144,6 +144,7 @@ namespace Shipper
             {
                 boatPos = dock; boatLeft = true;
                 boatSr = Art.SR("Boat", boatL[0], dock.x, dock.y, Art.Sort(dock.y), w.root);
+                if (RealTime.On && Art.Has("props/mai-cheo")) { oarFr = Art.Strip("props/mai-cheo", 52, Art.Bottom); oarSr = Art.SR("Oar", oarFr[0], dock.x, dock.y, 0, w.root); oarSr.enabled = false; }
             }
         }
 
@@ -390,6 +391,7 @@ namespace Shipper
                 if (Fits(ny)) boatPos = ny; else boatV.y *= -.3f;
                 if (ix < 0) boatLeft = true; else if (ix > 0) boatLeft = false;
                 g.P.x = boatPos.x; g.P.y = boatPos.y + 1; g.P.a = boatLeft ? Mathf.PI : 0;
+                g.P.rowT = ix != 0 || iy != 0 || boatV.magnitude > 12 ? g.P.rowT + dt : 0;
                 bool near = Vector2.Distance(boatPos, dock) < 30;
                 if (near && dockStop == null) { dockStop = new Stop { kind = "m7", id = "dock", name = Lang.T("Cầu ván"), pos = boatPos, labelY = boatPos.y - 40 }; Food.stops.Add(dockStop); }
                 if (!near && dockStop != null) { Food.stops.Remove(dockStop); dockStop = null; }
@@ -399,6 +401,11 @@ namespace Shipper
             boatSr.sprite = fr[(int)(t * 5) % fr.Length];
             boatSr.transform.localPosition = Art.W(boatPos.x, boatPos.y + 6);
             boatSr.sortingOrder = Art.Sort(boatPos.y);
+            if (oarSr != null && (oarSr.enabled = boating)) // tay cầm mái ở (6, -9) so với gót chân, lưỡi chèo thả ra sau lái
+            {
+                int k = g.P.RowK, s = boatLeft ? -1 : 1; oarSr.sprite = oarFr[k]; oarSr.flipX = boatLeft; oarSr.sortingOrder = Art.Sort(boatPos.y + 1) + 5;
+                oarSr.transform.localPosition = Art.W(boatPos.x + s * (Player.Reach(k) - 31), boatPos.y + 13);
+            }
             foreach (var f in floaters)
             {
                 if (f.sr == null) continue;
@@ -728,7 +735,7 @@ namespace Shipper
         {
             var at = what == "scope" ? scope + new Vector2(0, 18) : what == "stall" && g.world.named.TryGetValue("sap_den_troi", out var l) ? new Vector2(l.door.x, l.bottom + 20) : fire + new Vector2(30, 30);
             g.P.x = at.x; g.P.y = at.y; g.SnapCamera();
-            if (what == "boat") { var b = Food.stops.Find(z => z.kind == "m7" && z.id == "boat"); g.P.x = b.pos.x; g.P.y = b.pos.y; Board(g); boatPos += new Vector2(20, -30); boatLeft = false; return; }
+            if (what == "boat") { var b = Food.stops.Find(z => z.kind == "m7" && z.id == "boat"); g.P.x = b.pos.x; g.P.y = b.pos.y; Board(g); boatPos += new Vector2(20, -30); boatLeft = false; boatV = new Vector2(40, 0); return; }
             if (what == "lantern") for (int i = 0; i < 5; i++) { Release(g, fire + new Vector2(-60 + i * 30, 10), i == 2); lanterns[lanterns.Count - 1].age = 1 + i * 1.2f; lanterns[lanterns.Count - 1].pos.y -= i * 24; }
         }
     }

@@ -502,7 +502,7 @@ namespace Shipper
             }
             if (Inp.Down(K.E) || Inp.Down(K.Enter)) { var st = Food.Near(this); if (st != null) Food.Enter(this, st); }
             if (Inp.Down(K.Q)) Bag.Open(this);
-            if (Inp.Down(K.H)) inc.Honk();
+            if (Inp.Down(K.H) && !P.NoBike) inc.Honk();
             if (Inp.Down(K.F))
             {
                 string e = P.ToggleBike();

@@ -168,7 +168,7 @@ def hoi_pho(c):
     k.c.paving(NHUA, 2, 2, 1, 1, 17, 9)
     k.p("xe:Gas_Station_Price_Signboard_1", 3.0, 8.6, (12, 6)).p("tp:Barrel_12", 12.6, 2.6, 8).p("tp:Tire_1", 13.8, 2.6).p("tp:Tire_2", 14.4, 2.8)
     k.p("tp:Flower_Bush_4", 15.2, 8.7, 6).p("tp:Shrub_11", 15.2, 4.2, 10)
-    k.den(16.4, 6.4).den(1.5, 3.4)
+    k.den(16.4, 6.4).den(1.5, 4.1)
 
     # Nhà thờ nhỏ: vườn hoa, cổng giậu, tượng
     k = bs[3, 2]
@@ -179,9 +179,9 @@ def hoi_pho(c):
     k.p("vu:Statue_Putto_1", 6.1, 4.4, 8).p("vu:Bush_20", 2.6, 4.6, 8).p("vu:Bush_18", 2.6, 6.8, 8).p("tp:Bench_4", 5.6, 7.4, 10)
     k.cay("tp:Tree_11", 15.2, 4.6).cay("vi:Tree_1", 16.0, 8.4).p("vu:Bush_18", 16.0, 11.2, 8).p("vi:Villa_Yard_Flowers_10", 16.0, 13.2, 6).p("vu:Bush_21", 16.0, 15.8, 8)
     k.hoa(2.4, 5.6, 2, .5, .4).hoa(7.4, 3.4, 3, .8, .5)
-    k.den(5.7, 3.0)
+    k.den(5.0, 4.0)
 
-    Q.den_duong(c, cach=(3.4, 14.2), doc=(8.6,))
+    Q.den_duong(c, doc=(8.6,))
     # sông hai bên
     for side, seed in ((-1, 3), (1, 8)):
         Q.bo_song(c, side, seed)
@@ -352,7 +352,7 @@ def bien_hanh_phuc(c):
     k.co(); k.lat(STONE, 8, 1, 10, 17); k.lat(STONE, 1, 8, 17, 10)
     k.cay("ho:Palm_3", 2.4, 15.0).cay("ho:Palm_1", 6.6, 2.9).cay("ho:Palm_3", 15.2, 15.6).p("vu:Bush_20", 11.6, 2.4, 8).p("vu:Bush_18", 2.2, 2.6, 8).p("vu:Bush_19", 15.6, 7.6, 8)
     k.hoa(4.6, 2.6, 3, 1.2, .5).hoa(13.6, 3.0, 3, 1.4, .5).hoa(4.4, 12.6, 3, 1.4, .5)
-    Q.den_duong(c, "tp:Street_Lamp_5", bo=(), cach=(4.6, 13.4), doc=(5.2, 12.8))
+    Q.den_duong(c, "tp:Street_Lamp_5", doc=(5.2, 12.8))
 
     # bên trái: sông, bờ cỏ có dừa
     Q.bo_song(c, -1, 21)
@@ -498,9 +498,10 @@ def ghe_go(k, x, y, r):
 
 
 def ban_co_tuong(k, x, y, r):
-    """hai ông đánh cờ dưới gốc cây"""
-    k.p("tr:Benched_Table_1", x + 1.5, y + 1.7, 12); h0, h1 = r.choice([(6, 10), (15, 18)])
-    k.c.folk("ped-uncle", *k.P(x + .35, y + 1.45), 2, h0, h1); k.c.folk("ped-nonla", *k.P(x + 2.65, y + 1.45), 3, h0, h1)
+    """hai ông đánh cờ dưới gốc cây: bàn có bàn cờ, mỗi ông một ghế đẩu"""
+    h0, h1 = r.choice([(6, 10), (15, 18)]); X, Y = k.P(x + 1.5, y + 1.7); k.p("f:props/co-tuong", x + 1.5, y + 1.7, 12)
+    for s, ai in ((-1, "ped-uncle"), (1, "ped-chunam")):
+        k.c.put("f:props/ghe-dau", X + s * 19, Y - 2); k.c.folk(ai, X + s * 19, Y - 2, 6 if s < 0 else 7, h0, h1, so=1)
 
 
 def xe_do_an(k, x, y, r):
@@ -611,10 +612,12 @@ def hem_roi(c):
     k.p("vi:Tree_3", 13.6, 4.4, (14, 8))
     k.p("xe:Street_Food_Cart_4", 11.6, 7.0, (40, 12))
     for x, y, t in ((14.3, 5.9, 3), (16.0, 6.6, 7), (14.6, 7.6, 2)):
-        k.p(f"xe:Street_Food_Table_{t}", x, y, 6).p("xe:Street_Food_Chair_1", x, y + .72)
+        k.p(f"xe:Street_Food_Table_{t}", x, y, 6).p("xe:Street_Food_Chair_1", x - .95, y + .2)
+        if x < 15.5:
+            k.p("xe:Street_Food_Chair_1", x + .95, y + .2)
     nguoi_dung(k, "ped-nonla", 2.3, 2.3, 0, 5, 11); nguoi_dung(k, "ped-nonla", 5.4, 2.1, 0, 5, 11); nguoi_dung(k, "ped-uncle", 5.6, 4.3, 1, 6, 10); nguoi_dung(k, "ped-girl", 8.4, 4.4, 1, 6, 10)
     nguoi_dung(k, "ped-uncle", 11.6, 6.3, 0, 5, 21); nguoi_dung(k, "ped-man", 13.5, 5.8, 3, 6, 9); nguoi_dung(k, "ped-uncle", 15.2, 6.5, 3, 16, 20); nguoi_dung(k, "ped-man", 13.7, 7.4, 3, 17, 21)
-    k.den(10.4, 3.2); bo_cau(c, *k.P(10.6, 1.4), 60, 10)
+    k.den(10.4, 4.0); bo_cau(c, *k.P(10.6, 1.4), 60, 10)
 
     # sau công an phường: bãi giữ xe máy, hai ô xe hơi
     k = bs[2, 2]; rieng[2, 2] = [(1, 1, 17, 8)]
@@ -637,7 +640,7 @@ def hem_roi(c):
     k.hoa(9.8, 2.4, 3, .8, .5).hoa(10.0, 5.5, 2, .4, .3)
     for ai, x, y, d, h0, h1 in (("ped-be", 9.9, 4.6, 3, 8, 11), ("ped-nhoc", 10.2, 6.4, 0, 14, 18), ("ped-be", 14.4, 3.9, 1, 15, 18), ("ped-nhoc", 10.8, 5.0, 2, 8, 11), ("ped-uncle", 14.6, 6.4, 2, 14, 18), ("ped-girl", 2.6, 4.1, 1, 6, 9)):
         nguoi_dung(k, ai, x, y, d, h0, h1)
-    k.den(9.9, 2.9)
+    k.den(9.9, 4.0)
 
     # sau Chợ Hẻm Rối: hàng về buổi sớm, vườn rau của mấy nhà quanh đó
     k = bs[3, 4]; rieng[3, 4] = [(1, 1, 17, 8)]
@@ -647,7 +650,7 @@ def hem_roi(c):
     k.p("f:props/song21/binh-tuoi", 13.4, 4.7).p("vu:Small_Wood_Cart_Full_3", 9.9, 7.0, 6)
     k.p("vu:Big_Wood_Cart_Full_4", 2.3, 2.8, 8).p("tr:Fish_Crate_7", 4.6, 2.6, 8).p("gs:Box_10", 6.7, 2.9, 12).p("tr:Fish_Crate_6", 3.2, 4.4, 8).p("tr:Pier_Crates_4", 5.4, 4.3, 10).p("tp:Barrel_12", 7.5, 4.3, 8)
     nguoi_dung(k, "ped-nonla", 13.2, 4.9, 1, 5, 9); nguoi_dung(k, "ped-uncle", 10.4, 4.9, 3, 16, 18); nguoi_dung(k, "ped-man", 4.4, 3.4, 2, 5, 10)
-    k.den(8.4, 3.6)
+    k.den(8.4, 4.0)
 
     for bx, by, pk in c.blocks:
         k = bs[bx, by]
@@ -669,7 +672,7 @@ def hem_roi(c):
             k.co(); k.lat(BRICK, 8, 1, 10, 17); k.lat(BRICK, 1, 8, 17, 10)
             k.cay("tp:Tree_11", 15.6, 4.4).cay("vi:Tree_1", 2.2, 13.8).p("vu:Bush_20", 11.6, 2.4, 8).p("vu:Bush_18", 2.2, 2.4, 8).p("vu:Bush_19", 15.6, 7.6, 8).p("vu:Bush_18", 11.2, 12.2, 8)
             k.hoa(4.8, 2.4, 3, 1.2, .4).hoa(13.6, 2.8, 3, 1.2, .5).hoa(5.0, 12.6, 3, 1.4, .5)
-    Q.den_duong(c, "tp:Street_Lamp_5", cach=(4.6, 13.4), doc=(5.2, 12.8))
+    Q.den_duong(c, "tp:Street_Lamp_5", doc=(5.2, 12.8))
     for side, seed in ((-1, 31), (1, 38)):                 # kênh: lan can sắt, bèo, thuyền
         Q.bo_song(c, side, seed, ke="sat")
         Q.bay_song(c, side, seed, ["tp:Tree_11", "tr:Tree_145", "tp:Tree_1", "tr:Tree_121", "vi:Tree_1", "tr:Tree_170"])
@@ -814,7 +817,7 @@ def sao_mai(c):
             k.giau(1, 8, 1, hoa=True, chan=False); k.giau(10, 17, 1, chan=False)
             k.cay("tp:Tree_11", 2.0, 14.0).p("vu:Bush_16", 11.0, 12.6, 8).p("vu:Bush_16", 15.9, 12.6, 8).p("vu:Bush_19", 15.6, 7.4, 8).p("vu:Bush_13", 7.2, 11.8, 6).p("vu:Bush_13", 10.8, 7.4, 6)
             k.hoa(4.8, 2.9, 3, 1.4, .3).hoa(13.4, 11.4, 4, 1.8, .5).hoa(5.0, 12.2, 3, 1.4, .5); bo_cau(c, *k.P(2.0, 15.4), 70, 14)
-    Q.den_duong(c, "tp:Street_Lamp_1", cach=(4.6, 13.4), doc=(5.2, 12.8))
+    Q.den_duong(c, "tp:Street_Lamp_1", doc=(5.2, 12.8))
     for side, seed in ((-1, 51), (1, 57)):
         Q.bo_song(c, side, seed, ke="xam")
         Q.bay_song(c, side, seed, ["tp:Tree_11", "tr:Tree_145", "vi:Tree_1", "tr:Tree_133", "tp:Tree_1"])
@@ -876,11 +879,24 @@ def ben_tau(c, side, y0, r, kieu=0):
     x, y = f(40, 14); c.put("tp:Street_Lamp_5", *f(5, 14)); c.light(f(5, 14)[0], y0 + 14 - 48, 24); c.light(f(18, 40)[0], y0 + 40, 48)
 
 
-def ghe_dau(c, side, y, kind, fw, lech=0):
-    """ghe nằm ngang giữa dòng"""
-    n = "ghe-" + kind.split("_16x16")[0]
+# sơn xuồng: gỗ mộc -> xanh, đỏ nâu (lấy màu có sẵn trong bảng màu LimeZu)
+SON_GHE = {"xanh": {(218, 164, 99): (116, 170, 191), (224, 184, 112): (137, 188, 198), (199, 140, 89): (100, 153, 186), (193, 132, 82): (100, 153, 186), (181, 117, 77): (80, 133, 180), (168, 95, 70): (65, 96, 149)},
+           "do": {(218, 164, 99): (199, 86, 73), (224, 184, 112): (216, 112, 88), (199, 140, 89): (180, 72, 68), (193, 132, 82): (180, 72, 68), (181, 117, 77): (152, 56, 62), (168, 95, 70): (126, 50, 60)}}
+
+
+def ghe_neo(c, side, y, len=True, son=None, hang=(), lech=0):
+    """xuồng nằm xuôi theo dòng, cột dây vô cọc. len: mũi quay lên. hang: [(hình, dx, dy tính từ đáy khung)] đồ chở trên xuồng, nhấp nhô theo xuồng.
+    Ghe đánh cá của LimeZu chỉ có hình nhìn ngang nên không dùng ở sông chảy dọc."""
+    n = f"xuong-neo-{'len' if len else 'xuong'}{'-' + son if son else ''}{'-hang' + str(sum(map(ord, ''.join(h[0] for h in hang)))) if hang else ''}"
     if n not in c.sp:
-        c.add(n, anim(kind, fw), 5)
+        fr = []
+        for i, q in enumerate(anim(f"Boat_1_{'up' if len else 'down'}_2_16x16.png", 32)):
+            m = Q.doi_mau(q, SON_GHE[son]) if son else q.copy()
+            m.paste(q.crop((21, 0, 32, 14)), (21, 0)) if len else m.paste(q.crop((23, 43, 32, 64)), (23, 43)); q = m       # cọc với dây giữ màu gỗ
+            for key, dx, dy in hang:
+                h = pic(key); q.alpha_composite(h, (16 + dx - h.width // 2, q.height - dy - h.height + (3 <= i <= 6)))      # khung 3..6 xuồng chìm xuống 1 điểm
+            fr.append(q)
+        c.add(n, fr, 5)
     n0, f0, X, _ = c._song[side]; i = int(y // 16); c.put(n, X((n0[i] + S7 - f0[i]) / 2) + lech, y, kind=1); nong(c, side, i - 4, i + 2)
 
 
@@ -942,13 +958,13 @@ def ben_moi(c):
             k.cay("tp:Tree_11", 2.0, 6.4).p("vu:Bush_18", 15.6, 7.6, 8).p("vu:Bush_19", 11.2, 12.4, 8).p("vu:Bush_20", 2.2, 15.6, 8).p("vu:Bush_13", 7.2, 11.8, 6)
             k.hoa(5.0, 5.8, 3, 1.4, .4).hoa(12.4, 6.4, 4, 1.4, .5).hoa(4.6, 15.4, 3, 1.4, .4); bo_cau(c, *k.P(10.6, 10.6), 70, 10)
     truoc_nha(c, r)
-    Q.den_duong(c, "tp:Street_Lamp_5", cach=(4.6, 13.4), doc=(12.8,))
+    Q.den_duong(c, "tp:Street_Lamp_5", doc=(5.2, 12.8))
     for side, seed in ((-1, 61), (1, 66)):
         Q.bo_song(c, side, seed, ke="go")
     ben_tau(c, -1, 300, r, 0); ben_tau(c, -1, 1180, r, 1); ben_tau(c, 1, 500, r, 2); ben_tau(c, 1, 1420, r, 0)
     for side, seed in ((-1, 61), (1, 66)):
         Q.bay_song(c, side, seed, ["tr:Tree_145", "tp:Tree_11", "tr:Tree_121", "vi:Tree_1", "tr:Tree_133", "tr:Tree_170"])
-    ghe_xuong(c, -1, 440); ghe_xuong(c, 1, 640, "Boat_1_up_1_16x16.png"); ghe_xuong(c, 1, 1570); ghe_dau(c, -1, 1150, "Fishing_Boat_left_16x16.png", 40); ghe_dau(c, 1, 260, "Fishing_Boat_2_left_16x16.png", 48); ghe_dau(c, -1, 1500, "Fishing_Boat_2_right_16x16.png", 48)
+    ghe_xuong(c, -1, 440); ghe_xuong(c, 1, 640, "Boat_1_up_1_16x16.png"); ghe_xuong(c, 1, 1570); ghe_neo(c, -1, 1150, True, "xanh", [("tr:Fish_Bucket_1", 0, 14)]); ghe_neo(c, 1, 260, False, "do", [("tr:Pier_Barrel_1", 0, 34)]); ghe_neo(c, -1, 1500, False, None, [("tr:Fish_Bucket_2", 0, 30)])
 
 
 # ---------------------------------------------------------------- 6. Hồ Trăng Rằm
@@ -1186,7 +1202,7 @@ def ho_trang(c):
     k = B[3, 2]; k.lat(NHUA, 4, 1, 14, 9); k.fill(c.lawn, 4, 0, 14, 9, False)
     k.p("tr:Tree_212", 2.2, 3.4, (12, 6)).p("tr:Tree_194", 15.6, 2.8, (12, 6)).p("tr:Tree_207", 16.0, 6.4, (12, 6)).p("tr:Tree_188", 2.0, 7.8, (12, 6)).p("tr:Tree_231", 3.2, 5.6, (12, 6))
     k.p("xe:Gas_Station_Price_Signboard_1", 5.0, 8.4, (12, 6)).p("tr:Tire_1", 13.0, 2.6, 6).p("tr:Tire_2", 13.0, 3.5, 6).p("tp:Barrel_1", 12.6, 8.4, 6); den_bao(k, 14.9, 9.2)
-    lua(k, 8.6, 12.0, r=44); k.p("tr:Chair_13", 7.0, 12.3, 5).p("tr:Chair_14", 10.2, 12.3, 5, flip=False).p("tr:Backpack_11", 11.6, 11.9, 4).p("tr:Cut_Wood_1", 5.6, 11.8, 6); dem(k, [("ped-man", 7.0, 12.4, 2, 17, 23), ("ped-girl", 10.2, 12.4, 3, 17, 23)]); den_bao(k, 14.6, 12.4)
+    lua(k, 8.6, 12.0, r=44); k.p("tr:Chair_13", 7.0, 12.3, 5, flip=True).p("tr:Chair_14", 10.2, 12.3, 5).p("tr:Backpack_11", 11.6, 11.9, 4).p("tr:Cut_Wood_1", 5.6, 11.8, 6); dem(k, [("ped-man", 7.0, 12.4, 2, 17, 23), ("ped-girl", 10.2, 12.4, 3, 17, 23)]); den_bao(k, 14.6, 12.4)
 
     # ven đường: đá, cỏ hoa, đèn bão, biển gỗ
     for bx, by, pk in c.blocks:
@@ -1203,7 +1219,7 @@ def ho_trang(c):
             else:
                 k.g(f"vi:Villa_Yard_Flowers_{r.randrange(4, 10)}", lx, ly)
     bo_ho(c, -1, 71); bo_ho(c, 1, 76)
-    ghe_xuong(c, -1, 330); ghe_xuong(c, 1, 560, "Boat_1_up_1_16x16.png"); ghe_dau(c, 1, 250, "Fishing_Boat_2_left_16x16.png", 48, -6); ghe_dau(c, -1, 860, "Fishing_Boat_2_right_16x16.png", 48, 6)
+    ghe_xuong(c, -1, 330); ghe_xuong(c, 1, 560, "Boat_1_up_1_16x16.png"); ghe_neo(c, 1, 250, True, "do"); ghe_neo(c, -1, 860, False, "xanh", [("tr:Fish_Bucket_1", 0, 32)])
 
 
 # ---------------------------------------------------------------- 7. Phố Noel (Noel Sài Gòn: không tuyết, đèn giăng khắp xóm)
@@ -1363,7 +1379,7 @@ def pho_noel(c):
     # cây xăng với ba tiệm
     k = bs[3, 2]; c.paving(LAT_XAM, 3, 2, 1, 9, 17, 17); c.paving(NHUA, 3, 2, 1, 1, 17, 9); k.p("xe:Gas_Station_Price_Signboard_1", 3.0, 8.4, (12, 6)).p("tp:Flower_Bush_4", 15.2, 8.7, 6); cay_den(k, 15.4, 3.8, 0, False); cay_den(k, 15.4, 6.4, 1, False); cot_sao(k, 12.8, 8.6)
     truoc_nha(c, r, bo=("town-house", "town-chapel", "town-cafe"))
-    Q.den_duong(c, "tp:Street_Lamp_5", cach=(4.6, 13.4), doc=(3.4, 8.8, 14.2)); giang_den(c, "tp:Street_Lamp_5")
+    Q.den_duong(c, "tp:Street_Lamp_5", doc=(4.4, 9.2, 14.2)); giang_den(c, "tp:Street_Lamp_5", doc=(90, 190))
     for side, seed in ((-1, 81), (1, 88)):
         Q.bo_song(c, side, seed); Q.bay_song(c, side, seed, ["tr:Tree_206", "tr:Tree_212", "tr:Tree_145", "tr:Tree_236", "tp:Tree_11", "tr:Tree_230"])
         n0, f0, X, _ = c._song[side]
@@ -1564,10 +1580,10 @@ def doi_suong_mu(c):
                 k.g(f"ma:Stone_{r.choice([1, 2, 3, 4, 6, 7, 8])}", lx, ly)
             else:
                 k.p(r.choice(["ma:Wood_Cross_1", "ma:Wood_Cross_2", "ma:Small_Brown_Tombstone_5"]), lx, ly)
-    Q.den_duong(c, "tp:Street_Lamp_1", r=54, cach=(14.6,), doc=(6.8,))
+    Q.den_duong(c, "tp:Street_Lamp_1", r=54, cach=(4.0, 14.0), doc=(6.8,))
     for side, seed in ((-1, 58), (1, 63)):
         Q.bo_song(c, side, seed, ke=None)
-        Q.bay_song(c, side, seed, KHO + THONG_K, den=9, sen=False, gan=KHO_NHO, bui=("ma:Stone_2", "ma:Stone_8", "ma:Wood_Large_Cross_1", "ma:Tree_Trunk_Pumpkin"), cot="tp:Street_Lamp_1" if side > 0 else "tp:Street_Lamp_2")
+        Q.bay_song(c, side, seed, KHO + THONG_K, den=9, sen=False, gan=KHO_NHO, bui=("ma:Stone_2", "ma:Stone_8", "ma:Wood_Large_Cross_1", "ma:Tree_Trunk_Pumpkin"), cot="tp:Street_Lamp_2" if side > 0 else "tp:Street_Lamp_1")
     co = set(c.sp); ghe_xuong(c, -1, 420); ghe_xuong(c, 1, 700, "Boat_1_up_1_16x16.png")
     for n in set(c.sp) - co:                                   # hình ghe có sẵn mảng nước quanh thân: pha sương cho khớp mặt sông
         fr, fps = c.sp[n]; c.sp[n] = ([Q.suong(q) for q in fr], fps)

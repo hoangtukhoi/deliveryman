@@ -279,9 +279,9 @@ namespace Shipper
         {
             if (g.weather.Raining) { home.Say(Lang.T("Chiếu"), Lang.T("Mưa ướt chiếu hết rồi, bữa khác nằm."), 4); Sfx.Play("click", .5f); return; }
             if (Sky.Night(g.Hour % 24)) { SkyScreen.Open(g); return; }
-            Begin(new HomeScene.Doing { at = new Vector2(72, 290), layer = 301, dir = TopView.DOWN, sit = true, len = 1e9f, stop = Lang.T("Ngồi dậy") }); if (!Life.Today("stmay")) { Life.Mark("stmay"); Needs.Buff("vui"); } home.Say(Lang.T("Ngó mây"), Clouds.V[(Life.Add("st_may") - 1) % Clouds.V.Length], 8); Sfx.Play("click", .5f);
+            Begin(new HomeScene.Doing { at = new Vector2(72, 286), layer = 301, dir = TopView.DOWN, lie = true, len = 1e9f, stop = Lang.T("Ngồi dậy") }); if (!Life.Today("stmay")) { Life.Mark("stmay"); Needs.Buff("vui"); } home.Say(Lang.T("Ngó mây"), Clouds.V[(Life.Add("st_may") - 1) % Clouds.V.Length], 8); Sfx.Play("click", .5f);
         }
-        void SitChair(int s) { Begin(new HomeScene.Doing { at = new Vector2(Spots[s].x, 274), layer = 281, dir = TopView.DOWN, sit = true, len = 1e9f, stop = Lang.T("Đứng dậy") }); Sfx.Play("click", .5f); }
+        void SitChair(int s) { Begin(new HomeScene.Doing { at = new Vector2(Spots[s].x, 278), layer = 283, dir = TopView.DOWN, sit = true, len = 1e9f, stop = Lang.T("Đứng dậy") }); Sfx.Play("click", .5f); }
         void Begin(HomeScene.Doing d) { doing = d; doT = 0; back = new Vector2(x, y); x = d.at.x; y = d.at.y; dir = d.dir; goal = null; pending = null; animT = 0; }
         void Stand() { if (doing == null) return; doing = null; x = back.x; y = back.y; animT = 0; }
 
@@ -486,7 +486,7 @@ namespace Shipper
         {
             var l = new List<(float y, Action draw)>(); void At(string art, int cx, int feet, float ly) { var im = Art.Img("props/" + art); l.Add((ly, () => TopView.Blit(c, im, cx, feet, 2))); }
             int df = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(1, door * 2.2f) * (tum.Length - 1)), 0, tum.Length - 1); l.Add((194, () => c_Blit(c, tum[df], 48, 98)));
-            l.Add((0, () => { var im = Art.Img("props/chieu21"); TopView.Blit(c, im, 72, 300, 2); }));
+            l.Add((0, () => { TopView.Blit(c, Art.Img("props/chieu-ngang"), 72, 300, 2); }));
             // dây phơi: bên trái của Dì Nga, bên phải của mình
             bool rain = g.weather.Raining; int f = (int)(T * 6) % 6; int nga = Roof.NgaLine(g) ? new[] { 4, 1, 5, 2, 6 }[g.day % 5] : 0, my = Roof.Hung ? 1 + Life.N("gd_k") % 3 : 0;
             l.Add((236, () => { c_Blit(c, dos[nga, rain ? 0 : f], 216, 144); c_Blit(c, dos[my, rain ? 0 : f], 352, 144); }));
@@ -501,12 +501,12 @@ namespace Shipper
                 var q = o; l.Add((o.pos.y + (o.sit && o.way == null ? .5f : 0), () =>
                 {
                     int ox = Mathf.RoundToInt(q.pos.x), oy = Mathf.RoundToInt(q.pos.y);
-                    if (q.way != null) TopView.Person(c, q.t.kind, q.dir, (int)(q.anim * 8) % 4, ox, oy); else if (q.sit) TopView.Sit(c, q.t.kind, TopView.DOWN, ox, oy - 7); else { var fr = q.dir == TopView.DOWN ? Guests.Hold(q.t) : null; if (fr != null) { TopView.Shadow(c, ox, oy, 11); TopView.Blit(c, fr[(int)(q.anim * 5) % 6], ox, oy, 2); } else TopView.Person(c, q.t.kind, q.dir, 1, ox, oy); }
+                    if (q.way != null) TopView.Person(c, q.t.kind, q.dir, (int)(q.anim * 8) % 4, ox, oy); else if (q.sit) TopView.Sit(c, q.t.kind, TopView.DOWN, ox, oy - 3); else { var fr = q.dir == TopView.DOWN ? Guests.Hold(q.t) : null; if (fr != null) { TopView.Shadow(c, ox, oy, 11); TopView.Blit(c, fr[(int)(q.anim * 5) % 6], ox, oy, 2); } else TopView.Person(c, q.t.kind, q.dir, 1, ox, oy); }
                 }));
             }
             foreach (var k in cats) { var q = k; var fr = RoomCats.FramesOf(k.id); if (fr == null) continue; l.Add((k.wall || k.hop >= 0 && k.p.y < 184 ? 150 : k.p.y, () => { if (q.hop < 0 && !q.wall) TopView.Shadow(c, (int)q.p.x, (int)q.p.y, 9); TopView.Blit(c, fr[q.row * Cats.NF + (int)(q.t * (q.row == Cats.SLEEP ? 2.4f : 7)) % Cats.NF], Mathf.RoundToInt(q.p.x), Mathf.RoundToInt(q.p.y), 2, q.row == Cats.SIDE && q.flip); })); }
             foreach (var b in birds) { if (b.away > 0) continue; var q = b; float u = b.hop < 0 ? 0 : b.hop < 1 ? b.hop : 2 - b.hop; var at = b.hop < 0 ? b.p : Vector2.Lerp(b.p, new Vector2(b.p.x + (b.flip ? 40 : -40), 104), u) + new Vector2(0, -Mathf.Sin(u * Mathf.PI) * 22); l.Add((b.hop >= 0 ? 400 : b.p.y, () => { if (q.hop < 0) TopView.Shadow(c, (int)at.x, (int)at.y, 6); TopView.Blit(c, bird[q.k * 6 + (int)(q.t * (q.hop >= 0 ? 16 : 5)) % 6], (int)at.x, (int)at.y, 2, q.flip); })); }
-            int wf = animT > 0 ? (int)(animT * 8) % 4 : 1; l.Add((doing != null ? doing.layer : y, () => { if (doing != null && doing.sit) TopView.Sit(c, "shipper", dir, (int)x, (int)y); else TopView.Person(c, "shipper", dir, wf, Mathf.RoundToInt(x), Mathf.RoundToInt(y)); }));
+            int wf = animT > 0 ? (int)(animT * 8) % 4 : 1; l.Add((doing != null ? doing.layer : y, () => { if (doing != null && doing.lie) TopView.Lie(c, (int)x, (int)y); else if (doing != null && doing.sit) TopView.Sit(c, "shipper", dir, (int)x, (int)y); else TopView.Person(c, "shipper", dir, wf, Mathf.RoundToInt(x), Mathf.RoundToInt(y)); }));
             l.Sort((a, b) => a.y.CompareTo(b.y)); foreach (var e in l) e.draw();
         }
         static void c_Blit(Canvas32 c, Img im, int x0, int y0) { for (int j = 0; j < im.h; j++) for (int i = 0; i < im.w; i++) { var p = im.px[j * im.w + i]; if (p.a != 0) c.Fill(x0 + i * 2, y0 + j * 2, 2, 2, p); } }

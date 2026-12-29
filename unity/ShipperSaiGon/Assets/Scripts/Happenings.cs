@@ -24,7 +24,7 @@ namespace Shipper
         const float GAP0 = 35, GAP1 = 75, LIFE = 150; // giây thật giữa hai chuyện; chuyện tồn tại bao lâu nếu không ghé
         static float wait = 20, age; static string call;
         static HapDef cur;
-        static Vector2 at;
+        static Vector2 at; public static Vector2 At => at;
         static readonly List<(SpriteRenderer sr, Sprite[] fr, float ph)> actors = new List<(SpriteRenderer, Sprite[], float)>();
         static float bubbleT;
         static bool done;
@@ -477,8 +477,34 @@ namespace Shipper
             cur = null; done = false;
         }
 
+        // ---------- dàn cảnh, chỉ bản giờ thật: lời kể có món gì thì ngoài phố thấy món đó ----------
+        // hình: "ped-…" đứng nhìn thẳng, "side:" đứng nhìn ngang (hướng phải), "back:" quay lưng, "run:" chạy nhảy, "sit:" ngồi nhìn thẳng, "seat:" ngồi nhìn ngang, "prop:" đồ vật, "strip:<ảnh>*<bề ngang khung>"
+        // x, y: lệch so với chỗ đứng; so: xếp lớp cộng thêm; flip: lật ngang. Đồ: art/src/make_chuyen_v22.py, dáng ngồi: make_dang_v22.py
+        struct Item { public string a; public float x, y, so; public bool flip; }
+        static Item S(string a, float x, float y, float so = 0, bool flip = false) => new Item { a = a, x = x, y = y, so = so, flip = flip };
+        static readonly Dictionary<string, Item[]> Stage = new Dictionary<string, Item[]>
+        {
+            ["co_tuong"] = new[] { S("ped-man", -12, -6), S("ped-boss", 3, -7), S("ped-nhoc", 15, -5), S("prop:props/ghe-dau", -19, 4), S("prop:props/ghe-dau", 19, 4), S("prop:props/co-tuong", 0, 6), S("seat:ped-uncle", -19, 4, 1), S("seat:ped-chunam", 19, 4, 1, true), S("side:ped-nonla", -38, 3), S("side:ped-girl", 37, 2, 0, true) },
+            ["ong_nuoc"] = new[] { S("strip:props/hap/tia-nuoc*47", 0, 2), S("run:ped-girl", -21, 4), S("run:ped-be", 20, 3), S("run:ped-nhoc", 7, 9), S("side:ped-batu", -40, 2) },
+            ["xoai"] = new[] { S("prop:props/hap/cay-xoai", 16, -2), S("prop:props/hap/thang", 3, 3, 1), S("back:ped-chunam", 5, -8, 13), S("prop:props/hap/ro-xoai", -14, 6) },
+            ["thay_boi"] = new[] { S("prop:props/ghe-dau", 0, 2), S("sit:ped-uncle", 0, 2, 1), S("prop:props/hap/ban-boi", 19, 5), S("prop:props/ghe-dau", 35, 5) },
+            ["anh_cuoi"] = new[] { S("ped-lan", 10, 0), S("ped-boss", 26, 1), S("prop:props/hap/may-anh", -18, 5), S("side:ped-man", -34, 4) },
+            ["ca_tre"] = new[] { S("ped-vendor", -6, 0), S("prop:props/hap/thung-ca", 22, 4), S("prop:props/hap/xo-ca", -26, 7) },
+            ["chim"] = new[] { S("prop:props/ghe-dau", -10, 2), S("sit:ped-uncle", -10, 2, 1), S("prop:props/hap/thung-go", 15, 4), S("strip:props/hap/chim*13", 20, -10, 20), S("strip:props/hap/chim*13", 37, 7) },
+            ["thung_xoai"] = new[] { S("ped-lan", -4, 0), S("prop:props/hap/thung-go", 18, 3), S("prop:props/hap/xoai-roi", 32, 9), S("prop:props/hap/xoai-roi", -20, 7), S("prop:props/hap/xoai-roi", 7, 10, 0, true) },
+            ["phe_lieu"] = new[] { S("prop:props/hap/thung-giay", -8, 0), S("prop:props/hap/thung-do", 17, 1), S("prop:props/hap/tui-rac", -30, 5), S("prop:props/hap/thung-sach", 4, 7), S("prop:props/hap/vo-xe", 34, 5), S("prop:props/hap/tui-rac-2", 24, 9) },
+            ["vi_roi"] = new[] { S("prop:props/hap/vi", 0, 4) },
+            ["bong_bong"] = new[] { S("ped-girl", -9, 2), S("ped-bena", 11, 3), S("prop:props/hap/bong-bong", 24, -36, 60) },
+            ["ca_chep"] = new[] { S("prop:props/hap/ghe-xep", 0, 2), S("seat:ped-uncle", 1, 0, 3), S("prop:props/hap/can-cau", 17, -3, 8), S("prop:props/m7/basket_1", -18, 4) },
+            ["ship_lac"] = new[] { S("prop:props/hap/xe-dung", 17, 3), S("ped-man", -8, 1) },
+        };
+
         static Sprite[] Frames(string a)
         {
+            int c = a.IndexOf(':'); string k = c > 0 ? a.Substring(c + 1) : null;
+            if (a.StartsWith("strip:")) { var q = k.Split('*'); return Art.Has(q[0]) ? Art.Strip(q[0], int.Parse(q[1]), Art.Bottom) : null; }
+            string pose = a.StartsWith("side:") ? "-idle-side/f" : a.StartsWith("back:") ? "-idle/f" : a.StartsWith("run:") ? "-walk-down/f" : a.StartsWith("sit:") ? "-sit-down/f" : a.StartsWith("seat:") ? "-sit-side/f" : null;
+            if (pose != null) return Load("anim/" + k + pose, 6);
             if (a == "dog") return Art.Has("anim/dog-anim/f0") ? Load("anim/dog-anim/f", 4) : null;
             if (a.StartsWith("cat:")) // mèo phố (Cats.cs), hàng khung đang ngủ, thở chậm
             {
@@ -513,6 +539,7 @@ namespace Shipper
                 bool seen = g.View.Contains(l.door);
                 float s = Mathf.Abs(d - 330) + (seen ? 200 : 0) + Random.value * 120;
                 foreach (var st in Food.stops) if (Vector2.Distance(st.pos, l.door) < 40) s += 500;
+                if (RealTime.On) { var q = l.door + new Vector2(30, 4); if (g.world.canh != null) s += 170 * g.world.canh.Posts(q.x - 40, q.y - 12, 80, 30); foreach (var t in g.world.treeSrs) if (t.enabled && Mathf.Abs(t.transform.localPosition.x - q.x) < 40 && Mathf.Abs(-t.transform.localPosition.y - q.y) < 16) s += 170; } // né cột đèn, gốc cây
                 if (s < bs) { bs = s; best = l; }
             }
             if (best == null) return false;
@@ -526,13 +553,14 @@ namespace Shipper
             Vector2 p;
             if (where.HasValue) p = where.Value; else if (!Pick(g, out p)) return false;
             cur = d; at = p; age = 0; bubbleT = 0; done = false; call = d.shout?.Invoke(g) ?? d.bubble;
-            for (int i = 0; i < d.actors.Length; i++)
+            Item[] st = null; if (RealTime.On) Stage.TryGetValue(d.id, out st);
+            for (int i = 0; i < (st ?? (Array)d.actors).Length; i++)
             {
-                var fr = Frames(d.actors[i]);
+                var fr = Frames(st != null ? st[i].a : d.actors[i]);
                 if (fr == null || fr.Length == 0) continue;
-                float x = p.x + (i - (d.actors.Length - 1) / 2f) * 20, y = p.y + (i % 2) * 3;
-                var sr = Art.SR("Hap-" + d.id, fr[0], x, y, Art.Sort(y), g.world.root);
-                sr.flipX = i % 2 == 1;
+                float x = p.x + (st != null ? st[i].x : (i - (d.actors.Length - 1) / 2f) * 20), y = p.y + (st != null ? st[i].y : (i % 2) * 3);
+                var sr = Art.SR("Hap-" + d.id, fr[0], x, y, Art.Sort(y + (st != null ? st[i].so : 0)), g.world.root);
+                sr.flipX = st != null ? st[i].flip : i % 2 == 1;
                 actors.Add((sr, fr, Random.value * 6));
             }
             Food.stops.Add(new Stop { kind = "hap", id = d.id, name = d.title, pos = p + new Vector2(0, 6), labelY = p.y - 40 });

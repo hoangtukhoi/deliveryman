@@ -93,7 +93,7 @@ namespace Shipper
             var P = g.P;
             if ((me - trail[trail.Count - 1]).sqrMagnitude > 4) { trail.Add(me); if (trail.Count > 120) trail.RemoveAt(0); }
             bool stop = P.onFoot ? (me - trail[trail.Count - 1]).sqrMagnitude < .01f && P.vx == 0 && P.vy == 0 : Mathf.Abs(P.sp) < 6;
-            var want = Behind(me, P.boat ? 6 : P.onFoot ? GAP_WALK : stop ? GAP_STOP : GAP);
+            var want = Behind(me, P.boat ? RealTime.On ? -9 : 6 : P.onFoot ? GAP_WALK : stop ? GAP_STOP : GAP);
             if (stop && !P.boat) want = Beside(g, me, new Vector2(Mathf.Cos(P.a), Mathf.Sin(P.a)), want);
             var e = want - pos; float far = e.magnitude;
             // càng xa càng chạy nhanh, tới gần thì chậm lại

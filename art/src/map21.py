@@ -242,8 +242,64 @@ class City:
     def light(self, x, y, r, off=0):
         self.den.append([int(x), int(y), int(r), off])
 
-    def folk(self, kind, x, y, d=0, h0=7, h1=18, rain=0):
-        self.nguoi.append([kind, int(x), int(y), d, h0, h1, rain])
+    def folk(self, kind, x, y, d=0, h0=7, h1=18, rain=0, so=0):
+        """d: 0 nhìn ra trước, 1 quay lưng, 2 phải, 3 trái; cộng 4 là đang ngồi. so: xếp lớp cộng thêm"""
+        self.nguoi.append([kind, int(x), int(y), d, h0, h1, rain, so])
+
+    # ---- ai đứng ngay ghế thì cho ngồi xuống ghế đó
+    GHE = {"tp:Bench_1": ("truoc", 2), "tp:Bench_7": ("truoc", 2), "tp:Bench_2": ("truoc", 3), "tp:Bench_3": ("trai", 1), "tp:Bench_4": ("phai", 1), "tp:Bench_5": ("trai", 2), "tp:Bench_6": ("phai", 2),
+           "tr:Chair_9": ("phai", 1), "tr:Chair_10": ("phai", 1), "tr:Chair_12": ("phai", 1), "tr:Chair_13": ("trai", 1), "tr:Chair_14": ("trai", 1), **{f"tr:Chair_{i}": ("truoc", 1) for i in (1, 2, 3, 5, 7)},
+           "tr:Cut_Wood_Bench_1": ("goc", 1), "tr:Cut_Wood_Bench_2": ("goc", 2), "xe:Street_Food_Chair_1": ("dau", 1)}
+
+    def cho_ngoi(self, q, i, d):
+        """chỗ thứ i của ghế q -> (x, y gót chân, hướng ngồi, xếp lớp cộng thêm)"""
+        key, sx, sy, k, _ = q; kieu, n = self.GHE[key]; bang = key.startswith("tp:Bench"); lech = [0] if n == 1 else [-7, 7] if n == 2 else [-13, 0, 13]
+        if kieu in ("goc", "dau"):                              # khúc gỗ, ghế đẩu: quay về đống lửa, cái bàn gần nhất
+            gan = [(abs(a[1] - sx) + abs(a[2] - sy), a[1] - sx) for a in self.do if (a[0].startswith("lua") if kieu == "goc" else "Food_Table" in a[0]) and abs(a[1] - sx) < 60 and abs(a[2] - sy) < 44]
+            ben = min(gan)[1] if gan else {2: 9, 3: -9}.get(d, 0)
+            return (sx, sy - 2, 6 if ben > 0 else 7, 4) if abs(ben) > 5 else (sx + (lech[i] if n > 1 else 0), sy + 1, 4, 1)
+        if kieu == "truoc":
+            return (sx + lech[i], sy + 2, 4, 0) if bang else (sx, sy - 1, 4, 3)
+        phai = (kieu == "phai") != bool(k & 4); s = 1 if phai else -1
+        return (sx + 2 * s, sy - 13 - 14 * i, 6 if phai else 7, 15 + 13 * i) if bang else (sx + s, sy - 3, 6 if phai else 7, 5)
+
+    def che(self, x, y, so):
+        """có món nào đứng trước che mất chân người ngồi ở đây không"""
+        for n, a, b, k, s in self.do:
+            q = self.sp[n][0][0]
+            if k & 3 or b + s <= y + so or abs(a - x) > q.width / 2 + 7 or b - q.height > y:
+                continue
+            m = np.asarray(q)[..., 3] > 0; m = m[:, ::-1] if k & 4 else m; X, Y = int(x - a + q.width / 2), int(y - b + q.height); o = m[max(0, Y - 6):max(0, Y), max(0, X - 6):max(0, X + 7)]
+            if o.sum() > 6:
+                return n
+        return None
+
+    def ngoi_ghe(self):
+        dung, sua, bo = set(), 0, []
+        ghe = [q for q in self.do if q[0] in self.GHE]
+        def lay(q, d):
+            for i in sorted(range(self.GHE[q[0]][1]), key=lambda i: abs(i - .4)):
+                t = self.cho_ngoi(q, i, d)
+                if (id(q), i) not in dung and not self.che(t[0], t[1], t[3]):
+                    return i, t
+        for p in list(self.nguoi):
+            if p[3] >= 4 or any(v in p[0] for v in ("ghost", "pumpkin", "masheet")):
+                continue
+            gan = [q for q in ghe if abs(q[1] - p[1]) <= self.sp[q[0]][0][0].width / 2 + 5 and (-40 if q[0][-1] in "3456" and "tp:Bench" in q[0] else -11) <= p[2] - q[2] <= 13]
+            if not gan:
+                continue
+            q = min(gan, key=lambda q: abs(q[1] - p[1]) + abs(q[2] - p[2])); c = lay(q, p[3])
+            if not c:                                            # ghế này bị bồn hoa, xe đẩy che mất chân: qua băng ghế khác còn trống
+                for q in sorted((v for v in ghe if self.GHE[v[0]][0] == "truoc" and "Bench" in v[0]), key=lambda v: abs(v[1] - p[1]) + abs(v[2] - p[2])):
+                    c = lay(q, 0)
+                    if c:
+                        break
+            if not c:
+                if self.che(p[1], p[2], 0):                      # đứng cũng bị che chân thì thôi khỏi đặt người
+                    bo.append(p[0]); self.nguoi.remove(p)
+                continue
+            i, (x, y, h, so) = c; dung.add((id(q), i)); p[1], p[2], p[3], p[7] = int(x), int(y), h, so; sua += 1
+        print(f"  ngồi ghế: {sua} người" + (f", bớt {len(bo)} (ghế nào cũng bị che)" if bo else ""))
 
     def mob(self, name, x, y, w, h, v, swim=0, h0=6, h1=18):
         self.con.append([name, int(x), int(y), int(w), int(h), v, swim, h0, h1])
@@ -428,7 +484,7 @@ class City:
         return n
 
     def save(self):
-        self.got_chan()
+        self.ngoi_ghe(); self.got_chan()
         a = np.asarray(self.img); H, W = self.NY, self.NX
         seen, tiles, idx = {}, [Image.new("RGBA", (16, 16))], np.zeros((H, W), int)
         for y in range(H):
@@ -483,9 +539,9 @@ class City:
         for n, x, y, k, so in self.do:
             q = self.sp[n][0][0]; q = q.transpose(Image.FLIP_LEFT_RIGHT) if k & 4 else q
             L.append((-99999 + y if k & 3 == 1 else 99999 if k & 3 == 2 else y + so, 1, q, int(x - q.width / 2), int(y - q.height)))
-        for n, x, y, d, *_ in self.nguoi:
-            p = ROOT / ("art/final/anim/" + n + ("-idle" if d == 1 else "-idle-down" if d == 0 else "-idle-side") + "/f0.png")
-            q = Image.open(p).convert("RGBA"); q = q.transpose(Image.FLIP_LEFT_RIGHT) if d == 3 else q; L.append((y, 1, q, int(x - q.width / 2), int(y - q.height)))
+        for n, x, y, d, *_, so in self.nguoi:
+            p = ROOT / ("art/final/anim/" + n + ("-sit-down" if d == 4 else "-sit-side" if d > 4 else "-idle" if d == 1 else "-idle-down" if d == 0 else "-idle-side") + "/f0.png")
+            q = Image.open(p).convert("RGBA"); q = q.transpose(Image.FLIP_LEFT_RIGHT) if d & 3 == 3 else q; L.append((y + so, 1, q, int(x - q.width / 2), int(y - q.height)))
         for y, _, q, x, y0 in sorted(L, key=lambda e: (e[0], e[1])):
             x += S7 * 16; sx, sy = max(0, -x), max(0, -y0)
             q = q.crop((sx, sy, min(q.width, im.width - x), min(q.height, im.height - y0)))
@@ -740,7 +796,7 @@ def bay_song(c, side, seed, cay, den=11, sen=True, ghe=(), gocs=("f:props/song21
     while y < c.PH - 10:                 # bờ gần: đèn, bụi hoa, ghế nhìn ra sông
         if nobr(y) and nobr(y + 20):
             if k % den == 0:
-                lx = {"tp:Street_Lamp_1": 8, "tp:Street_Lamp_2": -8}.get(cot, 0); c.put(cot, X(1.45), y); c.light(X(1.45) + lx, y - 50, 24); c.light(X(1.3) + lx, y - 6, 46)
+                lx = MOC.get(cot, 0); c.put(cot, X(1.45), y); c.light(X(1.45) + lx, y - 50, 24); c.light(X(1.3) + lx, y - 6, 46)
             elif k % den in (3, 8):
                 c.put(r.choice(list(bui)), X(1.55), y)
             elif k % den in (5,):
@@ -766,21 +822,34 @@ def bay_song(c, side, seed, cay, den=11, sen=True, ghe=(), gocs=("f:props/song21
         c.put(key, x, y, kind=1, fr=frames, fps=fps)
 
 
-def den_duong(c, key="tp:Street_Lamp_5", r=60, bo=(), cach=(4.6, 13.4), doc=(5.2, 12.6)):
-    """đèn đường dọc vỉa hè, né cây, xe đẩy, cửa nhà, chỗ bấm được. Cột mảnh, không chặn đường"""
+MOC = {"tp:Street_Lamp_1": 8, "tp:Street_Lamp_2": -8}      # đèn móc: tay chìa phải, chìa trái; chân cột lệch chừng này so với giữa hình
+
+
+def moc_truoc(c):
+    """đèn móc nhìn thẳng (tay chìa về phía mình): thân Street_Lamp_1, chụp đèn đặt trước thân. LimeZu chỉ có hình nhìn ngang"""
+    if "den-moc-truoc" not in c.sp:
+        a = pic("tp:Street_Lamp_1"); chup = a.crop((17, 8, 28, 21)); than = a.crop((0, 0, 9, a.height)); im = Image.new("RGBA", (13, a.height)); im.alpha_composite(than, (1, 0)); im.alpha_composite(chup, (0, 10)); c.add("den-moc-truoc", im)
+    return "den-moc-truoc"
+
+
+def den_duong(c, key="tp:Street_Lamp_5", r=60, bo=(), cach=(2.8, 9.0, 15.2), doc=(5.2, 12.6)):
+    """đèn đường: chân cột nằm gọn trong vỉa hè, đèn quay ra đường. Né cây, xe đẩy, cửa nhà, chỗ bấm được. Cột mảnh, không chặn đường.
+    Mép dưới khối: hình nhìn thẳng (đường nằm phía trước). Mép trái, mép phải: đèn móc thì tay chìa ra đường.
+    Mép trên khối không đặt đèn: cột cao gần bốn ô, đứng đó thì thân cột vẽ đè lên mặt đường phía sau."""
     cay = [(t[1], t[2]) for i, t in enumerate(c.trees) if i not in c.an]      # đèn không núp sau tán cây, cũng không che gốc cây
     ne = [(q[1], q[2]) for q in c.carts] + [(q[1], q[2]) for q in c.stops] + [(l[9], l[10]) for l in c.lots]
-    hep = pic(key); n = 0
+    n = 0; moc = key in MOC
     for bx, by, loai in c.blocks:
         if (bx, by) in bo:
             continue
-        # mép dưới, mép trên, mép trái, mép phải của vòng vỉa hè; chân cột sát lề đường. Vướng thì nhích sang một chút
-        for lx, ly, ngang in [(u, 17.86, 1) for u in cach] + [(u, .34, 1) for u in cach] + [(.26, v, 0) for v in doc] + [(17.74, v, 0) for v in doc]:
+        # mép dưới, mép trái, mép phải của vòng vỉa hè. Vướng thì nhích sang một chút
+        for lx, ly, ngang in [(u, 17.8, 1) for u in cach] + [(.5, v, 0) for v in doc] + [(17.5, v, 0) for v in doc]:
+            k = key if not moc else moc_truoc(c) if ngang else "tp:Street_Lamp_2" if lx < 1 else "tp:Street_Lamp_1"; u = MOC.get(k, 0); cao = (c.sp[k][0][0] if k in c.sp else pic(k)).height
             for d in (0, -1.2, 1.2, -2.2, 2.2):
                 x, y = c.P(bx, by, lx + d * ngang, ly + d * (1 - ngang))
                 if any(abs(a - x) < (36 if ly > 17 else 24) and -26 < b - y < 34 for a, b in ne) or any(abs(a - x) < 26 and -44 < b - y < 60 for a, b in cay):
                     continue
-                u = {"tp:Street_Lamp_1": 8, "tp:Street_Lamp_2": -8}.get(key, 0); c.put(key, x, y); c.light(x + u, y - hep.height + 12, 22); c.light(x + u, y - 5, r); ne.append((x, y)); n += 1
+                c.put(k, x + u, y); c.light(x + u * 2, y - cao + (18 if u or k == "den-moc-truoc" else 12), 22); c.light(x + u * 2, y + (8 if ngang and moc else -5), r); ne.append((x, y)); n += 1
                 break
     return n
 

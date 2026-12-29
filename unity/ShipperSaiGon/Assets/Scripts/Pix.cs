@@ -494,7 +494,7 @@ namespace Shipper
             if (dark <= 0.01f) return;
             var n = Pal.Night;
             for (int a = 0; a < 256; a++) night[a] = new Color32((byte)(n.r * a / 255), (byte)(n.g * a / 255), (byte)(n.b * a / 255), (byte)a);
-            float k = 1 / (radius * radius), lift = Mathf.Min(dark, .04f);
+            float k = radius > 0 ? 1 / (radius * radius) : 1e9f, lift = Mathf.Min(dark, .04f);
             for (int y = 0, o = 0; y < h; y++)
             {
                 float dy = (y - ly) * (y - ly);
