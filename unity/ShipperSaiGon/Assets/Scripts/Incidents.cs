@@ -296,7 +296,7 @@ namespace Shipper
                 if (dodged)
                 {
                     thief = 3; tT = 0; SyncLine();
-                    if (warned) { G.ui.Float(P.x, P.y - 24, Lang.T("Hụt rồi!"), Pal.TealLight); G.ui.Toast(Lang.T("Hai tên kia giật hụt, phóng xe đi mất.")); }
+                    if (warned) { G.ui.Float(P.x, P.y - 24, Lang.T("Hụt rồi!"), Pal.TealLight); G.ui.Toast(Lang.T("Hai thằng đó giật hụt, rồ ga vọt mất.")); }
                     return;
                 }
                 tsp = Mathf.MoveTowards(tsp, Mathf.Max(120, Mathf.Abs(P.sp) + 48), 160 * dt);
@@ -311,7 +311,7 @@ namespace Shipper
                     P.shake = .25f;
                     Sfx.Play("rev", 1, 1.15f);
                     G.ui.Float(P.x, P.y - 24, Lang.T("Cướp! Cướp!"), Pal.RedLight);
-                    G.ui.Toast(Lang.T("Bị giật ") + o.it.name + Lang.T("! Đuổi theo, húc ngã tụi nó! Đồng hồ đơn tạm dừng."));
+                    G.ui.Toast(Lang.T("Bị giật ") + o.it.name + Lang.T("! Rượt theo, tông tụi nó té! Đồng hồ đơn tạm dừng."));
                 }
                 return;
             }
@@ -426,7 +426,7 @@ namespace Shipper
             G.P.shake = .3f;
             G.fx.Spawn(G.fx.Impact, tx, ty);
             Sfx.Play("crash", 1, .85f);
-            G.ui.Toast(Lang.T("Húc tụi nó té rồi! Nhặt lại hàng đi."));
+            G.ui.Toast(Lang.T("Tông tụi nó té rồi! Lượm lại hàng đi."));
         }
 
         // ngồi choáng một chút rồi bỏ xe, co giò chạy
@@ -457,7 +457,7 @@ namespace Shipper
             G.rep = Mathf.Clamp(G.rep + 2, 0, 100);
             Sfx.Play("win");
             G.ui.Float(G.P.x, G.P.y - 24, Lang.T("Lấy lại được rồi!"), Pal.TealLight);
-            G.ui.Toast(Lang.T("Giành lại được ") + o.it.name + Lang.T(", hơi móp chút. Cả phố vỗ tay: danh tiếng +2."));
+            G.ui.Toast(Lang.T("Giành lại được ") + o.it.name + Lang.T(", hơi móp chút. Bà con vỗ tay: danh tiếng +2."));
         }
 
         void LoseGoods(Order o)
@@ -672,7 +672,7 @@ namespace Shipper
                     dzoT = .9f;
                     G.ui.Say(tent.x + tent.width * Random.Range(.65f, .95f), tent.y + 14, Rnd < .5f ? Lang.T("Dzô!") : Lang.T("2, 3, dzô!"));
                 }
-                if (beerT <= 0) G.ui.Toast(Lang.T("Cô dâu chú rể cảm ơn rối rít. Đi giao hàng tiếp thôi, trễ rồi!"));
+                if (beerT <= 0) G.ui.Toast(Lang.T("Cô dâu chú rể cười tươi cảm ơn bạn. Đi giao hàng tiếp thôi, trễ rồi!"));
             }
         }
 
@@ -846,7 +846,7 @@ namespace Shipper
                 u.Mark(tx, ty - 34, Lang.T("Đứng lại!"), Pal.RedLight);
                 if (hp < 100) u.RingAt(tx + 24, ty - 20, 1 - hp / 100); // vòng đầy là ngã
             }
-            if (bagOn) u.Mark(bag.x, bag.y - 24, Lang.T("Nhặt lại hàng"), Pal.TealLight);
+            if (bagOn) u.Mark(bag.x, bag.y - 24, Lang.T("Lượm lại hàng"), Pal.TealLight);
             if (pal == 1)
             {
                 if (helpT > 0) u.Mark(px, py - 24, Lang.T("Đang chiết xăng…"), Pal.WallYLight);
