@@ -813,7 +813,7 @@ namespace Shipper
             if (met.Count > 6) met.RemoveRange(6, met.Count - 6);
             int year = Season.SolarYear, count = -1; bool shooting = false, snap = false; float flash = 0, next = 0;
             back = c => { if (Moi) Roof21(c); else c.Blit(roofs, 0, 0); };
-            void Snap(Canvas32 c) { if (snap) { snap = false; Photo.Keep(g, c, Lang.T("Giao thừa ") + year + Lang.T(" · sân thượng nhà trọ")); } }
+            void Snap(Canvas32 c) { if (snap) { snap = false; Photo.Keep(g, c, Lang.T("Giao thừa ") + year + Lang.T(" · sân thượng")); } }
             front = c =>
             {
                 if (Moi)
