@@ -666,6 +666,13 @@ namespace Shipper
                     }
                     break;
                 }
+                case string cp when cp.StartsWith("cho-pho"): // cho-pho<map>: chó ngoài phố ở ngã tư gần nhất, đủ dáng: ngồi, sủa, rượt theo xe từ bốn phía
+                {
+                    At(g, 10f); Level.lv = 40; g.LeaveHome(); g.SwitchMap(cp.Length > 7 ? cp[7] - '0' : 1, 1); g.mapTitleT = 0; g.orders.offers.Clear();
+                    var bl = g.world.blocks.Find(b => b.Normal && b.ox > 10 && b.oy > 10) ?? g.world.blocks.Find(b => b.Normal);
+                    g.P.x = (bl.ox + 20) * World.T; g.P.y = (bl.oy + 20) * World.T; g.P.sp = 0; g.SnapCamera(); g.peds.TestDogs(g.P.x, g.P.y);
+                    break;
+                }
                 case "park-0": case "park-1": case "park-2": case "park-3": case "park-4": // công viên từng map (Góp xóm)
                 {
                     At(g, 10f); Level.lv = 40; g.LeaveHome(); g.SwitchMap(scene[5] - '0', 1); g.mapTitleT = 0;

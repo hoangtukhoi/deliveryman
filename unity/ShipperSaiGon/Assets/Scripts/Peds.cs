@@ -64,7 +64,7 @@ namespace Shipper
         const float SIDE = 17 * World.T, PER = SIDE * 4;
         public readonly List<Ped> peds = new List<Ped>();
         public readonly List<Dog> dogs = new List<Dog>();
-        Sprite[] dogFrames;
+        Sprite[] dogFrames, cho; // cho: con chó nhìn 3/4 của bản giờ thật, đổi khung theo hướng đi chớ không xoay hình
 
         public Peds(Transform parent)
         {
@@ -101,7 +101,8 @@ namespace Shipper
                 }
             // dog-anim: 0-3 chạy, 4 đứng, 5 sủa, 6 ngồi (thiếu sheet thì dùng ảnh tĩnh)
             dogFrames = Art.Has("anim/dog-anim/sheet") ? Art.Sheet("anim/dog-anim/sheet", 11, 22, 5, 11) : new[] { Art.Spr("people/dog", Art.Center) };
-            var dogSpr = dogFrames[0];
+            if (RealTime.On && Art.Has("anim/cho/f8")) { cho = new Sprite[9]; for (int i = 0; i < 9; i++) cho[i] = Art.Spr("anim/cho/f" + i, Art.Bottom); } // 0-1 chạy ngang, 2-3 chạy xuống, 4-5 chạy lên, 6 đứng, 7 sủa, 8 ngồi
+            var dogSpr = cho != null ? cho[8] : dogFrames[0];
             int n = 0;
             foreach (var b in w.blocks)
             {
@@ -183,7 +184,7 @@ namespace Shipper
                 d.barkT -= dt;
                 float ox = d.x, oy = d.y;
                 if (d.st == 1 && dogCalm > 0) { d.st = 2; d.t = 6; } // con kia vừa cắn rồi, cả đàn thôi
-                if (d.st == 0 && dp < 75 && d.t <= 0 && dogCalm <= 0) { d.st = 1; d.t = 4; d.barkT = .4f; var dd = d; g.ui.Say(() => new Vector2(dd.x, dd.y - 14), Lang.T("Gâu gâu!")); }
+                if (d.st == 0 && dp < 75 && d.t <= 0 && dogCalm <= 0) { d.st = 1; d.t = 4; d.barkT = .4f; if (cho != null) d.a = Mathf.Atan2(P.y - d.y, P.x - d.x); var dd = d; g.ui.Say(() => new Vector2(dd.x, dd.y - 14), Lang.T("Gâu gâu!")); }
                 if (d.st == 1 && d.barkT <= 0)
                 {
                     d.a = Mathf.Atan2(P.y - d.y, P.x - d.x);
@@ -250,6 +251,13 @@ namespace Shipper
         }
 
         // Chó không chạy xuyên tường.
+        // chụp thử (Shot.cs: cho-pho): xếp mỗi dáng một con quanh chỗ x, y
+        internal void TestDogs(float x, float y)
+        {
+            foreach (var (dx, dy, st, sua) in new[] { (-62, -36, 0, 0), (62, -36, 0, 0), (-34, -40, 1, 99), (36, -40, 1, 99), (-190, 8, 1, 0), (190, 4, 1, 0), (4, -170, 1, 0), (-4, 180, 1, 0) })
+                dogs.Add(new Dog { x = x + dx, y = y + dy, hx = x + dx, hy = y + dy, st = st, t = 99, barkT = sua, a = Mathf.Atan2(-dy, -dx), sr = Art.SR("dog", dogs[0].sr.sprite, x + dx, y + dy, 0, dogs[0].sr.transform.parent) });
+        }
+
         static void TryMove(Dog d, float dx, float dy)
         {
             var w = Game.I.world;
@@ -300,6 +308,14 @@ namespace Shipper
             }
             foreach (var d in dogs)
             {
+                if (cho != null)
+                {
+                    float dx = Mathf.Cos(d.a), dy = Mathf.Sin(d.a); int k = (int)(d.animT * 9) % 2;
+                    d.sr.sprite = cho[d.barkT > 0 ? 7 : !d.moving ? d.st == 0 ? 8 : 6 : Mathf.Abs(dx) > .6f ? k : dy > 0 ? 2 + k : 4 + k];
+                    if (Mathf.Abs(dx) > .2f) d.sr.flipX = dx < 0; // hình quay phải; đi gần như thẳng đứng thì giữ phía cũ cho khỏi giật
+                    d.sr.transform.localPosition = Art.W(d.x, d.y + 5); d.sr.sortingOrder = Art.Sort(d.y + 5);
+                    continue;
+                }
                 if (dogFrames.Length >= 7)
                     d.sr.sprite = d.barkT > 0 ? dogFrames[5] : d.moving ? dogFrames[(int)(d.animT * 10) % 4] : d.st == 0 ? dogFrames[6] : dogFrames[4];
                 d.sr.transform.localPosition = Art.W(d.x, d.y);

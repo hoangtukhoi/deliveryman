@@ -505,6 +505,7 @@ namespace Shipper
             if (a.StartsWith("strip:")) { var q = k.Split('*'); return Art.Has(q[0]) ? Art.Strip(q[0], int.Parse(q[1]), Art.Bottom) : null; }
             string pose = a.StartsWith("side:") ? "-idle-side/f" : a.StartsWith("back:") ? "-idle/f" : a.StartsWith("run:") ? "-walk-down/f" : a.StartsWith("sit:") ? "-sit-down/f" : a.StartsWith("seat:") ? "-sit-side/f" : null;
             if (pose != null) return Load("anim/" + k + pose, 6);
+            if (a == "dog" && RealTime.On && Art.Has("anim/cho/f7")) return Array.ConvertAll(new[] { 6, 6, 6, 6, 7, 7, 6, 7, 7, 6, 6, 6 }, i => Art.Spr("anim/cho/f" + i, Art.Bottom)); // đứng, lâu lâu sủa hai tiếng
             if (a == "dog") return Art.Has("anim/dog-anim/f0") ? Load("anim/dog-anim/f", 4) : null;
             if (a.StartsWith("cat:")) // mèo phố (Cats.cs), hàng khung đang ngủ, thở chậm
             {
