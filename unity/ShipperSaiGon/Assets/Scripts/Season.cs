@@ -230,7 +230,8 @@ namespace Shipper
                 else
                 {
                     string a = f == TT ? "lantern-yellow" : f == HW ? "hw-pumpkins2" : f == XM ? "xm-tree" : "tet-mai";
-                    Put(a, p.x - 40, p.y - 6); Put(f == TET ? "tet-dao" : a, p.x + 40, p.y - 6);
+                    bool xm = RealTime.On && f == XM; // cây thông bên trái đứng sau tán cây công viên thì bị che gần hết: kéo ra trước tán
+                    Put(a, p.x - (xm ? 34 : 40), p.y + (xm ? 16 : -6)); Put(f == TET ? "tet-dao" : a, p.x + (xm ? 34 : 40), p.y + (xm ? 16 : -6));
                 }
             }
             if (!Fair.Day(G.day)) return;
