@@ -1,6 +1,6 @@
 #if !(UNITY_WEBGL || UNITY_ANDROID) || UNITY_EDITOR
 // Chụp nhiều cảnh minigame trong một lần mở game:  -shot mgs <file.png> -mg "6:90;6:200:step=57,heart=80;3:240:lai"
-//   số minigame (thứ tự trong MinigameMenu) : số khung chạy trước khi chụp : trường muốn đặt sẵn (a=b), "lai" là cho máy tự lái, "den=trường" là chạy tới khi trường đó dương, "+Left+Brake" là giữ phím
+//   số minigame (thứ tự trong MinigameMenu) : số khung chạy trước khi chụp : trường muốn đặt sẵn (a=b), "lai" là cho máy tự lái, "den=trường" là chạy tới khi trường đó dương, "het" là chạy tới lúc xong trò rồi thêm 75 khung, "+Left+Brake" là giữ phím
 // Ra <file>-0.png, <file>-1.png ... Chạy trước bằng cách gọi Draw liên tiếp nên không phải chờ.
 using System;
 using System.Collections.Generic;
@@ -40,15 +40,15 @@ namespace Shipper
         static void Mo(Game g)
         {
             var p = ds[i].Split(':'); g.ui.modal = null; Shot.Gia.Clear(); UnityEngine.Random.InitState(7 + i);
-            MinigameMenu.Launch(g, int.Parse(p[0])); var m = g.ui.minigame is MinigameTest t ? t.inner : g.ui.minigame; int n = p.Length > 1 ? int.Parse(p[1]) : 60; string den = null; bool lai = false; var giu = new List<K>();
-            if (p.Length > 2) foreach (var s in p[2].Split(',')) { if (s == "lai") lai = true; else if (s.StartsWith("den=")) den = s.Substring(4); else if (s.StartsWith("khach=")) Khach(m, s[6] - '0'); else if (s.StartsWith("+")) foreach (var q in s.Substring(1).Split('+')) giu.Add((K)Enum.Parse(typeof(K), q)); else if (s.Contains("=")) { var q = s.Split('='); Dat(m, q[0], q[1]); } }
+            MinigameMenu.Launch(g, int.Parse(p[0])); var m = g.ui.minigame is MinigameTest t ? t.inner : g.ui.minigame; int n = p.Length > 1 ? int.Parse(p[1]) : 60; string den = null; bool lai = false, het = false; Func<bool> xong = () => { foreach (var q in new[] { "finished", "done", "over" }) { var f = Truong(m, q); if (f != null && f.FieldType == typeof(bool)) return (bool)f.GetValue(m); } return false; }; var giu = new List<K>();
+            if (p.Length > 2) foreach (var s in p[2].Split(',')) { if (s == "lai") lai = true; else if (s == "het") het = true; else if (s.StartsWith("den=")) den = s.Substring(4); else if (s.StartsWith("khach=")) Khach(m, s[6] - '0'); else if (s.StartsWith("+")) foreach (var q in s.Substring(1).Split('+')) giu.Add((K)Enum.Parse(typeof(K), q)); else if (s.Contains("=")) { var q = s.Split('='); Dat(m, q[0], q[1]); } }
             var chay = m.GetType().GetMethod("Tick", MOI, null, new[] { typeof(float) }, null); var dh = new System.Diagnostics.Stopwatch(); int ve = 0; // khúc đầu chỉ tính luật cho lẹ, 40 khung cuối mới vẽ
             try
             {
                 for (int k = 0; k < n && g.ui.modal == null; k++)
                 {
                     if (den != null && Lay<float>(m, den) > 0) { n = k + 14; den = null; } // "den=turnT": chạy tới lúc trường đó dương thì thêm 14 khung rồi chụp
-                    Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q); if (lai) Lai(m, k); if (chay != null && k < n - 40 && k % 30 != 0) { chay.Invoke(m, new object[] { 1 / 60f }); continue; }
+                    Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q); if (het && xong()) { Debug.Log("MG " + m.GetType().Name + " het o khung " + k); n = k + 75; het = false; lai = false; } if (lai) Lai(m, k); if (chay != null && k < n - 40 && k % 30 != 0) { chay.Invoke(m, new object[] { 1 / 60f }); continue; }
                     if (k >= n - 30) { dh.Start(); ve++; } g.ui.c.Clear(); m.Draw(g.ui, 1 / 60f); dh.Stop();
                 }
             }

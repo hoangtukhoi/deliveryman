@@ -101,7 +101,8 @@ namespace Shipper
             else if (swarmT > 0 || finished && !won) TopView.Blit(c, Mg.Khung("props/mg/emo-mo-hoi", 16, (int)(veT * 5) % 2), GX(mx), dau, 2);
             if (xum) for (int i = 0; i < 2 && i < keu.Count; i++) // cả đám la cùng lúc thì chỉ hiện hai câu, mỗi bên giọt mồ hôi một câu
             {
-                int q = So(keu[0]) % Shouts.Length, x = GX(mx); Mg.Loi(u, Shouts[(q + i * 2) % Shouts.Length], x + (i == 0 ? -40 : 40), dau - 4, 150, i == 0 ? 6 : x + 19, i == 0 ? x - 19 : Ui.SW - 6);
+                int x = GX(mx), trai = i == 0 ? 6 : x + 19, phai1 = i == 0 ? x - 19 : Ui.SW - 6; string cau = Shouts[(So(keu[0]) % Shouts.Length + i * 2) % Shouts.Length];
+                if (phai1 - trai >= Mathf.Min(150, u.F10.Width(cau)) + 16) Mg.Loi(u, cau, x + (i == 0 ? -40 : 40), dau - 4, 150, trai, phai1); // đứng sát mép màn hình thì bên đó hết chỗ, bỏ câu đó chớ đừng chồng lên câu kia
             }
             else if (duck && !finished) c.TextOutlined(u.F10, Lang.T("(cúi đầu)"), GX(mx), dau - 6, Pal.TealLight);
 
