@@ -122,7 +122,7 @@ namespace Shipper
                 price = new[] { 150000, 500000 }, desc = new[] { Lang.T("đặt 3 lờ ven sông, hôm sau thu tôm cua"), Lang.T("5 lờ, mỗi lờ được nhiều hơn") },
                 get = () => trap, set = v => trap = v },
             new Tool { name = Lang.T("Đồ nhặt phế liệu"), lvName = new[] { Lang.T("Cái bao"), Lang.T("Xe đẩy") }, icon = new[] { "bao", "xe-day" },
-                price = new[] { 400000 }, desc = new[] { Lang.T("phế liệu ở bãi sông mọc nhanh hơn, nằm sẵn tới 18 món, dễ gặp linh kiện") },
+                price = new[] { 400000 }, desc = new[] { Lang.T("phế liệu trôi vô bãi sông nhiều hơn, nằm sẵn tới 18 món, dễ gặp linh kiện") },
                 get = () => cart, set = v => cart = v },
         });
 
