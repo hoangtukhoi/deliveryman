@@ -91,7 +91,11 @@ namespace Shipper
                 if (xum) { if (Dist(p.x, p.y, px, py) < 150) keu.Add(p); continue; }
                 if (finished) continue;
                 if (p.bubT > 0 && p.bub != null) Mg.Loi(u, p.bub, x, y, 130);
-                else if (p.hunter) c.TextOutlined(u.F10, p.chasing ? "!!" : Lang.T("săn shipper"), x, y - 10, p.chasing ? Pal.RedLight : Pal.WallYLight);
+                else if (p.hunter)
+                {
+                    string ten = p.chasing ? "!!" : Lang.T("săn shipper"); int rong = u.F10.Width(ten) + 8; if (!p.chasing) c.Fill(x - rong / 2, y - 10, rong, 14, Pal.A(Pal.Outline, 190)); // lót nền tối, không thì chữ chìm vô máy quay phía sau
+                    c.TextOutlined(u.F10, ten, x, y - 10, p.chasing ? Pal.RedLight : Pal.WallYLight);
+                }
             }
             if (finished && won && !di) Mg.Loi(u, Lang.T("Vô ăn cơm đã con!"), chuX, dau, 150);
             else if (swarmT > 0 || finished && !won) TopView.Blit(c, Mg.Khung("props/mg/emo-mo-hoi", 16, (int)(veT * 5) % 2), GX(mx), dau, 2);
