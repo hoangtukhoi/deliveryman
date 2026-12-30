@@ -23,8 +23,8 @@ namespace Shipper
             new Kind { id = "wbear_green", name = Lang.T("Gấu trắng khăn xanh"), w = 6 },
             new Kind { id = "car_blue", name = Lang.T("Xe xanh mini"), w = 10 },
             new Kind { id = "car_red", name = Lang.T("Xe đỏ mini"), w = 10 },
-            new Kind { id = "globe", name = Lang.T("Bóng địa cầu"), w = 8 },
-            new Kind { id = "ball", name = Lang.T("Bóng nảy"), w = 10 },
+            new Kind { id = "globe", name = Lang.T("Banh địa cầu"), w = 8 },
+            new Kind { id = "ball", name = Lang.T("Banh tưng"), w = 10 },
             new Kind { id = "cup", name = Lang.T("Cúp vàng tí hon"), w = 2 },
             new Kind { id = "statue", name = Lang.T("Tượng gỗ nhỏ"), w = 2 },
         });

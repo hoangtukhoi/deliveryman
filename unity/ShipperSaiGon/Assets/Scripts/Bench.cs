@@ -34,11 +34,11 @@ namespace Shipper
         static string Line(Game g)
         {
             float h = g.Hour % 24;
-            if (g.weather.Raining) return Pick(Lang.T("Mưa lất phất. Ngồi nghe mưa gõ lên tán cây."), Lang.T("Mưa rồi, phố vắng hẳn. Ngồi thêm chút cho đỡ mỏi."));
+            if (g.weather.Raining) return Pick(Lang.T("Mưa lất phất, chưa tới nỗi ướt áo."), Lang.T("Mưa rồi, phố vắng hẳn. Ngồi thêm chút cho đỡ mỏi."));
             if (h < 8) return Pick(Lang.T("Sáng sớm, mấy cô chú đi bộ vòng quanh công viên."), Lang.T("Nắng sớm xiên qua kẽ lá, mát rượi."));
             if (h < 16) return Pick(Lang.T("Trưa nắng. Bóng cây che vừa đủ một người."), Lang.T("Con chim sẻ nhảy lò cò dưới chân ghế."));
-            if (h < 19) return Pick(Lang.T("Chiều xuống, gió thổi mát, xe cộ bắt đầu đông."), Lang.T("Hoàng hôn nhuộm cam cả dãy nhà bên kia đường."));
-            return Pick(Lang.T("Đèn đường vừa bật. Phố đêm dịu hẳn."), Lang.T("Ngồi đếm mấy chiếc xe chạy ngang. Yên ả ghê."));
+            if (h < 19) return Pick(Lang.T("Chiều xuống, gió thổi mát, xe cộ bắt đầu đông."), Lang.T("Nắng chiều hắt cam cả dãy nhà bên kia đường."));
+            return Pick(Lang.T("Đèn đường vừa lên. Trời bớt nóng rồi."), Lang.T("Ngồi đếm xe chạy ngang. Tới hai mươi mấy thì quên mất."));
         }
         static string Pick(string a, string b) => Random.value < .5f ? a : b;
 

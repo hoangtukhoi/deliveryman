@@ -63,7 +63,7 @@ namespace Shipper
                     {
                         caughtThisLook = true; caughtT = 1f;
                         sus += CATCH; focus = Mathf.Max(0, focus - 30);
-                        msg = sus >= 100 ? "" : Lang.T("Anh ta nhìn thẳng vào bạn! Bạn vội cười trừ...");
+                        msg = sus >= 100 ? "" : Lang.T("Anh ta ngó thẳng vô bạn! Bạn vội cười trừ...");
                     }
                 }
                 else focus += FILL * dt;
@@ -72,7 +72,7 @@ namespace Shipper
             if (st == S.Warn && !fake) msg = Lang.T("Anh ta ngừng khuấy cà phê...");
             else if (st == S.Away && caughtT <= 0) msg = raised ? Lang.T("Lấy nét... giữ tay cho chắc.") : Lang.T("Đang giả vờ đọc thực đơn.");
 
-            if (focus >= 100) { finished = true; won = true; shutter = .5f; Sfx.Play("shutter"); msg = Lang.T("Tách! Ảnh rõ mặt cả hai người. Bạn cất máy, gọi thêm ly trà đá."); }
+            if (focus >= 100) { finished = true; won = true; shutter = .5f; Sfx.Play("shutter"); msg = Lang.T("Tách! Hình rõ mặt cả hai người. Bạn cất máy, gọi thêm ly trà đá."); }
             else if (sus >= 100) { finished = true; won = false; msg = Lang.T("Anh ta đứng dậy, đi thẳng về phía bàn bạn. Bạn bỏ chạy ra xe."); }
             else if (t >= LIMIT) { finished = true; won = false; msg = Lang.T("Hai người tính tiền, đi mất. Ảnh toàn là... cái lưng."); }
         }

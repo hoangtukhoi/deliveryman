@@ -177,7 +177,7 @@ namespace Shipper
             if (show == CONVOY)
             {
                 u.Mark(cx, ry - 36, Lang.T("Đoàn anh Sáu Ký"), Pal.WallYLight);
-                if (close && s2Honk == 0) u.Mark(cx, ry + RW + 20, G.P.NoBike ? Lang.T("Đứng sát bên: tập chung") : Lang.T("H: bấm còi nhẹ một cái · dừng sát bên: tập chung"), Pal.White);
+                if (close && s2Honk == 0) u.Mark(cx, ry + RW + 20, G.P.NoBike ? Lang.T("Đứng sát bên: tập ké") : Lang.T("H: bấm còi nhẹ một cái · dừng sát bên: tập ké"), Pal.White);
                 if (s2T > 0 && !s2Done) u.RingAt(P.x, P.y - 28, s2T / 4);
             }
             else if (show == KEOLOA)

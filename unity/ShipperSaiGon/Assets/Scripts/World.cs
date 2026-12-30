@@ -216,7 +216,7 @@ namespace Shipper
             { "doi_suong_mu", new[] { // map 6 (bản 1.7): đồi ma, art/src/make_lz_map6.py
                 new Special { shell = "m6-haunted", place = Lang.T("Biệt thự Bà Bảy"), ids = new[] { "biet_thu_ma" }, bx0 = 1, bx1 = 2, by = 0 },
                 new Special { shell = "m6-chapel", place = Lang.T("Nhà nguyện trên đồi"), ids = new[] { "nha_nguyen_doi" }, bx0 = 1, bx1 = 1, by = 2 },
-                new Special { shell = "m6-shop", place = Lang.T("Tiệm Bí Ngô"), ids = new[] { "tiem_bi_ngo" }, bx0 = 3, bx1 = 3, by = 0 },
+                new Special { shell = "m6-shop", place = Lang.T("Tiệm Bí Đỏ"), ids = new[] { "tiem_bi_ngo" }, bx0 = 3, bx1 = 3, by = 0 },
             } },
             { "ho_trang_ram", new[] { // map 7 (bản 1.7b): bãi cắm trại đêm rằm, art/src/make_lz_map7.py
                 new Special { shell = "m7-leader", place = Lang.T("Nhà xe Trưởng Trại"), ids = new[] { "trai_truong" }, bx0 = 1, bx1 = 2, by = 0 },

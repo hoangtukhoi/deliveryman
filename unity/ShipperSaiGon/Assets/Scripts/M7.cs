@@ -161,13 +161,13 @@ namespace Shipper
             Food.stops.Add(new Stop { kind = "m7", id = "fire", name = Lang.T("Lửa trại"), pos = fire + new Vector2(0, 14), labelY = fire.y - 40 });
             Food.stops.Add(new Stop { kind = "m7", id = "chief", name = Lang.T("Chú Năm Lều"), pos = chief, labelY = chief.y - 44 });
             if (scope != Vector2.zero) Food.stops.Add(new Stop { kind = "m7", id = "scope", name = Lang.T("Ống nhòm ngắm trăng"), pos = scope, labelY = scope.y - 30 });
-            if (boatSr != null) Food.stops.Add(new Stop { kind = "m7", id = "boat", name = Lang.T("Thuyền chèo"), pos = pierStand, labelY = pierStand.y - 34 });
+            if (boatSr != null) Food.stops.Add(new Stop { kind = "m7", id = "boat", name = Lang.T("Xuồng chèo"), pos = pierStand, labelY = pierStand.y - 34 });
         }
 
-        public static string Verb(string id) => id == "boat" ? Lang.T("Chèo thuyền (20k)") : id == "dock" ? Lang.T("Cập bờ") : id.StartsWith("fl") ? Lang.T("Vớt lên") : id == "fire" ? Lang.T("Ngồi quanh lửa") : id == "chief" ? Lang.T("Hỏi chuyện") : Lang.T("Ngắm trăng");
+        public static string Verb(string id) => id == "boat" ? Lang.T("Chèo xuồng (20k)") : id == "dock" ? Lang.T("Cập bờ") : id.StartsWith("fl") ? Lang.T("Vớt lên") : id == "fire" ? Lang.T("Ngồi quanh lửa") : id == "chief" ? Lang.T("Hỏi chuyện") : Lang.T("Ngắm trăng");
 
         // ---------- mỗi khung ----------
-        static string[] ChiefChatter => new[] { Lang.T("Lửa còn to, ngồi chơi đi con!"), Lang.T("Đèn trời mua ở sạp kia, thả lên là ước được."), Lang.T("Đừng ra mép hồ khuya quá, trơn lắm, trượt chân đó."), Lang.T("Ai rảnh nhặt củi giùm chú với!") };
+        static string[] ChiefChatter => new[] { Lang.T("Lửa còn to, ngồi chơi đi con!"), Lang.T("Đèn trời mua ở sạp kia, thả lên là ước được."), Lang.T("Đừng ra mép hồ khuya quá, trơn lắm, trượt chân đó."), Lang.T("Ai rảnh lượm củi giùm chú với!") };
 
         public static void Update(Game g, float dt)
         {
@@ -416,8 +416,8 @@ namespace Shipper
         static void Board(Game g)
         {
             if (boating) return;
-            if (g.orders.active.Count > 0) { g.ui.Toast(Lang.T("Còn đơn đang giao, chèo thuyền chi giờ này")); return; }
-            if (g.Hour >= 23.5f) { g.ui.Toast(Lang.T("Khuya rồi, Chú Năm khóa thuyền rồi")); return; }
+            if (g.orders.active.Count > 0) { g.ui.Toast(Lang.T("Còn đơn đang giao, chèo xuồng chi giờ này")); return; }
+            if (g.Hour >= 23.5f) { g.ui.Toast(Lang.T("Khuya rồi, Chú Năm khóa xuồng rồi")); return; }
             if (!g.P.onFoot) { var err = g.P.ToggleBike(); if (err != null) { g.ui.Toast(err); return; } }
             if (!Life.Spend(g, 20000)) return;
             Sfx.Play("select");
@@ -426,7 +426,7 @@ namespace Shipper
             g.P.x = boatPos.x; g.P.y = boatPos.y + 1;
             int n = Life.Add("boat_rides");
             if (!Life.Today("boat_loot")) { Life.Mark("boat_loot"); SpawnFloaters(g); }
-            g.ui.Toast(n == 1 ? Lang.T("Lên thuyền! Phím mũi tên để chèo, thấy đồ trôi thì chèo lại vớt. Về sát cầu ván để cập bờ.") : Lang.T("Chèo một vòng hồ nào"));
+            g.ui.Toast(n == 1 ? Lang.T("Lên xuồng! Phím mũi tên để chèo, thấy đồ trôi thì chèo lại vớt. Về sát cầu ván để cập bờ.") : Lang.T("Chèo một vòng hồ nào"));
         }
 
         static void Dock(Game g)
@@ -476,8 +476,8 @@ namespace Shipper
             "\"Ai vớt được chai này thì biết: tui thương con Hạnh lớp 12A3 từ năm lớp 10. Giờ tui 35 tuổi rồi, nó có ba đứa con. Thôi kệ.\"",
             "\"Rằm tháng Tám năm nay tui sẽ bỏ thuốc lá. Ký tên: tui.\" Bên dưới có dòng mực khác: \"Rằm năm sau chắc chắn luôn.\"",
             "\"Gửi người vớt được: chúc bạn đi đường toàn đèn xanh, khách nào cũng có tiền lẻ.\" Ủa, sao họ biết bạn là shipper?",
-            "Một tờ hóa đơn trà sữa, ghi tay phía sau: \"Đơn này tui bom, xin lỗi anh shipper hôm đó. Lương tâm cắn rứt mấy năm rồi.\"",
-            "\"Mẹ ơi, con đậu đại học rồi. Con thả chai này vì không biết gửi lên trời bằng cách nào.\" Bạn đọc xong, ngồi im một lúc lâu.",
+            "Một tờ hóa đơn trà sữa, ghi tay phía sau: \"Đơn này tui bom. Xin lỗi anh shipper bữa đó, tui áy náy mấy năm nay rồi.\"",
+            "\"Mẹ ơi, con đậu đại học rồi. Con thả chai này vì không biết gửi lên trời bằng cách nào.\" Bạn cuộn tờ giấy lại, thả cái chai về hồ như cũ.",
             "Bản đồ kho báu vẽ bằng bút sáp màu: dấu X nằm ngay... cái lều của Chú Năm. Phía dưới ghi: \"by bé Na, 6 tuổi\".",
         };
 
@@ -560,10 +560,10 @@ namespace Shipper
         static readonly string[] Stories =
         {
             "Hồ này tên Trăng Rằm vì đêm rằm bóng trăng nằm ngay giữa hồ, sáng như cái mâm bạc. Đừng có lội xuống đó nha, sâu lắm.",
-            "Hồi chú còn trẻ, có ông shipper chạy lạc lên đây giao bánh trung thu. Khách là ai không biết, chỉ ghi địa chỉ: \"Cung Trăng, gần cây đa\". Ổng ngồi chờ tới sáng. Sáng ra hộp bánh mất, trên ghế có 50k với tờ giấy: \"Cảm ơn, ngon. Hằng.\"",
+            "Hồi chú còn trẻ, có ông giao bánh trung thu chạy lạc lên đây. Khách là ai không biết, chỉ ghi địa chỉ: \"Cung Trăng, gần cây đa\". Ổng ngồi chờ tới sáng. Sáng ra hộp bánh mất tiêu, trên ghế có tiền với tờ giấy: \"Cảm ơn, ngon. Hằng.\"",
             "Bên kia hồ có con cá chép già, râu dài tới lưng. Đêm rằm nó ngoi lên nhìn trăng, ai thấy nó thì năm đó buôn bán đắt. Chú thấy nó ba lần rồi mà có giàu đâu.",
             "Ma trên Đồi Sương Mù rằm nào cũng xuống đây thả đèn. Con nít hỏi sao cái đèn này không có ai cầm, chú nói đèn tự bay. Thiệt ra là có người cầm, mà người đó không có chân.",
-            "Năm ngoái có cặp đôi chèo thuyền ra giữa hồ cầu hôn. Nhẫn rớt xuống nước. Cô gái vẫn gật đầu. Giờ rằm nào hai đứa cũng lên đây mò nhẫn, mò được toàn nắp chai. Mà vẫn vui.",
+            "Năm ngoái có cặp đôi chèo xuồng ra giữa hồ cầu hôn. Nhẫn rớt xuống nước. Cô gái vẫn gật đầu. Giờ rằm nào hai đứa cũng lên đây mò nhẫn, mò được toàn nắp chai. Mà vẫn vui.",
             "Chú làm trưởng trại hai chục năm, rằm nào cũng đếm đèn trời. Đèn nào bay thẳng là điều ước thật lòng. Đèn nào bay vòng vòng là ước trúng số. Ông trời cũng biết hết đó con.",
         };
 
@@ -599,10 +599,10 @@ namespace Shipper
                     Life.Set("chief_met", 1);
                     Life.Say(g, Lang.T(CAMP), "chu-nam", Lang.T("Chú Năm Lều"), Lang.T("Hồ này chỉ mở đêm rằm với mùa Trung Thu. Ngày thường sương từ Đồi Sương Mù tràn qua, tàu không lên được. Ra cuối cầu ván có cái ống nhòm, ngắm trăng thử coi, có khi thấy chị Hằng đang làm gì đó."));
                 }),
-                (Lang.T("Phụ chú nhặt củi (20 phút)"), () =>
+                (Lang.T("Phụ chú lượm củi (20 phút)"), () =>
                 {
                     Life.Set("chief_met", 1);
-                    if (Life.Today("camp_wood")) { g.ui.Toast(Lang.T("Hôm nay nhặt rồi, đủ đốt tới sáng")); return; }
+                    if (Life.Today("camp_wood")) { g.ui.Toast(Lang.T("Hôm nay lượm rồi, đủ đốt tới sáng")); return; }
                     Life.Mark("camp_wood"); g.Skip(20); Needs.Hurt(2); Life.Pay(g, 50000); Life.Soul(g, 1);
                     Life.Say(g, Lang.T(CAMP), "chu-nam", Lang.T("Chú Năm Lều"), Random.value < .35f
                         ? Lang.T("Ôm một bó củi thông về, trong đó lòi ra cái ví ai làm rớt. Trả lại cho cô bán đèn, cô nói của cô, cảm ơn rối rít. Chú Năm dúi 50k: \"Tiền công, khỏi cãi.\"")
@@ -632,7 +632,7 @@ namespace Shipper
             "Chú Cuội ngồi gốc cây đa, ôm điện thoại coi clip \"Cách trồng đa ra trái\".",
             "Chị Hằng đang livestream bán bánh trung thu: \"Còn ba hộp thôi nghen mọi người! Ship tận nơi... à quên, ship không lên tới.\"",
             "Thỏ Ngọc giã thuốc trong cái cối. Giã một hồi bỏ cối, lấy điện thoại ra đặt trà sữa. Ứng dụng báo: \"Ngoài vùng phục vụ\".",
-            "Chú Cuội trèo lên cây đa, phất tay xuống. Hình như chú đang vẫy bạn. Hình như chú đang hỏi: \"Dưới đó có Wi-Fi hông?\"",
+            "Chú Cuội leo lên cây đa, phất tay xuống. Hình như chú đang vẫy bạn. Hình như chú đang hỏi: \"Dưới đó có Wi-Fi hông?\"",
             "Chị Hằng tập thể dục, chạy vòng quanh mặt trăng. Một vòng hết ba giây. Thỏ Ngọc ngồi bấm giờ, gật gù.",
             "Cây đa bị gió thổi nghiêng. Chú Cuội ôm gốc cây hét lớn. Hồi xưa cây bay lên trời kéo chú theo, giờ chú hết dám buông.",
             "Thỏ Ngọc cầm tấm bảng giấy, viết nguệch ngoạc: \"5 SAO CHO SHIPPER\". Ai chỉ nó viết vậy?",
@@ -695,7 +695,7 @@ namespace Shipper
             }));
             ch.Add(Bye);
             Life.Ask(g, Lang.T("Sạp Đèn Trời"), "khach-nu", new[] { (Lang.T("Cô bán đèn"), Life.N("lantern_n") == 0
-                ? Lang.T("Đèn trời đây! Giấy dó, khung tre, nến sáp. Chọn một điều ước, cô ghi lên đèn cho. Thả đủ năm cái, cô có quà.")
+                ? Lang.T("Đèn trời đây! Giấy dó, khung tre, đèn cầy. Chọn một điều ước, cô ghi lên đèn cho. Thả đủ năm cái, cô có quà.")
                 : Lang.T("Thả thêm một cái hả con? Đã thả ") + Life.N("lantern_n") + Lang.T(" cái rồi đó.")) }, ch.ToArray());
         }
 
@@ -716,7 +716,7 @@ namespace Shipper
                     txt = Life.N("haunt_done") > 0 ? Lang.T("Đèn vừa lên tới ngọn thông thì có hai cái bóng trắng bay theo, chơi đuổi bắt quanh đèn. Hình như điều ước linh liền.") : Lang.T("Đèn bay về phía Đồi Sương Mù. Không biết Ma Mỡ là ai, nhưng chắc nó vui.");
                     break;
                 default:
-                    if (Random.value < .1f) { Life.Pay(g, 100000); txt = Lang.T("Đèn bay vòng vòng ba vòng... rồi rớt cái vé số trúng an ủi 100k từ trên trời xuống. Ông trời có nghe thiệt!"); }
+                    if (Random.value < .1f) { Life.Pay(g, 100000); txt = Lang.T("Đèn bay vòng vòng ba vòng... rồi từ trên trời rớt xuống một tờ vé số trúng giải tám, được 100k. Ông trời có nghe thiệt!"); }
                     else txt = Lang.T("Đèn bay vòng vòng, vòng vòng, rồi bay mất. Cô bán đèn nói: \"Ước trúng số thì đèn nào cũng bay vậy hết á con.\"");
                     break;
             }

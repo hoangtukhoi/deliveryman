@@ -77,7 +77,7 @@ namespace Shipper
                 else if (packed && copWalking) TopView.Blit(c, Mg.Khung("props/mg/emo-nhac", 16, nhip / 3 % 2), sx, sy - 54, 2);
             }
             if (won) { TopView.Blit(c, Mg.Khung("props/mg/emo-lap-lanh", 16, nhip / 3 % 2), sx, sy - 58, 2); if (xongT > .3f) Mg.Loi(u, Lang.T("Mai bán nữa hông anh?"), 400, STALLY - 66, 170); }
-            else if (thua) { TopView.Blit(c, Mg.Khung("props/mg/emo-mo-hoi", 16, nhip / 2 % 2), sx, sy - 56, 2); if (bat && xongT > .3f) Mg.Loi(u, Lang.T("Lại là cậu à?"), (int)copX - 46, COPY - 60, 150, 6, 196); }
+            else if (thua) { TopView.Blit(c, Mg.Khung("props/mg/emo-mo-hoi", 16, nhip / 2 % 2), sx, sy - 56, 2); if (bat && xongT > .3f) Mg.Loi(u, Lang.T("Lại là anh nữa hả?"), (int)copX - 46, COPY - 60, 150, 6, 196); }
 
             // ---------- bảng gỗ ----------
             Mg.Bang(u, Lang.T("Bán pizza ven đường"), Mg.Giay(LIMIT - t), t > LIMIT - 10); int e = Mg.Thanh(u, 20, 24, Lang.T("Giọng"), 170, voice / 100, voice < V0 ? Pal.RedLight : Pal.OrangeLight);

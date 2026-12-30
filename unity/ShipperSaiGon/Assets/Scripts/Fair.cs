@@ -417,7 +417,7 @@ namespace Shipper
         static readonly RectInt Pool = new RectInt(90, 76, 460, 196);
         static readonly string[] Art3 = { "fest/pondfish-orange", "fest/pondfish-red", "fest/pondfish-gold" };
 
-        public FishScoop(Action<int> done) : base(Lang.T("Vớt cá"), Lang.T("Đi vợt: mũi tên · giữ Space (hoặc chuột): nhúng · thả: nhấc lên"), done)
+        public FishScoop(Action<int> done) : base(Lang.T("Vớt cá"), Lang.T("Đưa vợt: mũi tên · giữ Space (hoặc chuột): nhúng · thả: nhấc lên"), done)
         { for (int i = 0; i < 11; i++) fish.Add(New(i < 2 ? 2 : i % 2)); }
 
         static Fish New(int k) => new Fish { x = Random.Range(Pool.x + 20f, Pool.xMax - 20), y = Random.Range(Pool.y + 20f, Pool.yMax - 20), a = Random.value * 6.28f, v = k == 2 ? 62 : Random.Range(22f, 38f), k = k };

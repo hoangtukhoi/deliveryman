@@ -41,7 +41,7 @@ namespace Shipper
         {
             Sync(g);
             if (Stage >= BLOOM) { Harvest(g); return; }
-            string[] what = { Lang.T("Mầm mới nhú."), Lang.T("Lá ra thêm mấy chiếc."), Lang.T("Có nụ rồi, mai là nở.") };
+            string[] what = { Lang.T("Mầm mới nhú."), Lang.T("Ra thêm mấy cái lá."), Lang.T("Có nụ rồi, mai là nở.") };
             if (WateredToday) { g.ui.Toast(what[Stage] + " " + Lang.T("Hôm nay tưới rồi, mai cây lớn thêm.")); Sfx.Play("click"); return; }
             Life.Set("pot_w", g.day);
             Sfx.Play("splash", .5f);

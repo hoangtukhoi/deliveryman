@@ -29,7 +29,7 @@ namespace Shipper
         const int MAX_SWARM = 3;
         static readonly string[] Kinds = { "ped-man", "ped-girl", "ped-nonla", "ped-vendor" };
         static string[] Shouts => _Shouts.V;
-        static readonly Tr<string[]> _Shouts = new Tr<string[]>(() => new string[] { Lang.T("Đến là đón!"), Lang.T("Ơ shipper kìa!"), Lang.T("Quay lại đi anh!"), Lang.T("Live nè live nè!"), Lang.T("Chào cả nhà!") });
+        static readonly Tr<string[]> _Shouts = new Tr<string[]>(() => new string[] { Lang.T("Đến là đón!"), Lang.T("Ủa shipper kìa!"), Lang.T("Quay lại đi anh!"), Lang.T("Live nè live nè!"), Lang.T("Chào cả nhà!") });
         readonly Action<bool> onEnd;
         readonly List<Ped> peds = new List<Ped>();
         readonly Wall[] walls = new Wall[WALLS];
@@ -197,7 +197,7 @@ namespace Shipper
                 expo = 0; swarmT = SWARM; swarms++;
                 Sfx.Play("shutter");
                 foreach (var p in peds) p.chasing = false;
-                msg = Lang.T("\"Ơ shipper kìa! Đến là đón!\" Cả đám xúm lại, bạn bị đẩy lùi. (") + swarms + "/" + MAX_SWARM + ")";
+                msg = Lang.T("\"Ủa shipper kìa! Đến là đón!\" Cả đám xúm lại, bạn bị đẩy lùi. (") + swarms + "/" + MAX_SWARM + ")";
                 int n = 0;
                 foreach (var p in peds)
                     if (Dist(p.x, p.y, px, py) < 150 && n < 6) { p.bub = Shouts[UnityEngine.Random.Range(0, Shouts.Length)]; p.bubT = SWARM; n++; }

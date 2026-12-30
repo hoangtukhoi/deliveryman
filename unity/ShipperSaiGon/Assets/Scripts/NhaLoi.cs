@@ -59,7 +59,7 @@ namespace Shipper
         static bool Hieu(Game g) => Done(g, "kq_ba_tu_3"); // con trai về rồi: bàn dọn ba chén, đồng hồ quả lắc đã cho mình
         public override bool Show(Game g, string flag) => flag == "hieu" ? Hieu(g) : flag == "dong-ho" ? !Hieu(g) : true;
         public override string Where(Game g) { float h = g.Hour % 24; return h < 10.5f ? "bep" : h < 14 ? "an" : h < 18 ? "may" : "an"; }
-        public override string Hello(Game g) { int b = Buoi(g); return b == 0 ? Lang.T("Con ghé sớm vậy, ăn uống gì chưa?") : b == 1 ? Lang.T("Nắng vậy mà cũng chạy hả con? Vô đây, bà bật quạt rồi.") : b == 2 ? Lang.T("Tới hồi nào vậy? Bà lo ngó cây kim, không hay.") : Lang.T("Chạy xong rồi hả con? Ngồi nghỉ chút đi."); }
+        public override string Hello(Game g) { int b = Buoi(g); return b == 0 ? Lang.T("Con ghé sớm vậy, ăn uống gì chưa?") : b == 1 ? Lang.T("Nắng vậy mà cũng chạy hả con? Vô đây, bà mở quạt rồi.") : b == 2 ? Lang.T("Tới hồi nào vậy? Bà lo ngó cây kim, không hay.") : Lang.T("Chạy xong rồi hả con? Ngồi nghỉ chút đi."); }
         protected override string[] Lines(Game g, string at) => at == "bep"
             ? new[] { Lang.T("Nước lèo bà hầm từ khuya. Để lửa riu riu vậy nó mới trong."), Lang.T("Hồi gánh phở bà dậy ba giờ sáng. Giờ nghỉ rồi mà cứ ba giờ là mở mắt."), Lang.T("Bà nấu có chút xíu à. Nấu nhiều ăn tới chiều ngán lắm.") }
             : at == "may" ? new[] { Lang.T("Con mắt bà giờ kém quá, xỏ kim cứ đâm ra ngoài."), Lang.T("Áo này sút chỉ chút xíu, bỏ thì uổng. Bà vá lại bận ở nhà."), Lang.T("Áo con có rớt nút thì đem qua. Nút gì bà cũng có.") }
@@ -182,9 +182,9 @@ namespace Shipper
         {
             switch (id)
             {
-                case "cua-so": return (Lang.T("Cửa sổ"), new[] { Dark(g) ? Lang.T("Đèn đường ngay cửa sổ, khỏi bật đèn cũng đọc được chữ.") : Lang.T("Gió vô mát. Giấy trên bàn phải lấy ly trà chặn lại.") });
+                case "cua-so": return (Lang.T("Cửa sổ"), new[] { Dark(g) ? Lang.T("Đèn đường ngay cửa sổ, khỏi mở đèn cũng đọc được chữ.") : Lang.T("Gió vô mát. Giấy trên bàn phải lấy ly trà chặn lại.") });
                 case "ke-sach": case "ke-sach-2": case "ke-nho": return (Lang.T("Kệ sách"), new[] { Lang.T("Kệ sách xếp theo màu gáy. Muốn kiếm cuốn nào phải nhớ nó màu gì.") });
-                case "ban-viet": return (Lang.T("Bàn viết"), new[] { Lang.T("Trên bàn có ba cây bút, cây nào cũng bị cắn đầu."), Ke(g) ? Lang.T("Tập vở bìa dán hình con mèo, để ngay trên bàn.") : Lang.T("Ngăn bàn dưới cùng đóng chặt. Lan ngó mình một cái, thôi khỏi mở.") });
+                case "ban-viet": return (Lang.T("Bàn viết"), new[] { Lang.T("Trên bàn có ba cây bút, cây nào cũng bị cắn đầu."), Ke(g) ? Lang.T("Tập vở bìa dán hình con mèo, để ngay trên bàn.") : Lang.T("Hộc bàn dưới cùng đóng chặt. Lan ngó mình một cái, thôi khỏi mở.") });
                 case "giuong": return (Lang.T("Giường"), new[] { Lang.T("Trên gối còn úp một cuốn sách đang đọc dở.") });
                 case "cay": return (Lang.T("Chậu cây"), new[] { Lang.T("Chậu cây nghiêng hết về phía nắng.") });
                 case "tra": return (Lang.T("Bình trà"), new[] { Lang.T("Bình trà còn nóng. Ly thì toàn vết cà phê cũ.") });
@@ -309,7 +309,7 @@ namespace Shipper
         }
         public bool Tick(NhaScene s, float dt) { if (ga.an - an0 < NAM) return true; done(s); return false; }
         public void Layers(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c) { }
-        public void Over(NhaScene s, Ui u) { if (Con > 0) u.c.TextOutlined(u.F10, (Pad.On ? "" : Lang.T("E: rải thóc") + " · ") + string.Format(Lang.T("Còn {0} nắm thóc"), Con), Ui.SW / 2, Ui.SH - 16, Pal.WallYLight, 1); }
+        public void Over(NhaScene s, Ui u) { if (Con > 0) u.c.TextOutlined(u.F10, (Pad.On ? "" : Lang.T("E: rải lúa") + " · ") + string.Format(Lang.T("Còn {0} nắm lúa"), Con), Ui.SW / 2, Ui.SH - 16, Pal.WallYLight, 1); }
     }
 
     public class NhaChuNam : Loi
@@ -325,7 +325,7 @@ namespace Shipper
         public override string Hello(Game g) { int b = Buoi(g); return b == 0 ? Lang.T("Tới sớm ha. Đại Ca gáy xong rồi, giờ nó đi kiếm ăn.") : b == 2 && !Life.Today("ga-an") ? Lang.T("Tới đúng lúc chú sắp cho gà ăn nè.") : b == 3 ? Lang.T("Đại Ca lên chuồng ngủ rồi, mình nói nhỏ thôi nghen.") : Lang.T("Vô uống miếng trà đá cho mát con."); }
         public override IEnumerable<(string id, string kind)> Others(Game g) { float h = Gio(g); if (Quan(g) && h >= 9 && h < 20) yield return ("co-nam", "ped-coba"); if (Khach(g)) { yield return ("khach", "ped-uncle"); yield return ("khach2", "ped-girl"); } }
         protected override string[] Lines(Game g, string at) => at == "chuong"
-            ? new[] { Lang.T("Thóc của nó phải đãi cho sạch. Có sạn là nó bươi đổ hết."), Lang.T("Sáng nào nó cũng mổ cửa kêu chú dậy."), Lang.T("Con coi bộ lông nó kìa. Sáng nào chú cũng cho nó phơi nắng.") }
+            ? new[] { Lang.T("Lúa của nó phải đãi cho sạch. Có sạn là nó bươi đổ hết."), Lang.T("Sáng nào nó cũng mổ cửa kêu chú dậy."), Lang.T("Con coi bộ lông nó kìa. Sáng nào chú cũng cho nó phơi nắng.") }
             : at == "quay" ? new[] { Lang.T("Bữa nay có đậu hũ sả ớt với canh chua chay. Vợ chú nấu đó."), Lang.T("Có khách hỏi sao quán chay mà để con gà đứng quầy. Chú nói nó là chủ."), Lang.T("Trưa đông khách là nó đứng ngó chừng. Ai quên trả tiền nó kêu liền.") }
             : new[] { Lang.T("Hồi dưới quê nhà chú nuôi cả bầy vịt. Lên đây có mình Đại Ca."), Lang.T("Trà này chú ướp lá dứa. Vợ chú chê mà uống hết nửa bình."), Lang.T("Cái bàn này cập kênh, chú kê đôi dép cũ. Bữa nào rảnh chú đóng lại.") };
         protected override (string name, string[] say)? Thing(Game g, string id)
@@ -344,7 +344,7 @@ namespace Shipper
                 case "quay": return (Lang.T("Quầy tính tiền"), new[] { Lang.T("Trên cuốn sổ có in dấu chân gà.") });
                 case "hinh-ga": return (Lang.T("Hình Đại Ca"), new[] { Lang.T("Hình Đại Ca hồi trẻ, đứng ưỡn ngực ngó thẳng vô máy.") });
                 case "tu-chen": return (Lang.T("Tủ chén"), new[] { Lang.T("Trong tủ có cái chén sứt miệng, ghi tên Đại Ca.") });
-                case "bao-thoc": return (Lang.T("Bao thóc"), new[] { Lang.T("Bao thóc mở miệng sẵn, bên trong có cái lon sữa bò để đong.") });
+                case "bao-thoc": return (Lang.T("Bao lúa"), new[] { Lang.T("Bao lúa mở miệng sẵn, bên trong có cái lon sữa bò để đong.") });
                 case "cua-so": return (Lang.T("Cửa sổ"), new[] { Dark(g) ? Lang.T("Sân sau tối thui, nghe tiếng dế kêu.") : Lang.T("Sân sau có cây khế với sợi dây phơi.") });
             }
             return null;
@@ -358,7 +358,7 @@ namespace Shipper
         public override List<(string, Action)> Jobs(Game g, NhaScene s) { var l = new List<(string, Action)>(); if (!Ngu(g)) l.Add((Lang.T("Cho Đại Ca ăn"), () => ChoAn(g, s))); return l; }
         void ChoAn(Game g, NhaScene s)
         {
-            if (Life.Today("ga-an")) { s.Tell(Lang.T("Nãy nó ăn no rồi. Cho nữa là nó mập, đi hết nổi.")); return; } s.Tell(Lang.T("Nắm thóc nè con. Rải từ từ, nó ăn tới đâu rải tới đó."), 4.5f);
+            if (Life.Today("ga-an")) { s.Tell(Lang.T("Nãy nó ăn no rồi. Cho nữa là nó mập, đi hết nổi.")); return; } s.Tell(Lang.T("Nắm lúa nè con. Rải từ từ, nó ăn tới đâu rải tới đó."), 4.5f);
             s.viec = new RaiThoc(ga, sc => { Life.Mark("ga-an"); Close(g); Sfx.Play("cluck", .6f); sc.Tell(Lang.T("No rồi đó. Nó đứng ngó con vậy là chịu rồi.")); });
         }
         // gà đứng lọt trong chân bàn, chân tủ quá 3 điểm là hỏng

@@ -31,7 +31,7 @@ namespace Shipper
                     (ma, Lang.T("Cầm lấy 200 ngàn. Làm được thì ở, không được thì về, má vẫn chừa chỗ sau quầy cho con.")),
                 } },
                 new Beat { title = pho, face = ME, lines = new[] {
-                    ("", Lang.T("Bốn tiếng xe khách, hai lần chết máy, và một con gà của ai đó ngủ trên chân bạn suốt dọc đường.")),
+                    ("", Lang.T("Bốn tiếng xe đò, hai lần chết máy, và một con gà của ai đó ngủ trên chân bạn suốt dọc đường.")),
                     ("", Lang.T("Chị Hai đứng đợi ở đầu hẻm, một tay cầm chùm chìa khoá, một tay vịn chiếc Wave cũ.")),
                 } },
                 new Beat { title = pho, face = HAI, lines = new[] {
@@ -51,10 +51,10 @@ namespace Shipper
                     ("", Lang.T("Hồ sơ của bạn hiện 5,0 sao. Đó là số điểm đẹp nhất đời bạn, vì chưa có khách nào kịp chấm.")),
                 } },
                 new Beat { title = tro, face = MA, tag = Lang.T("nhắn tin"), home = true, lines = new[] {
-                    (ma, Lang.T("Dậy chưa con? Nhớ đội mũ bảo hiểm. Nhớ ăn sáng. Nhớ gọi má.")),
+                    (ma, Lang.T("Dậy chưa con? Nhớ đội nón bảo hiểm. Nhớ ăn sáng. Nhớ gọi má.")),
                 } },
                 new Beat { title = tro, face = ME, home = true, lines = new[] {
-                    ("", Lang.T("Sáu giờ sáng. Ngoài hẻm có tiếng rao bánh mì. Điện thoại rung: đơn đầu tiên đang chờ. Bạn đội mũ, hít một hơi, và lần đầu tiên có người gọi bạn là \"anh shipper\".")),
+                    ("", Lang.T("Sáu giờ sáng. Ngoài hẻm có tiếng rao bánh mì. Điện thoại rung: đơn đầu tiên đang chờ. Bạn đội nón, hít một hơi, và lần đầu tiên có người gọi bạn là \"anh shipper\".")),
                 } },
             };
         }

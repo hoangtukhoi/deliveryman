@@ -34,7 +34,7 @@ namespace Shipper
                     case 0: if (g.orders.active.Count > 0) Next(); else return Lang.T("Đơn mới hiện ở cột bên phải. Click vào đơn để nhận."); break;
                     case 1: if (Any(g, Order.COOK)) Next(); else return Lang.T("Chạy theo mũi tên tới quán (điểm cam). Gần tới thì đi chậm lại."); break;
                     case 2: if (Any(g, Order.DELIVER)) Next(); else return Lang.T("Đứng yên trước cửa quán, chờ vòng tròn chạy đủ là lấy được hàng."); break;
-                    case 3: if (g.dayS.del > 0) Next(); else return Lang.T("Giao tới nhà khách (điểm xanh). Phanh gấp hay ổ gà làm đổ hàng, mất sao."); break;
+                    case 3: if (g.dayS.del > 0) Next(); else return Lang.T("Giao tới nhà khách (điểm xanh). Thắng gấp hay ổ gà làm đổ hàng, mất sao."); break;
                     case 4: if (stepT > 8) Next(); else return Lang.T("Giỏi lắm! Giữ được 2 đơn cùng lúc. Điện thoại có bản đồ nhỏ."); break;
                     case 5: if (stepT > 8) Next(); else return Lang.T("Xăng tụt dần: dừng ở cây xăng (chấm đỏ trên bản đồ) rồi bấm nút Vào."); break;
                 }
@@ -69,18 +69,18 @@ namespace Shipper
             else if (net >= 4000000 && g.soul < 35)
             {
                 id = "cold"; name = Lang.T("Giàu nhưng lạnh");
-                txt = Lang.T("Tiền nhiều lên, nhưng trong hẻm ít ai chào bạn nữa. Bà Tư nhờ gì cũng bị từ chối.");
+                txt = Lang.T("Tiền nhiều lên, nhưng trong hẻm ít ai chào bạn nữa. Bà Tư nhờ gì bạn cũng lắc đầu.");
                 face += "-sad";
             }
             else if (g.soul >= 70 && g.rep >= 65)
             {
                 id = "loved"; name = Lang.T("Cả phố thương");
-                txt = Lang.T("Không giàu, nhưng đi đâu cũng có người gọi \"con ơi vô uống miếng nước\". Đơn nào khó, khách cũng chỉ đích danh bạn.");
+                txt = Lang.T("Không giàu, nhưng đi đâu cũng có người gọi \"con ơi vô uống miếng nước\". Đơn nào khó, khách cũng kêu đúng tên bạn.");
             }
             else if (net < 300000)
             {
                 id = "home"; name = Lang.T("Về quê");
-                txt = Lang.T("Tiền xăng, tiền phạt, tiền đền hàng... cuối tháng trong túi còn đúng vé xe về quê. Má bảo: \"Thôi về đây phụ má bán tạp hoá.\"");
+                txt = Lang.T("Tiền xăng, tiền phạt, tiền đền hàng... cuối tháng trong túi còn đúng vé xe về quê. Má nói: \"Thôi về đây phụ má bán tạp hoá.\"");
                 face += "-sad";
             }
             else
@@ -126,7 +126,7 @@ namespace Shipper
                 if (l > best) { PlayerPrefs.SetInt("shipper-best-storm", l); m.lines.Add(("", Lang.T("Kỷ lục mới!"))); }
                 else m.table.Add((Lang.T("Kỷ lục"), Data.MMSS(best)));
             }
-            else m.lines.Add(("", Lang.T("Bão vẫn còn đó. Thử lại, chọn đơn gần và tránh chỗ ngập nhé.")));
+            else m.lines.Add(("", Lang.T("Bão vẫn còn đó. Thử lại, chọn đơn gần và tránh chỗ ngập nha.")));
             m.buttons.Add(Lang.T("1. Chơi lại thử thách"));
             m.buttons.Add(Lang.T("2. Về menu chính"));
             m.cb = c => { if (c == 0) g.Restart(Game.Boot2.Challenge); else g.ToTitle(); };

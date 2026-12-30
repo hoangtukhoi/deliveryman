@@ -15,7 +15,7 @@ namespace Shipper
         // khách đứng trước dãy hàng: ai, x, chân
         static readonly (string ai, int x, int y)[] Khach = { ("ped-coba", 120, 98), ("ped-girl", 326, 100), ("ped-nhoc", 514, 98) };
         static readonly (string ai, int x, int y)[] Rao = { ("ped-man", 44, 340), ("ped-lan", 92, 340), ("ped-long", 186, 341), ("ped-dinga", 452, 340), ("ped-uncle", 504, 341), ("ped-tit", 594, 340) };
-        static readonly Tr<string[]> CauCho = new Tr<string[]>(() => new[] { Lang.T("Nó chạy qua kìa!"), Lang.T("Dồn nó vô góc đi!"), Lang.T("Coi chừng con nít!"), Lang.T("Chạy gì dữ vậy trời!"), Lang.T("Rải thóc nhử nó!") });
+        static readonly Tr<string[]> CauCho = new Tr<string[]>(() => new[] { Lang.T("Nó chạy qua kìa!"), Lang.T("Dồn nó vô góc đi!"), Lang.T("Coi chừng con nít!"), Lang.T("Chạy gì dữ vậy trời!"), Lang.T("Rải lúa nhử nó!") });
 
         void VeMoi(Ui u, float dt)
         {
@@ -58,10 +58,10 @@ namespace Shipper
             if (finished && xongT > 1.3f) TopView.Blit(c, Mg.Khung(won ? "props/mg/emo-nhac" : "props/mg/emo-mo-hoi", 16, nhip % 2), (int)px - (won ? Huong * 14 : 0), (int)py + CHAN - 52, 2);
 
             // ---------- bảng trên: giờ, sức gà, thóc ----------
-            float left = LIMIT - t; string ten = Lang.T("Bắt gà sổng"); Mg.Bang(u, ten, null, false, 24);
+            float left = LIMIT - t; string ten = Lang.T("Bắt gà xổng"); Mg.Bang(u, ten, null, false, 24);
             int bx = 20 + u.F12.Width(ten) + 18; bx = Mg.Thanh(u, bx, 10, Mg.Giay(left), 96, Mathf.Clamp01(left / LIMIT), left < 10 ? Pal.RedLight : Pal.LeafLight) + 18;
             Mg.Thanh(u, bx, 10, Lang.T("Sức gà"), 96, stam / 100, pantT > 0 || stam < 25 ? Pal.RedLight : Pal.TealLight);
-            c.TextOutlined(u.F10, Lang.T("Thóc (Enter): ") + rice, Ui.SW - 22, 10, rice > 0 ? Pal.WallYLight : Pal.Concrete, 2);
+            c.TextOutlined(u.F10, Lang.T("Lúa (Enter): ") + rice, Ui.SW - 22, 10, rice > 0 ? Pal.WallYLight : Pal.Concrete, 2);
             u.HintBar(msg, Ui.SH - 26); if (finished && Mg.TiepTuc(u, Ui.SH - 52)) onEnd(won);
         }
 

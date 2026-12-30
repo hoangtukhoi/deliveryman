@@ -247,7 +247,7 @@
             },
             {
               "chance": 0.5,
-              "text": "Anh Tuấn đập vỡ gương chiếu hậu rồi phóng đi.",
+              "text": "Anh Tuấn đập bể kiếng chiếu hậu rồi vọt đi.",
               "effects": {
                 "bike_hp": -20,
                 "money": -80000
@@ -750,7 +750,7 @@
                 },
                 {
                   "id": "tra_lai_kho",
-                  "text": "Hoảng quá, mang trả lại kho",
+                  "text": "Hoảng quá, đem trả lại kho",
                   "outcomes": [
                     {
                       "chance": 1.0,
@@ -801,7 +801,7 @@
     },
     {
       "id": "khach_dua_nham_tien",
-      "title": "Tờ 500 hay tờ 50?",
+      "title": "Tờ 500 hay tờ 20?",
       "category": "moral",
       "trigger": {
         "type": "order",
@@ -816,12 +816,12 @@
         "base_pay": 18000,
         "tip": 0,
         "time_limit": 900,
-        "cod_amount": 50000
+        "cod_amount": 20000
       },
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Khách vội dúi vô tay bạn một tờ tiền rồi đóng cửa. Nhìn lại thì là tờ 500 ngàn, không phải 50."
+          "text": "Khách vội dúi vô tay bạn một tờ tiền rồi đóng cửa. Nhìn lại thì là tờ 500 ngàn, không phải 20."
         }
       ],
       "choices": [
@@ -857,7 +857,7 @@
               "chance": 0.75,
               "text": "Không ai phát hiện ra.",
               "effects": {
-                "money": 450000,
+                "money": 480000,
                 "conscience": -15
               }
             },
@@ -865,7 +865,7 @@
               "chance": 0.25,
               "text": "Tối đó khách đăng lên group khu phố, kèm ảnh chụp bạn từ camera cổng.",
               "effects": {
-                "money": 450000,
+                "money": 480000,
                 "conscience": -15,
                 "reputation": -25
               },
@@ -984,7 +984,7 @@
             },
             {
               "chance": 0.5,
-              "text": "Lan ném bó hoa vào mặt bạn rồi đóng cửa.",
+              "text": "Lan quăng bó hoa vô mặt bạn rồi đóng cửa.",
               "effects": {
                 "money": 0,
                 "rating": 1,

@@ -87,7 +87,7 @@ namespace Shipper
             "", Lang.T("Tân binh: chạy đơn ở Phường Bến Mới."),
             Lang.T("Mở cầu sang Xóm Hẻm Rối: tiền ship +15%."),
             Lang.T("Mở cầu sang Biển Hạnh Phúc: tiền ship +30%."),
-            Lang.T("Mở cầu vượt biển sang Phố Mới Sao Mai: tiền ship +45%. Bấm R để đổi cả bảng đơn mới (mỗi ngày 1 lần). Phanh gấp đổ ít hơn 15%."),
+            Lang.T("Mở cầu vượt biển sang Phố Mới Sao Mai: tiền ship +45%. Bấm R để đổi cả bảng đơn mới (mỗi ngày 1 lần). Thắng gấp đổ ít hơn 15%."),
             Lang.T("Đơn VIP: giao đạt 5 sao thì tiền ship nhân đôi, mỗi ngày tối đa 2 đơn. Chuyến tàu đêm lên Đồi Sương Mù bắt đầu chạy."),
             Lang.T("Lão làng: đồ màu vàng kim ở shop quần áo, quán làm nhanh hơn 20%, mỗi ngày 3 đơn VIP."),
         });
@@ -101,7 +101,7 @@ namespace Shipper
             int lv = levelShown; levelShown = 0;
             var m = new Modal { title = Lang.T("Lên cấp ") + lv + (lv >= Level.MAX ? Lang.T(" · cấp cao nhất") : "") };
             m.lines.Add(("", Perks[lv]));
-            m.lines.Add(("", lv < Level.MAX ? Lang.T("Cấp kế cần ") + Level.Need + " XP. " + Perks[lv + 1] : Lang.T("Không còn cấp nào nữa. Từ giờ cả phố gọi bạn là Lão làng.")));
+            m.lines.Add(("", lv < Level.MAX ? Lang.T("Cấp kế cần ") + Level.Need + " XP. " + Perks[lv + 1] : Lang.T("Hết cấp rồi. Giờ cả phố kêu bạn là Lão làng.")));
             m.buttons.Add(Lang.T("Tiếp tục"));
             g.ui.Open(m);
             Sfx.Play("win");

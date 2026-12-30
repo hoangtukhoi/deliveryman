@@ -60,7 +60,7 @@ namespace Shipper
             if (Raining && !announced)
             {
                 announced = true;
-                g.ui.Toast(storm ? Lang.T("Bão tới! Đường trơn, ngập vũng. Đơn x2 tiền.") : Lang.T("Trời đổ mưa! Đường trơn, hàng dễ ướt. Đơn +30%."));
+                g.ui.Toast(storm ? Lang.T("Bão tới! Đường trơn, nhiều chỗ ngập. Đơn x2 tiền.") : Lang.T("Trời đổ mưa! Đường trơn, hàng dễ ướt. Đơn +30%."));
             }
             if (storm && rain > .7f)
             {

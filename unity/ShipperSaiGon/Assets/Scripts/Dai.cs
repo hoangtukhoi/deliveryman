@@ -32,7 +32,7 @@ namespace Shipper
         static readonly Tr<Letter[]> _All = new Tr<Letter[]>(() => new[]
         {
             // ---------- thư chung ----------
-            L("bun", Lang.T("Chị Tư bán bún, Bến Mới"), Lang.T("Ba giờ sáng tôi dậy nấu nước lèo, mở đài nghe cho có tiếng người. Bữa hổm lo nghe quá, tôi nêm mắm hai lần. Khách ăn không ai nói gì, có ông còn kêu thêm tô nữa. Từ đó tôi nêm vậy luôn, chỉ sợ người ta hỏi bí quyết thì không biết trả lời sao."), Lang.T("Chị cứ nói nhà em gia truyền là được chị ơi.")),
+            L("bun", Lang.T("Chị Tư bán bún, Bến Mới"), Lang.T("Ba giờ sáng tôi dậy nấu nước lèo, mở đài nghe cho có tiếng người. Bữa hổm lo nghe quá, tôi nêm mắm hai lần. Khách ăn không ai nói gì, có ông còn kêu thêm tô nữa. Từ đó tôi nêm vậy luôn, chỉ sợ người ta hỏi bí quyết thì không biết trả lời sao."), Lang.T("Chị cứ nói bí quyết gia truyền là được chị ơi.")),
             L("ngay", Lang.T("Một bạn năm hai, ký túc xá"), Lang.T("Phòng em bốn đứa, ba đứa kia ngáy ba kiểu khác nhau. Trước em phải đeo tai nghe mở đài mới ngủ được. Giờ nghỉ hè, tụi nó về quê hết, phòng im ru, em nằm tới hai giờ sáng. Em có nhắn vô nhóm nói nhớ tụi nó, mà không dám nói nhớ cái gì."), Lang.T("Em nói thiệt đi. Biết đâu ở quê tụi nó cũng đang khó ngủ.")),
             L("chuot", Lang.T("Chú Bền gác kho, Phố Mới"), Lang.T("Tôi gác kho ban đêm. Có con chuột cứ mười hai giờ là đi ngang cửa, đúng giờ hơn thằng đổi ca của tôi. Mấy bữa nay không thấy nó. Tôi để miếng bánh ngay chỗ cũ, sáng ra bánh còn nguyên. Nói ra người ta cười, chớ tôi cũng hơi lo."), Lang.T("Chú để thêm bữa nữa coi sao. Có gì nhắn cho Diệu biết nha chú.")),
             L("trada", Lang.T("Chị Hai trà đá, cổng bệnh viện"), Lang.T("Có ông bác ngày nào cũng mua hai ly trà đá, uống một ly, còn một ly để đó tới khi đá tan. Tôi quen mặt ổng mà không dám hỏi. Hôm qua ổng dắt bác gái ra, tay bác còn đeo cái vòng của bệnh viện. Hai người ngồi uống hết hai ly rồi ra bắt xe về. Bữa đó tôi không lấy tiền."), Lang.T("Dạ, Diệu chúc hai bác mạnh khỏe.")),
@@ -62,7 +62,7 @@ namespace Shipper
             L("aotrang", Lang.T("Thư không ghi tên, giấy hơi ẩm"), Lang.T("Cảm ơn anh shipper cho em quá giang xuống chân đồi. Em đi bộ đường đó lâu lắm rồi, ít ai chịu dừng xe. Em có để lại chút tiền xăng. Bữa nào không có tiền thì em để bông. Anh đừng quay lại kiếm em nha, đường khuya trơn lắm."), Lang.T("Lá thư này không có dấu bưu điện. Diệu hỏi rồi, trong đài không ai biết ai đem tới. Thôi, mình nghe nhạc nha."), 1, () => Did("ao_trang", 1)),
             L("dinga", Lang.T("Dì Nga, chủ nhà trọ"), Lang.T("Thằng nhỏ thuê phòng nhà tôi có con mèo bỏ đi. Nó chạy kiếm cả buổi, kiếm được, ẵm về, mặt mũi tèm lem mà cười. Tôi không biết nói gì nên nấu nồi canh đem lên. Nhờ đài nhắn với nó, cái nồi chừng nào rảnh thì trả, tôi không có gấp."), Lang.T("Dì Nga ơi, nhắn trên đài vầy là cả thành phố biết rồi đó dì."), 1, () => Life.N("cat_found") > 0),
             L("thaykhoi", Lang.T("Thầy Khôi, dạy đàn"), Lang.T("Tôi bán cây đàn cho một em trong hẻm. Tối tôi hay đi bộ ngang đó, nghe em tập một bài, lần nào cũng vấp đúng một chỗ. Tối qua em đàn một lèo tới hết. Tôi đứng dưới đường vỗ tay, có người đi ngang tưởng tôi đập muỗi."), Lang.T("Dạ thầy, vậy tối nay thầy đi bộ sớm sớm, biết đâu có bài mới."), 1, () => (Town.Has("nhac-piano") || Town.Has("nhac-organ")) && Songs.Known > 0),
-            L("cohanh", Lang.T("Cô Hạnh, dạy tiểu học"), Lang.T("Cô có bán cái bàn giáo viên cho một em shipper mà quên dặn: ngăn kéo hay kẹt, phải nhấc lên một chút rồi mới kéo. Trong đó còn mấy tờ giấy của học trò, cô cố ý để lại. Em đọc xong thì xếp lại như cũ giùm cô. Có đứa giờ làm bác sĩ rồi."), Lang.T("Em nào có bài kiểm điểm trong đó thì tự nhận nha."), 1, () => Town.Has("truong-bancogiao")),
+            L("cohanh", Lang.T("Cô Hạnh, dạy tiểu học"), Lang.T("Cô có bán cái bàn giáo viên cho một em shipper mà quên dặn: hộc bàn hay kẹt, phải nhấc lên một chút rồi mới kéo. Trong đó còn mấy tờ giấy của học trò, cô cố ý để lại. Em đọc xong thì xếp lại như cũ giùm cô. Có đứa giờ làm bác sĩ rồi."), Lang.T("Em nào có bài kiểm điểm trong đó thì tự nhận nha."), 1, () => Town.Has("truong-bancogiao")),
             L("thaca", Lang.T("Một chú câu cá ngoài bến"), Lang.T("Có cậu kia câu được cá thì đem về nuôi, nuôi mập rồi đem ra sông thả. Tôi ngồi câu gần đó, lát sau dính ngay con mới thả. Nó ngó tôi, tôi ngó nó. Thôi tôi cũng thả luôn. Cậu có thả nữa thì đi xa xa chỗ tôi chút nghen, tôi còn phải đem cá về cho vợ."), Lang.T("Diệu nhắn giùm chú rồi đó. Bữa nào không có cá thì chú ghé chợ."), 1, () => Life.N("hc_tha") >= 3),
             L("ghexom", Lang.T("Ông tập dưỡng sinh, công viên khu trọ"), Lang.T("Công viên gần nhà tôi mới có thêm đồ, nghe nói bà con trong xóm góp tiền làm. Sáng nào tập xong tôi cũng ra đó ngồi. Bữa kia có cặp trai gái ngồi trước, tôi ngại nên đi thêm một vòng, rồi thêm một vòng nữa. Tuần này tôi sụt được một ký."), Lang.T("Dạ, vậy cặp đó cứ ngồi tiếp giùm bác nha."), 1, () => Xom.DoneCount > 0),
 
@@ -110,7 +110,7 @@ namespace Shipper
         {
             Lang.T("Alô, alô. Chiều nay cúp nước từ hai giờ tới năm giờ. Bây giờ là năm giờ. Bà con xài nước lại bình thường."),
             Lang.T("Nhà nào có con gà trống gáy lúc hai giờ sáng, đề nghị chỉnh lại giờ cho gà."),
-            Lang.T("Có người nhặt được một chiếc dép, chân trái, số ba mươi chín. Ai đang đi một chiếc thì lên phường nhận."),
+            Lang.T("Có người lượm được một chiếc dép, chân trái, số ba mươi chín. Ai đang đi một chiếc thì lên phường nhận."),
             Lang.T("Đề nghị bà con hát karaoke nghỉ trước mười giờ đêm. Riêng nhà số 8 nghỉ trước chín giờ, theo nguyện vọng của cả hẻm."),
             Lang.T("Thứ bảy này tổng vệ sinh, bà con nhớ đem chổi. Lần trước có người đem ghế ra ngồi coi."),
             Lang.T("Cháu Tí sáu tuổi đi lạc ở chợ, hiện đang ngồi ở phường ăn kem. Cháu nói ba mẹ cứ từ từ, cháu không gấp."),
@@ -121,7 +121,7 @@ namespace Shipper
             Lang.T("Thùng xanh bỏ rác thường, thùng vàng bỏ rác tái chế. Con mèo nằm trong thùng vàng không phải rác, bà con đừng đậy nắp."),
             Lang.T("Kết quả thi hẻm sạch đẹp: hẻm mình hạng nhì. Có hai hẻm dự thi."),
             Lang.T("Tối nay phường chiếu phim ngoài sân, phim gì thì chưa biết. Bà con tự đem ghế với nhang muỗi."),
-            Lang.T("Tìm chủ con vẹt đậu trên nóc phường từ sáng tới giờ. Vẹt nói được hai câu: khách tới kìa, hết tiền rồi."),
+            Lang.T("Tìm chủ con két đậu trên nóc phường từ sáng tới giờ. Két nói được hai câu: khách tới kìa, hết tiền rồi."),
             Lang.T("Bác Tám gửi lời cảm ơn bà con xách nước qua chữa cháy chiều hôm qua. Bác nói lúc đó bác đang nướng khô mực."),
             Lang.T("Xe kem được vô hẻm từ ba giờ tới năm giờ chiều. Đề nghị vặn nhỏ nhạc lại, phụ huynh phản ánh là tụi nhỏ học bài không vô."),
             Lang.T("Loa phường xin nghỉ ít lâu để sửa. Bà con thấy yên tĩnh quá thì ráng chờ."),

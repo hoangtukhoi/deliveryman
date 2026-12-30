@@ -47,7 +47,7 @@ namespace Shipper
             Load();
             Go(start, "down");
             msg = start == "chapel"
-                ? (g.Hour >= 21 ? Lang.T("Ca đoàn ma đang tập hát. Ngồi xuống ghế mà nghe (E)") : Lang.T("Nhà nguyện vắng. Thắp nến ở bàn thờ, hoặc thử đánh đàn (E)"))
+                ? (g.Hour >= 21 ? Lang.T("Ca đoàn ma đang tập hát. Ngồi xuống ghế mà nghe (E)") : Lang.T("Nhà nguyện vắng. Thắp đèn cầy ở bàn thờ, hoặc thử đánh đàn (E)"))
                 : Lang.T("Mũi tên: đi · E / Enter: xem đồ, nói chuyện · đi ra cửa dưới để về");
         }
 
@@ -201,12 +201,12 @@ namespace Shipper
                 case "lib:cat": return Lang.T("Vuốt mèo");
                 case "lib:books": return Lang.T("Đọc sách");
                 case "bed:mirror": return Lang.T("Soi gương");
-                case "bed:tv": return Lang.T("Bật TV");
+                case "bed:tv": return Lang.T("Mở TV");
                 case "bed:bed": return Lang.T("Nằm thử");
                 case "bed:coffin-1": case "bed:coffin-2": return Lang.T("Gõ quan tài");
                 case "cellar:ladder": return Lang.T("Leo lên bếp");
                 case "hall:paint1": case "hall:paint2": case "hall:paint3": return Lang.T("Xem tranh");
-                case "chapel:altar": return Lang.T("Thắp nến");
+                case "chapel:altar": return Lang.T("Thắp đèn cầy");
                 case "chapel:organ": return Lang.T("Đánh đàn");
                 case "chapel:harp": return Lang.T("Gảy đàn hạc");
                 case "chapel:window": case "chapel:window2": return Lang.T("Ngắm trăng");
@@ -245,7 +245,7 @@ namespace Shipper
                     Needs.Hurt(1); shake = .3f; Sfx.Play("lose", .5f);
                     Me(Random.value < .5f ? Lang.T("Vừa kéo một cuốn ra, cả chồng sách rơi trúng đầu. Cuốn trên cùng tên \"Đừng đụng vô kệ này\".") : Lang.T("Một cuốn sách tự bay ra, lật soạt soạt rồi đóng cái bốp ngay mũi bạn. Thư viện này có thủ thư."));
                     return;
-                case "lib:cat": Sfx.Play("click"); Me(Lang.T("Con mèo đen ngẩng đầu, nhìn bạn, rồi nhìn chằm chằm vào kệ sách ở giữa. Nhìn lâu lắm. Mèo ma cũng biết gợi ý.")); return;
+                case "lib:cat": Sfx.Play("click"); Me(Lang.T("Con mèo đen ngẩng đầu, nhìn bạn, rồi nhìn chằm chằm vô kệ sách ở giữa. Nhìn lâu lắm. Mèo ma cũng biết gợi ý.")); return;
                 case "lib:books": Me(Lang.T("Sách mở sẵn tới trang: \"Ma không ăn được, ma chỉ hít hơi. Nên đồ cúng phải nóng, nguội là ma đói.\"")); return;
                 case "bed:mirror":
                     if (!Has("bill"))

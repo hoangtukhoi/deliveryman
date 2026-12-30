@@ -61,7 +61,7 @@ namespace Shipper
         static readonly Tr<System.Collections.Generic.Dictionary<string, string>> _NameFaces = new Tr<System.Collections.Generic.Dictionary<string, string>>(() => new System.Collections.Generic.Dictionary<string, string>
         {
             [Lang.T("Chị bán vé")] = "loan", [Lang.T("Chị bán xoài")] = "thao", [Lang.T("Cô Hoa")] = "co-ut", [Lang.T("Cô dâu")] = "co-dau", [Lang.T("Cô bưu tá")] = "vy", [Lang.T("Cô Út họ")] = "co-ut",
-            [Lang.T("Cô Tư Bí Ngô")] = "co-tu", [Lang.T("Chị lễ tân")] = "ngan", [Lang.T("Cô bán đèn")] = "co-den", [Lang.T("Cô bán quà")] = "co-qua", [Lang.T("Chị chủ quán")] = "loan",
+            [Lang.T("Cô Tư Bí Đỏ")] = "co-tu", [Lang.T("Chị lễ tân")] = "ngan", [Lang.T("Cô bán đèn")] = "co-den", [Lang.T("Cô bán quà")] = "co-qua", [Lang.T("Chị chủ quán")] = "loan",
             [Lang.T("Cô bán bánh mì")] = "co-ut", [Lang.T("Cô soát vé")] = "truc", [Lang.T("Cô giữ trò")] = "co-ba", [Lang.T("Cô kẹo kéo")] = "co-ut", [Lang.T("Chị dắt chó")] = "thao",
             [Lang.T("Chị trại bên")] = "loan", [Lang.T("Chú hàng xóm")] = "tu-rau", [Lang.T("Chú Năm Lều")] = "nam-leu", [Lang.T("Anh thanh niên")] = "duy", [Lang.T("Chủ shop")] = "dung",
             [Lang.T("Shipper mới")] = "bao", [Lang.T("Anh bảo vệ")] = "khoa", [Lang.T("Anh thợ điện")] = "dung", [Lang.T("Chú chở cá")] = "tu-rau", [Lang.T("Khách hồi nãy")] = "khoa",
@@ -102,7 +102,7 @@ namespace Shipper
         {
             new[] { Lang.T("Hội Phố"), Lang.T("Đèn Lồng"), Lang.T("Gánh Hát"), Lang.T("Bến Xe"), Lang.T("Cổng Chợ"), Lang.T("Đình Làng") },
             new[] { Lang.T("Cây Sao"), Lang.T("Hoa Giấy"), Lang.T("Me Tây"), Lang.T("Bờ Kè"), Lang.T("Ông Lái"), Lang.T("Chợ Cá") },
-            new[] { Lang.T("Dây Leo"), Lang.T("Giếng Cũ"), Lang.T("Mái Ngói"), Lang.T("Ngõ Trúc"), Lang.T("Lò Bánh"), Lang.T("Bà Hai"), Lang.T("Bưu Cục"), Lang.T("Ống Khói") },
+            new[] { Lang.T("Dây Leo"), Lang.T("Giếng Cũ"), Lang.T("Mái Ngói"), Lang.T("Hẻm Trúc"), Lang.T("Lò Bánh"), Lang.T("Bà Hai"), Lang.T("Bưu Cục"), Lang.T("Ống Khói") },
             new[] { Lang.T("Mé Nước"), Lang.T("Cột Đèn"), Lang.T("Bến Đò"), Lang.T("Rạch Lá"), Lang.T("Thuyền Nan"), Lang.T("Cây Bần"), Lang.T("Hải Đăng"), Lang.T("Sóng Vỗ") },
             new[] { Lang.T("Sao Mai"), Lang.T("Đại Lộ Kính"), Lang.T("Công Viên"), Lang.T("Nhà Ga"), Lang.T("Ánh Dương"), Lang.T("Cầu Biển"), Lang.T("Thương Mại"), Lang.T("Trường Học") },
             new[] { Lang.T("Sương Mù"), Lang.T("Quạ Kêu"), Lang.T("Nến Tắt"), Lang.T("Cây Cười"), Lang.T("Gió Hú") },

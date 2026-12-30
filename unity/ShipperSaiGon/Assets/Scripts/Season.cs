@@ -33,7 +33,7 @@ namespace Shipper
                 items = new[] { ("parcel", Lang.T("Bộ đồ hóa trang")), ("parcel", Lang.T("Túi kẹo ma quái")), ("cake", Lang.T("Bánh bí đỏ")) },
                 stall = new[] { ("furn", "ma-treo", 120000), ("bag", "keo", 10000), ("bag", "bi-do", 15000), ("bag", "toi", 8000), ("dish", "sup-bi-do", 70000) } },
             new Fest { key = "xm", name = Lang.T("Giáng Sinh"), dish = "banh-khuc-cay", skin = "noel", rare = "cay-thong",
-                hello = Lang.T("Noel tới nơi rồi con. Trời Sài Gòn ba mươi hai độ mà ai cũng quàng khăn, dì nhìn mà dì nực giùm. Nay ngoài đường đông, chạy xe cẩn thận nha con."),
+                hello = Lang.T("Noel tới nơi rồi con. Trời Sài Gòn ba mươi hai độ mà ai cũng choàng khăn, dì nhìn mà dì nực giùm. Nay ngoài đường đông, chạy xe cẩn thận nha con."),
                 items = new[] { ("parcel", Lang.T("Hộp quà bí mật")), ("cake", Lang.T("Bánh khúc cây")), ("flower", Lang.T("Cây thông mini")) },
                 stall = new[] { ("furn", "vong-noel", 150000), ("bag", "bot-mi", 12000), ("bag", "socola", 20000), ("bag", "keo", 10000), ("dish", "banh-khuc-cay", 70000) } },
             new Fest { key = "tet", name = Lang.T("Tết"), dish = "banh-chung", skin = "ngay-tet", rare = "cay-mai",

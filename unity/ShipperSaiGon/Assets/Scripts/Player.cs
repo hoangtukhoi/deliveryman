@@ -103,7 +103,7 @@ namespace Shipper
         {
             var g = Game.I;
             if (Crashing || hold > 0) return Lang.T("Chưa xuống được");
-            if (boat) return Lang.T("Đang ở trên thuyền, chèo vô cầu ván cập bờ đã");
+            if (boat) return Lang.T("Đang ở trên xuồng, chèo vô cầu ván cập bờ đã");
             if (!onFoot)
             {
                 if (Mathf.Abs(sp) > 8) return Lang.T("Dừng xe lại đã rồi mới xuống");
@@ -162,7 +162,7 @@ namespace Shipper
                     hitCd = 1.5f; shake = .15f;
                     if (Needs.On) Needs.Hurt(2);
                     g.ui.Float(x, y - 24, Lang.T("Ui da!"), Pal.RedLight);
-                    g.ui.Toast(Lang.T("Đi bộ giữa đường bị xe quẹt! Đi trên vỉa hè cho an toàn."));
+                    g.ui.Toast(Lang.T("Đi bộ giữa đường bị xe quẹt! Đi trên lề cho an toàn."));
                     v.stopT = 1;
                 }
             }
@@ -334,7 +334,7 @@ namespace Shipper
                     {
                         if (hitCd <= 0)
                         {
-                            string[] sorry = { Lang.T("Xin lỗi em, anh không để ý!"), Lang.T("Ui, xin lỗi bạn nha!"), Lang.T("Chết, xin lỗi, có sao hông?") };
+                            string[] sorry = { Lang.T("Xin lỗi em, anh không để ý!"), Lang.T("Trời, xin lỗi bạn nha!"), Lang.T("Chết, xin lỗi, có sao hông?") };
                             g.ui.Say(p.x, p.y - 16, sorry[Random.Range(0, sorry.Length)]); wobble = .2f; hitCd = 1.5f;
                         }
                         v.stopT = Mathf.Max(v.stopT, 1.2f); v.sp = 0;
@@ -343,7 +343,7 @@ namespace Shipper
                     // PLAN_HUONG_MOI.md "Giao thông" mục 1: quẹt nhẹ (dưới 75) không phạt: chậm lại, câu thoại cho vui, không trừ danh tiếng, không hư hàng
                     if (hitCd <= 0 && Mathf.Abs(sp) > 24 && Mathf.Abs(sp) <= SCRAPE)
                     {
-                        string[] lines = { Lang.T("Ối, xin lỗi anh!"), Lang.T("Sượt nhẹ thôi, hai bên cười trừ."), Lang.T("Cọ gương chút xíu, không sao."), Lang.T("Chú kia: \"Từ từ thôi con!\"") };
+                        string[] lines = { Lang.T("Á, xin lỗi anh!"), Lang.T("Sượt nhẹ thôi, hai bên cười trừ."), Lang.T("Quẹt kiếng chút xíu, không sao."), Lang.T("Chú kia: \"Từ từ thôi con!\"") };
                         if (wallCd <= 0) { g.ui.Float(x, y - 30, lines[Random.Range(0, lines.Length)], Pal.White); wallCd = 2.5f; }
                         wobble = .2f; sp *= .7f; vx *= .7f; vy *= .7f;
                         v.stopT = Mathf.Max(v.stopT, .4f);
@@ -353,10 +353,10 @@ namespace Shipper
                     {
                         Crash((Mathf.Abs(sp) * 1.5f + v.sp * .5f) * (g.inc.Chasing ? .6f : 1), // đang rượt cướp: gồng xe, chỉ loạng choạng chứ không ngã
                              "", qx, qy);
-                        g.ui.Toast(v.kind == "bus" ? Lang.T("Quẹt vào xe buýt! Tài xế chửi một tràng.")
-                            : v.kind == "ambulance" ? Lang.T("Quẹt vào xe cứu thương! Người ta đang đi cấp cứu đó!")
+                        g.ui.Toast(v.kind == "bus" ? Lang.T("Quẹt trúng xe buýt! Tài xế chửi một tràng.")
+                            : v.kind == "ambulance" ? Lang.T("Quẹt trúng xe cứu thương! Người ta đang đi cấp cứu đó!")
                             : v.kind == "fire" ? Lang.T("Đụng xe cứu hoả! Mấy anh lính cứu hoả trợn mắt.")
-                            : v.kind == "bike" || v.kind == "rival" ? Lang.T("Va quẹt xe máy, hai bên lườm nhau")
+                            : v.kind == "bike" || v.kind == "rival" ? Lang.T("Va quẹt xe máy, hai bên liếc nhau")
                             : Lang.T("Đụng xe! Phải xin lỗi rối rít."));
                         if (!g.inc.Chasing) g.rep = Mathf.Clamp(g.rep - 2, 0, 100);
                         v.stopT = 1.5f;
@@ -418,7 +418,7 @@ namespace Shipper
 
         void Wall(float imp, bool axisX, float fx, float fy)
         {
-            if (imp > SCRAPE) Crash(imp * 1.5f, Lang.T("Rầm! Đâm vào nhà dân"), x + fx * 14, y + fy * 14); // dưới 75: chỉ dội lại, không tính tai nạn
+            if (imp > SCRAPE) Crash(imp * 1.5f, Lang.T("Rầm! Tông vô nhà dân"), x + fx * 14, y + fy * 14); // dưới 75: chỉ dội lại, không tính tai nạn
             if (axisX) vx *= imp > 47 ? -.2f : 0; else vy *= imp > 47 ? -.2f : 0;
             sp *= imp > 47 ? .4f : .85f;
         }

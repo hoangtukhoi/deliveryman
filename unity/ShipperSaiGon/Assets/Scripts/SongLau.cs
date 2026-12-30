@@ -121,7 +121,7 @@ namespace Shipper
             new Tool { name = Lang.T("Lờ bắt tôm cua"), lvName = new[] { Lang.T("Chưa có"), Lang.T("3 lờ tre"), Lang.T("5 lờ lớn") }, icon = new[] { "lo", "lo", "lo-lon" },
                 price = new[] { 150000, 500000 }, desc = new[] { Lang.T("đặt 3 lờ ven sông, hôm sau thu tôm cua"), Lang.T("5 lờ, mỗi lờ được nhiều hơn") },
                 get = () => trap, set = v => trap = v },
-            new Tool { name = Lang.T("Đồ nhặt phế liệu"), lvName = new[] { Lang.T("Cái bao"), Lang.T("Xe đẩy") }, icon = new[] { "bao", "xe-day" },
+            new Tool { name = Lang.T("Đồ lượm phế liệu"), lvName = new[] { Lang.T("Cái bao"), Lang.T("Xe đẩy") }, icon = new[] { "bao", "xe-day" },
                 price = new[] { 400000 }, desc = new[] { Lang.T("phế liệu trôi vô bãi sông nhiều hơn, nằm sẵn tới 18 món, dễ gặp linh kiện") },
                 get = () => cart, set = v => cart = v },
         });
@@ -413,7 +413,7 @@ namespace Shipper
             Busy(15);
             var t = Lay.trees[i];
             Float(t.x, t.y - 60, "+" + got + Lang.T(" xoài"), Pal.WallYLight);
-            g.ui.Toast(Lang.T("Trèo hái được ") + got + Lang.T(" trái xoài chín. Ăn liền hoặc đem bán."));
+            g.ui.Toast(Lang.T("Leo hái được ") + got + Lang.T(" trái xoài chín. Ăn liền hoặc đem bán."));
         }
 
         void Trap(int i)

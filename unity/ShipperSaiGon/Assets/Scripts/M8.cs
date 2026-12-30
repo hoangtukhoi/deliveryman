@@ -186,10 +186,10 @@ namespace Shipper
             int total = Life.Add("noel_gifts");
             float r = Random.value;
             string txt;
-            if (r < .45f) { int v = Random.Range(1, 4) * 10000; Life.Pay(g, v); txt = Lang.T("Trong hộp có phong bì lì xì Noel: ") + Data.K(v) + Lang.T(". Ghi chữ \"Chúc bạn ship đâu cũng đèn xanh\"."); }
+            if (r < .45f) { int v = Random.Range(1, 4) * 10000; Life.Pay(g, v); txt = Lang.T("Trong hộp có bao lì xì Noel: ") + Data.K(v) + Lang.T(". Ghi chữ \"Chúc bạn ship đâu cũng đèn xanh\"."); }
             else if (r < .65f) { int k = Bag.Find("keo"); bool ok = k >= 0 && Bag.Put(g, k, 2) == null; txt = ok ? Lang.T("Hai thanh kẹo gậy sọc đỏ trắng. Cất vô túi. (+2 kẹo)") : Lang.T("Hai thanh kẹo gậy, mà túi đầy rồi. Bạn ăn tại chỗ, ngọt muốn sâu răng."); }
             else if (r < .85f) { Needs.Buff("vui"); txt = Lang.T(GiftNotes[Random.Range(0, GiftNotes.Length)]) + Lang.T(" (Vui vẻ)"); }
-            else { Life.Soul(g, 1); txt = Lang.T("Hộp trống, chỉ có tờ giấy: \"Quà đã được bé hàng xóm lấy trước. Bé xin lỗi. Bé để lại cục kẹo cao su.\" Cục kẹo đã nhai rồi."); }
+            else { Life.Soul(g, 1); txt = Lang.T("Hộp trống, chỉ có tờ giấy: \"Quà đã được bé hàng xóm lấy trước. Bé xin lỗi. Bé để lại cục kẹo singum.\" Cục kẹo đã nhai rồi."); }
             string tail = today >= GIFTS ? "" : Lang.T(" (Hôm nay đã mở ") + today + "/" + GIFTS + ")";
             Life.Say(g, Lang.T("Săn quà Noel"), "shipper", "", txt + tail, () =>
             {
@@ -207,7 +207,7 @@ namespace Shipper
             "Một quả cầu tuyết nhỏ xíu, lắc lên tuyết rơi trên cái chợ Bến Thành tí hon. Ủa, không phải, cái nhà thờ. Thôi cũng đẹp.",
             "Một đôi vớ len đỏ. Trời ba mươi hai độ. Bạn cảm ơn rồi cất vô túi.",
             "Tấm thiệp tay viết: \"Chúc anh shipper Giáng Sinh vui, đừng chạy nhanh quá nha.\" Nét chữ con nít.",
-            "Một cái mũ ông Noel mini đội cho mèo. Về nhà thử coi mèo có chịu không.",
+            "Một cái nón ông Noel mini đội cho mèo. Về nhà thử coi mèo có chịu không.",
             "Một hộp bánh quy gừng hình người. Hình người đã bị cắn mất cái chân.",
         };
 
@@ -236,7 +236,7 @@ namespace Shipper
                 }),
                 (Lang.T("Hỏi ông làm Noel bao lâu rồi"), () =>
                 {
-                    Life.Say(g, Lang.T("Quảng trường cây thông"), "ong-cu", Lang.T("Ông Noel Bảy Râu"), Lang.T("Ba chục năm. Hồi trước ông chạy xe ôm, Noel thì đội mũ đỏ chở khách cho vui. Khách thích quá, đặt ông đi phát quà. Riết rồi nghỉ xe ôm luôn. Tuần lộc thì không có, ông có con chó vàng, đeo sừng nhựa."));
+                    Life.Say(g, Lang.T("Quảng trường cây thông"), "ong-cu", Lang.T("Ông Noel Bảy Râu"), Lang.T("Ba chục năm. Hồi trước ông chạy xe ôm, Noel thì đội nón đỏ chở khách cho vui. Khách thích quá, đặt ông đi phát quà. Riết rồi nghỉ xe ôm luôn. Tuần lộc thì không có, ông có con chó vàng, đeo sừng nhựa."));
                 }),
                 Bye);
         }
@@ -268,20 +268,20 @@ namespace Shipper
                         Life.Say(g, Lang.T(CH), "shipper", "", Lang.T("Lễ đêm. Chuông đổ, cả nhà thờ hát \"Đêm thánh vô cùng\". Bạn không thuộc lời, chỉ ư ử theo. Đứng cuối nhà thờ, áo shipper còn mùi xăng, mà thấy nhẹ lòng. (Vui vẻ)"));
                     }
                     else
-                        Life.Ask(g, Lang.T(CH), "shipper", new[] { ("", Lang.T("Nhà thờ nhỏ, hang đá đèn nhấp nháy, cả trăm cây nến. Ca đoàn đang tập cho lễ đêm (22 giờ).")) },
-                            (Lang.T("Thắp một cây nến (10k)"), () =>
+                        Life.Ask(g, Lang.T(CH), "shipper", new[] { ("", Lang.T("Nhà thờ nhỏ, hang đá đèn nhấp nháy, cả trăm cây đèn cầy. Ca đoàn đang tập cho lễ đêm (22 giờ).")) },
+                            (Lang.T("Thắp một cây đèn cầy (10k)"), () =>
                             {
                                 if (Life.Today("noel_candle")) { g.ui.Toast(Lang.T("Hôm nay thắp rồi")); return; }
                                 if (!Life.Spend(g, 10000)) return;
                                 Life.Mark("noel_candle"); Needs.Buff("tinh"); Needs.Heal(3);
-                                Life.Say(g, Lang.T(CH), "shipper", "", Lang.T("Ngọn nến nhỏ lung linh giữa cả trăm ngọn khác. Bạn ước cho mình một năm đường thông, khách vui. (Tỉnh táo, +3 sức khỏe)"));
+                                Life.Say(g, Lang.T(CH), "shipper", "", Lang.T("Cây đèn cầy của bạn nhỏ xíu giữa cả trăm cây khác. Bạn ước cho mình một năm đường thông, khách vui. (Tỉnh táo, +3 sức khỏe)"));
                             }), Bye);
                     break;
                 case "cacao_nong":
                     Life.Ask(g, Lang.T("Quán Cacao Nóng"), "khach-nu", new[] { (Lang.T("Chị chủ quán"), Lang.T("Cacao nóng đây em! Ba mươi hai độ mà uống cacao nóng mới đúng không khí Noel. Hay em lấy đá?")) },
                         (Lang.T("Cacao nóng (25k)"), () => Drink(g, 25000, 10, "am", Lang.T("Nóng hổi, ngọt đậm, uống xong mồ hôi ra như tắm. Mà vui. (Ấm bụng)"))),
                         (Lang.T("Cacao đá (25k)"), () => Drink(g, 25000, 10, "tinh", Lang.T("Mát lạnh, chị chủ lắc đầu: \"Không có không khí gì hết trơn.\" Nhưng bạn thì tỉnh hẳn. (Tỉnh táo)"))),
-                        (Lang.T("Bánh quy gừng (20k)"), () => Drink(g, 20000, 14, "vui", Lang.T("Bánh quy hình người đội mũ shipper, chị chủ nặn riêng. Bạn ăn từ chân lên cho người ta khỏi đau. (Vui vẻ)"))),
+                        (Lang.T("Bánh quy gừng (20k)"), () => Drink(g, 20000, 14, "vui", Lang.T("Bánh quy hình người đội nón shipper, chị chủ nặn riêng. Bạn ăn từ chân lên cho người ta khỏi đau. (Vui vẻ)"))),
                         Bye);
                     break;
                 default:
@@ -307,7 +307,7 @@ namespace Shipper
                     if (Life.N("mamo_noel") > 0) { g.ui.Toast(Lang.T("Ma Mỡ đã có quà rồi, đang khoe khắp phòng")); return; }
                     if (!Life.Spend(g, 40000)) return;
                     Life.Set("mamo_noel", 1); Life.Soul(g, 3);
-                    Life.Say(g, Lang.T("Tiệm Gói Quà"), "ma-mo", Lang.T("Ma Mỡ"), Lang.T("(Về tới phòng trọ) Quà cho em hả?! Lần đầu tiên em có quà Noel! Cái khăn quàng đỏ! Em quàng nè... nó rớt xuyên qua người em. Hông sao! Em treo lên tường ngó cũng được!"));
+                    Life.Say(g, Lang.T("Tiệm Gói Quà"), "ma-mo", Lang.T("Ma Mỡ"), Lang.T("(Về tới phòng trọ) Quà cho em hả?! Lần đầu tiên em có quà Noel! Cái khăn choàng đỏ! Em choàng nè... nó rớt xuyên qua người em. Hông sao! Em treo lên tường ngó cũng được!"));
                 }));
             ch.Add((Lang.T("Gói quà cho Dì Nga (50k)"), () =>
             {
@@ -320,7 +320,7 @@ namespace Shipper
             {
                 if (!Life.Spend(g, 30000)) return;
                 Life.Rep(g, 1); Needs.Buff("vui");
-                Life.Say(g, Lang.T("Tiệm Gói Quà"), "khach-nu", Lang.T("Cô bán quà"), Lang.T("Cô gói cho con một hộp kẹo, nơ đỏ. Con đưa cho chú bảo vệ đứng gác ngoài trời nãy giờ. Chú ngớ ra, rồi cười, nói cả năm nay mới có người tặng quà. (Vui vẻ, Danh tiếng +1)"));
+                Life.Say(g, Lang.T("Tiệm Gói Quà"), "shipper", "", Lang.T("Cô bán quà gói một hộp kẹo, thắt nơ đỏ. Bạn đem ra đưa cho chú bảo vệ đứng gác ngoài trời nãy giờ. Chú ngớ ra, rồi cười, nói cả năm nay mới có người tặng quà. (Vui vẻ, Danh tiếng +1)"));
             }));
             ch.Add(Bye);
             Life.Ask(g, Lang.T("Tiệm Gói Quà"), "khach-nu", new[] { (Lang.T("Cô bán quà"), Lang.T("Gói quà đây! Giấy đỏ, nơ vàng, thiệp viết tay. Gói cho ai nè con?")) }, ch.ToArray());

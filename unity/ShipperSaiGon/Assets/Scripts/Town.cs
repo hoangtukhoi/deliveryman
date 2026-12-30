@@ -44,7 +44,7 @@ namespace Shipper
             new SkinDef { id = "gold", name = Lang.T("vàng kim Lão làng"), price = 0, d = H(0x8a5a10), m = H(0xf2b21c), l = H(0xffec8a) }, // chỉ cấp 6 mới mặc được
             // bộ mùa lễ: đổi vé ở hội chợ (Fair.cs), có rồi mới hiện trong shop
             new SkinDef { id = "trung-thu", name = Lang.T("đêm trăng"), fest = true, d = H(0x1c2350), m = H(0x34448a), l = H(0xffe08a) },
-            new SkinDef { id = "bi-ngo", name = Lang.T("bí ngô"), fest = true, d = H(0x3a1d52), m = H(0xe0701c), l = H(0xffb84a) },
+            new SkinDef { id = "bi-ngo", name = Lang.T("bí đỏ"), fest = true, d = H(0x3a1d52), m = H(0xe0701c), l = H(0xffb84a) },
             new SkinDef { id = "noel", name = Lang.T("ông già Noel"), fest = true, d = H(0x8a1520), m = H(0xd23a3a), l = H(0xffffff) },
             new SkinDef { id = "ngay-tet", name = Lang.T("ngày Tết"), fest = true, d = H(0xa01818), m = H(0xd8262a), l = H(0xffd24a) },
         });
@@ -81,16 +81,16 @@ namespace Shipper
             new FurnDef { id = "loa-keo", gift = true, name = Lang.T("Loa kéo"), x = 528, y = 330, desc = Lang.T("Phần thưởng sân khấu biển.") },
             new FurnDef { id = "ke-do-choi", gift = true, name = Lang.T("Kệ túi mù"), x = 126, y = 324, desc = Lang.T("Đủ bộ túi mù, đáng tự hào.") },
             // bản 1.3: sạp lễ và quầy đổi vé hội chợ
-            new FurnDef { id = "den-ca-chep", gift = true, name = Lang.T("Lồng đèn cá chép"), x = 441, y = 72, desc = Lang.T("Cá chép giấy kính, thắp lên vảy lấp lánh.") },
+            new FurnDef { id = "den-ca-chep", gift = true, name = Lang.T("Lồng đèn cá chép"), x = 441, y = 72, desc = Lang.T("Cá chép giấy kiếng, thắp lên vảy lấp lánh.") },
             new FurnDef { id = "den-ong-sao", gift = true, name = Lang.T("Đèn ông sao"), x = 177, y = 96, desc = Lang.T("Năm cánh, treo đầu giường cho mơ đẹp.") },
             new FurnDef { id = "ma-treo", gift = true, name = Lang.T("Con ma treo tường"), x = 582, y = 96, desc = Lang.T("Nửa đêm nó đung đưa, chắc tại quạt.") },
-            new FurnDef { id = "dau-bi", gift = true, name = Lang.T("Đầu bí ngô"), x = 198, y = 324, desc = Lang.T("Cười cả ngày không mỏi miệng.") },
+            new FurnDef { id = "dau-bi", gift = true, name = Lang.T("Đầu bí đỏ"), x = 198, y = 324, desc = Lang.T("Cười cả ngày không mỏi miệng.") },
             new FurnDef { id = "vong-noel", gift = true, name = Lang.T("Vòng nguyệt quế"), x = 330, y = 84, desc = Lang.T("Treo cửa sổ cho ra dáng Noel.") },
             new FurnDef { id = "cau-doi", gift = true, name = Lang.T("Câu đối đỏ"), x = 330, y = 120, desc = Lang.T("Một vế chúc tiền vô, một vế chúc đường thông.") },
             new FurnDef { id = "cay-thong", gift = true, name = Lang.T("Cây thông Noel"), x = 216, y = 258, desc = Lang.T("Đèn nháy quanh năm, Dì Nga hỏi tiền điện hoài.") },
             new FurnDef { id = "cay-mai", gift = true, name = Lang.T("Chậu mai vàng"), x = 516, y = 264, desc = Lang.T("Nở đúng mùng Một, y như trong quảng cáo.") },
             new FurnDef { id = "gau-bong", gift = true, name = Lang.T("Gấu bông lớn"), x = 93, y = 180, desc = Lang.T("Chiếm nửa cái giường mà không trả tiền trọ.") },
-            new FurnDef { id = "be-ca", gift = true, name = Lang.T("Bể cá vàng"), x = 420, y = 208, desc = Lang.T("Mấy con vớt ở hội chợ, giờ mập ú.") },
+            new FurnDef { id = "be-ca", gift = true, name = Lang.T("Hồ cá vàng"), x = 420, y = 208, desc = Lang.T("Mấy con vớt ở hội chợ, giờ mập ú.") },
             // bản 1.6: mèo phố theo về (Cats.cs), chỗ nằm theo Cats.RoomSpots
             new FurnDef { id = "meo-muop", gift = true, name = Lang.T("Mèo Mướp"), x = 235, y = 172, desc = Lang.T("Mèo cam ở Hội Phố, ngủ trên nồi cơm điện cho ấm.") },
             new FurnDef { id = "meo-ba-tam", gift = true, name = Lang.T("Mèo Bà Tám"), x = 430, y = 170, desc = Lang.T("Bà chủ thật sự của phòng trọ này.") },
@@ -102,7 +102,7 @@ namespace Shipper
             new FurnDef { id = "meo-muoi", gift = true, name = Lang.T("Mèo Muối"), x = 478, y = 284, desc = Lang.T("Thỉnh thoảng còn rơi ra hạt cát.") },
             new FurnDef { id = "meo-sushi", gift = true, name = Lang.T("Mèo Sushi"), x = 504, y = 240, desc = Lang.T("Chê pate rẻ tiền. Vẫn ăn hết.") },
             // bản 1.7: Đồi Sương Mù (Tiệm Bí Ngô, Biệt thự Bà Bảy), hình từ bộ Halloween LimeZu
-            new FurnDef { id = "den-bi-ngo-lon", gift = true, name = Lang.T("Đèn bí ngô Bà Bảy"), x = 306, y = 330, desc = Lang.T("Cười toe toét, đêm nào cũng tự sáng dù không cắm điện.") },
+            new FurnDef { id = "den-bi-ngo-lon", gift = true, name = Lang.T("Đèn bí đỏ Bà Bảy"), x = 306, y = 330, desc = Lang.T("Cười toe toét, đêm nào cũng tự sáng dù không cắm điện.") },
             new FurnDef { id = "vac-xanh", gift = true, name = Lang.T("Vạc canh xanh"), x = 546, y = 306, desc = Lang.T("Sôi lục bục không cần lửa. Dì Nga hỏi nấu gì, bạn nói canh rau má.") },
             new FurnDef { id = "mang-nhen", gift = true, name = Lang.T("Mạng nhện giăng góc"), x = 600, y = 66, desc = Lang.T("Giăng sẵn, khỏi chờ nhện thật.") },
             // bản 2.0: khách ghé phòng tặng (Guests.cs), giấy khen của xóm (Xom.cs), sổ làm quen (Quen.cs)
@@ -127,13 +127,13 @@ namespace Shipper
 
         // quần áo: 3 món, mỗi món chọn 1 màu trong Skins (0 = đồng phục xanh ngọc, có sẵn)
         public static string[] SlotName => _SlotName.V;
-        static readonly Tr<string[]> _SlotName = new Tr<string[]>(() => new string[] { Lang.T("Áo khoác"), Lang.T("Mũ bảo hiểm"), Lang.T("Thùng hàng") });
+        static readonly Tr<string[]> _SlotName = new Tr<string[]>(() => new string[] { Lang.T("Áo khoác"), Lang.T("Nón bảo hiểm"), Lang.T("Thùng hàng") });
         static readonly float[] SlotMul = { 1f, .6f, .5f };
         static string[] SlotDesc => _SlotDesc.V;
         static readonly Tr<string[]> _SlotDesc = new Tr<string[]>(() => new string[]
         {
             Lang.T("Áo khoác shipper có sọc phản quang. Thấy rõ trên lưng khi chạy xe và khi đi bộ."),
-            Lang.T("Mũ bảo hiểm nửa đầu có kính. Đội cả lúc chạy xe lẫn đi bộ."),
+            Lang.T("Nón bảo hiểm nửa đầu có kiếng. Đội cả lúc chạy xe lẫn đi bộ."),
             Lang.T("Thùng hàng sau xe, sơn lại màu. Thấy cả khi dựng xe."),
         });
         public static readonly int[] wear = new int[3];

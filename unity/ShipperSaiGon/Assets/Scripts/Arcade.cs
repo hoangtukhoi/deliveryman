@@ -24,7 +24,7 @@ namespace Shipper
                 { "game-thung", new[] {
                     new Gm { id = "brick", name = Lang.T("Xếp gạch"), hint = Lang.T("Space: thả chồng gạch"), unit = Lang.T("{0} lớp"), make = d => new BrickStack((w, n) => d(n)) },
                     new Gm { id = "dance", name = Lang.T("Nhảy theo trend"), hint = Lang.T("Mũi tên đúng nhịp khi ô chạm vạch"), unit = Lang.T("liên hoàn {0}"), make = W(d => new DanceTrend(d)) },
-                    new Gm { id = "ga", name = Lang.T("Bắt gà sổng"), hint = Lang.T("Space: chộp · Enter: rải thóc"), time = true, make = W(d => new CatchChicken(d)) },
+                    new Gm { id = "ga", name = Lang.T("Bắt gà xổng"), hint = Lang.T("Space: chộp · Enter: rải lúa"), time = true, make = W(d => new CatchChicken(d)) },
                     new Gm { id = "lift", name = Lang.T("Thang máy giờ trưa"), hint = Lang.T("↑ ↓: chạy thang · Space: mở cửa giao cơm"), time = true, make = W(d => new LiftRush(d)) },
                     new Gm { id = "hose", name = Lang.T("Xịt nước chữa cháy"), hint = Lang.T("← →: lia vòi · giữ Space: xịt"), time = true, make = W(d => new FireHose(d)) },
                     new Gm { id = "stair", name = Lang.T("Leo 25 tầng"), hint = Lang.T("← → luân phiên: bước · Space: qua vật cản"), time = true, make = W(d => new StairClimb(d)) } } },
@@ -32,7 +32,7 @@ namespace Shipper
                 { "game-tv", new[] {
                     new Gm { id = "can", name = Lang.T("Ném lon"), hint = Lang.T("Space: chọn hướng, rồi chọn lực"), unit = Lang.T("{0}/5 điểm"), make = d => new CanToss(d) },
                     new Gm { id = "balloon", name = Lang.T("Phi tiêu bong bóng"), hint = Lang.T("Mũi tên: nhắm · Space: phóng"), unit = Lang.T("{0}/5 điểm"), make = d => new BalloonPop(d) },
-                    new Gm { id = "scoop", name = Lang.T("Vớt cá"), hint = Lang.T("Mũi tên: đi vợt · giữ Space: nhúng"), unit = Lang.T("{0}/5 điểm"), make = d => new FishScoop(d) }, hoop } },
+                    new Gm { id = "scoop", name = Lang.T("Vớt cá"), hint = Lang.T("Mũi tên: đưa vợt · giữ Space: nhúng"), unit = Lang.T("{0}/5 điểm"), make = d => new FishScoop(d) }, hoop } },
                 { "tap-ro", new[] { hoop } },
                 { "game-bida", new[] { new Gm { id = "bida", name = Lang.T("Bi-da sáu trái"), hint = Lang.T("Kéo lùi từ trái cái rồi thả: càng xa càng mạnh"), unit = Lang.T("{0} cơ"), make = d => new Billiard(d) } } },
             };

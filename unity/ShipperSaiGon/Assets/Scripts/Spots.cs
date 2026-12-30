@@ -197,7 +197,7 @@ namespace Shipper
                     if (!Once(g, "mama") || !Life.Spend(g, 100000)) return;
                     Life.Mark("mama"); Life.Soul(g, 5); int n = Life.Add("mama");
                     Life.Say(g, Lang.T("Gửi tiền về quê"), "shipper", "", n % 3 == 0
-                        ? Lang.T("Má gọi lại: \"Gửi hoài vậy con có ăn uống gì không? Má để dành đó, về cưới vợ.\" Bạn cười, mắt hơi cay. (Lương tâm +5)")
+                        ? Lang.T("Má gọi lại: \"Gửi hoài vậy con có ăn uống gì không? Má để dành đó, về cưới vợ.\" Bạn dạ một tiếng, cúp máy rồi ngồi cười một mình. (Lương tâm +5)")
                         : Lang.T("Má nhắn: \"má nhan dc roi con, giu suc khoe\". Không dấu, mà đọc rõ từng chữ. (Lương tâm +5)"));
                 }), Bye);
         }
@@ -259,7 +259,7 @@ namespace Shipper
                 int lk = Bag.Find("linh-kien"), tune = Life.N("tune");
                 bool on = tune > 0 && tune >= g.day;
                 l.Add(new GridItem { icon = "do-nghe", name = Lang.T("Độ xe bằng linh kiện cũ"), price = 20000, off = Bag.n[lk] < 2,
-                    desc = Lang.T("Cần 2 linh kiện cũ (nhặt ở bãi phế liệu Bãi Sông Lau), đang có ") + Bag.n[lk] + Lang.T(". Xe nhanh thêm 6% trong 4 ngày.") + (on ? Lang.T(" Đang dùng tới hết ngày ") + tune + "." : ""),
+                    desc = Lang.T("Cần 2 linh kiện cũ (lượm ở bãi phế liệu Bãi Sông Lau), đang có ") + Bag.n[lk] + Lang.T(". Xe nhanh thêm 6% trong 4 ngày.") + (on ? Lang.T(" Đang dùng tới hết ngày ") + tune + "." : ""),
                     act = () =>
                     {
                         if (Bag.n[lk] < 2) return Lang.T("Chưa đủ 2 linh kiện cũ");
@@ -324,7 +324,7 @@ namespace Shipper
         {
             Lang.T("Diều mắc dây điện thì đừng có leo lấy, gọi anh. Anh có nguyên bộ sưu tập diều ở trỏng."),
             Lang.T("Trời mưa ngập mà thấy dây điện rớt xuống nước thì quay đầu xe liền, đơn trễ cũng được."),
-            Lang.T("Anh trèo cột mười năm rồi. Trên cao ngó xuống, shipper tụi em chạy như kiến."),
+            Lang.T("Anh leo cột mười năm rồi. Trên cao ngó xuống, shipper tụi em chạy như kiến."),
         });
 
         // ---------- Nhà kho: túi mù ----------
@@ -487,9 +487,9 @@ namespace Shipper
             (Lang.T("Uống một lon bia rồi chạy xe được không?"), new[] { Lang.T("Không, đã uống là không lái"), Lang.T("Được, có một lon mà"), Lang.T("Được, nếu chạy trong hẻm") }),
             (Lang.T("App báo đơn mới lúc đang chạy. Em làm gì?"), new[] { Lang.T("Tấp vô lề rồi mới coi"), Lang.T("Vừa chạy vừa coi cho lẹ"), Lang.T("Đưa điện thoại cho gió đọc") }),
             (Lang.T("Xe cứu thương hú còi phía sau, em làm gì?"), new[] { Lang.T("Giảm tốc, nép vô nhường đường"), Lang.T("Bám theo sau cho thoáng"), Lang.T("Chạy nhanh hơn nó") }),
-            (Lang.T("Đội mũ bảo hiểm sao cho đúng?"), new[] { Lang.T("Đội ngay ngắn, cài quai vừa khít"), Lang.T("Đội là được, khỏi cài quai"), Lang.T("Treo ở tay lái cho mát đầu") }),
-            (Lang.T("Muốn rẽ trái ở ngã tư đông xe, việc đầu tiên là gì?"), new[] { Lang.T("Nhìn gương, bật xi nhan sớm"), Lang.T("Rẽ rồi bật xi nhan"), Lang.T("Đưa chân ra hiệu") }),
-            (Lang.T("Trời mưa to đường ngập, chạy sao cho an toàn?"), new[] { Lang.T("Chạy chậm, giữ khoảng cách xa hơn"), Lang.T("Chạy nhanh cho khỏi ướt"), Lang.T("Phanh gấp liên tục cho chắc") }),
+            (Lang.T("Đội nón bảo hiểm sao cho đúng?"), new[] { Lang.T("Đội ngay ngắn, cài quai vừa khít"), Lang.T("Đội là được, khỏi cài quai"), Lang.T("Treo ở tay lái cho mát đầu") }),
+            (Lang.T("Muốn quẹo trái ở ngã tư đông xe, việc đầu tiên là gì?"), new[] { Lang.T("Ngó kiếng, bật xi nhan sớm"), Lang.T("Quẹo rồi mới bật xi nhan"), Lang.T("Đưa chân ra hiệu") }),
+            (Lang.T("Trời mưa to đường ngập, chạy sao cho an toàn?"), new[] { Lang.T("Chạy chậm, giữ khoảng cách xa hơn"), Lang.T("Chạy nhanh cho khỏi ướt"), Lang.T("Thắng gấp liên tục cho chắc") }),
         });
 
         static (string q, string[] a)[] Riddles => _Riddles.V;
@@ -501,7 +501,7 @@ namespace Shipper
             (Lang.T("Bỏ ngoài nướng trong, ăn ngoài bỏ trong là trái gì?"), new[] { Lang.T("Trái bắp"), Lang.T("Trái xoài"), Lang.T("Trái đất") }),
             (Lang.T("Một ký bông với một ký sắt, cái nào nặng hơn?"), new[] { Lang.T("Bằng nhau"), Lang.T("Ký sắt"), Lang.T("Ký bông, tại nó bự") }),
             (Lang.T("Xe nào không bao giờ giảm đi?"), new[] { Lang.T("Xe tăng"), Lang.T("Xe ba gác"), Lang.T("Xe anh đang chạy") }),
-            (Lang.T("Cái gì đen khi mua, đỏ khi xài, xám khi bỏ?"), new[] { Lang.T("Than"), Lang.T("Áo mưa"), Lang.T("Trái thanh long") }),
+            (Lang.T("Cái gì đen khi mua, đỏ khi xài, xám khi bỏ?"), new[] { Lang.T("Cục than"), Lang.T("Áo mưa"), Lang.T("Trái thanh long") }),
             (Lang.T("Anh shipper có năm đơn, giao ba đơn, hỏi còn mấy đơn?"), new[] { Lang.T("Hai đơn"), Lang.T("Năm đơn, tại bị boom"), Lang.T("Không biết, app sập rồi") }),
             (Lang.T("Lịch nào dài nhất?"), new[] { Lang.T("Lịch sử"), Lang.T("Lịch treo tường"), Lang.T("Lịch deadline") }),
         });

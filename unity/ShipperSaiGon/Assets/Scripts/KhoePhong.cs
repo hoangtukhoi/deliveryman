@@ -103,7 +103,7 @@ namespace Shipper
             new Say { key = "x9", who = "khuya.chua.ngu", icon = "d-mi-goi-nau", text = Lang.T("Khuya rồi còn ngồi chụp phòng. Mà mình cũng có ngủ đâu."), can = x => x.h >= 22.5f || x.h < 4 },
             new Say { key = "x10", who = Lang.T("Hội Dọn Phòng"), icon = "box", text = Lang.T("Phòng gọn đó, mà đôi dép ngoài cửa lộn xộn kìa."), can = x => x.room == 0 },
             new Say { key = "x11", who = "cam.tu.cau", icon = "hoa-bo", text = Lang.T("Mưa vầy mà có phòng này thì khỏi đi đâu hết."), can = x => x.rain },
-            new Say { key = "x12", who = Lang.T("Đồ Cũ Mà Mê"), icon = "ve-chai", text = Lang.T("Phòng có chút xíu mà để được {4} món luôn hả?"), can = x => x.n > 5 },
+            new Say { key = "x12", who = Lang.T("Đồ Cũ Mà Mê"), icon = "ve-chai", text = Lang.T("Phòng có chút xíu mà bày được quá trời đồ luôn hả?"), can = x => x.n > 5 },
             new Say { key = "x13", who = "banhmi.khong.ot", icon = "banhmi-thit", text = Lang.T("Coi xong ngó qua phòng mình, thôi tắt máy đi dọn."), can = x => true },
             new Say { key = "x14", who = "cam.tu.cau", icon = "hoa-bo", text = Lang.T("Giấy dán tường này mua ở đâu chỉ mình với."), can = x => Life.Has("wp:" + x.room) },
             new Say { key = "x15", who = Lang.T("Thợ Điện Khu 3"), icon = "light", text = Lang.T("Cây đèn đó treo khéo quá, mình làm điện nhìn còn thích."), can = x => x.Night && x.lamp },

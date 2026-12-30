@@ -22,15 +22,15 @@ namespace Shipper
             new UpDef { id = "bike", name = Lang.T("Xe máy"),
                 lvName = new[] { Lang.T("Wave cũ"), Lang.T("Wave đời mới"), "Exciter", Lang.T("Xe điện") },
                 price = new[] { 1500000, 4000000, 7000000 },
-                desc = new[] { Lang.T("+12% tốc độ"), Lang.T("+25% tốc độ"), Lang.T("+30% tốc độ, tốn năng lượng ít hơn 60%") } },
+                desc = new[] { Lang.T("+12% tốc độ"), Lang.T("+25% tốc độ"), Lang.T("+30% tốc độ, đỡ hao hơn xe xăng 60%") } },
             new UpDef { id = "rack", name = Lang.T("Giá chống đổ"),
                 lvName = new[] { Lang.T("Không có"), Lang.T("Giá thường"), Lang.T("Giá lò xo") },
                 price = new[] { 300000, 900000 },
-                desc = new[] { Lang.T("phanh gấp đổ ít hơn 40%"), Lang.T("phanh gấp đổ ít hơn 65%") } },
+                desc = new[] { Lang.T("thắng gấp đổ ít hơn 40%"), Lang.T("thắng gấp đổ ít hơn 65%") } },
             new UpDef { id = "shock", name = Lang.T("Phuộc xe"),
                 lvName = new[] { Lang.T("Phuộc zin"), Lang.T("Phuộc êm") },
                 price = new[] { 450000 },
-                desc = new[] { Lang.T("ổ gà, va chạm hỏng hàng -45%") } },
+                desc = new[] { Lang.T("ổ gà, va chạm hư hàng -45%") } },
             new UpDef { id = "box", name = Lang.T("Thùng giữ nhiệt"),
                 lvName = new[] { Lang.T("Không có"), Lang.T("Thùng giữ nhiệt") },
                 price = new[] { 400000 },
@@ -110,7 +110,7 @@ namespace Shipper
             new BagDef { id = "trung", name = Lang.T("Trứng"), desc = Lang.T("chiên, luộc, kho, nấu canh"), price = 12000, max = 20, kind = "dam" },
             new BagDef { id = "thit-heo", name = Lang.T("Thịt heo"), desc = Lang.T("kho, chiên, nấu canh"), price = 35000, max = 20, kind = "dam" },
             new BagDef { id = "thit-bo", name = Lang.T("Thịt bò"), desc = Lang.T("xào, kho, nấu phở"), price = 55000, max = 20, kind = "dam" },
-            new BagDef { id = "ga", name = Lang.T("Thịt gà"), desc = Lang.T("rán, kho, luộc, nấu phở"), price = 45000, max = 20, kind = "dam" },
+            new BagDef { id = "ga", name = Lang.T("Thịt gà"), desc = Lang.T("chiên, kho, luộc, nấu phở"), price = 45000, max = 20, kind = "dam" },
             new BagDef { id = "ca", name = Lang.T("Cá"), desc = Lang.T("chiên, kho, nấu canh chua"), price = 30000, max = 20, kind = "dam", sell = 15000 },
             new BagDef { id = "tom", name = Lang.T("Tôm"), desc = Lang.T("luộc, rim, xào, rang"), price = 40000, max = 20, kind = "dam", sell = 20000 },
             new BagDef { id = "cua", name = Lang.T("Cua"), desc = Lang.T("luộc, nấu canh, rang"), price = 50000, max = 20, kind = "dam", sell = 25000 },
@@ -119,7 +119,7 @@ namespace Shipper
             new BagDef { id = "cai", name = Lang.T("Cải"), desc = Lang.T("luộc, xào, nấu canh"), price = 10000, max = 20, kind = "rau", sell = 5000 },
             new BagDef { id = "ca-chua", name = Lang.T("Cà chua"), desc = Lang.T("nấu canh, xào trứng"), price = 10000, max = 20, kind = "rau", sell = 5000 },
             new BagDef { id = "kho-qua", name = Lang.T("Khổ qua"), desc = Lang.T("nhồi thịt, xào trứng"), price = 12000, max = 20, kind = "rau", sell = 6000 },
-            new BagDef { id = "dau-an", name = Lang.T("Dầu ăn"), desc = Lang.T("chiên, rán · 1 chai dùng 5 lần"), price = 20000, max = 20, kind = "spice", per = 5 },
+            new BagDef { id = "dau-an", name = Lang.T("Dầu ăn"), desc = Lang.T("chiên, xào · 1 chai dùng 5 lần"), price = 20000, max = 20, kind = "spice", per = 5 },
             new BagDef { id = "nuoc-mam", name = Lang.T("Nước mắm"), desc = Lang.T("kho · 1 chai dùng 5 lần"), price = 18000, max = 20, kind = "spice", per = 5 },
             new BagDef { id = "duong", name = Lang.T("Đường"), desc = Lang.T("kho, rim, rang · 1 bịch dùng 5 lần"), price = 12000, max = 20, kind = "spice", per = 5 },
             new BagDef { id = "toi", name = Lang.T("Tỏi"), desc = Lang.T("xào · 1 túi dùng 5 lần"), price = 8000, max = 20, kind = "spice", per = 5 },
@@ -175,7 +175,7 @@ namespace Shipper
         public static int ExpandPrice => ExpandPrices[Mathf.Clamp((slots - 8) / 5, 0, ExpandPrices.Length - 1)];
         public static string Expand(Game g)
         {
-            if (slots >= MAX_SLOTS) return Lang.T("Túi to hết cỡ rồi (") + MAX_SLOTS + Lang.T(" ô)");
+            if (slots >= MAX_SLOTS) return Lang.T("Túi lớn hết cỡ rồi (") + MAX_SLOTS + Lang.T(" ô)");
             int p = ExpandPrice;
             if (g.money < p) return Lang.T("Không đủ tiền mở rộng túi (") + Data.K(p) + ")";
             g.money -= p;
@@ -283,7 +283,7 @@ namespace Shipper
                 case "hat-meo": case "pate": if (CatPet.CanFeed(g)) { CatPet.FeedHere(g, i); return; } g.ui.Toast(Cats.Adopted > 0 ? Lang.T("Về phòng trọ, bấm vào từng con mèo để cho ăn") : Lang.T("Để dành cho mèo ngoài phố: gặp con nào thì lại gần cho nó ăn")); return;
                 case "lotto": g.ui.Toast(Lang.T("Vé số để cuối ngày mới dò được.")); return;
                 case "keo":
-                    { string e = Needs.Eat(5, 0, "vui"); if (e != null) { g.ui.Toast(e); return; } g.ui.Toast(Lang.T("Ngậm viên kẹo, đời ngọt hơn chút.")); break; }
+                    { string e = Needs.Eat(5, 0, "vui"); if (e != null) { g.ui.Toast(e); return; } g.ui.Toast(Lang.T("Ngậm viên kẹo cho ngọt miệng.")); break; }
                 case "xoai":
                     { string e = Needs.Eat(12); if (e != null) { g.ui.Toast(e); return; } g.ui.Toast(Lang.T("Gọt trái xoài chín ăn. Độ no ") + Mathf.RoundToInt(Needs.full)); break; }
                 case "banhmi":
@@ -328,7 +328,7 @@ namespace Shipper
                 idx.Add(i);
                 m.buttons.Add(idx.Count + ". " + Defs[i].name + " x" + n[i] + " · " + Defs[i].desc);
             }
-            if (idx.Count == 0) { m.lines.Add(("", Lang.T("Túi trống. Mua vật phẩm ở tiệm cuối ngày, cây xăng, xe bánh mì hoặc tạp hóa."))); m.buttons.Add(Lang.T("Đóng")); }
+            if (idx.Count == 0) { m.lines.Add(("", Lang.T("Túi trống. Mua đồ ở tiệm cuối ngày, cây xăng, xe bánh mì hoặc tạp hóa."))); m.buttons.Add(Lang.T("Đóng")); }
             m.cb = c => { if (c < idx.Count) Use(g, idx[c]); };
             g.ui.Open(m);
         }

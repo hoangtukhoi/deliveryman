@@ -306,8 +306,8 @@ namespace Shipper
             escapeCd = ESCAPE_REST;
             g.P.sp = 0;
             Sfx.Play("cluck");
-            var m = new Modal { title = Lang.T("Gà sổng rồi!"), portrait = Data.FaceOf("") };
-            m.lines.Add(("", Lang.T("Xe xóc một cái, dây bung. Con gà đá của chú Năm nhảy xuống đường, chạy tót vào sân chợ.")));
+            var m = new Modal { title = Lang.T("Gà xổng rồi!"), portrait = Data.FaceOf("") };
+            m.lines.Add(("", Lang.T("Xe xóc một cái, dây bung. Con gà đá của chú Năm nhảy xuống đường, chạy tọt vô sân chợ.")));
             m.buttons.Add(Lang.T("Bắt nó lại!"));
             m.cb = _ => g.ui.minigame = new CatchChicken(w =>
             {

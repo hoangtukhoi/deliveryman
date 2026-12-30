@@ -253,7 +253,7 @@ namespace Shipper
                     (Lang.T("Hứa sẽ chuyển lời cho ông Noel"), (Action)(() => { Life.Soul(g, 1); Say(g, Lang.T("Bạn chạy ra quảng trường kể cho Ông Noel Bảy Râu nghe. Ông gật đầu, móc trong bao ra con gấu bông: \"Đưa bé giùm ông. Nói ông nhận được thư rồi, gió đem tới đó.\"")); })), Bye } },
 
             new HapDef { id = "may_tuyet", title = Lang.T("Máy phun tuyết hư"), face = "khach-nam", who = Lang.T("Chủ shop"), actors = new[] { "ped-boss", "prop:props/m8/globe" }, map = PhoNoel.MAP, h0 = 16, h1 = 23,
-                bubble = Lang.T("Tuyết ơi! Ra đi tuyết ơi!"), intro = Lang.T("Ông chủ shop đứng đập cái máy phun tuyết bọt xà phòng. Máy ho sặc sụa, phun ra một cục bọt to bằng cái nón, rồi tắt ngóm. \"Có ai biết sửa không? Khách đang đợi chụp hình!\""),
+                bubble = Lang.T("Tuyết ơi! Ra đi tuyết ơi!"), intro = Lang.T("Ông chủ shop đứng đập cái máy phun tuyết bọt xà bông. Máy ho sặc sụa, phun ra một cục bọt to bằng cái nón, rồi tắt ngóm. \"Có ai biết sửa không? Khách đang đợi chụp hình!\""),
                 choices = g => new[] {
                     (Lang.T("Lắc lắc, gõ gõ thử"), (Action)(() =>
                     {
@@ -291,11 +291,11 @@ namespace Shipper
                     (Lang.T("Hỏi ông sao cần câu không có lưỡi"), (Action)(() => { Life.Soul(g, 1); Say(g, Lang.T("\"Có lưỡi, lỡ nó cắn câu thì sao? Tui chỉ muốn ngó nó thôi, đâu có muốn bắt.\"")); })), Bye } },
 
             new HapDef { id = "cau_hon", title = Lang.T("Cầu hôn bên hồ"), face = "khach-nam", who = Lang.T("Anh chàng run tay"), actors = new[] { "ped-man", "ped-girl" }, map = HoTrang.MAP, h0 = 18, h1 = 24,
-                bubble = Lang.T("Anh ơi, giúp em một chuyện thôi!"), intro = Lang.T("Một anh chàng kéo bạn ra sau gốc thông, nói nhỏ: \"Em tính cầu hôn bạn gái trên cầu ván. Anh quay clip giùm em nha, lúc em quỳ xuống thì bật nhạc lên. Em run quá!\""),
+                bubble = Lang.T("Anh ơi, giúp em một chuyện thôi!"), intro = Lang.T("Một anh chàng kéo bạn ra sau gốc thông, nói nhỏ: \"Em tính cầu hôn bạn gái trên cầu ván. Anh quay clip giùm em nha, lúc em quỳ xuống thì mở nhạc lên. Em run quá!\""),
                 choices = g => new[] {
                     (Lang.T("Quay clip thật đẹp"), (Action)(() => { g.Skip(10); Life.Rep(g, 2); Life.Soul(g, 1); Say(g, Lang.T("Anh chàng quỳ xuống, cô gái che miệng rồi gật đầu lia lịa. Bạn quay được trọn cảnh đó dưới ánh trăng. Hai người coi lại clip mà cười hoài. (Danh tiếng +2)")); })),
-                    (Lang.T("Bật nhạc \"Ánh trăng nói hộ lòng tôi\""), (Action)(() => { Needs.Buff("vui"); Life.Soul(g, 1); Say(g, Lang.T("Nhạc vừa lên, cả trại ngưng nói chuyện. Cô gái gật đầu, cả trại vỗ tay rần rần. Anh chàng mừng muốn rớt nước mắt. (Vui vẻ)")); })),
-                    (Lang.T("Bật nhầm nhạc xe kem"), (Action)(() => { Life.Rep(g, -1); Say(g, Lang.T("Tiếng nhạc xe kem vang lên đúng lúc anh chàng quỳ xuống. Cô gái cười quá trời rồi gật đầu, còn anh chàng liếc bạn muốn cháy mặt.")); })), Bye } },
+                    (Lang.T("Mở nhạc \"Ánh trăng nói hộ lòng tôi\""), (Action)(() => { Needs.Buff("vui"); Life.Soul(g, 1); Say(g, Lang.T("Nhạc vừa lên, cả trại ngưng nói chuyện. Cô gái gật đầu, cả trại vỗ tay rần rần. Anh chàng mừng muốn rớt nước mắt. (Vui vẻ)")); })),
+                    (Lang.T("Mở nhầm nhạc xe kem"), (Action)(() => { Life.Rep(g, -1); Say(g, Lang.T("Tiếng nhạc xe kem vang lên đúng lúc anh chàng quỳ xuống. Cô gái cười quá trời rồi gật đầu, còn anh chàng liếc bạn muốn cháy mặt.")); })), Bye } },
 
             new HapDef { id = "den_mac", title = Lang.T("Đèn trời mắc cây"), face = "con-trai", who = Lang.T("Thằng nhỏ"), actors = new[] { "ped-batu", "prop:props/m7-tree-3" }, map = HoTrang.MAP, h0 = 18, h1 = 30,
                 bubble = Lang.T("Đèn của con mắc trên cây rồi..."), intro = Lang.T("Cái đèn trời của thằng nhỏ vừa thả lên đã mắc vô ngọn thông, cháy đỏ, sát mấy lá cây. Thằng nhỏ mếu máo: \"Con ước cho ba hết đau lưng mà đèn mắc cây rồi...\""),
@@ -344,7 +344,7 @@ namespace Shipper
                     {
                         if (Life.N("mamo_met") == 0) { Me(g, Lang.T("Bạn gọi: \"Ma Mỡ ơi!\" Không ai trả lời. Hai bạn trẻ nhìn bạn khó hiểu. Chắc phải gặp Ma Mỡ ở ga trước đã.")); return; }
                         Life.Rep(g, 2); Needs.Buff("vui"); Life.Add("san_ma_scared");
-                        Me(g, Lang.T("Ma Mỡ chui ngay vào khung hình: \"HÙ!\". Hai đứa hét lên rồi bỏ chạy, bỏ lại cái đèn. Clip nổi rần rần: \"Ma thật xuất hiện trên live\". Ma Mỡ đem chuyện đi khoe khắp đồi. (Danh tiếng +2, vui vẻ)"));
+                        Me(g, Lang.T("Ma Mỡ chui ngay vô khung hình: \"HÙ!\". Hai đứa hét lên rồi bỏ chạy, bỏ lại cái đèn. Clip nổi rần rần: \"Ma thật xuất hiện trên live\". Ma Mỡ đem chuyện đi khoe khắp đồi. (Danh tiếng +2, vui vẻ)"));
                     })), Bye } },
 
             new HapDef { id = "qua_no", title = Lang.T("Con quạ đòi nợ"), face = "qua", who = Lang.T("Con quạ"), actors = new[] { "prop:props/m6g/crow_front" }, map = DoiMa.MAP, h0 = 18, h1 = 30,
@@ -390,8 +390,8 @@ namespace Shipper
                     return l.ToArray();
                 } },
 
-            new HapDef { id = "bi_ngo_lan", title = Lang.T("Bí đỏ lăn dốc"), face = "khach-nu", who = Lang.T("Cô Tư Bí Ngô"), actors = new[] { "ped-pumpkin", "prop:props/m6g/long_pumpkin_1" }, map = DoiMa.MAP, h0 = 18, h1 = 23,
-                bubble = Lang.T("Bí ơi! Đứng lại! Bí ơi!"), intro = Lang.T("Cô Tư ở tiệm Bí Ngô rượt theo trái bí đỏ to đang lăn lông lốc xuống dốc, trên mặt còn khắc nụ cười. \"Nó tự lăn đó! Cứ trái nào khắc mặt cười là lại bỏ trốn!\""),
+            new HapDef { id = "bi_ngo_lan", title = Lang.T("Bí đỏ lăn dốc"), face = "khach-nu", who = Lang.T("Cô Tư Bí Đỏ"), actors = new[] { "ped-pumpkin", "prop:props/m6g/long_pumpkin_1" }, map = DoiMa.MAP, h0 = 18, h1 = 23,
+                bubble = Lang.T("Bí ơi! Đứng lại! Bí ơi!"), intro = Lang.T("Cô Tư ở tiệm Bí Đỏ rượt theo trái bí đỏ bự đang lăn lông lốc xuống dốc, trên mặt còn khắc nụ cười. \"Nó tự lăn đó! Cứ trái nào khắc mặt cười là lại bỏ trốn!\""),
                 choices = g => new[] {
                     (Lang.T("Chạy xe chặn đầu trái bí"), (Action)(() => { g.Skip(5); bool ok = Random.value < .65f; if (ok) Life.Pay(g, 50000); else Needs.Hurt(2); Say(g, ok ? Lang.T("Bắt được rồi! Trái bí còn cười cười. Cảm ơn con, 50k nè, mai ghé tiệm cô bán rẻ cho.") : Lang.T("Trái bí nảy qua đầu xe, lăn mất vô sương. Bạn té nhẹ. Cô Tư thở dài: \"Thôi, chắc nó muốn đi đâu thì đi.\"")); })), Bye } },
 

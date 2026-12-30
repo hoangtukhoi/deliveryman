@@ -404,7 +404,7 @@ namespace Shipper
                 }
             else
             {
-                c.TextOutlined(u.F12, answered == 0 ? Lang.T("Trả lời khéo!") : Lang.T("Ui, hớ rồi!"), 320, 212, answered == 0 ? Pal.WallYLight : Pal.RedLight);
+                c.TextOutlined(u.F12, answered == 0 ? Lang.T("Trả lời khéo!") : Lang.T("Trời, hớ rồi!"), 320, 212, answered == 0 ? Pal.WallYLight : Pal.RedLight);
                 var r = new RectInt(250, 260, 140, 24);
                 GridShop.WoodBtn(c, r, Inp.Over(r));
                 c.TextOutlined(u.F10, Lang.T("Tiếp tục (Enter)"), 320, 265, Pal.White);
