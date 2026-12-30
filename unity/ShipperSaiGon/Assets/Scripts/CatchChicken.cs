@@ -163,7 +163,7 @@ namespace Shipper
             cx += cvx * sp * dt; cy += cvy * sp * dt;
             Solve(ref cx, ref cy, 6);
 
-            if (t >= LIMIT) { finished = true; won = false; msg = ArcadeScreen.Playing ? Lang.T("Con gà nhảy lên nóc xe, bay qua tường mất tiêu.") : Lang.T("Con gà nhảy lên nóc xe, bay qua tường mất tiêu. Đi tong 500 ngàn."); }
+            if (t >= LIMIT) { finished = true; won = false; msg = ArcadeScreen.Playing ? Lang.T("Con gà nhảy lên yên xe, bay qua tường mất tiêu.") : Lang.T("Con gà nhảy lên yên xe, bay qua tường mất tiêu. Đi tong 500 ngàn."); }
         }
 
         // thử 16 hướng, chọn hướng xa người nhất mà không vướng; bị dồn góc thì luồn qua bên hông
