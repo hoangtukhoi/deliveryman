@@ -330,11 +330,11 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Bà cụ tóc bạc ra mở cổng, hai tay run run đỡ lấy tô phở."
+          "text": "Một bà cụ ra mở cổng, thấy tô phở là cười, đưa hai tay đỡ lấy."
         },
         {
           "speaker": "ba_tu",
-          "text": "Con vô uống miếng nước đã con. Lâu lắm rồi mới có người tới nhà."
+          "text": "Vô uống miếng nước đi con. Nhà có mình bà à, ngồi chơi chút."
         }
       ],
       "choices": [
@@ -381,7 +381,7 @@
     },
     {
       "id": "ba_tu_pho_2",
-      "title": "Bà Tư đặt đơn, chỉ định shipper",
+      "title": "Bà Tư đặt đơn nữa",
       "category": "heartwarming",
       "trigger": {
         "type": "scheduled",
@@ -400,11 +400,11 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Đơn ghi chú: 'Cho bà xin cậu shipper hôm trước.'"
+          "text": "Đơn ghi chú: 'Nhờ thằng nhỏ bữa hổm đem giùm bà nghen.'"
         },
         {
           "speaker": "ba_tu",
-          "text": "Bà nhờ con lấy thuốc. Mà con chỉ bà gọi video cho thằng Hai được không? Cái điện thoại này bà bấm hoài không được."
+          "text": "Cảm ơn con lấy thuốc giùm bà. Sẵn con chỉ bà gọi video cho thằng Hiếu được hông? Cái điện thoại này bà bấm hoài không ra."
         }
       ],
       "choices": [
@@ -432,7 +432,7 @@
             {
               "condition": "fail",
               "chance": 1.0,
-              "text": "Gọi hoài không được, chắc bên kia đang ngủ. Bà nói: 'Thôi để bữa khác, con về đi kẻo trễ.'",
+              "text": "Gọi hoài không được, chắc bên kia đang ngủ. Bà nói: 'Thôi để bữa khác, con đi đi không thôi trễ.'",
               "effects": {
                 "time": 600,
                 "relationship": {
@@ -497,11 +497,11 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Ra nhận bánh là một bé gái chừng 8 tuổi, ôm con heo đất đã đập bể."
+          "text": "Ra nhận bánh là một bé gái chừng 8 tuổi, tay ôm xấp tiền lẻ mới đập heo ra."
         },
         {
           "speaker": "be_na",
-          "text": "Chú ơi, con đếm được có 200 ngàn à... Bánh này sinh nhật mẹ con. Chú bán cho con nha?"
+          "text": "Chú ơi, con đếm hoài có 200 ngàn à... Bánh này con mua sinh nhật mẹ. Chú cho con trả nhiêu đây trước được hông?"
         }
       ],
       "choices": [
@@ -514,7 +514,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Bé Na cúi đầu cảm ơn. Qua cửa sổ, bạn thấy bé cắm nến lên bánh.",
+              "text": "Bé Na cúi đầu cảm ơn. Qua cửa sổ, bạn thấy bé cắm đèn cầy lên bánh.",
               "effects": {
                 "money": -50000,
                 "conscience": 10,
@@ -557,7 +557,7 @@
         },
         {
           "id": "mang_ve",
-          "text": "Xin lỗi bé, chú phải mang bánh về shop",
+          "text": "Xin lỗi bé, chú phải đem bánh về tiệm",
           "outcomes": [
             {
               "chance": 1.0,
@@ -590,7 +590,7 @@
         },
         {
           "speaker": "me_be_na",
-          "text": "Chị làm ở một chuỗi cà phê. Để chị nói quán ưu tiên gọi em giao nha."
+          "text": "Chị làm ở chuỗi cà phê. Quán chị hay gọi ship riêng, để chị đưa số em cho quán nha."
         }
       ],
       "choices": [
@@ -925,7 +925,7 @@
       "choices": [
         {
           "id": "doc_cam_dong",
-          "text": "Đọc thật cảm động",
+          "text": "Đọc giọng thật tình cảm",
           "minigame": "poem_rhythm",
           "outcomes": [
             {
@@ -1051,7 +1051,7 @@
         },
         {
           "id": "gui_phong_bi",
-          "text": "Gửi phong bì, vẫn đi làm",
+          "text": "Gửi bao thư mừng, vẫn đi làm",
           "outcomes": [
             {
               "chance": 1.0,
@@ -1122,7 +1122,7 @@
         },
         {
           "id": "doi_giu_nguyen",
-          "text": "Nhắn: 'Chị ơi em giao theo địa chỉ ban đầu ạ'",
+          "text": "Nhắn: 'Chị ơi em giao đúng địa chỉ trên app nha'",
           "outcomes": [
             {
               "chance": 0.5,
@@ -1179,11 +1179,11 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Bạn chở 20 hộp pizza chồng cao quá đầu. Người mở cửa nhìn bạn ngơ ngác."
+          "text": "Bạn chở tới 20 hộp pizza, cột trước cột sau. Người mở cửa nhìn bạn ngơ ngác."
         },
         {
           "speaker": "system",
-          "text": "'Tui có đặt gì đâu?' Số người đặt: thuê bao tạm thời không liên lạc được."
+          "text": "'Tui có đặt gì đâu?' Bạn gọi lại số người đặt thì thuê bao luôn rồi."
         }
       ],
       "choices": [
@@ -1213,7 +1213,7 @@
         },
         {
           "id": "ban_ngoai_duong",
-          "text": "Dựng xe bán pizza ven đường",
+          "text": "Dựng xe bán luôn ngoài lề đường",
           "minigame": "street_sell",
           "outcomes": [
             {
@@ -1241,11 +1241,11 @@
         },
         {
           "id": "phat_cho_ve_chai",
-          "text": "Mang ra phát cho mấy cô chú bán vé số",
+          "text": "Đem ra phát cho mấy cô chú bán vé số",
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Cả góc phố được bữa no. Một cô bán vé số tặng bạn tờ vé số.",
+              "text": "Cả góc đường được bữa no. Một cô bán vé số tặng bạn cặp vé số.",
               "effects": {
                 "money": -2400000,
                 "conscience": 15,
@@ -1268,7 +1268,7 @@
     {
       "id": "chung_cu_thang_may_hong",
       "chat": true,
-      "title": "Tầng 25, thang máy hỏng",
+      "title": "Tầng 25, thang máy hư",
       "category": "annoying",
       "trigger": {
         "type": "order",
@@ -1376,7 +1376,7 @@
       "choices": [
         {
           "id": "hoa_minh_vao_trend",
-          "text": "Chào camera, hô to 'Đến là đón!'",
+          "text": "Chào camera, la lớn 'Đến là đón!'",
           "outcomes": [
             {
               "chance": 0.6,
@@ -1505,7 +1505,7 @@
         },
         {
           "id": "noi_that_khach",
-          "text": "Nhắn khách: 'Chị ơi chính gốc ở Hải Phòng ạ'",
+          "text": "Nhắn khách: 'Chị ơi, chính gốc tuốt ngoài Hải Phòng lận'",
           "outcomes": [
             {
               "chance": 0.7,
@@ -1528,7 +1528,7 @@
         },
         {
           "id": "nhan_ban_xe_khach",
-          "text": "Nhờ bạn ở Hải Phòng gửi xe khách vào",
+          "text": "Nhờ đứa bạn ngoài Hải Phòng gửi xe đò vô",
           "requires": {
             "money_min": 150000
           },
@@ -1575,7 +1575,7 @@
       "dialogue": [
         {
           "speaker": "chu_nam_ga",
-          "text": "Con gà này đá hay lắm nghen, cột kỹ vô. Nó sổng là đi tong 500 ngàn đó."
+          "text": "Con gà này đá hay lắm nghen, cột kỹ vô. Nó xổng là đi tong 500 ngàn đó."
         }
       ],
       "choose_at": "pickup",
@@ -1586,7 +1586,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Con gà đứng sau xe gáy inh ỏi, ai đi ngang cũng ngoái nhìn. Chạy êm thôi: ổ gà với thắng gấp là nó sổng đó!",
+              "text": "Con gà đứng sau xe gáy inh ỏi, ai đi ngang cũng ngoái nhìn. Chạy êm thôi: ổ gà với thắng gấp là nó xổng đó!",
               "effects": {
                 "money": 20000
               },
@@ -1633,7 +1633,7 @@
         },
         {
           "speaker": "nguoi_ao_den",
-          "text": "Bữa trước em không hỏi câu nào. Anh thích. Chuyến này triệu rưỡi, đi liền."
+          "text": "Bữa trước em không hỏi câu nào, vậy là được. Chuyến này triệu rưỡi, đi liền nha."
         }
       ],
       "choices": [
@@ -1795,7 +1795,7 @@
     },
     {
       "id": "to_ve_so_trung",
-      "title": "Tờ vé số của cô Sáu",
+      "title": "Cặp vé số của cô Sáu",
       "category": "consequence",
       "trigger": {
         "type": "scheduled",
@@ -1807,11 +1807,11 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Lục cốp xe thấy tờ vé số cô bán vé số tặng hôm phát pizza. Bạn dò thử, rồi dò lại, rồi nhờ người kế bên dò giùm."
+          "text": "Lục cốp xe thấy cặp vé số cô bán vé số tặng hôm phát pizza. Bạn dò thử, rồi dò lại, rồi nhờ người kế bên dò giùm."
         },
         {
           "speaker": "system",
-          "text": "TRÚNG. 2 triệu đồng."
+          "text": "TRÚNG giải năm. Cặp hai tờ được 2 triệu đồng."
         }
       ],
       "choices": [
@@ -1821,7 +1821,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Đổi thưởng xong, bạn ăn một tô phở thiệt bự. Chạy ngang góc phố cũ thì tự nhiên vặn ga.",
+              "text": "Đổi thưởng xong, bạn ăn một tô phở thiệt bự. Chạy ngang góc đường cũ thì tự nhiên vặn ga.",
               "effects": {
                 "money": 2000000,
                 "conscience": -5
@@ -1831,7 +1831,7 @@
         },
         {
           "id": "chia_doi_ve_so",
-          "text": "Quay lại góc phố, chia đôi với cô Sáu",
+          "text": "Quay lại góc đường cũ, chia đôi với cô Sáu",
           "outcomes": [
             {
               "chance": 1.0,
@@ -2080,11 +2080,11 @@
         },
         {
           "id": "mang_ve_quan",
-          "text": "Mang về trả quán",
+          "text": "Đem về trả quán",
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Quán nhận lại. Mất công chạy một vòng không có tiền ship.",
+              "text": "Quán quen nên cũng nhận lại. Mất công chạy một vòng không có tiền ship.",
               "effects": {
                 "rating": 0,
                 "fuel": -5
@@ -2244,7 +2244,7 @@
         },
         {
           "speaker": "ngoc",
-          "text": "Mẹ em lại hối cưới nữa anh ơi. Em 28 rồi, ngày nào cũng hỏi người yêu đâu."
+          "text": "Má em lại hối cưới nữa anh ơi. Em 28 rồi, ngày nào cũng hỏi bạn trai đâu."
         },
         {
           "speaker": "system",
@@ -2581,7 +2581,7 @@
         },
         {
           "id": "noi_that_mat_do",
-          "text": "Khang trông ốm lắm",
+          "text": "Khang ốm nhom à",
           "outcomes": [
             {
               "chance": 0.5,
@@ -2612,7 +2612,7 @@
             {
               "chance": 0.4,
               "portrait": "tram",
-              "text": "Trâm gọi liền. Đầu dây bên kia đang nhai: 'Alo? Anh đang ăn lẩu.' Trâm lườm bạn một cái.",
+              "text": "Trâm gọi liền. Đầu dây bên kia đang nhai: 'Alo? Anh đang ăn lẩu.' Trâm liếc bạn một cái.",
               "effects": {
                 "rating": 4,
                 "conscience": -2
@@ -2671,7 +2671,7 @@
         },
         {
           "speaker": "system",
-          "text": "Chú Bảy đeo kính lão, bắt đầu đếm thiệt."
+          "text": "Chú Bảy đeo kiếng lão vô, bắt đầu đếm thiệt."
         }
       ],
       "choices": [
@@ -2694,7 +2694,7 @@
               "condition": "cargo_bad",
               "chance": 1.0,
               "portrait": "mai-trui",
-              "text": "'Bốn mươi mốt...' Chú tháo kính, nhìn cái gốc trụi lủi. 'Con chở mai hay chở củi vậy?'",
+              "text": "'Bốn mươi mốt...' Chú tháo kiếng, nhìn cái gốc trụi lủi. 'Con chở mai hay chở củi vậy?'",
               "effects": {
                 "money": -150000,
                 "rating": 2,
@@ -2776,13 +2776,13 @@
         },
         {
           "speaker": "ba_tu",
-          "text": "Con đừng có nhìn bà kiểu đó. Bà đâu có buồn. Dư chén thì rửa thêm, có sao đâu."
+          "text": "Dư thì rửa thêm, có sao đâu. Mà sẵn con ở đây, ngồi xuống ăn với bà cho vui."
         }
       ],
       "choices": [
         {
           "id": "ngoi",
-          "text": "Kéo ghế ngồi vô chỗ dư",
+          "text": "Kéo ghế ngồi vô ăn với bà",
           "outcomes": [
             {
               "chance": 1.0,
@@ -2825,7 +2825,7 @@
       "dialogue": [
         {
           "speaker": "ba_tu",
-          "text": "Con vô đây, bà chỉ cho món này. Phở bò nhà mình, thằng Hiếu ăn ba tô còn đòi nữa."
+          "text": "Con vô đây, bà chỉ cho nấu phở bò. Hồi đó thằng Hiếu ăn một lần ba tô."
         },
         {
           "speaker": "ba_tu",
@@ -2887,7 +2887,7 @@
         },
         {
           "speaker": "ba_tu",
-          "text": "Con! Vô đây, vô đây lẹ! Thằng Hiếu nó về rồi nè! Nó đứng ngoài cửa mà bà tưởng người ta giao hàng!"
+          "text": "Con vô đây lẹ đi! Thằng Hiếu nó về rồi nè! Nó kêu cửa mà bà tưởng ai giao đồ!"
         },
         {
           "speaker": "system",
@@ -2929,15 +2929,15 @@
       "dialogue": [
         {
           "speaker": "be_na",
-          "text": "Chú ơi! Cô giáo cho vẽ người hùng của em! Bạn Bin vẽ siêu nhân, bạn Su vẽ khủng long, con vẽ chú nè!"
+          "text": "Chú ơi! Bữa nay cô cho vẽ người em thích nhất! Bạn Bin vẽ ba nó, bạn Su vẽ siêu nhân, con vẽ chú nè!"
         },
         {
           "speaker": "system",
-          "text": "Trong tranh là một người đội mũ bảo hiểm xanh, cầm bánh kem, có áo choàng. Xe máy thì có sáu bánh."
+          "text": "Trong tranh là một người đội nón bảo hiểm xanh, cầm bánh kem, có áo choàng. Xe máy thì có sáu bánh."
         },
         {
           "speaker": "be_na",
-          "text": "Cô hỏi sao xe sáu bánh, con nói tại chú chạy nhanh quá con đếm không kịp."
+          "text": "Con vẽ lộn nên tô đè lên luôn, thành sáu bánh. Mà nhìn ngầu ha chú!"
         }
       ],
       "choices": [
@@ -2987,11 +2987,11 @@
       "dialogue": [
         {
           "speaker": "me_be_na",
-          "text": "Em ơi, tối nay quán thiếu người chị phải đứng ca đêm. Em ghé coi chừng bé Na giùm chị một chút được không? Cơm chị để trong nồi."
+          "text": "Em ơi, tối nay quán thiếu người, chị phải tăng ca tới 11 giờ. Em ghé ngó chừng bé Na giùm chị được không? Cơm chị để sẵn trong nồi rồi."
         },
         {
           "speaker": "be_na",
-          "text": "Con tự lo được mà! Con lớn rồi! Mà... chú chỉ con chiên trứng đi. Mai mẹ về con chiên cho mẹ ăn."
+          "text": "Con tự ăn được mà! Chú chỉ con chiên trứng đi, để phần mẹ một cái."
         }
       ],
       "choices": [
@@ -3018,7 +3018,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Bạn kể chuyện con gà sổng giữa chợ. Bé cười, hỏi con gà giờ vui không. Kể tới đơn thứ bảy thì bé ngáy. Mẹ bé về, nói nhỏ cảm ơn.",
+              "text": "Bạn kể chuyện con gà xổng giữa chợ. Bé cười, hỏi con gà giờ vui không. Kể tới đơn thứ bảy thì bé ngáy. Mẹ bé về, nói nhỏ cảm ơn.",
               "effects": {
                 "conscience": 5,
                 "time": 1800,
@@ -3042,11 +3042,11 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Cửa nhà bé Na mở toang, khói bay ra từng cuộn. Bạn tính la cháy thì bé chạy ra, mặt dính lọ nghẹ."
+          "text": "Cửa nhà bé Na mở toang, khói bay ra từng cuộn. Bạn tính la cháy thì bé chạy ra, tay còn cầm cái vá, mặt mày lem nhem."
         },
         {
           "speaker": "be_na",
-          "text": "Không có cháy! Con nấu cơm! Con làm hết một mình! Chú vô ăn chung, mẹ con sắp về rồi!"
+          "text": "Không phải cháy đâu chú, con chiên trứng á! Chú vô phụ con tắt bếp đi, mẹ con sắp về rồi!"
         },
         {
           "speaker": "me_be_na",
@@ -3056,7 +3056,7 @@
       "choices": [
         {
           "id": "an",
-          "text": "Gắp miếng trứng khét nhất, khen ngon",
+          "text": "Gạt chỗ khét ra, ăn phần còn lại rồi khen bé giỏi",
           "outcomes": [
             {
               "chance": 1.0,
@@ -3075,7 +3075,7 @@
     },
     {
       "id": "kq_lan_1",
-      "title": "Tập thơ trong ngăn bàn",
+      "title": "Tập thơ trong hộc bàn",
       "category": "friend",
       "trigger": {
         "type": "friend",
@@ -3084,15 +3084,15 @@
       "dialogue": [
         {
           "speaker": "lan_nguoi_yeu",
-          "text": "Nói cái này đừng cười nha. Từ hồi cấp ba tới giờ tui cũng làm thơ. Giấu dưới ngăn bàn, dưới ba lớp giấy báo."
+          "text": "Nói cái này đừng cười nha. Từ hồi cấp ba tới giờ tui có làm thơ, mà giấu tuốt trong hộc bàn."
         },
         {
           "speaker": "lan_nguoi_yeu",
-          "text": "Không ai biết hết. Có lần má tìm được, má tưởng là giấy nợ."
+          "text": "Không ai biết hết. Có lần má dọn phòng thấy, má tưởng tui chép lời bài hát."
         },
         {
           "speaker": "system",
-          "text": "Lan đưa bạn một tập vở cũ, bìa dán hình con mèo."
+          "text": "Lan đưa bạn một cuốn tập cũ, bìa dán hình con mèo."
         }
       ],
       "choices": [
@@ -3102,7 +3102,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Bài thơ kể tiếng xe máy chạy ngang lúc nửa đêm. Bạn nói: 'Đêm nào tui cũng nghe mà chưa nghĩ nó buồn vậy.' Lan im một hồi rồi lấy lại tập vở: 'Vậy là hiểu đúng rồi đó.'",
+              "text": "Bài thơ kể tiếng xe máy chạy ngang lúc nửa đêm. Bạn nói: 'Đêm nào tui cũng nghe mà chưa nghĩ nó buồn vậy.' Lan im một hồi rồi lấy lại cuốn tập: 'Vậy là hiểu đúng rồi đó.'",
               "effects": {
                 "conscience": 3,
                 "relationship": {
@@ -3132,7 +3132,7 @@
     },
     {
       "id": "kq_lan_2",
-      "title": "Quán vắng sáu người",
+      "title": "Quán có sáu người",
       "category": "friend",
       "trigger": {
         "type": "friend",
@@ -3172,7 +3172,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "'Mỗi người một đơn, đọc là giao, giao xong thì về.' Lan cười nghiêng ngả. Sau bữa đó Lan nhắn: 'Giao xong sáu đơn, không ai boom.'",
+              "text": "'Mỗi người một đơn, đọc là giao, giao xong thì về.' Lan cười nghiêng ngả. Sau bữa đó Lan nhắn: 'Giao xong sáu đơn, không ai bom.'",
               "effects": {
                 "conscience": 3,
                 "reputation": 1,
@@ -3200,7 +3200,7 @@
         },
         {
           "speaker": "lan_nguoi_yeu",
-          "text": "Đông quá anh ơi. Bài cuối tui viết về một người đi giao thơ giùm người khác. Tui muốn anh lên đọc chung."
+          "text": "Đông quá anh ơi. Bài cuối tui viết về một người chạy xe giao hàng. Anh lên đọc chung với tui nha."
         }
       ],
       "choices": [
@@ -3322,7 +3322,7 @@
       "dialogue": [
         {
           "speaker": "chu_nam_ga",
-          "text": "Con ơi! Đại Ca đi đâu mất tiêu rồi! Chú kêu từ sáng giờ khan cổ luôn! Nó mà lạc chắc chú bỏ cơm!"
+          "text": "Con ơi, nãy giờ có thấy Đại Ca đi ngang đây hông? Chú kiếm từ sáng tới giờ, kêu khàn cổ luôn rồi."
         },
         {
           "speaker": "chu_nam_ga",
@@ -3378,7 +3378,7 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Trước nhà chú Năm treo tấm bảng gỗ sơn tay: 'QUÁN CHAY ĐẠI CA. Không bán gà.'"
+          "text": "Trước nhà chú Năm treo tấm bảng gỗ sơn tay: 'QUÁN CHAY ĐẠI CA'"
         },
         {
           "speaker": "chu_nam_ga",
@@ -3386,7 +3386,7 @@
         },
         {
           "speaker": "system",
-          "text": "Đại Ca đứng trên quầy thu ngân."
+          "text": "Đại Ca đứng trên cái đôn gỗ ngay cửa, ngó khách ra vô."
         }
       ],
       "choices": [
@@ -3396,7 +3396,7 @@
           "outcomes": [
             {
               "chance": 1.0,
-              "text": "Tấm hình con gà đứng quầy lên mạng buổi trưa, tới chiều xe đậu kín hẻm. Chú Năm đưa bạn cái cúp vô địch cuối cùng: 'Đồ đời cũ, chú gửi con giữ.'",
+              "text": "Tấm hình con gà đứng canh cửa lên mạng buổi trưa, tới chiều xe đậu kín hẻm. Chú Năm đưa bạn cái cúp vô địch cuối cùng: 'Đồ đời cũ, chú gửi con giữ.'",
               "effects": {
                 "conscience": 6,
                 "reputation": 6,
@@ -3424,7 +3424,7 @@
         },
         {
           "speaker": "chi_mai_chung_cu",
-          "text": "Chị làm thiết kế, ngồi nhà suốt, cũng ráng được. Mà bác Sáu tầng 19 đi khám bệnh, phải nghỉ bốn lần mới tới nơi."
+          "text": "Chị làm thiết kế, ngồi nhà suốt nên còn ráng được. Tội bác Sáu tầng 19, đi khám bệnh về leo cầu thang phải nghỉ bốn lần mới tới cửa."
         }
       ],
       "choices": [
@@ -3529,11 +3529,11 @@
       "dialogue": [
         {
           "speaker": "system",
-          "text": "Sảnh chung cư treo băng rôn. Cửa thang máy bóng loáng. Cả tòa nhà đứng chờ, ai cũng mặc đồ đẹp."
+          "text": "Cửa thang máy lau bóng loáng, dán tờ giấy 'ĐÃ HOẠT ĐỘNG LẠI'. Mấy cô chú trong tòa nhà xúm lại chờ bấm thử."
         },
         {
           "speaker": "chi_mai_chung_cu",
-          "text": "Chị xin cho em đi chuyến đầu tiên. Người leo bộ nhiều nhất tòa này là em chớ ai."
+          "text": "Em đi chuyến đầu tiên chung với mọi người nha. Người leo bộ nhiều nhất tòa này là em chớ ai."
         },
         {
           "speaker": "system",
@@ -3600,7 +3600,7 @@
         },
         {
           "speaker": "random",
-          "text": "Hồi chiều... trời mưa..."
+          "text": "Hồi chiều... trời mưa... Hiểu ý tui hông?"
         }
       ],
       "choices": [
@@ -3712,7 +3712,7 @@
       "dialogue": [
         {
           "speaker": "random",
-          "text": "Đơn của bổn cung tới rồi hả? Sao trễ mười giây?"
+          "text": "Hàng của bổn cung tới rồi hả? Sao trễ tới mười giây vậy khanh?"
         },
         {
           "speaker": "system",
@@ -3722,7 +3722,7 @@
       "choices": [
         {
           "id": "quy",
-          "text": "\"Dạ bẩm công chúa, đường kẹt xe ngự\"",
+          "text": "\"Dạ bẩm công chúa, đầu hẻm kẹt xe quá\"",
           "outcomes": [
             {
               "chance": 1.0,
@@ -4045,7 +4045,7 @@
         },
         {
           "id": "boc",
-          "text": "Lén lấy bớt đá giùm",
+          "text": "Vớt bớt đá ra giùm",
           "outcomes": [
             {
               "chance": 1.0,
@@ -4266,7 +4266,7 @@
         },
         {
           "id": "khuyen",
-          "text": "\"Lần sau bỏ hộp giùm em, em lo cho nó muốn chết\"",
+          "text": "\"Lần sau bỏ hộp giùm em, đi đường rớt uổng lắm\"",
           "outcomes": [
             {
               "chance": 1.0,
