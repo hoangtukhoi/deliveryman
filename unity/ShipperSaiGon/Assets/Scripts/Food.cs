@@ -156,6 +156,7 @@ namespace Shipper
             if (s.kind == "fair") { Fair.Enter(g, s.id); return; }
             if (s.kind == "treo") { Treo.Vao(g, s.id); return; }
             if (s.kind == "lam") { Lam.Enter(g); return; }
+            if (s.kind == "khu") { LeKhu.Vao(g, s.id); return; }
             if (s.kind == "race") { Race.Booth(g); return; }
             if (s.kind == "metro") { Metro.Enter(g); return; }
             if (s.kind == "cat") { Cats.Enter(g, s.id); return; }

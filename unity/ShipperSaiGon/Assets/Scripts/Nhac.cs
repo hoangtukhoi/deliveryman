@@ -170,6 +170,8 @@ namespace Shipper
         public static void Screech() => One("hu", .3f, () => { var d = new float[(int)(SR * .9f)]; double p = 0; for (int i = 0; i < d.Length; i++) { float u = i / (float)d.Length; p += 2 * Math.PI * (1080 + 170 * u) / SR; d[i] = (float)(Math.Sin(p) + .4 * Math.Sin(p * 2.01)) * Mathf.Min(1, u * 5) * Mathf.Min(1, (1 - u) * 7); } Shape(d, .5f, .01f); return d; });
         /// <summary>TV sọc nhiễu</summary>
         public static void Static() => One("xe", .3f, () => { var d = new float[(int)(SR * 1.8f)]; float lp = 0; for (int i = 0; i < d.Length; i++) { lp += ((float)rng.NextDouble() * 2 - 1 - lp) * .6f; float t = i / (float)SR; d[i] = lp * (.6f + .4f * Mathf.Sin(t * 21)) * Mathf.Exp(-t * 1.6f) + Mathf.Sin(t * 120 * 6.2832f) * .1f * Mathf.Exp(-t * 2); } Shape(d, .5f, .01f); return d; });
+        /// <summary>đồ ăn chạm vỉ nóng kêu xèo</summary>
+        public static void Xeo(float vol = .3f) => One("xeo", vol, () => { var d = new float[(int)(SR * .9f)]; float p = 0; for (int i = 0; i < d.Length; i++) { float n = (float)rng.NextDouble() * 2 - 1, t = i / (float)SR; d[i] = (n - p) * Mathf.Exp(-t * 4.2f) * (.55f + .45f * Mathf.Sin(t * 47) * Mathf.Sin(t * 31)); p = n; } Shape(d, .34f, .006f); return d; });
         /// <summary>máy pha cà phê xì hơi</summary>
         public static void Steam() => One("xi", .4f, () => { var d = new float[(int)(SR * 1.7f)]; float a = 0, b = 0; for (int i = 0; i < d.Length; i++) { float n = (float)rng.NextDouble() * 2 - 1; a += (n - a) * .7f; b += (a - b) * .2f; float u = i / (float)d.Length; d[i] = (a - b) * Mathf.Min(1, u * 8) * (u < .75f ? 1 : (1 - u) * 4) * (.8f + .2f * Mathf.Sin(u * 90)); } Shape(d, .5f, .01f); return d; });
         /// <summary>tiếng hù ma rẻ tiền trong đoàn kịch</summary>

@@ -20,7 +20,7 @@ namespace Shipper
         {
             bad = all = 0; Shot.At(g, 10f); keep = RealTime.offsetH;
             void Part(string id, string n, Action a) { if (part != "" && part != id) return; try { Fresh(g); a(); } catch (Exception e) { Ok(n + ": loi " + e, false); } RealTime.offsetH = keep; g.day = RealTime.Day; Clear(g); }
-            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g)); Part("so", "so choi le", () => Books(g)); Part("trai", "cam trai o ho", () => Camp(g));
+            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g)); Part("so", "so choi le", () => Books(g)); Part("trai", "cam trai o ho", () => Camp(g)); Part("khu", "khu choi cua le", () => Areas(g)); Part("an", "le am thuc", () => Eats(g));
             Debug.Log("TEST XONG le " + part + " hong=" + bad + " tong=" + all);
         }
 
@@ -62,6 +62,8 @@ namespace Shipper
                     At(1); g.orders.offers.Clear(); g.orders.active.Clear(); g.orders.offerTimer = 99; g.orders.offers.Add(D("tr_khong_ai_hoi", 25000, 0)); g.orders.offers.Add(D("anh_tuan_chan_duong", 120000, 0)); g.orders.active.Add(D("con_ga_song", 45000, 0)); g.orders.active.Add(D("be_na_banh_sinh_nhat", 60000, Order.DELIVER)); break;
                 }
                 case "choi": At(p.Length > 3 ? int.Parse(p[3]) : 1); Life.Set("so:" + f.key, p.Length > 2 ? int.Parse(p[2]) : 0); if (p.Length > 4) Le.Stall(g, true); else Le.Stall(g); { var gs = (GridShop)g.ui.minigame; gs.ShotTab(gs.tabs.Length - 1); } break; // le-choi-<bit>-<map>[-dt]: trang sổ chơi ở sạp, hay mở từ điện thoại
+                case "khu": { int A(int i, int d) => p.Length > i ? int.Parse(p[i]) : d; g.SwitchMap(A(2, 0), 1); g.mapTitleT = 0; var b = Season.Park(g.world); g.P.x = (b.ox + A(3, 90) / 10f) * World.T; g.P.y = (b.oy + A(4, 60) / 10f) * World.T; g.P.sp = 0; g.SnapCamera(); break; } // le-khu-<map>-<x>-<y>: đứng trong công viên, toạ độ một phần mười ô
+                case "vao": { g.SwitchMap(LeKhu.Nay.map, 1); g.mapTitleT = 0; var q = LeKhu.TestCho(p[2]); g.P.x = q.x; g.P.y = q.y + 6; g.P.sp = 0; g.SnapCamera(); g.fade = 0; g.ui.modal = null; if (p.Length < 4) return; LeKhu.Vao(g, p[2]); for (int i = 4; i < p.Length; i++) { var m = g.ui.modal; if (m != null) { g.ui.modal = null; m.cb?.Invoke(int.Parse(p[i])); } } return; } // le-vao-<chỗ>[-x[-<nút>...]]: đứng ngay chỗ ghé; thêm -x thì mở bảng hỏi, số sau là bấm nút thứ mấy
                 case "hinh": Town.furn.Add("giuong"); Town.furn.Add(LeKhu.Hinh(f.key)); Room.AutoPlace(LeKhu.Hinh(f.key)); g.EnterHome(); g.home.TestNote(LeKhu.Hinh(f.key)); break; // tấm hình thưởng treo trong phòng
                 case "so": Have(4); Le.Earn(g, Le.DON, 3); Le.Stall(g, true); break;
                 case "phong": Town.furn.Add("giuong"); Have(99); g.EnterHome(); if (p.Length > 2) g.home.TestNote("le-" + p[2]); break; // cả bộ bày trong phòng
@@ -337,12 +339,65 @@ namespace Shipper
             int ngay = LeKhu.TestNguoi; Pho(g, 19.5f); LeKhu.Tick(g); int toi = LeKhu.TestNguoi; Ok("co nguoi cam trai, toi thi ngoi quanh lua", ngay >= 4 && toi >= 3, ngay + " " + toi);
             // làm thật từng việc, sổ đánh dấu
             var so = LeKhu.Cua("trai"); int Co(string id) => LeKhu.Co(so, Array.FindIndex(so.v, v => v.id == id)) ? 1 : 0; s = ""; void Can(string id) { if (Co(id) == 0) s += id + " "; Clear(g); }
-            HoTrang.Poke(g, "fire"); Click(g, 1); Click(g, 1); Can("keo"); HoTrang.Poke(g, "fire"); Click(g, 2); Can("ke"); HoTrang.Poke(g, "fire"); Click(g, 3); Can("hat"); HoTrang.Poke(g, "chief"); Click(g, 1); Can("cui");
+            HoTrang.Poke(g, "fire"); Click(g, 1); s += Keo(g, 1.02f, 5) ? "" : "keo vang "; Can("keo"); foreach (var (den, muc) in new[] { (.2f, 1), (.6f, 2), (1.5f, 3), (2.1f, 4) }) { HoTrang.Poke(g, "fire"); Click(g, 1); s += Keo(g, den, muc) ? "" : "keo muc " + muc + " "; Clear(g); } HoTrang.Poke(g, "fire"); Click(g, 2); Can("ke"); HoTrang.Poke(g, "fire"); Click(g, 3); Can("hat"); HoTrang.Poke(g, "chief"); Click(g, 1); Can("cui");
             HoTrang.Poke(g, "boat"); if (!HoTrang.boating) s += "len xuong "; HoTrang.Poke(g, "dock"); Can("xuong"); Ok("choi o ho thi so danh dau", s == "", s);
             // tháng 8 chưa tới Trung Thu: hỏi chú Năm, ghé sạp đèn thì không ai nói chuyện rằm sau, bánh trung thu
             s = ""; string Loi() { var m = g.ui.modal; if (m == null) return ""; string t = ""; foreach (var l in m.lines) t += l.Item2 + " "; return t + string.Join(" ", m.buttons); } void Soi(string o) { string t = Loi(); if (t == "" || t.Contains("Rằm sau") || t.Contains("ánh trung thu")) s += o + " "; Clear(g); }
             HoTrang.Poke(g, "chief"); Soi("chu Nam"); HoTrang.Poke(g, "chief"); Click(g, 0); Soi("hoi ho"); HoTrang.Poke(g, "fire"); Soi("lua trai"); HoTrang.Enter(g, "sap_den_troi"); Soi("sap den"); Life.Set("lantern_n", 4); HoTrang.Enter(g, "sap_den_troi"); Click(g, 0); Click(g, 0); Soi("du nam den"); Ok("dot cam trai khong nhac toi ram sau, banh trung thu", s == "", s);
             To(g, 2027, 8, 25); Pho(g, 10); Ok("het dot thi ho dong lai", !HoTrang.Trai && !HoTrang.Open(g) && !Maps.Open(6)); Level.lv = lv; g.SwitchMap(back, 1);
+        }
+
+        // hơ kẹo tới mức chín "toi" rồi lấy ra, coi có đúng kết quả không
+        static bool Keo(Game g, float toi, int muc)
+        {
+            if (!(g.ui.minigame is MarshRoast m)) return false; var cu = Shot.Gia; Shot.Gia = new HashSet<K>();
+            for (int i = 0; i < 9000 && !m.PadDone; i++) { Shot.Gia.Clear(); if (toi > 1.9f || m.Cao > m.Lua + .1f && m.Bung > .4f && !m.Chay) Shot.Gia.Add(K.Brake); if (m.Do >= toi) m.LayRa(); Step2(m, 1 / 60f); } Shot.Gia = cu;
+            bool dung = m.PadDone && MarshRoast.Muc(m.Do) == muc; m.Draw(g.ui, .5f); m.Key(-1); return dung && g.ui.minigame == null && g.ui.modal != null;
+        }
+        static readonly System.Reflection.FieldInfo gioF = typeof(FairGame).GetField("t", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        static void Step2(FairGame m, float dt) { gioF.SetValue(m, (float)gioF.GetValue(m) + dt); Step(m, dt); } // có tính giờ, như Draw mà khỏi vẽ
+        static void Het(Game g) { var m = (FairGame)g.ui.minigame; m.Draw(g.ui, .5f); m.Key(-1); }
+
+        // ---------- khu chơi của mỗi lễ (LeKhu.cs) ----------
+        static void Areas(Game g)
+        {
+            int back = Array.IndexOf(Maps.All, g.world.map); string s = "";
+            foreach (var b in LeKhu.Tat)
+            {
+                if (b.le == "trai") continue; Fresh(g); var (m, d) = Hen[b.le]; To(g, 2027, m, d); g.SwitchMap(b.map, 1); Pho(g, 12); LeKhu.Tick(g); var ds = LeKhu.TestDiem;
+                if (ds.Count == 0 || LeKhu.TestNguoi < 5) s += b.le + " vang " + ds.Count + "/" + LeKhu.TestNguoi + " ";
+                foreach (var id in ds)
+                {
+                    var st = Food.stops.Find(x => x.kind == "khu" && x.id == id); if (st == null || string.IsNullOrEmpty(st.name) || string.IsNullOrEmpty(st.Verb)) { s += id + " khong co cho ghe "; continue; }
+                    g.P.x = st.pos.x; g.P.y = st.pos.y; g.P.sp = 0; if (Food.Near(g) != st) s += id + " bi cho khac de len ";
+                    Pho(g, 23.4f); LeKhu.Vao(g, id); if (g.ui.modal != null || g.ui.minigame != null) s += id + " khuya van mo "; Clear(g); Pho(g, 12); Food.Enter(g, st); if (g.ui.modal == null && g.ui.minigame == null) s += id + " bam khong ra gi "; Clear(g);
+                }
+            }
+            Ok("khu le nao cung co nguoi, co cho choi, khuya thi nghi", s == "", s);
+            // hết lễ thì cây cối trở lại
+            To(g, 2027, 11, 16); g.SwitchMap(0, 1); var cay = LeKhu.TestCat; bool an = cay.Count > 4 && cay.TrueForAll(r => !r.enabled);
+            RealTime.offsetH += 24 * 10; g.day = RealTime.Day; Season.Decorate(g.world); Ok("het le thi don sach, cay moc lai", an && LeKhu.TestDiem.Count == 0 && LeKhu.TestCat.Count == 0 && cay.TrueForAll(r => r.enabled), cay.Count + " " + an); g.SwitchMap(back, 1);
+        }
+        static bool CoSo(string le, string id) { var so = LeKhu.Cua(le); return LeKhu.Co(so, Array.FindIndex(so.v, v => v.id == id)); }
+        /// <summary>ba việc chung ở mọi lễ: giao đơn lễ, phụ treo, tặng quà; rồi một quầy trò chơi</summary>
+        static string Chung(Game g, string le)
+        {
+            string s = ""; foreach (var (k, id) in new[] { (Le.DON, "don"), (Le.TREO, "treo"), (Le.TANG, "tang") }) { if (Array.FindIndex(LeKhu.Cua(le).v, v => v.id == id) < 0) continue; Le.Earn(g, k); if (!CoSo(le, id)) s += id + " "; }
+            Clear(g); Fair.Enter(g, "can"); Pho(g, 18); Clear(g); Fair.Enter(g, "can"); Click(g, 0); if (g.ui.minigame is FairGame m) { typeof(FairGame).GetMethod("End", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(m, new object[] { 2 }); Het(g); } if (!CoSo(le, "tro")) s += "tro "; Clear(g); Pho(g, 12); return s;
+        }
+
+        // ---------- lễ ẩm thực: nướng xiên, ăn thử ----------
+        static void Eats(Game g)
+        {
+            To(g, 2027, 11, 16); g.SwitchMap(0, 1); Pho(g, 10); string s = "";
+            int Nuong(Func<SkewerGrill, int, bool> khi) { var sg = (SkewerGrill)g.ui.minigame; for (int i = 0; i < 20000 && !sg.PadDone; i++) { for (int j = 0; j < 4; j++) if (sg.TestCo(j) && khi(sg, j)) sg.Bam(j); Step2(sg, 1 / 30f); } int v = sg.PadDone ? SkewerGrill.Ve(sg.TestTong) : -1; Het(g); return v; }
+            int ve = Season.Tickets; LeKhu.Vao(g, "nuong"); Click(g, 0); int a = Nuong((x, j) => x.TestDuoi(j) >= .72f && x.TestDuoi(j) < .8f || x.TestDuoi(j) > 2); bool gioi0 = CoSo("an", "gioi"), nuong = CoSo("an", "nuong");
+            LeKhu.Vao(g, "nuong"); Click(g, 0); int b = Nuong((x, j) => x.TestDuoi(j) >= (x.TestSem(j) ? 1.45f : 1)); LeKhu.Vao(g, "nuong"); Click(g, 0); int c = Nuong((x, j) => x.TestDuoi(j) > 2.1f);
+            if (a != 1 || b != 3 || c != 1 || gioi0 || !nuong || !CoSo("an", "gioi") || Season.Tickets != ve + a + b + c) s += "nuong " + a + b + c + " " + gioi0 + nuong + " "; LeKhu.Vao(g, "nuong"); if (g.ui.modal == null || g.ui.modal.buttons.Count != 1) s += "van con luot "; Clear(g);
+            RealTime.offsetH += 6; g.day = RealTime.Day; Pho(g, 10); LeKhu.Vao(g, "nuong"); if (g.ui.modal == null || g.ui.modal.buttons.Count != 2) s += "qua ngay chua co luot "; Clear(g); Ok("nuong xien: kheo thi ba ve, moi ngay pho ba luot", s == "", s);
+            s = ""; Needs.full = 40; int tien = g.money; foreach (var (id, i) in new[] { ("xeo", 1), ("tieu", 0), ("hu", 1) }) { LeKhu.Vao(g, id); Click(g, i); Click(g, 0); if (id == "tieu" && CoSo("an", "nem")) s += "moi hai mon "; }
+            if (!CoSo("an", "nem") || tien - g.money != 5000 + 40000 + 5000 || Needs.full < 80) s += "nem " + (tien - g.money) + " " + Needs.full; g.money = 1000; LeKhu.Vao(g, "xeo"); Click(g, 1); if (g.money != 1000 || g.ui.modal != null) s += "het tien van an "; g.money = 1000000; Needs.full = 95; LeKhu.Vao(g, "hu"); Click(g, 0); if (g.money != 1000000) s += "no roi van an "; Clear(g); Ok("an thu ba mon", s == "", s);
+            s = Chung(g, "an"); Ok("am thuc: giao don, phu treo, tang qua, choi quay deu vo so", s == "", s); g.SwitchMap(1, 1);
         }
 
         static void ShortNames(Game g)

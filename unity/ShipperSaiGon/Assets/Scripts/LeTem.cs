@@ -28,6 +28,7 @@ namespace Shipper
         public static int Earn(Game g, int k, int n = 1)
         {
             if (!Live) return 0;
+            if (k == DON || k == TREO || k == TANG) LeKhu.Xong(g, Jobs[k], false); // sổ chơi (LeKhu.cs)
             int had = Done(k); n = Mathf.Min(n, Cap[k] - had);
             if (n <= 0) return 0;
             Life.Set("ld:" + Jobs[k], RealTime.RDay << 5 | had + n);

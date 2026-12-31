@@ -114,6 +114,8 @@ namespace Shipper
             {
                 if (!ps.Di) return; float d = ps.TestLech; if (Mathf.Abs(d) > 5) Shot.Gia.Add(d > 0 ? K.Right : K.Left); else if (k % 20 == 0) m.Key(-2);
             }
+            else if (m is SkewerGrill sg) { for (int j = 0; j < 4; j++) if (sg.TestCo(j) && sg.TestDuoi(j) >= (sg.TestSem(j) ? 1.45f : 1.02f) + (j == 2 && k > 1500 ? .4f : 0)) sg.Bam(j); } // canh vừa tới là lật, lâu lâu để quá một chút
+            else if (m is MarshRoast mr) { if (mr.Do >= 1.02f) mr.LayRa(); else if (mr.Cao > mr.Lua + .1f && mr.Bung > .4f && !mr.Chay) Shot.Gia.Add(K.Brake); }
             else if (m is FishScoop)
             {
                 if (k < 30) return; float x0 = Lay<float>(m, "ax"), y0 = Lay<float>(m, "ay"), gan = 9999, fx = 0, fy = 0; // rê vợt tới con gần nhất, nhúng xuống, nó bơi vô giữa thì nhấc

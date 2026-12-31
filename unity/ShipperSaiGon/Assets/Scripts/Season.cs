@@ -154,7 +154,7 @@ namespace Shipper
         {
             string p = "fest/" + name;
             if (!Art.Has(p)) return;
-            float gr = name.StartsWith("stall") || name.StartsWith("fair-") || name.StartsWith("ban-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") || name == "trai-lua" ? 26 : name == "trai-den" ? 18 : 0;
+            float gr = name.StartsWith("stall") || name.StartsWith("fair-") || name.StartsWith("ban-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") || name == "trai-lua" ? 26 : name == "trai-den" ? 18 : name.StartsWith("kl-") ? name.Contains("-xe") ? 44 : name.Contains("-lo") ? 28 : 0 : 0;
             if (gr > 0) { var v = new Vector3(x, top ? y + 14 : y - (gr > 40 ? 22 : name.Contains("-coc") ? 24 : 9), gr); Lights.Add(v); mine.Add(v); } // cọc đèn thì đèn nằm trên cao
             Art.SR(name, Art.Spr(p, top ? new Vector2(.5f, 1f) : Art.Bottom), x, y, order == int.MinValue ? Art.Sort(y) : order, deco);
         }
@@ -170,8 +170,8 @@ namespace Shipper
             decoWorld = w; Treo.Clear();
             int f = Now;
             if (w.map.town || Le.Here(w)) Town(w, f);
+            LeKhu.Build(w, deco); // chỗ chơi chính của lễ (LeKhu.cs); hết lễ cũng gọi để dọn
             if (f < 0) return;
-            LeKhu.Build(w, deco); // chỗ chơi chính của lễ (LeKhu.cs)
             if (Le.Here(w) && !w.map.Remote && Treo.Co(f)) { Treo.Build(w, f, deco); foreach (var l in Treo.Da) House(l, f); } // giờ thật: xóm treo dần từng bữa, nhà nào đang treo dở thì nhờ mình phụ (Treo.cs)
             else foreach (var l in w.lots) if (Hash(l) % 100 < 78) House(l, f);
             if (!w.map.town) foreach (var b in w.blocks) if (b.Normal) Strings(b, f);
@@ -265,14 +265,14 @@ namespace Shipper
             foreach (var (id, p) in Fair.Stalls(w)) Put("fair-" + id, p.x, p.y - 12);
             if (!w.map.town) return;
             string s = f >= 0 ? All[f].key + "-string" : "tt-string";
-            for (int i = 0; i < 4; i++) Put(s, (b.ox + 9) * T + (i - 1.5f) * 70, (b.oy + 9.6f) * T - 78, 20003, true);
+            for (int i = 0; i < 4; i++) Put(s, (b.ox + 9) * T + (i - 1.5f) * 70, (b.oy + (LeKhu.Nay != null ? 5.5f : 9.6f)) * T - 78, 20003, true); // có khu lễ thì dây đèn treo sát hàng rào phía trên, khỏi che người chơi
         }
         public static Vector2 StallPos(World w) { var b = Park(w); return w.map.camp ? new Vector2((b.ox + 5.6f) * World.T, (b.oy + 9.9f) * World.T) : new Vector2((b.ox + 9) * World.T, (b.oy + 15.2f) * World.T); }
 
         public static void AddStops(World w)
         {
             if (!w.map.town && !Le.Here(w) || G == null || G.challenge || Park(w) == null) return;
-            Treo.AddStops(); Lam.AddStops(w);
+            Treo.AddStops(); Lam.AddStops(w); LeKhu.AddStops(w);
             if (Now >= 0 && Art.Has("fest/stall-" + Cur.key)) { var p = StallPos(w); Food.stops.Add(new Stop { kind = "fest", name = Cur.Sap, pos = p, labelY = p.y - 62 }); }
             if (Fair.Here(w))
                 foreach (var (id, p) in Fair.Stalls(w)) Food.stops.Add(new Stop { kind = "fair", id = id, name = Fair.NameOf(id), pos = p, labelY = p.y - 62 });

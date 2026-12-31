@@ -232,6 +232,8 @@ namespace Shipper
             (Lang.T("Ném vòng"), Lang.T("Đưa qua lại để nhắm, giữ Space cho vòng đi xa, thả ra là ném"), d => new RingToss(n => d(n >= 3))),
             (Lang.T("Lô tô"), Lang.T("Bấm vô số vừa hô để đặt hột me"), d => new LotoGame(n => d(n >= 3))),
             (Lang.T("Đập niêu"), Lang.T("← →: đi qua lại · Space: đập"), d => new PotSmash(n => d(n >= 3))),
+            (Lang.T("Nướng xiên"), Lang.T("← →: chọn phần · Space: lật, gắp ra"), d => new SkewerGrill(n => d(n >= 3))),
+            (Lang.T("Nướng kẹo dẻo"), Lang.T("Đè Space: hạ que xuống gần lửa · thả ra: nhấc lên"), d => new MarshRoast(n => d(n == 5))),
         });
         static readonly string[] last = new string[All.Length]; // kết quả lần thử gần nhất, không lưu ra đĩa
 

@@ -8,6 +8,8 @@ namespace Shipper
     public abstract partial class FairGame
     {
         protected float veT, xongT; // giờ chạy hình, giờ từ lúc xong trò
+        protected string ketQua;     // trò không phát vé (nướng kẹo dẻo): dòng to trên bảng kết quả
+        protected int toiDa = 5;     // chơi hay nhất được mấy vé (trò riêng của lễ, LeKhu.cs: 3)
 
         protected int Nhun(int k) => Mathf.RoundToInt(Mathf.Abs(Mathf.Sin(veT * 9 + k * 1.3f)) * 4) * 2;
 
@@ -33,8 +35,8 @@ namespace Shipper
         protected bool KetThuc(Ui u)
         {
             float k = Mathf.Clamp01(xongT * 3); int y = Mathf.RoundToInt(Mathf.Lerp(-90, 50, 1 - (1 - k) * (1 - k))); GridShop.Wood(u.c, 200, y, 240, 84);
-            u.c.TextOutlined(u.F12, tickets >= 5 ? Lang.T("Hay quá ta!") : tickets >= 3 ? Lang.T("Khá quá ta!") : Lang.T("Có còn hơn không!"), 320, y + 10, Pal.White);
-            u.c.TextOutlined(u.F10, ArcadeScreen.Playing ? string.Format(Lang.T("{0}/5 điểm"), tickets) : Lang.T("Được ") + tickets + Lang.T(" vé hội chợ"), 320, y + 31, Pal.WallYLight);
+            u.c.TextOutlined(u.F12, ketQua ?? (tickets >= toiDa ? Lang.T("Hay quá ta!") : tickets * 2 > toiDa ? Lang.T("Khá quá ta!") : Lang.T("Có còn hơn không!")), 320, y + (ketQua != null ? 20 : 10), Pal.White);
+            if (ketQua == null) u.c.TextOutlined(u.F10, ArcadeScreen.Playing ? string.Format(Lang.T("{0}/5 điểm"), tickets) : Lang.T("Được ") + tickets + Lang.T(" vé hội chợ"), 320, y + 31, Pal.WallYLight);
             return Mg.TiepTuc(u, y + 54) && k >= 1;
         }
     }

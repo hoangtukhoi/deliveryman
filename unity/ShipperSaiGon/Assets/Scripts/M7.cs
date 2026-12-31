@@ -581,10 +581,19 @@ namespace Shipper
         static void Marshmallow(Game g)
         {
             if (!Life.Spend(g, 15000)) return;
+            if (RealTime.On) { g.ui.minigame = new MarshRoast(m => Nuong(g, m)); return; } // giờ thật: tự tay hơ (MgNuong.cs)
             Life.Ask(g, Lang.T("Nướng kẹo dẻo"), "shipper", new[] { ("", Lang.T("Ghim viên kẹo dẻo vô que, chìa ra đống lửa. Nướng tới đâu?")) },
                 (Lang.T("Hơ sơ sơ, còn trắng"), () => Roast(g, 0)),
                 (Lang.T("Vàng ươm đều tay"), () => Roast(g, 1)),
                 (Lang.T("Cháy khét kiểu dân chơi"), () => Roast(g, 2)));
+        }
+
+        // m: 1 còn trắng, 2 ngả màu, 5 vàng đều, 3 quá lửa, 4 cháy đen
+        static void Nuong(Game g, int m)
+        {
+            g.ui.minigame = null; g.Skip(5); LeKhu.Xong(g, "keo"); if (m == 5) { Needs.Eat(6, 2, "vui"); Life.Add("roast_gold"); } else Needs.Eat(4);
+            Life.Say(g, Lang.T("Nướng kẹo dẻo"), "shipper", "", m == 5 ? Lang.T("Vàng đều, cắn vô thấy giòn, bên trong dẻo kéo sợi. (Vui vẻ)") : m == 1 ? Lang.T("Mới âm ấm bên ngoài, trong ruột còn nguyên. Ăn cũng được, mà chưa thơm.")
+                : m == 2 ? Lang.T("Ngoài hơi se lại, trong bắt đầu mềm. Thêm chút nữa là đẹp.") : m == 3 ? Lang.T("Hơi quá lửa, đắng nhẹ ở vỏ, bên trong thì chảy hết rồi.") : Lang.T("Cháy đen thui. Bóc lớp vỏ ra thì bên trong vẫn còn ăn được."));
         }
 
         static void Roast(Game g, int lv)

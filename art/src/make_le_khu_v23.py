@@ -1,6 +1,7 @@
 """Khu chơi riêng của mỗi lễ (LeKhu.cs, chỉ bản giờ thật): ô trong sổ lễ (props/so/<lễ>-<số>), món thưởng đủ sổ (props/room2-le-so-<lễ>), đồ dựng ngoài khu lễ (fest/kl-*).
 Ghép từ LimeZu Modern Interiors / Exteriors (bắt buộc credit), không vẽ tay.
-Chạy:  python -X utf8 art/src/make_le_khu_v23.py [trai ...] [xem]   rồi  python -X utf8 art/work/v21/sync.py"""
+Chạy:  python -X utf8 art/src/make_le_khu_v23.py [trai an ...] [xem]   rồi  python -X utf8 art/work/v21/sync.py"""
+import json
 import sys
 
 from PIL import Image, ImageDraw
@@ -53,7 +54,84 @@ def thuong(le, ve):
 
 
 def ngoai(ten, im):
-    im = khong_bong(im.convert("RGBA")); im.save(FEST / f"kl-{ten}.png"); RA["kl-" + ten] = im
+    im = khong_bong(im.convert("RGBA")); im = im.crop(im.getbbox()); im.save(FEST / f"kl-{ten}.png"); RA["kl-" + ten] = im
+
+
+# ---------- dùng chung cho mấy lễ ở công viên thị trấn ----------
+def fest(k):
+    return Image.open(FEST / f"{k}.png").convert("RGBA")
+
+
+def lam(le, *ds, w=30, h=26):
+    """món tự làm xếp gọn trong ô sổ: mỗi miếng (số, x giữa, y chân)"""
+    o = Image.new("RGBA", (w, h))
+    for k, x, y in ds:
+        dat(o, PHONG / f"lam/{le}-{k}.png", x, y)
+    return o.crop(o.getbbox())
+
+
+def don():
+    """thùng hàng sau xe (đơn lễ)"""
+    x, y, w, h = json.loads((ROOT / "art/final/icons/items-32.json").read_text(encoding="utf8"))["icons"]["box"]
+    im = Image.open(ROOT / "art/final/icons/items-32.png").convert("RGBA").crop((x, y, x + w, y + h)); return im.crop(im.getbbox())
+
+
+TANG, TRO = "by:1", "xm:84"
+
+
+def doi_mau(im, bang):
+    h = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)); b = {h(a): h(c) for a, c in bang.items()}; o = im.convert("RGBA").copy(); p = o.load()
+    for y in range(o.height):
+        for x in range(o.width):
+            q = p[x, y]
+            if q[3] and q[:3] in b:
+                p[x, y] = b[q[:3]] + (q[3],)
+    return o
+
+
+def xe(mau, *do):
+    """xe bán đồ ăn: cái xe kẹo LimeZu đổi màu mái (nền, bóng, bóng đậm, sáng, viền), đồ bày trên mặt quầy (mã, x giữa, y chân)"""
+    o = doi_mau(hinh("e:tp:Candies_Cart_1"), dict(zip(("eea5b8", "e88dad", "d6779d", "f8c7cf", "94566f"), mau)))
+    for h, x, y in do:
+        dat(o, h, x, y)
+    return o
+
+
+def rieng(a, b):
+    """mấy điểm của a khác b: lấy riêng món đồ đặt trên nền"""
+    a, b = hinh(a).convert("RGBA"), hinh(b).convert("RGBA"); o = Image.new("RGBA", a.size); p = o.load()
+    for y in range(min(a.height, b.height)):
+        for x in range(a.width):
+            q = a.getpixel((x, y))
+            if q[3] and (x >= b.width or q != b.getpixel((x, y))):
+                p[x, y] = q
+    return o.crop(o.getbbox())
+
+
+def an():
+    """lễ ẩm thực: lò nướng của cô Út, xe bánh xèo, xe hủ tiếu, gánh tàu hũ, bàn ăn"""
+    MGA = PHONG / "mg"; lo = Image.open(MGA / "nx-lo.png").convert("RGBA"); vang, sem = (Image.open(MGA / f"nx-xien-{k}.png").convert("RGBA") for k in ("vang", "sem"))
+    def lo_xien(*x):
+        o = Image.new("RGBA", (lo.width, lo.height + 6)); o.alpha_composite(lo, (0, 6))
+        for i, k in enumerate(x):
+            if k:
+                dat(o, k, 7 + i * 10, 22)
+        return o
+    chao = rieng("kt:150", "kt:148")
+    ngoai("an-lo0", lo_xien(vang, sem)); ngoai("an-lo1", lo_xien(vang, vang))
+    ngoai("an-xe0", xe(("f6c94a", "eaae3c", "cc8a2e", "fbe08a", "7a5230"), (chao, 17, 24), ("kt:386", 30, 23), ("kt:384", 33, 25)))
+    ngoai("an-xe1", xe(("5cc0b0", "42a596", "2f8678", "96dccc", "2c5c58"), ("jp:41", 16, 24), ("kt:399", 27, 24), ("kt:401", 34, 24)))
+    g = Image.new("RGBA", (18, 22)); dat(g, doi_mau(hinh("e:tr:Basket_1"), {}), 9, 21); dat(g, "kt:195", 9, 17); ngoai("an-ganh0", g.crop(g.getbbox()))
+    g = Image.new("RGBA", (18, 22)); dat(g, "e:tr:Basket_1", 9, 21); dat(g, "kt:397", 9, 15); ngoai("an-ganh1", g.crop(g.getbbox()))
+    ngoai("an-ban0", hinh("e:tr:Benched_Table_2")); ngoai("an-ban1", hinh("e:tr:Benched_Table_4")); ngoai("an-du", hinh("e:ho:Umbrella_2"))
+    dia = Image.new("RGBA", (22, 21)); dat(dia, "kt:382", 11, 20); dat(dia, vang, 7, 16); dat(dia, sem, 15, 16)
+    thu = Image.new("RGBA", (30, 24)); dat(thu, "kt:386", 8, 13); dat(thu, "kt:399", 22, 13); dat(thu, "kt:264", 15, 23)
+    o_so("an", dia.crop(dia.getbbox()), "kt:194", thu.crop(thu.getbbox()), lam("an", ("m0", 8, 13), ("m1", 20, 13), ("m2", 14, 24)), don(), fest("treo-thung-an"), TANG, TRO)
+
+    def hinh_chung(im):                                      # mình với cô Út đứng sau lò, khói bay lên
+        co(im); dat(im, PHONG / "tree-round.png", 4, 14); dat(im, PHONG / "tree-round.png", 37, 13)
+        dat(im, nguoi("ut"), 11, 31); dat(im, nguoi("shipper"), 29, 31); dat(im, lo_xien(vang, sem), 20, 51)
+    thuong("an", hinh_chung)
 
 
 def trai():

@@ -97,7 +97,7 @@ namespace Shipper
                 g.Skip(10);
                 Needs.Buff("vui");
                 g.ui.Toast(Lang.T("Được ") + t + Lang.T(" vé hội chợ, đang có ") + Season.Tickets + Lang.T(" vé"));
-                Le.Played(g, id);
+                Le.Played(g, id); LeKhu.Xong(g, "tro", false);
                 if (n < PLAYS && g.Hour < CLOSE) Enter(g, id);
             });
             Sfx.Play("select");
@@ -195,7 +195,7 @@ namespace Shipper
             if (n == -1) enter = true;
         }
 
-        protected void End(int tk) { if (over) return; over = true; t = 0; tickets = Mathf.Clamp(tk, 1, 5); Sfx.Play(tickets >= 3 ? "win" : "pick"); }
+        protected void End(int tk) { if (over) return; over = true; t = 0; tickets = Mathf.Clamp(tk, 1, 5); Sfx.Play((ketQua != null ? tickets == 5 : tickets * 2 > toiDa) ? "win" : "pick"); }
 
         protected void Aim(float dt, RectInt area, float speed)
         {
