@@ -161,6 +161,30 @@ def p8():
     thuong("p8", hinh_chung)
 
 
+def giay_anh(*ds):
+    """xấp hình mới rửa: nền cỏ, trong hình là mấy khuôn mặt (người, x)"""
+    o = Image.new("RGBA", (24, 28), (60, 48, 74, 255)); o.paste((250, 246, 240, 255), (1, 1, 23, 27)); t = Image.new("RGBA", (18, 19)); co(t)
+    for n, x in ds:
+        dat(t, nguoi(n), x, 26)
+    o.paste(t, (3, 3)); return o
+
+
+def hoa():
+    """đường hoa: cổng bông với góc chụp hình của anh Phúc, ba bồn bông cần tưới"""
+    from make_mg_le_v23 import cong_hoa
+    vu = "e:vu:"; ngoai("hoa-xecong", cong_hoa()); ngoai("hoa-voi", hinh(vu + "Grass_Statue_1")); ngoai("hoa-gau", hinh(vu + "Bush_Potted_9"))
+    for i, k in enumerate(("gr:419", "gr:417", "gr:416", "gr:418")):     # chưa tưới, rồi ba màu bông khi đã tưới
+        ngoai(f"hoa-bon{i}", hinh(k))
+    binh = khong_bong(hinh(vu + "Red_Watering_Can_Full_Left")); ngoai("hoa-binh", binh)
+    a, b = giay_anh(("my", 5), ("girl", 14)), giay_anh(("ongtam", 5), ("be", 14)); hai = Image.new("RGBA", (33, 34)); hai.alpha_composite(b, (9, 0)); hai.alpha_composite(a, (0, 6))
+    o_so("hoa", a, hai, binh, lam("hoa", ("de0", 15, 25), ("m0", 8, 20), ("m1", 22, 21), ("m4", 15, 22)), don(), fest("treo-thung-hoa"), TANG, TRO)
+
+    def hinh_chung(im):                                      # Dì Nga với mình đứng dưới cổng bông
+        co(im); c = cong_hoa(); w = c.width; q = Image.new("RGBA", (44, c.height)); q.paste(c.crop((0, 0, 22, c.height)), (0, 0)); q.paste(c.crop((w - 22, 0, w, c.height)), (22, 0))
+        dat(im, q, 20, 66); dat(im, nguoi("dinga"), 13, 34); dat(im, nguoi("shipper"), 27, 34)
+    thuong("hoa", hinh_chung)
+
+
 def trai():
     T = "e:tr:"
     can = T + "Fish_Bucket_3"

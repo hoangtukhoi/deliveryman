@@ -235,6 +235,7 @@ namespace Shipper
             (Lang.T("Nướng xiên"), Lang.T("← →: chọn phần · Space: lật, gắp ra"), d => new SkewerGrill(n => d(n >= 3))),
             (Lang.T("Nướng kẹo dẻo"), Lang.T("Đè Space: hạ que xuống gần lửa · thả ra: nhấc lên"), d => new MarshRoast(n => d(n == 5))),
             (Lang.T("Gói bông"), Lang.T("← →: chọn · Space: lấy bông, đổi giấy · ↓: rút bớt một bông · Enter: buộc nơ"), d => new BouquetWrap(n => d(n >= 3))),
+            (Lang.T("Chụp hình giùm"), Lang.T("Mũi tên, chuột: rê máy · Enter: kêu nhìn máy · Space: chụp"), d => new FlowerPhoto(n => d(n >= 3))),
         });
         static readonly string[] last = new string[All.Length]; // kết quả lần thử gần nhất, không lưu ra đĩa
 

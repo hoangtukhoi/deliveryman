@@ -232,6 +232,41 @@ def goi():
     return xem
 
 
+# ---------------- chụp hình giùm ----------------
+def cong_hoa():
+    """cổng cây LimeZu gắn bông nhỏ nhiều màu"""
+    a = hinh(V + "Grass_Arch_4").copy(); R = random.Random(7); da = []; hoa = [hinh(V + f"Small_{k}_Flower") for k in ("Pink", "White", "Yellow", "Pink", "Red", "Light_Blue")]; q = a.load()
+    for _ in range(900):
+        x, y = R.randrange(5, a.width - 5), R.randrange(4, a.height - 3)
+        if len(da) >= 34 or not all(q[min(a.width - 1, max(0, x + i)), min(a.height - 1, max(0, y + j))][3] for i, j in ((-4, 0), (4, 0), (0, -3), (0, 2))) or any(abs(x - i) < 7 and abs(y - j) < 6 for i, j in da):
+            continue
+        dan(a, hoa[len(da) % len(hoa)], x, y + 3); da.append((x, y))
+    return a
+
+
+@mg
+def chup():
+    """Đường hoa: chỗ chụp hình có con voi, cổng bông, con nai. ch-nen(-dem) 320 x 180, vẽ 2x. Chỗ đứng của từng nhóm ghi trong MgChup.cs"""
+    im = Image.new("RGBA", (320, 180)); co(im); lat_da(im, 124); co(im, 154); R = random.Random(3)
+    for i, x in enumerate(range(8, 330, 16)):                # hàng rào cây có bông
+        dan(im, V + f"Grass_Wall_2_Flowered_{(2, 6, 10, 2, 10, 6)[i % 6]}", x, 56)
+    def luong(x0, x1, y, *ten):                              # một luống: mỗi khúc một loại bông, so le hai hàng
+        for h, dy in ((0, 0), (1, 9)):
+            for i, x in enumerate(range(x0 + h * 6, x1, 12)):
+                dan(im, V + ten[(i // 3) % len(ten)], x, y + dy)
+    luong(6, 122, 74, "Big_Pink_Flower", "Big_White_Flower", "Big_Red_Flower"); luong(200, 318, 74, "Big_Yellow_Flower", "Big_White_Flower", "Big_Pink_Flower")
+    for h, x, y in ((V + "Grass_Statue_1", 54, 106), (V + "Grass_Statue_5", 250, 106), (V + "Bush_Potted_8", 108, 116), (V + "Bush_Potted_8", 212, 116), (V + "Bush_23", 8, 114), (V + "Bush_23", 314, 114)):
+        dan(im, h, x, y, True)
+    dan(im, cong_hoa(), 160, 114, True)
+    for x in range(4, 320, 9):                               # viền bông thấp sát lối đi, phía trước
+        if not 100 < x < 0:
+            dan(im, V + ("Small_Pink_Flower", "Small_Yellow_Flower", "Small_White_Flower", "Small_Red_Flower")[x // 9 // 4 % 4], x + R.randrange(-1, 2), 162 + R.randrange(3))
+    goc = im.copy()
+    for ten, a in (("ch-nen", goc), ("ch-nen-dem", dem(goc, [(160, 96, 92, 1.0, (1.08, .97, .82)), (54, 98, 66, 1.0, (1.06, .97, .82)), (250, 98, 66, 1.0, (1.06, .97, .82)), (160, 150, 120, .5, (1.0, .95, .82))]))):
+        luu(a, ten)
+    return goc
+
+
 if __name__ == "__main__":
     for ten in sys.argv[1:] or list(MG):
         a = MG[ten](); a.convert("RGB").resize((a.width * 4, a.height * 4), 0).save(ROOT / f"art/work/v23/tam/xem-{ten}.png")

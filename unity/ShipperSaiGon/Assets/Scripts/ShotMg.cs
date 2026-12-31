@@ -117,6 +117,11 @@ namespace Shipper
             else if (m is SkewerGrill sg) { for (int j = 0; j < 4; j++) if (sg.TestCo(j) && sg.TestDuoi(j) >= (sg.TestSem(j) ? 1.45f : 1.02f) + (j == 2 && k > 1500 ? .4f : 0)) sg.Bam(j); } // canh vừa tới là lật, lâu lâu để quá một chút
             else if (m is MarshRoast mr) { if (mr.Do >= 1.02f) mr.LayRa(); else if (mr.Cao > mr.Lua + .1f && mr.Bung > .4f && !mr.Chay) Shot.Gia.Add(K.Brake); }
             else if (m is BouquetWrap bw) { if (k % 22 != 0 || !bw.TestCho) return; var y = bw.TestAi.mau; var b = bw.TestBo; if (b.giay != y.giay) bw.Giay(y.giay); else if (b.N < y.N && !(k > 700 && b.N == y.N - 1)) bw.Them(y.h[b.N]); else bw.Giao(); } // khách sau cố ý gói thiếu một bông
+            else if (m is FlowerPhoto fp) // rê khung lại gần chỗ khách đứng, kêu nhìn máy, đủ bốn điều thì bấm; tấm đầu cố ý bấm đại
+            {
+                if (fp.TestCoi) { if (k % 150 == 149) m.Key(-1); return; } if (!fp.TestCho) return; var q = fp.TestTam; float x0 = Mathf.MoveTowards(Lay<float>(m, "ax"), q.x, 4), y0 = Mathf.MoveTowards(Lay<float>(m, "ay"), q.y, 3); fp.TestDat(x0, y0);
+                if (k % 90 == 60) fp.Keu(); if (Mathf.Abs(x0 - q.x) + Mathf.Abs(y0 - q.y) < 1 && (k > 260 ? fp.Dieu() == 15 : (fp.Dieu() & 8) == 0)) fp.Chup();
+            }
             else if (m is FishScoop)
             {
                 if (k < 30) return; float x0 = Lay<float>(m, "ax"), y0 = Lay<float>(m, "ay"), gan = 9999, fx = 0, fy = 0; // rê vợt tới con gần nhất, nhúng xuống, nó bơi vô giữa thì nhấc
