@@ -460,12 +460,12 @@ namespace Shipper
         {
             string p = "tiles/tiles-road-" + (map.Remote ? "hoi_pho" : map.id); // đồi ma: đường đá thị trấn
             if (RealTime.On && Art.Has("tiles/tiles-road21-" + map.id)) p = "tiles/tiles-road21-" + map.id; // bản giờ thật: mấy map cũ thay mặt đường tự vẽ
-            if (!Art.Has(p)) { tilesImg = Art.Img("tiles/tiles-road"); return; }
+            var idx = Art.Has(p) ? MiniJson.D(MiniJson.Parse(Art.Text("Art/" + p)), "tiles") : null;
+            if (idx == null) { tilesImg = Art.Img("tiles/tiles-road"); return; } // map chưa có bộ riêng, hoặc bảng ô bị hỏng: xài bộ chung
             tilesImg = Art.Img(p);
             lzRoad = true;
             tileIdx = new Dictionary<string, Vector2Int>();
-            var root = MiniJson.Parse(Art.Text("Art/" + p)) as Dictionary<string, object>;
-            foreach (var kv in root["tiles"] as Dictionary<string, object>)
+            foreach (var kv in idx)
             {
                 var l = kv.Value as List<object>;
                 tileIdx[kv.Key] = new Vector2Int(System.Convert.ToInt32(l[0]), System.Convert.ToInt32(l[1]));

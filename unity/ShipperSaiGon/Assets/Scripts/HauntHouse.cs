@@ -68,7 +68,7 @@ namespace Shipper
             rooms = new Dictionary<string, Room>();
             var ta = Resources.Load<TextAsset>("Art/props/haunt/rooms");
             if (ta == null) return;
-            var root = MiniJson.Parse(ta.text) as Dictionary<string, object>;
+            var root = MiniJson.Parse(ta.text) as Dictionary<string, object>; if (root == null) return;
             foreach (var kv in root)
             {
                 var d = kv.Value as Dictionary<string, object>;

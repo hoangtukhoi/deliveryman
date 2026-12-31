@@ -834,6 +834,8 @@ namespace Shipper
                     var pa = pho.Split('-'); g.weather.planned = false; g.weather.rain = 0; g.SwitchMap(int.Parse(pa[1]), 1); g.P.x = int.Parse(pa[2]); g.P.y = int.Parse(pa[3]); g.P.a = 0; g.P.sp = 0; g.fade = 0; g.mapTitleT = 0; if (pa.Length > 4 && pa[4] == "bo") { g.P.ToggleBike(); g.P.x += 22; } g.SnapCamera(); break; // thêm "-bo": xuống xe đi bộ
                 }
                 case string st6 when st6.StartsWith("selftest6"): Test24.Go(g, st6.Length > 10 ? st6.Substring(10) : ""); break; // bản 2.1 đợt 5: Bãi Sông Lau, các map
+                case string va when va.StartsWith("va-"): TestVa.Scene(g, va); break;
+                case string s10 when s10.StartsWith("selftest10"): TestVa.Go(g, s10.Length > 11 ? s10.Substring(11) : ""); break; // việc cuối ngày ở bản giờ thật: vé số, âm tiền, màn kết (TestVa.cs)
                 case string st9 when st9.StartsWith("selftest9"): TestLe.Go(g, st9.Length > 10 ? st9.Substring(10) : ""); break; // lễ mỗi tháng (Le.cs)
                 case "selftest8": Test25.Rest(g); break; // bản 2.1.1: nằm giường hết buồn ngủ
                 case string ng when ng.StartsWith("ngu-") || ng.StartsWith("moi-"): Test25.SleepScene(g, ng); break;

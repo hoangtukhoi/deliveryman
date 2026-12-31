@@ -800,9 +800,11 @@ namespace Shipper
             if (rtLast <= 0 || now - rtLast > .1) Needs.RtDay(); // vừa vô game lại, hoặc đồng hồ nhảy hơn 6 phút
             if (rtLast > 0 && now - rtLast > .1 && now - rtLast < 2) Needs.Away(now - rtLast); // máy ngủ chưa tới 2 tiếng: vẫn đói theo giờ phố
             rtLast = now;
+            if (Idle) Bag.LottoTick(this); // 16h15 đài xổ. Trước RtBack: vé ai cho lúc mình đi vắng thì để dò kỳ sau
             if (Idle && RealTime.Day > day) RtNewDay();
             if (Idle && rtGone > 0) RtBack();
             if (Idle && goneRows != null) { ui.minigame = new AwayBoard(this, goneRows, goneH); goneRows = null; }
+            if (Idle && home != null && !home.edit && !home.feed && !home.Busy && !home.Lying && !ui.phoneOpen && !Debt.Ask(this)) Endings.Month(this); // mấy việc bản thường làm ở bảng hết ngày: về tới phòng mới tính
             rtSaveT += Time.unscaledDeltaTime;
             if (rtSaveT > 60) RtSave(); // không có cuối ngày nên lưu mỗi phút
             if (Hour >= 25 && Hour < 27 && lateTold != day && ui.modal == null) { lateTold = day; ui.Toast(Lang.T("1 giờ sáng rồi. Mai còn chạy đơn, ngủ sớm đi anh shipper.")); }
@@ -834,7 +836,6 @@ namespace Shipper
         void RtNewDay()
         {
             int old = day;
-            int repaid = Debt.Repay(this);
             day = RealTime.Day;
             nightTold = false; wakeLate = false; Needs.RtDay();
             dayS = new DayStats();
@@ -856,7 +857,6 @@ namespace Shipper
             FishBook.Morning(this); // ngày cá về: Ông Sáu Câu nhắn vào điện thoại
             PhoneUI.Morning(this); // ốp quà lễ, mốc 50 đơn
             if (spoil != null) ui.Notify(spoil);
-            if (repaid > 0) ui.Notify(Lang.T("Trả góp chị Hai -") + Data.K(repaid));
             ui.Notify(Lang.T("Phố sang ngày ") + day + (Trends.hot.Count > 0 ? Lang.T(" · Hot hôm nay: ") + Trends.Today() : ""));
         }
 
@@ -868,6 +868,7 @@ namespace Shipper
             double away = RealTime.AwayHours();
             if (RealTime.Day > day) { int old = day; day = RealTime.Day; dayS = new DayStats(); CatStray.DayOver(this, old, day); } // đồng hồ lùi thì giữ ngày cũ
             Rested(away);
+            Bag.LottoTick(this); // dò trước khi coi ai ghé: vé cô Ba vừa nhét dưới cửa thì để kỳ sau
             return away;
         }
         static void Rested(double away)
@@ -900,6 +901,7 @@ namespace Shipper
         void RtWelcome(double away, List<Guests.Row> gone)
         {
             RealTime.Touch(); rtLast = 0;
+            HoTrang.RtWake(this); // hôm bữa ngủ lều rồi tắt game
             if (Life.N("v20") == 0)
             {
                 Life.Set("v20", 1);
@@ -919,7 +921,8 @@ namespace Shipper
         // đi ngủ: lưu game, hồi sức một lần mỗi ngày, ngày mới tự tới lúc 4h
         void RtSleep(int bedLv)
         {
-            HoTrang.campWake = false;
+            bool leu = HoTrang.campWake; HoTrang.campWake = false;
+            if (leu) Life.Set("leu", 1); // phần trà với bắp nướng sáng dậy (HoTrang.RtWake)
             if (Life.N("d:rtsleep", -1) != day)
             {
                 Life.Set("d:rtsleep", day);
@@ -935,7 +938,7 @@ namespace Shipper
             m.lines.Add(("", Lang.T("Đã lưu game. Phố vẫn chạy tiếp lúc bạn ngủ, đủ 6 tiếng là tỉnh hẳn.") + (nx == "" ? "" : nx + ".")));
             m.buttons.Add(Lang.T("Tắt game (đã lưu)"));
             m.buttons.Add(Lang.T("Nằm nướng chút rồi chơi tiếp"));
-            m.cb = c => { if (c == 0) { if (Application.isEditor) ToTitle(); else Application.Quit(); } };
+            m.cb = c => { if (c != 0) { if (leu) HoTrang.RtWake(this); } else if (Application.isEditor) ToTitle(); else Application.Quit(); };
             ui.Open(m);
         }
 

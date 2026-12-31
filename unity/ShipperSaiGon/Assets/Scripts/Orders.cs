@@ -193,7 +193,7 @@ namespace Shipper
             if (vip) g.ui.Toast(Lang.T("Đơn VIP 5 sao: tiền ship nhân đôi!"));
             Season.Delivered(g, o);
             if (Life.Today("sticker")) { Life.Set("d:sticker", -1); g.money += 10000; g.dayS.earn += 10000; g.ui.Toast(Lang.T("Khách thấy thùng hàng dán đầy sticker con ma, cười bể bụng, bo thêm 10k")); }
-            if (!g.challenge) { Level.Add(g, xp); Friends.Delivered(g, o, late > 0, s); Life.Add("del"); Spots.OnDelivered(g); }
+            if (!g.challenge) { Level.Add(g, xp); Friends.Delivered(g, o, late > 0, s); Endings.Worked(g); Life.Add("del"); Spots.OnDelivered(g); Debt.Earned(g, pay + tip + Mathf.Max(0, e.money)); }
         }
 
         void Relocate(Order o)

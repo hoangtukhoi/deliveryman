@@ -283,7 +283,7 @@ namespace Shipper
                 L = new Layout();
                 string ta = (RealTime.On ? Art.Text("Art/props/song21") : null) ?? Art.Text("Art/props/river-map");
                 if (ta == null) { Debug.LogError(Lang.T("Thiếu Art/props/river-map.json")); return L; }
-                var o = MiniJson.Parse(ta);
+                var o = MiniJson.Parse(ta); if (o == null) return L;
                 Vector2Int V(string k) { var l = MiniJson.L(o, k); return new Vector2Int(Convert.ToInt32(l[0]), Convert.ToInt32(l[1])); }
                 RectInt R(List<object> l) => new RectInt(Convert.ToInt32(l[0]), Convert.ToInt32(l[1]), Convert.ToInt32(l[2]), Convert.ToInt32(l[3]));
                 var sz = MiniJson.L(o, "size"); L.w = Convert.ToInt32(sz[0]); L.h = Convert.ToInt32(sz[1]);

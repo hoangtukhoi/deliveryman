@@ -100,7 +100,7 @@ namespace Shipper
             new BagDef { id = "can", name = Lang.T("Can xăng dự phòng"), desc = Lang.T("đổ thêm 35% bình ngay giữa đường"), price = 70000, max = 2 },
             new BagDef { id = "poncho", name = Lang.T("Áo mưa giấy"), desc = Lang.T("che hàng khỏi ướt tới hết ngày"), price = 15000, max = 3 },
             new BagDef { id = "kit", name = Lang.T("Bộ cứu hàng"), desc = Lang.T("băng keo, ly mới: hồi 30% tình trạng hàng đang giao"), price = 35000, max = 3 },
-            new BagDef { id = "lotto", name = Lang.T("Vé số"), desc = Lang.T("cuối ngày dò số, biết đâu trúng"), price = 10000, max = 5 },
+            new BagDef { id = "lotto", name = Lang.T("Vé số"), desc = Lang.T("tới giờ xổ thì dò, biết đâu trúng"), price = 10000, max = 5 },
             // thêm mới ở cuối để bản lưu cũ vẫn đúng thứ tự
             new BagDef { id = "banhmi", name = Lang.T("Bánh mì"), desc = Lang.T("ăn liền: +30 no"), price = 15000, max = 20 },
             new BagDef { id = "migoi", name = Lang.T("Mì gói"), desc = Lang.T("về nhà nấu +20 no; bẻ ăn sống +12 no"), price = 5000, max = 20, kind = "bot" },
@@ -281,7 +281,7 @@ namespace Shipper
                     if (k == 0) { g.ui.Toast(Lang.T("Không có hàng nào cần cứu")); return; }
                     g.ui.Toast(Lang.T("Dán băng keo, thay ly mới: hàng tươi tắn hơn.")); break;
                 case "hat-meo": case "pate": if (CatPet.CanFeed(g)) { CatPet.FeedHere(g, i); return; } g.ui.Toast(Cats.Adopted > 0 ? Lang.T("Về phòng trọ, bấm vào từng con mèo để cho ăn") : Lang.T("Để dành cho mèo ngoài phố: gặp con nào thì lại gần cho nó ăn")); return;
-                case "lotto": g.ui.Toast(Lang.T("Vé số để cuối ngày mới dò được.")); return;
+                case "lotto": g.ui.Toast(RealTime.On && !g.challenge ? string.Format(Lang.T("16h15 đài mới xổ, còn chừng {0} nữa."), Soon.Span(RealTime.MinutesUntil(XO))) : Lang.T("Vé số để cuối ngày mới dò được.")); return;
                 case "keo":
                     { string e = Needs.Eat(5, 0, "vui"); if (e != null) { g.ui.Toast(e); return; } g.ui.Toast(Lang.T("Ngậm viên kẹo cho ngọt miệng.")); break; }
                 case "xoai":
@@ -295,20 +295,35 @@ namespace Shipper
             Sfx.Play("select");
         }
 
-        // dò vé số cuối ngày
+        // ---------- dò vé số ----------
+        // Bản thường dò trong bảng hết ngày (Game.EndDay). Bản giờ thật không có bảng đó: 16h15 giờ phố ngày nào đài cũng xổ (LottoTick).
+        public const float XO = 16.25f;
+        public static int Tickets => n[Find("lotto")];
+        /// <summary>r từ 0 tới 1. Trung bình một tờ 10k lấy lại 7k (0,1% hai triệu, 1% hai trăm ngàn, 15% hai chục ngàn): mua cho vui, mua hoài thì lỗ.</summary>
+        public static int Prize(float r) => r < .001f ? 2000000 : r < .011f ? 200000 : r < .161f ? 20000 : 0;
+        /// <summary>dò hết vé trong túi, cộng tiền trúng. Trả về số vé vừa dò</summary>
+        static int Draw(Game g, out int win)
+        {
+            int i = Find("lotto"), cnt = n[i]; win = 0;
+            for (int k = 0; k < cnt; k++) win += Prize(UnityEngine.Random.value);
+            n[i] = 0; g.money += win;
+            return cnt;
+        }
+        // bản thường: dòng "Dò vé số" trong bảng hết ngày
         public static string Lottery(Game g)
         {
-            int i = System.Array.FindIndex(Defs, d => d.id == "lotto");
-            if (n[i] == 0) return null;
-            int win = 0, cnt = n[i];
-            for (int k = 0; k < cnt; k++)
-            {
-                float r = UnityEngine.Random.value;
-                win += r < .01f ? 2000000 : r < .05f ? 200000 : r < .2f ? 20000 : 0;
-            }
-            n[i] = 0;
-            g.money += win;
-            return cnt + Lang.T(" vé: ") + (win > 0 ? Lang.T("trúng ") + Data.K(win) + "!" : Lang.T("trật hết."));
+            int cnt = Draw(g, out int win);
+            return cnt == 0 ? null : cnt + Lang.T(" vé: ") + (win > 0 ? Lang.T("trúng ") + Data.K(win) + "!" : Lang.T("trật hết."));
+        }
+        /// <summary>bản giờ thật: vừa qua giờ xổ thì dò. Tắt game qua giờ xổ thì mở lên dò bù; bản lưu cũ kẹt vé trong túi (chưa có "vs_ky") thì dò ngay lần đầu.</summary>
+        public static void LottoTick(Game g)
+        {
+            int ky = (int)RealTime.WIndex + (RealTime.Hour >= XO ? 1 : 0), co = Life.N("vs_ky", -1); // kỳ xổ sắp tới, và kỳ mà vé trong túi đang chờ
+            if (co == ky) return;
+            Life.Set("vs_ky", ky); if (co > ky) return; // đồng hồ máy bị chỉnh lùi: chờ kỳ tới
+            int cnt = Draw(g, out int win); if (cnt == 0) return;
+            if (win > 0) Sfx.Play("win");
+            g.ui.Notify(win > 0 ? string.Format(Lang.T("Trúng {0} rồi!"), Data.K(win)) : cnt > 1 ? string.Format(Lang.T("{0} tờ trật hết."), cnt) : Lang.T("Tờ này trật rồi."), Lang.T("Dò vé số"));
         }
 
         // hộp thoại túi đồ (phím Q)

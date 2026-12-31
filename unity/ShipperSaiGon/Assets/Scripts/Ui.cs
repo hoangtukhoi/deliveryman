@@ -85,6 +85,7 @@ namespace Shipper
             }
         }
         readonly List<ToastMsg> toasts = new List<ToastMsg>();
+        public string TestToast => toasts.Count > 0 ? toasts[toasts.Count - 1].msg : "";
         readonly List<Floater> floats = new List<Floater>();
 
         readonly Img kit, phone, hud, bar, arrow, mPick, mDrop, cargo;

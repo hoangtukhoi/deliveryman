@@ -46,7 +46,7 @@ namespace Shipper
             if (txt == null) { Debug.LogWarning(Lang.T("Thiếu Resources/Data/events.json (chạy art/src/export_unity.py)")); return; }
             var root = Lang.Json(txt) as Dictionary<string, object>;
             if (MiniJson.D(root, "npcs") is Dictionary<string, object> n) foreach (var kv in n) npcs[kv.Key] = kv.Value;
-            foreach (var o in MiniJson.L(root, "events"))
+            foreach (var o in MiniJson.L(root, "events") ?? new List<object>())
             {
                 var e = o as Dictionary<string, object>;
                 string id = MiniJson.S(e, "id");

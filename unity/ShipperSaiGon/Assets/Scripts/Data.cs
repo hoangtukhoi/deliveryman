@@ -144,7 +144,8 @@ namespace Shipper
         static readonly string[] M5Shops = { "m5-store-1", "m5-store-2", "m5-store-3", "m5-store-4", "m5-store-5", "m5-store-6", "m5-store-7", "m5-store-8", "m5-store-9", "m5-store-10", "m5-store-11", "m5-store-12", "m5-market-1", "m5-market-2", "m5-market-3", "m5-market-4", "m5-market-5", "m5-market-6", "m5-market-7", "m5-market-8", "m5-market-9", "m5-market-10", "m5-market-11", "m5-market-12" };
         static readonly string[] M5Trees = { "m5-palm-1", "m5-palm-2", "m5-palm-3", "m5-tree-2", "m5-tree-4", "m5-tree-6", "m5-tree-9", "m5-tree-11" };
 
-        public static string K(int v) => (v < 0 ? "-" : "") + UnityEngine.Mathf.RoundToInt(UnityEngine.Mathf.Abs(v) / 1000f) + "k";
+        /// <summary>12.500 thành "13k": nửa ngàn thì làm tròn lên (Mathf.RoundToInt làm tròn về số chẵn: 500 thành "0k", 2.500 thành "2k")</summary>
+        public static string K(int v) { int k = (UnityEngine.Mathf.Abs(v) + 500) / 1000; return (v < 0 && k > 0 ? "-" : "") + k + "k"; }
 
         public static string MMSS(float s)
         {

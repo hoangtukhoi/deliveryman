@@ -17,7 +17,7 @@ namespace Shipper
             if (m < 60) return m + Lang.T(" phút");
             int h = m / 60, r = m % 60;
             if (h >= 48) return h / 24 + Lang.T(" ngày");
-            return h + Lang.T(" tiếng") + (h < 6 && r >= 10 ? " " + r + Lang.T(" phút") : "");
+            return h + (h == 1 && Lang.En ? " hour" : Lang.T(" tiếng")) + (h < 6 && r >= 10 ? " " + r + Lang.T(" phút") : "");
         }
 
         /// <summary>mấy việc sắp tới theo giờ thật, gần nhất trước</summary>
@@ -36,6 +36,7 @@ namespace Shipper
             foreach (int d in SongLau.trapDay) if (d == g.day) { l.Add((dawn, Lang.T("lờ ngoài bãi sông có tôm cua"))); break; }
             float fair = FairIn(g); if (fair <= 1440) l.Add((fair, Lang.T("hội chợ đêm ở Hội Phố mở")));
             if (g.Hour >= RealTime.APP_CLOSE || g.Hour < 6) l.Add((RealTime.MinutesUntil(6), Lang.T("app Giao Lẹ mở lại")));
+            if (Bag.Tickets > 0) l.Add((RealTime.MinutesUntil(Bag.XO), Lang.T("đài xổ số, dò vé trong túi")));
             int moon = RealTime.MoonIn();
             if (moon > 0 && moon <= 12) l.Add((moon * 1440, Lang.T("đêm rằm, trại bên Hồ Trăng Rằm mở")));
             var (f, left) = RealTime.NextFest();

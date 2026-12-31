@@ -245,6 +245,14 @@ namespace Shipper
                 : Lang.T("Thêm một sáng thức dậy bên hồ. Trà nóng, bắp nướng, sương mù. (Ấm bụng)"));
         }
 
+        /// <summary>bản giờ thật: ngủ lều không tua tới sáng, nên phần ăn sáng có lúc ngồi dậy, hoặc lúc mở game lại (đã về tới phòng)</summary>
+        public static void RtWake(Game g)
+        {
+            if (!Life.Has("leu")) return;
+            Life.Del("leu"); Needs.Eat(12, 2, "am"); Life.Soul(g, 1);
+            g.ui.Toast(Maps.Cur.camp ? Lang.T("Ngủ lều một giấc dậy, Chú Năm rót cho ly trà nóng với trái bắp nướng. (Ấm bụng)") : Lang.T("Hồi ở trại về, Chú Năm gói theo cho trái bắp nướng, còn nóng hổi. (Ấm bụng)"));
+        }
+
         // ---------- rước đèn ----------
         public static bool ParadeTime(Game g) => g.Hour >= 19.5f && g.Hour < 21.5f;
 

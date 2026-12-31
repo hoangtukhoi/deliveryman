@@ -1,47 +1,71 @@
 // Bộ đọc JSON tối giản: object -> Dictionary<string, object>, array -> List<object>, số -> double, chuỗi, bool, null.
 // JsonUtility của Unity không đọc được dictionary và kiểu lẫn lộn như trong data/events.json.
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using UnityEngine;
 
 namespace Shipper
 {
     public static class MiniJson
     {
-        public static object Parse(string s) { int i = 0; return Val(s, ref i); }
+        /// <summary>File hỏng (cụt đuôi, thiếu dấu, thừa chữ) thì ghi log kèm chỗ hỏng rồi trả null, không ném lỗi ra ngoài làm chết game. Chỗ gọi phải chịu được null.</summary>
+        public static object Parse(string s)
+        {
+            int i = 0;
+            try
+            {
+                if (string.IsNullOrEmpty(s)) throw new FormatException("rong");
+                if (s[0] == '\uFEFF') i++;
+                var o = Val(s, ref i); Ws(s, ref i);
+                if (i < s.Length) throw new FormatException("thua chu o cuoi");
+                return o;
+            }
+            catch (Exception e)
+            {
+                int a = Mathf.Clamp(i - 30, 0, s?.Length ?? 0), b = Mathf.Clamp(i + 30, 0, s?.Length ?? 0);
+                Debug.LogError("JSON hỏng ở ký tự " + i + ": " + e.Message + (b > a ? " · gần chỗ: " + s.Substring(a, b - a) : ""));
+                return null;
+            }
+        }
 
         static void Ws(string s, ref int i) { while (i < s.Length && char.IsWhiteSpace(s[i])) i++; }
+        static void Need(string s, ref int i, char c) { if (i >= s.Length || s[i] != c) throw new FormatException("thieu dau " + c); i++; }
+        // sau mỗi mục: dấu phẩy thì còn nữa, dấu đóng thì hết
+        static bool More(string s, ref int i, char close)
+        {
+            Ws(s, ref i);
+            if (i < s.Length && s[i] == ',') { i++; return true; }
+            Need(s, ref i, close); return false;
+        }
 
         static object Val(string s, ref int i)
         {
             Ws(s, ref i);
+            if (i >= s.Length) throw new FormatException("cut duoi");
             char c = s[i];
             if (c == '{')
             {
                 var d = new Dictionary<string, object>();
                 i++; Ws(s, ref i);
                 if (s[i] == '}') { i++; return d; }
-                while (true)
+                do
                 {
                     Ws(s, ref i);
                     string k = Str(s, ref i);
-                    Ws(s, ref i); i++; // ':'
+                    Ws(s, ref i); Need(s, ref i, ':');
                     d[k] = Val(s, ref i);
-                    Ws(s, ref i);
-                    if (s[i++] == '}') return d; // ',' hoặc '}'
-                }
+                } while (More(s, ref i, '}'));
+                return d;
             }
             if (c == '[')
             {
                 var l = new List<object>();
                 i++; Ws(s, ref i);
                 if (s[i] == ']') { i++; return l; }
-                while (true)
-                {
-                    l.Add(Val(s, ref i));
-                    Ws(s, ref i);
-                    if (s[i++] == ']') return l;
-                }
+                do l.Add(Val(s, ref i)); while (More(s, ref i, ']'));
+                return l;
             }
             if (c == '"') return Str(s, ref i);
             if (string.CompareOrdinal(s, i, "true", 0, 4) == 0) { i += 4; return true; }
@@ -55,7 +79,7 @@ namespace Shipper
         static string Str(string s, ref int i)
         {
             var sb = new StringBuilder();
-            i++; // '"'
+            Need(s, ref i, '"');
             while (s[i] != '"')
             {
                 char c = s[i++];
