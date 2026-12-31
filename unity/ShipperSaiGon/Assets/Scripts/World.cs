@@ -613,6 +613,22 @@ namespace Shipper
             treeSrs.Add(Art.SR(name, Art.Spr("props/" + name, Art.Bottom), x, baseY, Art.Sort(baseY), root));
         }
 
+        // Bản giờ thật: vỉa hè mép trên mỗi khối nằm sát mặt đường, cây cao 41-64 điểm trồng ở đó thì tán trùm nửa đường, che mất xe với đèn.
+        // Thay hình bằng bụi, chậu, bồn bông thấp (LimeZu, art/src/make_bui_v23.py), mỗi khối một kiểu. Chỗ trồng, số thứ tự, số lần bốc ngẫu nhiên giữ y cũ để map không xê dịch.
+        static readonly string[][] BuiTown = { new[] { "tron", "rao", "tron-hoa" }, new[] { "rao-hoa", "tron-la", "rao" }, new[] { "tron-hoa2", "nho-hoa", "tron" } };
+        static readonly string[][] BuiPho = { new[] { "bon-hong", "chau-cao", "bon-trang" }, new[] { "chau2", "bon-cam", "chau" }, new[] { "chau-tang", "rao-hoa", "chau-tang" }, new[] { "nho", "bon-hong", "nho-hoa" } };
+        static readonly string[][] BuiBien = { new[] { "bon-cam", "nho-hoa", "bon-trang" }, new[] { "rao-hoa", "bon-hong", "nho" } };
+        static readonly string[][] BuiMoi = { new[] { "chau-cao", "rao", "chau-cao" }, new[] { "chau-tang", "bon-trang", "chau-tang" }, new[] { "rao-hoa", "chau2", "rao" } };
+        void EdgeTree(Block b, int lx)
+        {
+            float x = (b.ox + lx + .5f) * T, y = (b.oy + 1) * T - 1;
+            if (!RealTime.On || map.Remote) { Tree(x, y); return; }
+            Ri(0, Data.TreesFor(map.id).Length - 1);
+            var set = map.town ? BuiTown : map.id == "nuoc_len" ? BuiBien : map.id == "sao_mai" ? BuiMoi : BuiPho;
+            var name = "bui/" + set[(b.ox / BS * 2 + b.oy / BS) % set.Length][lx / 5];
+            treeSrs.Add(Art.SR(name, Art.Spr("props/" + name, Art.Bottom), x, y, Art.Sort(y), root));
+        }
+
         // ---------- Cầu sang map bên cạnh ----------
         // Lối ra ở hàng đường ngang EXIT_J, sát rìa trái / phải. Map bên kia chưa mở thì có rào chắn (bật tắt theo cấp, xem Game.ExitCheck).
         public float ExitY0 => EXIT_J * BP;
@@ -761,7 +777,7 @@ namespace Shipper
                 }
                 if ((map.town || map.Remote) && b.Normal) // sân vườn sau nhà: cây lấp chỗ trống quanh nhà thấp
                     for (int i = 0; i < 5; i++) Tree((b.ox + 2.5f + R() * 13) * T, (b.oy + 3.5f + R() * 5) * T);
-                foreach (var lx in new[] { 3, 9, 14 }) if (R() < .55f) Tree((b.ox + lx + .5f) * T, (b.oy + 1) * T - 1);
+                foreach (var lx in new[] { 3, 9, 14 }) if (R() < .55f) EdgeTree(b, lx);
                 foreach (var lx in new[] { 0, 17 })
                     foreach (var ly in new[] { 4, 14 })
                         if (R() < .35f) Tree((b.ox + lx + .5f) * T, (b.oy + ly + 1) * T - 1);

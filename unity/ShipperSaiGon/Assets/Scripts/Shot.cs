@@ -31,6 +31,7 @@ namespace Shipper
             On = i >= 0 && i + 2 < a.Length;
             if (Array.IndexOf(a, "-film") >= 0 || Array.IndexOf(a, "-bot") >= 0) { On = true; return; } // quay phim: Film.cs, máy tự chơi: Bot.cs
             if (!On) return;
+            AudioListener.volume = 0; // chụp thử, tự kiểm tra thì im lặng
             Application.runInBackground = true; // mở hai cửa sổ thử một lúc, hoặc đang chụp mà bấm qua cửa sổ khác thì vẫn chạy tiếp, không đứng im tới hết giờ
             scene = a[i + 1];
             file = a[i + 2];
