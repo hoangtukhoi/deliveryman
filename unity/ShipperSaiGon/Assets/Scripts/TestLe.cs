@@ -20,7 +20,7 @@ namespace Shipper
         {
             bad = all = 0; Shot.At(g, 10f); keep = RealTime.offsetH;
             void Part(string id, string n, Action a) { if (part != "" && part != id) return; try { Fresh(g); a(); } catch (Exception e) { Ok(n + ": loi " + e, false); } RealTime.offsetH = keep; g.day = RealTime.Day; Clear(g); }
-            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g));
+            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g));
             Debug.Log("TEST XONG le " + part + " hong=" + bad + " tong=" + all);
         }
 
@@ -37,6 +37,15 @@ namespace Shipper
                 case "doi": At(1); Have(3); Le.Earn(g, Le.DON, 2); Le.Played(g, "can"); Le.Earn(g, Le.TANG); Le.Stall(g); if (p.Length > 2) ((GridShop)g.ui.minigame).Key(int.Parse(p[2])); break;
                 case "mua": At(1); Le.Stall(g); ((GridShop)g.ui.minigame).ShotTab(1); break;
                 case "quay": { g.SwitchMap(p.Length > 2 ? int.Parse(p[2]) : 1, 1); g.mapTitleT = 0; var (id, q) = Fair.Stalls(g.world)[0]; g.P.x = q.x - 62; g.P.y = q.y + 24; g.P.sp = 0; g.SnapCamera(); g.ui.modal = null; g.fade = 0; if (p.Length > 3) { Life.Set("ve", 64); Fair.Enter(g, id); } return; } // quầy riêng của khu; thêm -noi thì mở bảng hỏi
+                case "treo": // le-treo-<map>[-<chặng>[-<nhà thứ mấy>]]: không ghi chặng thì đứng ngoài phố; 0 mới vô, 1 đang kéo món thứ hai, 2 còn một món, 3 xong
+                {
+                    int A(int i, int d) => p.Length > i ? int.Parse(p[i]) : d; int st = A(3, -1);
+                    g.SwitchMap(A(2, 1), 1); g.mapTitleT = 0; var n = Treo.Cho[A(4, 0)]; g.P.x = n.at.x + n.ben * 8; g.P.y = n.l.bottom + 25; g.P.sp = 0; g.SnapCamera();
+                    if (st == 9) { g.ui.phoneOpen = true; PhoneUI.app = PhoneUI.MAP; } // coi biểu tượng trên bản đồ
+                    if (st < 0 || st > 3) break;
+                    Treo.Vao(g, n.stop.id); var s0 = (TreoScene)g.ui.minigame; int co = s0.TestMon.Count; if (st == 1) { s0.TestTreo(1); var q = s0.TestCho(1); s0.TestCam(1, (int)q.x + 26, (int)q.y - 22); } else if (st == 2) s0.TestTreo(co - 1); else if (st == 3) s0.TestTreo(co);
+                    break;
+                }
                 case "so": Have(4); Le.Earn(g, Le.DON, 3); Le.Stall(g, true); break;
                 case "phong": Town.furn.Add("giuong"); Have(99); g.EnterHome(); if (p.Length > 2) g.home.TestNote("le-" + p[2]); break; // cả bộ bày trong phòng
                 case "nay": At(1); Have(4); g.ui.phoneOpen = true; PhoneUI.app = PhoneUI.TODAY; break;
@@ -115,6 +124,77 @@ namespace Shipper
             }
             Ok("ba luot: tru 60k, co ve, dung mot tem", l == "" && t0 - g.money == 3 * Fair.COST && ve >= 6 && Le.Tem == 1, l + (t0 - g.money) + " ve " + ve + " tem " + Le.Tem); Ok("het luot thi khong con nut choi", g.ui.modal == null || !g.ui.modal.buttons.Exists(x => x.Contains(Lang.T("Chơi một lượt"))));
             To(g, 2027, 2, 20); g.SwitchMap(1, 1); Ok("het mua thi don quay", !Food.stops.Exists(x => x.kind == "fair" || x.kind == "fest")); g.SwitchMap(back, 1);
+        }
+        // ---------- phụ bà con treo đồ (Treo.cs) ----------
+        static int Nho() => Food.stops.FindAll(x => x.kind == "treo").Count;
+        static bool Pho(Game g) { bool on = true; foreach (Transform c in g.world.root.parent) if (c.name == "Traffic" || c.name == "Peds" || c.name == "Incidents") on &= c.gameObject.activeSelf; return on; }
+        static void Ve(Game g, float giay) { for (float t = 0; t < giay && g.ui.minigame is TreoScene s; t += .05f) s.Draw(g.ui, .05f); }
+        static void Hang(Game g)
+        {
+            // lịch treo: mùa nào, khu nào, bữa nào cũng đủ ba nhà nhờ tới bữa cuối trước lễ, xóm treo dần chứ không gỡ bớt
+            string s = "", tiLe = "", vuong = ""; var da = new List<Lot>(); var nho = new List<Lot>(); int back = Array.IndexOf(Maps.All, g.world.map), it = 99, nhieu = 0, gan = 999; To(g, 2027, 1, 25);
+            for (int m = 0; m < 5; m++)
+            {
+                g.SwitchMap(m, 1); var w = g.world; var quen = new HashSet<Lot>(w.named.Values);
+                foreach (var giua in new[] { new DateTime(2026, 9, 20), new DateTime(2026, 10, 25), new DateTime(2026, 12, 20), new DateTime(2027, 2, 1), new DateTime(2028, 1, 24), new DateTime(2029, 2, 10) })
+                {
+                    int f = Le.On(giua).f, n = 0; var t = giua; while (Le.On(t.AddDays(-1)).f == f) t = t.AddDays(-1); var truoc = new HashSet<Lot>(); float dau = 0, cuoi = 0; string o = Maps.All[m].id + "/" + Season.All[f].key;
+                    for (; Le.On(t).f == f; t = t.AddDays(1), n++)
+                    {
+                        Treo.Tinh(w, f, t, da, nho); int k = Le.On(t).k, can = w.map.town || f == Season.TET && k >= 2 ? 0 : Treo.CHO; if (nho.Count != can) s += o + n + ": " + nho.Count + " nha nho "; cuoi = da.Count / (float)w.lots.Count; if (n == 0) dau = cuoi;
+                        foreach (var l in truoc) if (!da.Contains(l)) { s += o + n + ": go bot "; break; } if (new HashSet<Lot>(da).Count != da.Count) s += o + n + ": trung nha "; truoc = new HashSet<Lot>(da);
+                        for (int i = 0; i < nho.Count; i++)
+                        {
+                            var l = nho[i]; truoc.Add(l); if (da.Contains(l) || l.w < 70 || l.shop != null || l.place != null || l == w.home || l == w.rent || quen.Contains(l)) s += o + n + ": nha " + i + " khong hop ";
+                            for (int j = 0; j < i; j++) gan = Mathf.Min(gan, (int)Vector2.Distance(Treo.ChoThung(l), Treo.ChoThung(nho[j])));
+                            var th = Treo.ChoThung(l); var ch = Treo.ChoChu(l); foreach (var b in Food.stops) if (Vector2.Distance(th, b.pos) < 30) vuong += o + n + " gan " + b.kind + ":" + b.id + b.name + " " + (int)Vector2.Distance(th, b.pos) + " ";
+                            foreach (var r in w.solids) foreach (var q in new[] { th, ch }) if (new Rect(r.x - 6, r.y - 3, r.width + 12, r.height + 6).Contains(q)) vuong += o + n + " " + (q == th ? "thung" : "chu") + " de " + r + " nha " + (int)l.door.x + "," + (int)l.bottom + " ";
+                            var mon = Season.Items(l, f); it = Mathf.Min(it, mon.Count); nhieu = Mathf.Max(nhieu, mon.Count); foreach (var x in mon) if (!Art.Has("fest/" + x.id)) s += o + " thieu hinh " + x.id + " ";
+                        }
+                    }
+                    if (dau < .3f || dau > .42f || cuoi < .72f) s += o + " ti le " + dau.ToString("0.00") + ">" + cuoi.ToString("0.00") + " "; tiLe += o + " " + dau.ToString("0.00") + ">" + cuoi.ToString("0.00") + " ";
+                }
+            }
+            Ok("cho thung do khong nam truoc cua quan, khong de len vat khac", vuong == "", vuong.Length > 600 ? vuong.Substring(0, 600) : vuong);
+            Ok("mua nao, khu nao, bua nao cung ba nha nho, treo dan len", s == "", s.Length > 600 ? s.Substring(0, 600) : s); Ok("moi nha ba toi nam mon", it >= 3 && nhieu <= 5, it + ".." + nhieu); Ok("ba nha cach xa nhau", gan >= 100, gan.ToString()); Debug.Log("TEST treo " + it + ".." + nhieu + " mon, gan nhat " + gan + " | " + tiLe);
+
+            // ngoài phố: map nào có, chỗ bấm không trùng chỗ khác
+            s = ""; To(g, 2027, 2, 1); Pho(g, 10); g.weather.rain = 0; g.weather.planned = false;
+            for (int m = 0; m < Maps.All.Length; m++)
+            {
+                g.SwitchMap(m, 1); if (Nho() != (m > 0 && m < 5 ? 3 : 0)) s += m + ": " + Nho() + " cho "; foreach (var a in Treo.Cho) foreach (var b in Treo.Cho) if (a != b && a.ai == b.ai && a.ai > 0) s += m + ": hai nha cung mot nguoi "; foreach (var a in Food.stops) if (a.kind == "treo") { foreach (var b in Food.stops) if (a != b && Vector2.Distance(a.pos, b.pos) < 18) s += m + ": sat " + b.kind + " "; if (World.Solid(g.world.TileAt(a.pos.x, a.pos.y + 14))) s += m + ": khong dung duoc "; }
+            }
+            Ok("bon khu co nha nho, thi tran voi cho xa thi khong", s == "", s);
+
+            // phụ bằng phím: treo hết, nhà sáng đèn, một tem
+            var cu = Shot.Gia; Shot.Gia = new HashSet<K>(); Fresh(g); To(g, 2027, 2, 1); Pho(g, 10); g.weather.rain = 0; g.SwitchMap(1, 1); s = "";
+            var n0 = Treo.Cho[0]; var nha = n0.l; int denCu = 0; foreach (var v in Season.Lights) if (v.z > 0) denCu++; var truocDen = new List<Vector3>(Season.Lights);
+            Treo.Vao(g, n0.stop.id); var sc = (TreoScene)g.ui.minigame; int mm = sc.TestMon.Count, bam = 0; if (Pho(g)) s += "xe voi nguoi con chay "; sc.Key(-1); if (sc.Con != mm) s += "chua toi noi da treo "; Ve(g, .6f);
+            while (sc.TestPhase == 0 && bam < 9) { sc.Key(-1); bam++; Ve(g, .6f); } if (bam != mm || sc.TestPhase != 1) s += "bam " + bam + "/" + mm + " "; if (Le.Tem != 0) s += "chua dong man da co tem "; Ve(g, 9);
+            Ok("phu bang phim: moi lan bam mot mon", s == "" && g.ui.minigame == null && TreoScene.dang == null && Pho(g), s + g.ui.minigame);
+            Ok("treo xong: mot tem, nha do len do, bot mot cho bam", Le.Tem == 1 && Le.Done(Le.TREO) == 1 && Treo.Da.Contains(nha) && Nho() == 2 && Treo.Cho.Count == 2, Le.Tem + " " + Nho() + " " + Treo.Cho.Count);
+            s = ""; foreach (var v in truocDen) if (!Season.Lights.Contains(v)) s += v + " "; Ok("treo lai thi den khac con nguyen", s == "", s);
+
+            // phụ bằng chuột: kéo tới chỗ thì hít vô, thả gần cũng vô, thả xa thì về khay; bỏ ngang quay lại treo tiếp
+            void Chuot(Vector2? p, bool de) { Inp.fake = p == null ? (Vector2Int?)null : new Vector2Int(Mathf.RoundToInt(p.Value.x), Mathf.RoundToInt(p.Value.y)); Inp.fakeHeld = de; if (g.ui.minigame is TreoScene z) z.Draw(g.ui, .02f); Inp.fake = null; Inp.fakeHeld = false; }
+            s = ""; var n1 = Treo.Cho[0]; Treo.Vao(g, n1.stop.id); sc = (TreoScene)g.ui.minigame; mm = sc.TestMon.Count; Ve(g, .6f); int Cho(int i) { for (int j = 0; j < mm; j++) if (sc.TestMon[j].id == sc.TestMon[i].id) return j; return -1; }
+            Chuot(sc.TestO(0), true); Chuot(new Vector2(320, 60), true); Chuot(new Vector2(320, 20), false); if (sc.Con != mm) s += "tha xa ma van treo "; Chuot(sc.TestO(0), true); Chuot(sc.TestCho(Cho(0)) + new Vector2(3, -4), true); if (sc.Con != mm - 1) s += "keo toi noi khong hit vo ";
+            Shot.Gia.Add(K.Esc); Ve(g, .05f); Shot.Gia.Clear(); Ve(g, 2); if (g.ui.minigame != null || !Pho(g)) s += "bo ngang khong tra pho lai "; if (Le.Tem != 1 || Nho() != 2) s += "bo ngang ma tinh xong ";
+            Treo.Vao(g, n1.stop.id); sc = (TreoScene)g.ui.minigame; Ve(g, .6f); if (sc.Con != mm - 1) s += "quay lai mat do da treo ";
+            for (int i = 1; i < mm; i++) { int j0 = -1; for (int j = 0; j < mm; j++) if (!n1.day[j] && sc.TestMon[j].id == sc.TestMon[i].id) { j0 = j; break; } int con = sc.Con; Chuot(sc.TestO(i), true); Chuot(sc.TestCho(j0) + new Vector2(20, 14), true); Chuot(sc.TestCho(j0) + new Vector2(20, 14), false); if (sc.Con != con - 1) s += "tha gan mon " + i + " khong vo "; Ve(g, .1f); }
+            Ve(g, 9); Ok("phu bang chuot: hit vo, tha gan, tha xa, bo ngang roi treo tiep", s == "" && g.ui.minigame == null && Le.Tem == 2, s + " tem " + Le.Tem);
+
+            // màn bị bảng khác chen ngang: phố hiện lại đủ
+            var n2 = Treo.Cho[0]; Treo.Vao(g, n2.stop.id); Ve(g, 1); g.ui.minigame = null; Treo.Tick(g); Ok("bi chen ngang thi pho hien lai", TreoScene.dang == null && Pho(g) && Nho() == 1);
+            Treo.Vao(g, n2.stop.id); sc = (TreoScene)g.ui.minigame; sc.TestTreo(9); Ve(g, 9); Ok("phu du ba nha: het cho bam", Nho() == 0 && Le.Tem == 3, Nho() + " " + Le.Tem);
+            g.SwitchMap(2, 1); for (int i = 0; i < 2; i++) { Needs.Buff("vui"); Treo.Vao(g, Treo.Cho[0].stop.id); ((TreoScene)g.ui.minigame).TestTreo(9); Ve(g, 9); } Ok("bon tem mot ngay la het", Le.Tem == 4 && Le.Done(Le.TREO) == 4 && Nho() == 1, Le.Tem + " " + Nho());
+            var luu = Life.Export(); Life.Import(null); Life.Import(luu); g.SwitchMap(1, 1); int a1 = Nho(); g.SwitchMap(2, 1); Ok("di qua lai, tat mo game: nha da phu van xong", a1 == 0 && Nho() == 1, a1 + " " + Nho());
+
+            // khuya, mưa thì vô nhà; sang ngày thì đổi nhà khác, nhà hôm qua treo xong
+            Pho(g, 23); Treo.Tick(g); a1 = Nho(); Pho(g, 10); Treo.Tick(g); int a2 = Nho(); g.weather.rain = 1; Treo.Tick(g); int a3 = Nho(); g.weather.rain = 0; Treo.Tick(g); Ok("khuya voi mua thi vo nha", a1 == 0 && a2 == 1 && a3 == 0 && Nho() == 1, a1 + " " + a2 + " " + a3 + " " + Nho());
+            var qua = Treo.Cho[0].l; int ngay = g.day; To(g, 2027, 2, 2); g.weather.rain = 0; Treo.NewDay(g, ngay); Treo.Tick(g); Pho(g, 10); Treo.Tick(g); Ok("sang ngay: ba nha khac, nha hom qua da xong", Nho() == 3 && Treo.Da.Contains(qua) && !Treo.Cho.Exists(x => x.l == qua), Nho().ToString());
+            To(g, 2027, 2, 6); g.SwitchMap(1, 1); Ok("mung Mot: nha nao cung xong", Nho() == 0 && !Treo.Con && Treo.Da.Count > 0); To(g, 2027, 2, 20); g.SwitchMap(1, 1); Ok("het mua thi thoi", Nho() == 0 && !Treo.Con && Treo.Da.Count == 0);
+            Shot.Gia = cu; g.SwitchMap(back, 1);
         }
         static void Step(FairGame m, float dt) => m.GetType().GetMethod("Step", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(m, new object[] { dt });
 

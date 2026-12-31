@@ -38,6 +38,9 @@ namespace Shipper
         Sprite[][] mNormal, mCoat;
 
         public bool Crashing => crashT >= 0;
+        /// <summary>cất hình mình với xe đi (Treo.cs vẽ riêng). Xe dựng sẵn chỗ khác thì để yên</summary>
+        public void An(bool an) => sr.forceRenderingOff = fallSr.forceRenderingOff = an;
+        public Sprite XeTrong(float goc) => mEmpty[mEmpty.Length == 8 ? Moto.Dir(goc) : 0];
         public float Kmh => Mathf.Abs(sp) * .32f;
 
         public Player(Transform parent, float x, float y)

@@ -515,13 +515,17 @@ namespace Shipper
         {
             var c = u.c; int bottom = SY + SHEI - 30;
             void Head(string s) { c.Text(u.F10, s, x, y, Blue); y += 13; }
-            bool le = Le.Live; var fe = Season.Cur;
-            if (le) // đang lễ: còn mấy ngày, có mấy tem; bấm vô coi sổ
+            bool le = Season.Now >= 0 && !g.challenge; var fe = Season.Cur;
+            if (le) // đang lễ: còn mấy ngày. Lễ có bộ đồ thì thêm dòng có mấy tem, bấm vô coi sổ
             {
-                var ls = u.F10.Wrap(Season.Countdown(g.day), CONT - 12); int n = Mathf.Min(2, ls.Count), h = n * 12 + 18;
+                bool tem = Le.Live; var ls = u.F10.Wrap(Season.Countdown(g.day), CONT - 12); int n = Mathf.Min(2, ls.Count), h = n * 12 + (tem ? 18 : 4);
                 Box(c, x, y, CONT, h, Card); for (int i = 0; i < n; i++) c.Text(u.F10, ls[i], x + 6, y + 1 + i * 12, Orange);
-                c.Text(u.F10, u.Fit(u.F10, Le.Nt(Le.Tem) + " · " + Le.Own(fe) + "/" + Le.Set(fe).Length + Lang.T(" món"), CONT - 40), x + 6, y + h - 16, Txt); c.Text(u.F10, Lang.T("coi sổ"), x + CONT - 6, y + h - 16, Blue, 2);
-                Hit(new RectInt(x, y, CONT, h), () => Le.Stall(g, true)); y += h + 6;
+                if (tem)
+                {
+                    c.Text(u.F10, u.Fit(u.F10, Le.Nt(Le.Tem) + " · " + Le.Own(fe) + "/" + Le.Set(fe).Length + Lang.T(" món"), CONT - 40), x + 6, y + h - 16, Txt); c.Text(u.F10, Lang.T("coi sổ"), x + CONT - 6, y + h - 16, Blue, 2);
+                    Hit(new RectInt(x, y, CONT, h), () => Le.Stall(g, true));
+                }
+                y += h + 6;
             }
             var lost = CatStray.All();
             if (lost.Count > 0)

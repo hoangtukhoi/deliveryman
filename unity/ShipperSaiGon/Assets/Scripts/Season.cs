@@ -148,67 +148,82 @@ namespace Shipper
         static World decoWorld;
 
         public static readonly List<Vector3> Lights = new List<Vector3>(); // đồ phát sáng: x, y, bán kính (khoét vào lớp phủ đêm)
+        static readonly List<Vector3> mine = new List<Vector3>();          // trong đó đèn nào của đồ lễ: treo lại thì chỉ gỡ mấy cái này
 
         static void Put(string name, float x, float y, int order = int.MinValue, bool top = false)
         {
             string p = "fest/" + name;
             if (!Art.Has(p)) return;
             float gr = name.StartsWith("stall") || name.StartsWith("fair-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") ? 26 : 0;
-            if (gr > 0) Lights.Add(new Vector3(x, top ? y + 14 : y - (gr > 40 ? 22 : name.Contains("-coc") ? 24 : 9), gr)); // cọc đèn thì đèn nằm trên cao
+            if (gr > 0) { var v = new Vector3(x, top ? y + 14 : y - (gr > 40 ? 22 : name.Contains("-coc") ? 24 : 9), gr); Lights.Add(v); mine.Add(v); } // cọc đèn thì đèn nằm trên cao
             Art.SR(name, Art.Spr(p, top ? new Vector2(.5f, 1f) : Art.Bottom), x, y, order == int.MinValue ? Art.Sort(y) : order, deco);
         }
 
         // treo lên mặt tiền và vỉa hè, không cái nào chặn đường
         public static void Decorate(World w)
         {
-            if (deco != null && decoWorld == w) UnityEngine.Object.Destroy(deco.gameObject);
+            if (deco != null && decoWorld == w) { UnityEngine.Object.Destroy(deco.gameObject); foreach (var v in mine) Lights.Remove(v); } // treo lại giữa chừng: đèn của công viên (Xom.cs) để yên
+            else Lights.Clear();
+            mine.Clear();
             deco = new GameObject("Fest").transform;
             deco.SetParent(w.root, false);
-            decoWorld = w; Lights.Clear();
+            decoWorld = w; Treo.Clear();
             int f = Now;
             if (w.map.town || Le.Here(w)) Town(w, f);
             if (f < 0) return;
-            foreach (var l in w.lots)
-            {
-                int h = Hash(l.door.x, l.bottom);
-                if (h % 100 >= 78) continue;
-                House(l, f, h / 100);
-            }
+            if (Le.Here(w) && Treo.Co(f)) { Treo.Build(w, f, deco); foreach (var l in Treo.Da) House(l, f); } // giờ thật: xóm treo dần từng bữa, nhà nào đang treo dở thì nhờ mình phụ (Treo.cs)
+            else foreach (var l in w.lots) if (Hash(l) % 100 < 78) House(l, f);
             if (!w.map.town) foreach (var b in w.blocks) if (b.Normal) Strings(b, f);
         }
 
-        static void House(Lot l, int f, int h)
+        public static int Hash(Lot l) => Hash(l.door.x, l.bottom);
+        public static bool CoDay(Lot l) => RealTime.On && !l.north && l.w >= 78 && Hash(l) / 100 % 3 == 0;
+        /// <summary>một món đồ lễ trước nhà: chân món nằm lệch bao nhiêu so với giữa chân tường. lop: -1 đứng dưới đất, 0 và 1 dán trên tường</summary>
+        public struct Mon { public string id; public float dx, dy; public int lop; }
+        /// <summary>nhà này mùa này bày mấy món gì, ở đâu (giờ thật: ít nhất ba món, để có cái mà phụ treo)</summary>
+        public static List<Mon> Items(Lot l, int f)
         {
-            float x = l.door.x, y = l.bottom, side = Mathf.Min(l.w / 2 - 7, 19);
-            int wall = Art.Sort(y) + 2;             // dán trên tường, trước mặt nhà
-            float g = y + 3;                        // đứng trên vỉa hè, sát tường
-            int flip = h % 2 == 0 ? 1 : -1;
+            var o = new List<Mon>(); int h = Hash(l) / 100; float side = Mathf.Min(l.w / 2 - 7, 19); int flip = h % 2 == 0 ? 1 : -1; bool rt = RealTime.On;
+            void Tuong(string id, float dx, float dy, int lop = 0) => o.Add(new Mon { id = id, dx = dx, dy = dy, lop = lop }); // dán trên tường, trước mặt nhà
+            void Dat(string id, float dx, float dy = 3) => o.Add(new Mon { id = id, dx = dx, dy = dy, lop = -1 });              // đứng trên vỉa hè, sát tường
+            bool day = CoDay(l); // nhà mặt đường, rộng: giăng thêm sợi dây cờ, dây đèn ngang mặt tiền
             switch (f)
             {
                 case TT:
-                    Put(h % 5 == 0 ? "lantern-yellow" : "lantern-red", x - side, y - 16, wall); Put(h % 5 == 0 ? "lantern-yellow" : "lantern-red", x + side, y - 16, wall);
-                    if (h % 3 == 0) Put(h % 2 == 0 ? "star-red" : h % 7 < 3 ? "star-green" : "star-yellow", x, y - 30, wall + 1);
-                    else if (h % 3 == 1 && l.w > 60) Put("carp", x + flip * (side + 12), y - 30, wall);
+                    Tuong(h % 5 == 0 ? "lantern-yellow" : "lantern-red", -side, -16); Tuong(h % 5 == 0 ? "lantern-yellow" : "lantern-red", side, -16);
+                    if (day) Tuong("tt-string", 0, -20, 1);
+                    if (h % 3 == 1 && l.w > 60) Tuong("carp", flip * (side + 12), -30);
+                    else if (h % 3 == 0 || rt && !day) Tuong(h % 2 == 0 ? "star-red" : h % 7 < 3 ? "star-green" : "star-yellow", 0, -30, 1);
                     break;
                 case HW:
-                    Put(h % 3 == 0 ? "hw-pumpkins" : "hw-pumpkin", x + flip * side, g);
-                    if (h % 3 != 1) Put("hw-pumpkin", x - flip * side, g);
-                    if (h % 4 == 0) Put("hw-ghost", x - flip * (side + 2), y - 14, wall);
-                    else if (h % 4 == 1) Put("hw-web", x + flip * side, y - 24, wall);
+                    Dat(h % 3 == 0 ? "hw-pumpkins" : "hw-pumpkin", flip * side);
+                    if (h % 3 != 1 || rt) Dat("hw-pumpkin", -flip * side);
+                    if (h % 4 == 0 || rt && h % 4 == 2) Tuong(rt ? "hw-ma" : "hw-ghost", -flip * (side + 2), rt ? -21 : -14); // giờ thật: con ma treo tường, bỏ cái bóng dưới đất
+                    else if (h % 4 == 1 || rt) Tuong("hw-web", flip * side, -24);
+                    if (day) Tuong("hw-string", 0, -44, 1);
                     break;
                 case XM:
-                    Put("xm-wreath", x, y - 26, wall);
-                    if (h % 3 == 0) Put("xm-tree2", x + flip * (side + 8), g + 3);
-                    else if (h % 3 == 1) Put(h % 2 == 0 ? "xm-gifts" : "xm-gifts2", x + flip * side, g);
-                    if (h % 7 == 2) Put("xm-nut", x - flip * side, g);
+                    Tuong("xm-wreath", 0, -26);
+                    if (h % 3 == 0) Dat("xm-tree2", flip * (side + 8), 6);
+                    else if (h % 3 == 1 || rt) Dat(h % 2 == 0 ? "xm-gifts" : "xm-gifts2", flip * side);
+                    if (h % 7 == 2 || rt && h % 7 < 5) Dat("xm-nut", -flip * side);
+                    else if (rt) Dat(h % 2 == 0 ? "xm-gifts2" : "xm-gifts", -flip * side);
+                    if (day) Tuong("xm-string", 0, -45, 1);
                     break;
                 case TET:
-                    Put("tet-doi-l", x - 14, y - 4, wall); Put("tet-doi-r", x + 14, y - 4, wall);
-                    string a = RealTime.On && h % 5 > 2 ? h % 5 == 3 ? "tet-cuc" : "tet-van-tho" : h % 3 == 0 ? "tet-mai" : h % 3 == 1 ? "tet-dao" : "tet-quat";
-                    Put(a, x - side - 4, g + 2); if (h % 5 != 0) Put(a, x + side + 4, g + 2);
+                    Tuong("tet-doi-l", -14, -4); Tuong("tet-doi-r", 14, -4);
+                    string a = rt && h % 5 > 2 ? h % 5 == 3 ? "tet-cuc" : "tet-van-tho" : h % 3 == 0 ? "tet-mai" : h % 3 == 1 ? "tet-dao" : "tet-quat";
+                    Dat(a, -side - 4, 5); if (h % 5 != 0) Dat(a, side + 4, 5);
+                    if (day) Tuong("tet-string", 0, -30, 1);
                     break;
             }
+            return o;
         }
+        /// <summary>cất mấy sợi dây giăng ngang hẻm trong lúc phụ treo, khỏi che mặt nhà</summary>
+        public static void CatDay(bool cat) { if (deco != null) foreach (var r in deco.GetComponentsInChildren<SpriteRenderer>()) if (r.sortingOrder == 20003) r.forceRenderingOff = cat; }
+        static void House(Lot l, int f) { foreach (var m in Items(l, f)) Hang(l, m); }
+        /// <summary>treo một món lên nhà (đèn đóm sáng luôn)</summary>
+        public static void Hang(Lot l, Mon m) => Put(m.id, l.door.x + m.dx, l.bottom + m.dy, m.lop < 0 ? int.MinValue : Art.Sort(l.bottom) + 2 + m.lop);
 
         // dây treo ngang miệng hẻm, dưới dây điện
         static void Strings(Block b, int f)
@@ -254,6 +269,7 @@ namespace Shipper
         public static void AddStops(World w)
         {
             if (!w.map.town && !Le.Here(w) || G == null || G.challenge || Park(w) == null) return;
+            Treo.AddStops();
             if (Now >= 0 && Art.Has("fest/stall-" + Cur.key)) { var p = StallPos(w); Food.stops.Add(new Stop { kind = "fest", name = Cur.Sap, pos = p, labelY = p.y - 62 }); }
             if (Fair.Here(w))
                 foreach (var (id, p) in Fair.Stalls(w)) Food.stops.Add(new Stop { kind = "fair", id = id, name = Fair.NameOf(id), pos = p, labelY = p.y - 62 });

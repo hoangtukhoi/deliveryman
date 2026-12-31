@@ -20,6 +20,7 @@ namespace Shipper
             ["Mũi tên hoặc chuột: nhắm · Space hoặc click: phóng"] = ("Chạm vào bong bóng để phóng", "Tap a balloon to throw"),
             ["Đưa vợt: mũi tên · giữ Space (hoặc chuột): nhúng · thả: nhấc lên"] = ("Đè ngón tay: nhúng vợt · nhấc tay: vớt lên", "Hold: dip the scoop · let go: lift it"),
             ["Đưa qua lại để nhắm, giữ Space cho vòng đi xa, thả ra là ném"] = ("Đè lên bàn để nhắm, đè càng lâu vòng đi càng xa, nhấc tay là ném", "Press on the table to aim, hold longer to throw farther, let go to toss"),
+            ["Kéo từng món lên chỗ in bóng mờ, hoặc ← → chọn, Space treo"] = ("Kéo từng món lên chỗ in bóng mờ", "Drag each piece up to its outline"),
             ["← →: đi qua lại · Space: đập"] = ("Bấm mũi tên để đi, tới chỗ thì bấm Đập", "Use the arrows to walk, then tap Smash"),
             ["Gió lùa! Bấm Space lúc ngọn đèn chao mạnh nhất"] = ("Gió lùa! Chạm lúc ngọn đèn chao mạnh nhất", "Wind! Tap when the flame leans the most"),
             ["← → (hoặc chuột): rọi đèn, giữ ánh sáng trên con ma"] = ("Đè và kéo ngón tay để rọi đèn, giữ ánh sáng trên con ma", "Drag to aim the light, keep it on the ghost"),

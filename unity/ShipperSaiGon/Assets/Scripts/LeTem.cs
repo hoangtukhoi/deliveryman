@@ -16,7 +16,8 @@ namespace Shipper
         public static readonly int[] Cap = { 3, 3, 4, 2, 2 }; // nhiều nhất mấy tem một ngày thật
         const int DISH = 3; // mấy tem một món ăn lễ
 
-        public static bool Live => RealTime.On && Season.Now >= 0 && Game.I != null && !Game.I.challenge;
+        /// <summary>đang mùa lễ có phát tem (lễ nào chưa có bộ đồ thì chưa phát)</summary>
+        public static bool Live => RealTime.On && Season.Now >= 0 && Game.I != null && !Game.I.challenge && Array.Exists(Town.All, x => x.set == "le-" + Season.Cur.key);
         /// <summary>map có sạp lễ: thị trấn và bốn khu phố (đồi, hồ, phố Noel thì không)</summary>
         public static bool Here(World w) => RealTime.On && !w.map.Remote;
         public static int Tem => Season.Now < 0 ? 0 : Life.N("tem:" + Season.Cur.key);
@@ -159,7 +160,7 @@ namespace Shipper
 
         // khung bên phải: con tem đang có, hôm nay còn việc nào được tem, gom được mấy món
         static string JobName(int k) => k == DON ? Lang.T("Giao đơn lễ") : k == TRO ? Lang.T("Chơi trò ở công viên") : k == TREO ? Lang.T("Phụ bà con treo đồ") : k == LAM ? Lang.T("Làm đồ thủ công") : Lang.T("Tặng quà người quen");
-        static bool Ready(int k) => k != TREO && k != LAM;
+        static bool Ready(int k) => k == TREO ? Treo.Con : k != LAM;
         static readonly Color32 Cream = new Color32(255, 238, 212, 255), Red = new Color32(0xc8, 0x2f, 0x34, 255), Gone = new Color32(0xa3, 0x5a, 0x37, 255);
         static void Board(Ui u, RectInt r, Fest f)
         {

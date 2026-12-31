@@ -48,6 +48,7 @@ namespace Shipper
             ["kem_oc_que"] = (Food, "...ppp...|..ppppp..|..pwppp..|..ppppp..|.bbbbbbb.|..oboob..|...obo...|...bob...|....b...."),
             ["fest"] = (Heart, "..y...y..|.yyy.yyy.|rrrrrrrrr|ryryryryr|.y.y.y.y.|.b.....b.|.bwrwrwb.|.bbbbbbb.|.b.....b."),
             ["fair"] = (Heart, "....y....|....yy...|...rwr...|..rwrwr..|.rwrwrwr.|rwrwrwrwr|.w.rrr.w.|.w.rkr.w.|.w.rkr.w."),
+            ["treo"] = (House, "....k....|...yyy...|..rrrrr..|.rwrrrrr.|.rwrrrrr.|.rrrrrrr.|..rrrrr..|...yyy...|....y...."),
             ["cat"] = (Heart, "w.......w|ww.....ww|wwwwwwwww|wkwwwwwkw|wwwwwwwww|wwwkwkwww|.wwwwwww.|..wwwww..|........."),
             ["metro"] = (Shop, "..wwwww..|.wkkkkkw.|.wkwkwkw.|.wkkkkkw.|.wwwwwww.|.wk...kw.|.wwwwwww.|..w...w..|.ww...ww."),
             ["ga_sao_mai"] = (Shop, "..wwwww..|.wkkkkkw.|.wkwkwkw.|.wkkkkkw.|.wwwwwww.|.wk...kw.|.wwwwwww.|..w...w..|.ww...ww."),

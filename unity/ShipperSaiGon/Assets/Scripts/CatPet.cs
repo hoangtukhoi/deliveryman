@@ -65,6 +65,8 @@ namespace Shipper
         static void Hide() { if (sr != null) sr.enabled = false; foreach (var d in rope) d.enabled = false; placed = false; }
 
         // gọi mỗi khung hình sau Player.Sync
+        /// <summary>cất hình con mèo đi theo với sợi dây (Treo.cs)</summary>
+        public static void An(bool an) { if (sr != null) sr.forceRenderingOff = an; foreach (var r in rope) if (r != null) r.forceRenderingOff = an; }
         public static void Sync(Game g, float dt, bool run)
         {
             if (sr == null) return;

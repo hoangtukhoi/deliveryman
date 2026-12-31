@@ -79,7 +79,8 @@ namespace Shipper
         static Vector2 RawMouse => Mouse.current != null ? Mouse.current.position.ReadValue() : new Vector2(-1, -1);
         public static bool Click => fake != null || !Shot.On && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 #else
-        public static bool MouseHeld => !Shot.On && (Pad.On ? Pad.Pressed : Input.GetMouseButton(0));
+        public static bool fakeHeld; // bài tự thử: giả đang đè chuột
+        public static bool MouseHeld => fakeHeld || !Shot.On && (Pad.On ? Pad.Pressed : Input.GetMouseButton(0));
         static Vector2 RawMouse => Input.mousePosition;
         public static bool Click => fake != null || !Shot.On && !Web.Busy && (Pad.On ? Pad.Click : Input.GetMouseButtonDown(0));
         public static Vector2Int? fake; // Shot.cs: giả một cú bấm chuột

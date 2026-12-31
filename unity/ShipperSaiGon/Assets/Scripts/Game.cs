@@ -554,6 +554,7 @@ namespace Shipper
             story.Update(dt);
             Life.Tick(this, dt);
             Xom.Tick(this, dt);
+            Treo.Tick(this);
             Quen.Tick(this);
             Market.Tick(this);
             Bag.Update(dt);
@@ -719,9 +720,10 @@ namespace Shipper
             camFY += (P.y + P.vy * .35f - camFY) * k;
             float cx = Mathf.Clamp(camFX, Ui.SW / 2 - World.MPX, World.WPX - Ui.SW / 2 + World.MPX), cy = Mathf.Clamp(camFY, Ui.SH / 2, World.HPX - Ui.SH / 2);
             if (P.shake > 0) { cx += (Random.value - .5f) * P.shake * 14; cy += (Random.value - .5f) * P.shake * 14; }
+            float z = 1; if (ui.minigame is TreoScene ts) ts.Cam(ref cx, ref cy, out z); // phụ treo đồ lễ: đẩy máy tới trước mặt nhà
             camX = Mathf.RoundToInt(cx);
             camY = Mathf.RoundToInt(cy);
-            cam.transform.localPosition = new Vector3(camX, -camY, -10);
+            cam.transform.localPosition = new Vector3(camX, -camY, -10); cam.orthographicSize = Ui.SH / 2f / z;
         }
 
         void OnGUI()
@@ -849,7 +851,7 @@ namespace Shipper
                 SwitchMap(Maps.homeMap, 0); mapTitleT = 0;
                 if (inHome) EnterHome();
             }
-            else if (lost) { Cats.Respawn(this); home?.Refresh(); }
+            else { if (lost) { Cats.Respawn(this); home?.Refresh(); } Treo.NewDay(this, old); }
             RtSave();
             Rent.Morning(this);
             Season.Morning(this);

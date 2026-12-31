@@ -154,6 +154,7 @@ namespace Shipper
             if (s.kind == "fish") { WorldFish.Start(g, s.id); return; }
             if (s.kind == "fest") { Season.Stall(g); return; }
             if (s.kind == "fair") { Fair.Enter(g, s.id); return; }
+            if (s.kind == "treo") { Treo.Vao(g, s.id); return; }
             if (s.kind == "race") { Race.Booth(g); return; }
             if (s.kind == "metro") { Metro.Enter(g); return; }
             if (s.kind == "cat") { Cats.Enter(g, s.id); return; }
