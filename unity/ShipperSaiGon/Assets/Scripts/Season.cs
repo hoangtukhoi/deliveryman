@@ -154,7 +154,7 @@ namespace Shipper
         {
             string p = "fest/" + name;
             if (!Art.Has(p)) return;
-            float gr = name.StartsWith("stall") || name.StartsWith("fair-") || name.StartsWith("ban-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") ? 26 : 0;
+            float gr = name.StartsWith("stall") || name.StartsWith("fair-") || name.StartsWith("ban-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") || name == "trai-lua" ? 26 : name == "trai-den" ? 18 : 0;
             if (gr > 0) { var v = new Vector3(x, top ? y + 14 : y - (gr > 40 ? 22 : name.Contains("-coc") ? 24 : 9), gr); Lights.Add(v); mine.Add(v); } // cọc đèn thì đèn nằm trên cao
             Art.SR(name, Art.Spr(p, top ? new Vector2(.5f, 1f) : Art.Bottom), x, y, order == int.MinValue ? Art.Sort(y) : order, deco);
         }
@@ -216,6 +216,7 @@ namespace Shipper
                     Dat(a, -side - 4, 5); if (h % 5 != 0) Dat(a, side + 4, 5);
                     if (day) Tuong("tet-string", 0, -30, 1);
                     break;
+                default: Le.Truoc(f, h, side, flip, day, Tuong, Dat); break; // bảy lễ một tuần (LeBo.cs)
             }
             return o;
         }
@@ -228,8 +229,7 @@ namespace Shipper
         // dây treo ngang miệng hẻm, dưới dây điện
         static void Strings(Block b, int f)
         {
-            if (f > TET) return;
-            string s = f == TT ? "tt-string" : f == HW ? "hw-string" : f == XM ? "xm-string" : "tet-string";
+            string s = All[f].key + "-string";
             float top = (b.oy + 8) * World.T - 42, x = (b.ox + 9) * World.T;
             for (int i = -1; i <= 1; i++) Put(s, x + i * 84, top, 20003, true);
         }
@@ -251,6 +251,7 @@ namespace Shipper
                     foreach (var (n, dx, dy) in f == TT ? new[] { ("lantern-coc-do", -34, 12), ("star-coc", -54, 15), ("trong-to", -76, 15), ("lantern-coc-vang", 30, 12), ("star-coc", 49, 15) }
                         : new[] { ("tet-mai-to", -46, 9), ("tet-dua", -29, 21), ("tet-van-tho", -60, 21), ("trong-to", -78, 15), ("tet-dao-to", 42, 9), ("tet-cuc", 27, 21), ("tet-van-tho", 53, 21) }) Put(n, p.x + dx, y + dy);
                 }
+                else if (f > TET) foreach (var (n, dx, dy) in Le.CanhSap(f)) Put(n, p.x + dx, p.y + dy);
                 else
                 {
                     string a = f == TT ? "lantern-yellow" : f == HW ? "hw-pumpkins2" : f == XM ? "xm-tree" : "tet-mai";
@@ -262,7 +263,7 @@ namespace Shipper
             if (!Fair.Here(w)) return;
             foreach (var (id, p) in Fair.Stalls(w)) Put("fair-" + id, p.x, p.y - 12);
             if (!w.map.town) return;
-            string s = f == HW ? "hw-string" : f == XM ? "xm-string" : f == TET ? "tet-string" : "tt-string";
+            string s = f >= 0 ? All[f].key + "-string" : "tt-string";
             for (int i = 0; i < 4; i++) Put(s, (b.ox + 9) * T + (i - 1.5f) * 70, (b.oy + 9.6f) * T - 78, 20003, true);
         }
         public static Vector2 StallPos(World w) { var b = Park(w); return new Vector2((b.ox + 9) * World.T, (b.oy + 15.2f) * World.T); }

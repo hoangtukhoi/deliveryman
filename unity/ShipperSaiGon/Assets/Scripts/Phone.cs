@@ -137,9 +137,9 @@ namespace Shipper
         }
 
         // ---------- ốp ----------
-        public static readonly string[] CaseIds = { "den", "xanh", "trong", "go", "trungthu", "noel", "tet" }; // bản lưu nhớ theo thứ tự: thêm thì nối ở cuối
-        public static string CaseName(string id) => id == "xanh" ? Lang.T("Xanh Giao Lẹ") : id == "trong" ? Lang.T("Ốp trong dán sticker") : id == "go" ? Lang.T("Gỗ Sài Gòn") : id == "trungthu" ? Lang.T("Đêm Trung Thu") : id == "noel" ? Lang.T("Noel") : id == "tet" ? Lang.T("Hoa mai") : Lang.T("Đen trơn");
-        static string CaseHow(string id) => id == "xanh" ? Lang.T("Giao đủ 50 đơn") : id == "trong" ? Lang.T("Đặt trên app 80k") : id == "go" ? Lang.T("Đặt trên app 150k") : id == "trungthu" ? Lang.T("Quà mùa Trung Thu") : id == "noel" ? Lang.T("Quà mùa Noel") : id == "tet" ? Lang.T("Đủ bộ đồ Tết") : "";
+        public static readonly string[] CaseIds = { "den", "xanh", "trong", "go", "trungthu", "noel", "tet", "p8", "hoa", "sn", "he", "nhac", "trai", "an", "chep", "hw", "thong" }; // bản lưu nhớ theo thứ tự: thêm thì nối ở cuối
+        public static string CaseName(string id) => id == "xanh" ? Lang.T("Xanh Giao Lẹ") : id == "trong" ? Lang.T("Ốp trong dán sticker") : id == "go" ? Lang.T("Gỗ Sài Gòn") : id == "trungthu" ? Lang.T("Đêm Trung Thu") : id == "noel" ? Lang.T("Noel") : id == "tet" ? Lang.T("Hoa mai") : Le.Op(id).ten ?? Lang.T("Đen trơn");
+        static string CaseHow(string id) => id == "xanh" ? Lang.T("Giao đủ 50 đơn") : id == "trong" ? Lang.T("Đặt trên app 80k") : id == "go" ? Lang.T("Đặt trên app 150k") : id == "trungthu" ? Lang.T("Quà mùa Trung Thu") : id == "noel" ? Lang.T("Quà mùa Noel") : id == "tet" ? Lang.T("Đủ bộ đồ Tết") : Le.Op(id).cach ?? "";
         static int CasePrice(string id) => id == "trong" ? 80000 : id == "go" ? 150000 : 0;
         public static bool Has(string id) => id == "den" || Life.N("case:" + id) > 0;
         public static string Cur { get { var s = CaseIds[Mathf.Clamp(Life.N("case_cur"), 0, CaseIds.Length - 1)]; return Has(s) ? s : "den"; } }
@@ -158,7 +158,7 @@ namespace Shipper
             if (Season.Now == Season.XM || PhoNoel.Open(g)) Give(g, "noel");
         }
 
-        static Color32 CaseCol(string id) => id == "xanh" ? C(0x2f7d55) : id == "trong" ? C(0xb9c3cf) : id == "go" ? C(0x9a5b2e) : id == "trungthu" ? C(0x2b2450) : id == "noel" ? C(0x8a1f2a) : id == "tet" ? C(0xb3262a) : C(0x15161a);
+        static Color32 CaseCol(string id) => id == "xanh" ? C(0x2f7d55) : id == "trong" ? C(0xb9c3cf) : id == "go" ? C(0x9a5b2e) : id == "trungthu" ? C(0x2b2450) : id == "noel" ? C(0x8a1f2a) : id == "tet" ? C(0xb3262a) : Le.Op(id).ten != null ? C((int)Le.Op(id).mau) : C(0x15161a);
 
         // viền máy bo góc 8 px theo kiểu pixel, họa tiết từng ốp, sticker góc
         /// <summary>màu ốp lưng đang xài (màn live, GocPhoLive.cs)</summary>
@@ -210,8 +210,31 @@ namespace Shipper
                     for (int i = 10; i < w - 10; i++) if (i < w / 2 - 26 || i > w / 2 + 26) c.Fill(x + i, cy + 7 + (i / 5) % 2, 1, 1, dark);
                     foreach (int i in new[] { 16, 30, w - 31, w - 17 }) { c.Fill(x + i - 1, cy + 4, 3, 7, Gold); c.Fill(x + i - 3, cy + 6, 7, 3, Gold); c.Fill(x + i, cy + 7, 1, 1, C(0xb3262a)); }
                     break;
+                default: if (big) Hoavan(c, id, x, cy, w, dark, hi); break;
             }
         }
+        // ốp của bảy lễ một tuần: hình dán hai bên cằm máy
+        static void Hoavan(Canvas32 c, string id, int x, int cy, int w, Color32 dark, Color32 hi)
+        {
+            foreach (int i in new[] { 12, 30, w - 37, w - 19 })
+            {
+                bool le = i == 12 || i == w - 37; int a = x + i;
+                switch (id)
+                {
+                    case "p8": Sticker(c, a, cy + 4, Bong, le ? C(0xffc0d0) : C(0xff6f91)); break;
+                    case "hoa": Sticker(c, a, cy + 4, Bong, le ? Gold : Txt); break;
+                    case "sn": c.Fill(a, cy + 4, 7, 7, Pal.Outline); c.Fill(a + 1, cy + 5, 5, 5, le ? C(0xe04040) : C(0x3f78c8)); c.Fill(a + 3, cy + 5, 1, 5, Txt); c.Fill(a + 1, cy + 7, 5, 1, Txt); break;
+                    case "he": for (int q = 0; q < 14; q++) c.Fill(a - 3 + q, cy + 6 + (q / 2 % 4 == 0 ? 1 : q / 2 % 4 == 2 ? -1 : 0), 1, 2, le ? Txt : hi); break;
+                    case "nhac": c.Fill(a + 5, cy + 3, 1, 7, Txt); c.Fill(a + 5, cy + 3, 3, 2, Txt); c.Fill(a + 2, cy + 8, 4, 3, le ? C(0xf2a8dc) : Gold); break;
+                    case "trai": for (int q = 0; q < 7; q++) { c.Fill(a + 5 - q / 2 - 1, cy + 4 + q, q / 2 * 2 + 2, 1, le ? C(0x9ccc65) : C(0xe8a03c)); } c.Fill(a + 4, cy + 8, 2, 3, dark); break;
+                    case "chep": for (int q = 0; q < 6; q++) c.Fill(a + 2 + q, cy + 4 + Mathf.Abs(q - 2) / 2, 1, 6 - Mathf.Abs(q - 2) / 2 * 2, le ? Gold : Txt); c.Fill(a, cy + 4, 2, 2, Gold); c.Fill(a, cy + 8, 2, 2, Gold); c.Fill(a + 6, cy + 6, 1, 1, Pal.Outline); break;
+                    case "hw": c.Fill(a, cy + 5, 9, 5, C(0xf08a24)); c.Fill(a + 1, cy + 4, 7, 7, C(0xf08a24)); c.Fill(a + 4, cy + 2, 1, 2, C(0x4f9a3a)); c.Fill(a + 2, cy + 6, 1, 1, dark); c.Fill(a + 6, cy + 6, 1, 1, dark); c.Fill(a + 2, cy + 8, 5, 1, dark); break;
+                    case "thong": for (int q = 0; q < 7; q++) c.Fill(a + 4 - q / 2, cy + 3 + q, q / 2 * 2 + 1, 1, C(0x6cc06a)); c.Fill(a + 4, cy + 2, 1, 1, Gold); c.Fill(a + 3, cy + 7, 1, 1, C(0xe04040)); c.Fill(a + 5, cy + 9, 1, 1, Gold); c.Fill(a + 4, cy + 10, 1, 1, dark); break;
+                }
+            }
+            if (id == "an") for (int j = 2; j < 13; j += 4) for (int q = 8; q < w - 8; q += 4) if ((q / 4 + j / 4) % 2 == 0) c.Fill(x + q, cy + j, 4, 4, Txt);
+        }
+        static readonly string[] Bong = { "..ooo..", ".oxxxo.", "oxxoxxo", "oxoooxo", "oxxoxxo", ".oxxxo.", "..ooo.." };
         static void Sticker(Canvas32 c, int x, int y, string[] g, Color32 col)
         {
             for (int j = 0; j < g.Length; j++) for (int i = 0; i < g[j].Length; i++) if (g[j][i] != '.') c.Fill(x + i, y + j, 1, 1, g[j][i] == 'o' ? Pal.Outline : col);

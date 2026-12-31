@@ -66,19 +66,19 @@ namespace Shipper
         // ---------- bảy lễ thêm ----------
         public static Fest[] More() => new[]
         {
-            new Fest { key = "p8", name = Lang.T("Mùng 8 tháng 3"), mua = Lang.T("tuần lễ 8/3"), open = Lang.T("Sắp tám tháng Ba rồi đó con. Ngoài đầu hẻm người ta bày bông bán quá trời rồi."),
+            new Fest { key = "p8", hello = Chinh("p8"), name = Lang.T("Mùng 8 tháng 3"), mua = Lang.T("tuần lễ 8/3"), open = Lang.T("Sắp tám tháng Ba rồi đó con. Ngoài đầu hẻm người ta bày bông bán quá trời rồi."),
                 items = new[] { ("flower", Lang.T("Bó hoa hồng")), ("cake", Lang.T("Bánh kem nhỏ")), ("parcel", Lang.T("Hộp quà thắt nơ")) } },
-            new Fest { key = "hoa", name = Lang.T("Đường hoa"), mua = Lang.T("tuần lễ đường hoa"), open = Lang.T("Phường làm đường hoa rồi con, mấy nhà trong xóm đem chậu kiểng ra trưng hết. Dì cũng đem chậu bông giấy ra góp vui."),
+            new Fest { key = "hoa", hello = Chinh("hoa"), name = Lang.T("Đường hoa"), mua = Lang.T("tuần lễ đường hoa"), open = Lang.T("Phường làm đường hoa rồi con, mấy nhà trong xóm đem chậu kiểng ra trưng hết. Dì cũng đem chậu bông giấy ra góp vui."),
                 items = new[] { ("flower", Lang.T("Chậu cúc vàng")), ("flower", Lang.T("Khay cây con")), ("parcel", Lang.T("Túi hạt giống")) } },
-            new Fest { key = "sn", name = Lang.T("Sinh nhật Giao Lẹ"), mua = Lang.T("sinh nhật Giao Lẹ"), open = Lang.T("Nay bên Giao Lẹ làm sinh nhật hả con? Dì thấy ngoài công viên treo băng rôn, bong bóng quá trời."),
+            new Fest { key = "sn", hello = Chinh("sn"), name = Lang.T("Sinh nhật Giao Lẹ"), mua = Lang.T("sinh nhật Giao Lẹ"), open = Lang.T("Nay bên Giao Lẹ làm sinh nhật hả con? Dì thấy ngoài công viên treo băng rôn, bong bóng quá trời."),
                 items = new[] { ("cake", Lang.T("Bánh kem sinh nhật")), ("parcel", Lang.T("Bịch bong bóng")), ("parcel", Lang.T("Hộp quà tặng")) } },
-            new Fest { key = "he", name = Lang.T("Đón hè"), mua = Lang.T("tuần lễ đón hè"), open = Lang.T("Tụi nhỏ nghỉ hè rồi, từ sáng giờ ồn muốn chết. Ngoài công viên cũng bắt đầu bày đồ bơi, phao bơi ra bán rồi đó con."),
+            new Fest { key = "he", hello = Chinh("he"), name = Lang.T("Đón hè"), mua = Lang.T("tuần lễ đón hè"), open = Lang.T("Tụi nhỏ nghỉ hè rồi, từ sáng giờ ồn muốn chết. Ngoài công viên cũng bắt đầu bày đồ bơi, phao bơi ra bán rồi đó con."),
                 items = new[] { ("parcel", Lang.T("Phao bơi con vịt")), ("parcel", Lang.T("Bộ đồ xúc cát")), ("cake", Lang.T("Hộp kem")) } },
-            new Fest { key = "nhac", name = Lang.T("Tuần lễ âm nhạc"), mua = Lang.T("tuần lễ âm nhạc"), open = Lang.T("Tuần này tối nào ngoài công viên cũng có đàn hát đó con. Tối nay rảnh thì ra nghe cho đỡ buồn."),
+            new Fest { key = "nhac", hello = Chinh("nhac"), name = Lang.T("Tuần lễ âm nhạc"), mua = Lang.T("tuần lễ âm nhạc"), open = Lang.T("Tuần này tối nào ngoài công viên cũng có đàn hát đó con. Tối nay rảnh thì ra nghe cho đỡ buồn."),
                 items = new[] { ("parcel", Lang.T("Dây đàn guitar")), ("parcel", Lang.T("Cây lightstick")), ("parcel", Lang.T("Cặp áo thun")) } },
-            new Fest { key = "trai", name = Lang.T("Cắm trại cuối hè"), mua = Lang.T("đợt cắm trại cuối hè"), open = Lang.T("Gần vô học rồi, phường cho tụi nhỏ cắm trại ngoài công viên. Thằng Tít đòi đem theo cả cái nồi cơm điện của dì."),
+            new Fest { key = "trai", hello = Chinh("trai"), name = Lang.T("Cắm trại cuối hè"), mua = Lang.T("đợt cắm trại cuối hè"), open = Lang.T("Gần vô học rồi, phường cho tụi nhỏ cắm trại ngoài công viên. Thằng Tít đòi đem theo cả cái nồi cơm điện của dì."),
                 items = new[] { ("parcel", Lang.T("Đèn pin sạc")), ("parcel", Lang.T("Dây dựng lều")), ("cake", Lang.T("Bịch kẹo dẻo")) } },
-            new Fest { key = "an", name = Lang.T("Tuần lễ ẩm thực"), mua = Lang.T("tuần lễ ẩm thực"), open = Lang.T("Tuần này ngoài công viên toàn đồ ăn con ơi. Dì đi một vòng về khỏi nấu cơm luôn."),
+            new Fest { key = "an", hello = Chinh("an"), name = Lang.T("Tuần lễ ẩm thực"), mua = Lang.T("tuần lễ ẩm thực"), open = Lang.T("Tuần này ngoài công viên toàn đồ ăn con ơi. Dì đi một vòng về khỏi nấu cơm luôn."),
                 items = new[] { ("tea", Lang.T("Ly chè thập cẩm")), ("com", Lang.T("Hộp gỏi cuốn")), ("parcel", Lang.T("Hũ mắm bà Năm")) } },
         };
 

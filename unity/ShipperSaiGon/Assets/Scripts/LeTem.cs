@@ -87,6 +87,7 @@ namespace Shipper
                 D("ro", 0, Lang.T("Kệ banh"), Lang.T("Bốn trái banh cũ của quầy ném rổ, có một trái hơi mềm.")));
             // món tự làm ở bàn trong công viên (LamDo.cs)
             Bo("lam", D("lam-tet", 0, Lang.T("Bình bông tự cắm"), Lam.Ta("tet")));
+            Bay(l, Bo, D); // bảy lễ một tuần (LeBo.cs)
             return l.ToArray();
         }
         public static FurnDef[] Set(Fest f) => Array.FindAll(Town.All, x => x.set == "le-" + f.key);
@@ -151,7 +152,7 @@ namespace Shipper
             Life.Set("tem:" + f.key, Tem - x.tem);
             Town.furn.Add(x.id); Room.AutoPlace(x.id);
             Sfx.Play("win");
-            g.ui.Toast(Lang.T("Đã chở ") + x.name + Lang.T(" về phòng trọ"));
+            g.ui.Toast(Lang.T("Đã chở ") + x.name + Lang.T(" về phòng trọ") + Room.GiftNote(x.id));
             if (Full(f) && Life.N("lebo:" + f.key) == 0)
             {
                 Life.Set("lebo:" + f.key, Year(g));

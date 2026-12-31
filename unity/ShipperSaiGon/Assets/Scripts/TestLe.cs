@@ -20,7 +20,7 @@ namespace Shipper
         {
             bad = all = 0; Shot.At(g, 10f); keep = RealTime.offsetH;
             void Part(string id, string n, Action a) { if (part != "" && part != id) return; try { Fresh(g); a(); } catch (Exception e) { Ok(n + ": loi " + e, false); } RealTime.offsetH = keep; g.day = RealTime.Day; Clear(g); }
-            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g));
+            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g));
             Debug.Log("TEST XONG le " + part + " hong=" + bad + " tong=" + all);
         }
 
@@ -52,7 +52,7 @@ namespace Shipper
                     Lam.Enter(g); var s0 = (LamScene)g.ui.minigame; var mau = new[] { (0, -9, 14), (0, 10, 16), (2, 0, 7), (4, -8, 3), (3, 9, 4), (7, -14, 5), (7, 15, 7) }; if (st == 0) return;
                     for (int i = 0; i < (st == 1 ? 4 : mau.Length); i++) s0.TestDat(mau[i].Item1, mau[i].Item2, mau[i].Item3); if (st == 1) { s0.TestCam(A(4, 3), A(5, 360), A(6, 150)); return; }
                     s0.Key(-1); if (st == 2) return; s0.Draw(g.ui, .5f); s0.Key(A(4, st == 5 || st == 6 ? 1 : 0)); if (st == 3) return; s0.Draw(g.ui, .01f); s0.Draw(g.ui, 2); s0.Key(-1);
-                    if (st == 4) { Town.furn.Add("giuong"); g.EnterHome(); g.home.TestNote("le-lam-tet"); return; }
+                    if (st == 4) { Town.furn.Add("giuong"); g.EnterHome(); g.home.TestNote("le-lam-" + Lam.Nay.le); return; }
                     var ban = Array.Find(Friends.All, x => x.key == (p.Length > 5 ? p[5] : "ba_tu")); g.story.done.Add(ban.intro); Friends.Add(g, ban, 60, true); if (st == 5) { Friends.TestGifts(g, ban); return; }
                     Lam.Tang(Lam.Goi[0], ban.key); NhaScene.Open(g, ban.key); return;
                 }
@@ -151,7 +151,7 @@ namespace Shipper
             for (int m = 0; m < 5; m++)
             {
                 g.SwitchMap(m, 1); var w = g.world; var quen = new HashSet<Lot>(w.named.Values);
-                foreach (var giua in new[] { new DateTime(2026, 9, 20), new DateTime(2026, 10, 25), new DateTime(2026, 12, 20), new DateTime(2027, 2, 1), new DateTime(2028, 1, 24), new DateTime(2029, 2, 10) })
+                foreach (var giua in new[] { new DateTime(2026, 9, 20), new DateTime(2026, 10, 25), new DateTime(2026, 12, 20), new DateTime(2027, 2, 1), new DateTime(2028, 1, 24), new DateTime(2029, 2, 10), new DateTime(2027, 3, 4), new DateTime(2027, 4, 12), new DateTime(2027, 5, 17), new DateTime(2027, 6, 3), new DateTime(2027, 7, 12), new DateTime(2027, 8, 17), new DateTime(2027, 11, 16) })
                 {
                     int f = Le.On(giua).f, n = 0; var t = giua; while (Le.On(t.AddDays(-1)).f == f) t = t.AddDays(-1); var truoc = new HashSet<Lot>(); float dau = 0, cuoi = 0; string o = Maps.All[m].id + "/" + Season.All[f].key;
                     for (; Le.On(t).f == f; t = t.AddDays(1), n++)
@@ -273,6 +273,37 @@ namespace Shipper
 
             // điện thoại báo có bàn, đúng một lần sau lời Dì Nga
             Life.Import(null); PhoneUI.inbox.Clear(); To(g, 2027, 1, 30); Clear(g); Le.Morning(g); Click(g, 0); string ban = Lam.Cua("tet").ban.Substring(1); int Bao() => PhoneUI.inbox.FindAll(x => x.text.Contains(ban)).Count; int bao = Bao(); Clear(g); Le.Morning(g); Click(g, 0); Ok("mo le thi dien thoai bao mot lan", bao == 1 && Bao() == 1, bao + ": " + (PhoneUI.inbox.Count > 0 ? PhoneUI.inbox[0].text : "trong"));
+            Shot.Gia = cu; g.SwitchMap(back, 1);
+        }
+
+        // ---------- bảy lễ một tuần (LeBo.cs) ----------
+        static void Weeks(Game g)
+        {
+            int back = Array.IndexOf(Maps.All, g.world.map); var cu = Shot.Gia; Shot.Gia = new HashSet<K>(); var choi = Le.Choi(); g.weather.rain = 0;
+            foreach (var (thang, ngay) in new[] { (3, 4), (4, 12), (5, 17), (6, 3), (7, 12), (8, 17), (11, 16), (9, 8), (10, 25), (12, 20) })
+            {
+                bool lon = thang == 9 || thang == 10 || thang == 12; Fresh(g); To(g, 2027, thang, ngay); Pho(g, 10); g.SwitchMap(1, 1); var f = Season.Cur; string k = f.key, s = ""; var set = Le.Set(f); int sum = 0;
+                foreach (var x in set) { sum += x.tem; if (string.IsNullOrEmpty(x.name) || string.IsNullOrEmpty(x.desc) || !Art.Has("props/room2-" + x.id)) s += x.id + " thieu "; }
+                if (set.Length != (lon ? 10 : 8) || sum != (lon ? 120 : 60)) s += "bo " + set.Length + " mon " + sum + " tem "; foreach (var h in new[] { "stall-" + k, "ban-" + k, k + "-string", "treo-thung-" + k }) if (!Art.Has("fest/" + h)) s += "thieu " + h + " ";
+                if (!lon) foreach (var (id, _, _) in Le.CanhSap(Season.Now)) if (!Art.Has("fest/" + id)) s += "thieu " + id + " "; if (f.hello == null || !Le.Live || !Treo.Con) s += "chua mo mua ";
+                Life.Set("tem:" + k, sum); foreach (var x in set) if (Le.Trade(g, f, x) != null) s += "khong doi duoc " + x.id + " "; if (Le.Tem != 0 || !Le.Full(f) || Life.N("case:" + Le.CaseOf(f)) != 1 || PhoneUI.CaseName(Le.CaseOf(f)) == PhoneUI.CaseName("den")) s += "du bo ma khong co op ";
+                Ok(k + ": du mon, du tem, du hinh, du bo co op", s == "", s);
+
+                // món tự làm: bấm chín món, món nào cũng nằm trong vùng đặt, đổi màu, đem về, gói tặng
+                s = ""; Clear(g); var d = Lam.Nay; Lam.Enter(g); var z = g.ui.minigame as LamScene; if (d == null || z == null) { Ok(k + ": ban lam do", false, "khong mo"); continue; }
+                void Cho(float giay) { for (float t = 0; t < giay && g.ui.minigame is LamScene q; t += .05f) q.Draw(g.ui, .05f); }
+                for (int i = 0; i < 12; i++) { z.Key(i % 8); Cho(.4f); } if (z.TestL.Count != Lam.MAX) s += "dat duoc " + z.TestL.Count + " "; var im0 = Art.Img(d.De(0));
+                foreach (var c in z.TestL) { int cao = d.mieng + c.y + Art.Img(d.Hinh(c.m)).h; if (Mathf.Abs(c.x) > d.r || c.y < 0 || c.y > d.cao || cao > d.tran && c.y > 0) s += "ngoai vung " + c.m + ":" + c.x + "," + c.y + " "; }
+                for (int m = 0; m < 8; m++) for (int x = -60; x <= 60; x += 30) for (int y = -9; y <= 60; y += 23) { var c = Lam.Ep(d, m, x, y); if (Mathf.Abs(c.x) > d.r || d.rt >= 0 && c.y == d.cao && Mathf.Abs(c.x) > d.rt || c.y < 0 || c.y > d.cao) s += "ep hong " + m + " "; }
+                for (int i = 0; i < d.de; i++) { if (!Art.Has(d.De(i))) s += "thieu de " + i + " "; Shot.Gia.Add(K.Up); z.Draw(g.ui, .02f); Shot.Gia.Clear(); } if (z.TestDe != 0) s += "doi mau " + z.TestDe + " ";
+                z.Key(-1); Cho(.4f); z.Key(0); Cho(1.2f); z.Key(-1); string mon = Lam.Id(k); var p = Lam.Phong(k); if (!Town.Has(mon) || p == null || Gallery.Live(mon) == null || Le.Done(Le.LAM) != 2) s += "khong dem ve "; else if (p.Im.w > 56 || p.Im.h > 66 || p.Im.w < im0.w) s += "hinh " + p.Im.w + "x" + p.Im.h + " ";
+                Lam.Enter(g); z = (LamScene)g.ui.minigame; for (int i = 0; i < 4; i++) z.TestDat(i, i * 6 - 9, i * 3); z.Key(-1); Cho(.4f); z.Key(1); Cho(1.2f); z.Key(-1); if (Lam.Goi.Count != 1) s += "khong goi "; else foreach (var ai in new[] { "ba_tu", "be_na", "lan_nguoi_yeu", "chu_nam_ga", "chi_khac" }) if (string.IsNullOrEmpty(Lam.Nhan(ai, k))) s += ai + " khong noi ";
+                var luu = string.Join("/", Lam.Export1()); var sd = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Save.Make(g))); Lam.Import(null); Lam.Import(sd); if (string.Join("/", Lam.Export1()) != luu) s += "luu khong y nguyen "; Ok(k + ": mon tu lam", s == "", s);
+
+                // bấm vô từng món trong phòng
+                s = ""; Clear(g); foreach (var x in set) { Town.furn.Clear(); Town.furn.Add("giuong"); Town.furn.Add(x.id); foreach (var q in new[] { "fx:", "fy:", "fz:" }) Life.Del(q + x.id); Room.AutoPlace(x.id); g.EnterHome(); Clear(g); if (!Room.Items().Exists(i => i.key == x.id)) s += x.id + " khong bay ra "; else if (Toys.Of(x.id) == null) s += x.id + " khong co nut "; else { Toys.Use(g, x.id); for (int i = 0; i < 4; i++) g.home.Draw(g.ui); } Toys.Leave(); g.LeaveHome(); Clear(g); }
+                Ok(k + ": mon nao trong phong cung bam duoc", s == "", s);
+            }
             Shot.Gia = cu; g.SwitchMap(back, 1);
         }
 

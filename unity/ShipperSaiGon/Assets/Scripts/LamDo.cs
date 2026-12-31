@@ -4,12 +4,13 @@
 // Lưu: SaveData.lam, mỗi món một dòng "<chỗ>|<lễ>|<ngày phố>|<kiểu bình>|<cành.x.y;...>", chỗ: p bày trong phòng, q gói rồi chưa tặng, còn lại là mã người được tặng. Hình: art/src/make_lam_v23.py.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace Shipper
 {
-    public static class Lam
+    public static partial class Lam
     {
         public const int MAX = 9, MIN = 3, GIU = 3;   // một bình nhiều nhất, ít nhất mấy cành; giữ nhiều nhất mấy bình chưa tặng
         public const int R = 23, CAO = 16, DAU = 19;  // nửa bề ngang của món; chân cành cao hơn miệng bình nhiều nhất mấy điểm; bông cao nhất mấy điểm
@@ -32,6 +33,11 @@ namespace Shipper
             public int[] cuong;                                         // cuống nằm ở cột nào của hình
             public (int x, int y)[] cho;                                // chạm chứ không kéo thì cắm lần lượt vô mấy chỗ này
             public string moi, chao, meo, it, day, xong, ve, goi;       // lời người đứng bàn: mời ngoài đường, lúc vô, sau ba cành, còn ít quá, đầy bình, xong, đem về, gói tặng
+            // món không cắm cành mà đặt từng miếng lên mặt đế (LeBo.cs): kieu 1. r, cao: vùng đặt; tran: không miếng nào cao quá mức này; loe: gốc cuống xoè tới đâu
+            public int kieu, r = R, cao = CAO, dau = DAU, tran = 999, loe = 4, rt = -1; // rt: nửa bề ngang ở trên cùng (cây thông nhọn dần)
+            public string ngan, nhac, tiep;                             // tên viết thường, câu nhắc cách làm, chữ trên nút sửa thêm
+            public int So => cuong?.Length ?? 8;
+            public int C(int m) => cuong != null ? cuong[m] : Art.Img(Hinh(m)).w / 2;
             public string De(int k) => "props/lam/" + le + "-de" + k;
             public string Hinh(int i) => "props/lam/" + le + "-m" + i;
         }
@@ -40,14 +46,14 @@ namespace Shipper
         {
             new Do
             {
-                le = "tet", ten = Lang.T("Bình bông tự cắm"), ban = Lang.T("Bàn cắm bông"), nut = Lang.T("Cắm bông"), tua = Lang.T("Cắm bình bông"), dem = Lang.T("{0}/{1} cành"), ai = "ped-nonla", be = "ped-be",
+                le = "tet", ten = Lang.T("Bình bông tự cắm"), ban = Lang.T("Bàn cắm bông"), nut = Lang.T("Cắm bông"), tua = Lang.T("Cắm bình bông"), ngan = Lang.T("bình bông"), tiep = Lang.T("Cắm tiếp"), nhac = Lang.T("Kéo cành cắm vô bình, chạm bình để đổi màu, hoặc ← → chọn, Space cắm, ↓ gỡ"), dem = Lang.T("{0}/{1} cành"), ai = "ped-nonla", be = "ped-be",
                 de = 3, mieng = 13, nau = 2, cuong = new[] { 11, 11, 6, 4, 6, 5, 3, 5 }, // mai, đào, cúc vàng, lay ơn, hướng dương, bông trắng, bông hồng, cành lá
                 cho = new[] { (0, 15), (-10, 10), (10, 10), (-5, 4), (6, 4), (-15, 3), (15, 3), (0, 8), (0, 0) },
                 moi = Lang.T("Vô cắm bình bông chơi đi con, không tốn tiền đâu."), chao = Lang.T("Bông đầy rổ đó con, thích cành nào thì lấy cắm vô bình."), meo = Lang.T("Cành cao để phía sau, cành thấp cắm quanh miệng bình là đẹp."),
                 it = Lang.T("Cắm thêm vài cành nữa đi con, còn trống quá."), day = Lang.T("Đầy bình rồi đó con."), xong = Lang.T("Đẹp quá ta! Con đem về phòng chưng hay gói tặng ai?"),
                 ve = Lang.T("Nhớ thay nước mỗi ngày nghen con, bông tươi lâu lắm."), goi = Lang.T("Đợi cô gói miếng giấy kiếng cho khỏi dập nghen."),
             },
-        });
+        }.Concat(Them()).ToArray());
         public static Do[] Tat => _Tat.V;
         public static Do Cua(string le) => Array.Find(Tat, d => d.le == le);
         /// <summary>mùa này làm món gì; null là lễ chưa có bàn</summary>
@@ -65,10 +71,10 @@ namespace Shipper
         /// <summary>món mình tặng đang bày trong nhà người này</summary>
         public static Mon O(string ai) => ds.FindLast(m => m.cho == ai);
         static string Hom(Mon m) => Le.Date(RealTime.DateOf(m.ngay));
-        public static string Ta(string le) { var m = Phong(le); return m == null ? Lang.T("Mình cắm ngoài công viên.") : string.Format(Lang.T("Mình cắm ngoài công viên hôm {0}."), Hom(m)); }
+        public static string Ta(string le) { var m = Phong(le); if (le != "tet") return m == null ? Lang.T("Tự làm ở công viên.") : string.Format(Lang.T("Tự làm ở công viên hôm {0}."), Hom(m)); return m == null ? Lang.T("Mình cắm ngoài công viên.") : string.Format(Lang.T("Mình cắm ngoài công viên hôm {0}."), Hom(m)); }
 
-        public static string TaGoi(Mon m) => string.Format(Lang.T("Cắm hôm {0}, gói giấy kiếng sẵn rồi."), Hom(m));
-        public static string TaNha(Mon m) => string.Format(Lang.T("Bình bông mình cắm hôm {0}. Nước trong bình chắc mới thay."), Hom(m));
+        public static string TaGoi(Mon m) => m.le != "tet" ? string.Format(Lang.T("Làm hôm {0}, gói sẵn rồi."), Hom(m)) : string.Format(Lang.T("Cắm hôm {0}, gói giấy kiếng sẵn rồi."), Hom(m));
+        public static string TaNha(Mon m) => m.le != "tet" ? string.Format(Lang.T("{0} mình làm hôm {1}."), Cua(m.le).ten, Hom(m)) : string.Format(Lang.T("Bình bông mình cắm hôm {0}. Nước trong bình chắc mới thay."), Hom(m));
 
         /// <summary>đem về phòng. Mỗi lễ chỉ bày một món, làm món mới thì thay món cũ</summary>
         public static void VePhong(Mon m)
@@ -79,7 +85,7 @@ namespace Shipper
         public static void GoiLai(Mon m) { m.cho = "q"; ds.Add(m); }
         public static void Tang(Mon m, string ai) { ds.RemoveAll(q => q.cho == ai); m.cho = ai; }
         /// <summary>người quen nhận bình bông</summary>
-        public static string Nhan(string ai) => ai == "ba_tu" ? Lang.T("Con tự cắm hả? Khéo tay quá chừng. Để bà chưng ngay phòng khách cho sáng nhà.") : ai == "be_na" ? Lang.T("Trời ơi đẹp quá chú ơi! Con để ngay bàn học cho thơm.")
+        public static string Nhan(string ai, string le = "tet") => le != "tet" && le != "p8" ? NhanMon(ai) : ai == "ba_tu" ? Lang.T("Con tự cắm hả? Khéo tay quá chừng. Để bà chưng ngay phòng khách cho sáng nhà.") : ai == "be_na" ? Lang.T("Trời ơi đẹp quá chú ơi! Con để ngay bàn học cho thơm.")
             : ai == "lan_nguoi_yeu" ? Lang.T("Anh tự cắm thiệt hả? Đẹp ghê. Để tui chưng trên bàn.") : ai == "chu_nam_ga" ? Lang.T("Con biết cắm bông nữa hả? Để chú kiếm chỗ nào con Đại Ca không mổ tới.")
             : Lang.T("Đẹp dữ em! Để chị chưng ngay cửa sổ, làm mệt thì ngó chút cho đỡ mỏi mắt.");
 
@@ -100,7 +106,7 @@ namespace Shipper
             {
                 var a = (t ?? "").Split('|'); var d = a.Length == 5 ? Cua(a[1]) : null; if (d == null || a[0] == "" || !int.TryParse(a[2], out int ngay) || !int.TryParse(a[3], out int de)) continue;
                 var m = new Mon { cho = a[0], le = d.le, ngay = ngay, de = Mathf.Clamp(de, 0, d.de - 1) };
-                foreach (var c in a[4].Split(';')) { var b = c.Split('.'); if (m.l.Count < MAX && b.Length == 3 && int.TryParse(b[0], out int i) && int.TryParse(b[1], out int x) && int.TryParse(b[2], out int y) && i >= 0 && i < d.cuong.Length) m.l.Add(Ep(d, i, x, y)); }
+                foreach (var c in a[4].Split(';')) { var b = c.Split('.'); if (m.l.Count < MAX && b.Length == 3 && int.TryParse(b[0], out int i) && int.TryParse(b[1], out int x) && int.TryParse(b[2], out int y) && i >= 0 && i < d.So) m.l.Add(Ep(d, i, x, y)); }
                 if (m.l.Count > 0) ds.Add(m);
             }
             Refresh();
@@ -108,9 +114,9 @@ namespace Shipper
 
         // ---------- ghép hình ----------
         /// <summary>ép cành vô vùng cắm được, để cả món không rộng quá 2R</summary>
-        public static Canh Ep(Do d, int m, int x, int y) { int w = Art.Img(d.Hinh(m)).w, xa = R - (w - 1 - d.cuong[m]); return new Canh { m = m, x = Mathf.Clamp(x, -xa, xa), y = Mathf.Clamp(y, 0, CAO) }; }
+        public static Canh Ep(Do d, int m, int x, int y) { var im = Art.Img(d.Hinh(m)); y = Mathf.Clamp(y, 0, Mathf.Clamp(d.tran - d.mieng - im.h, 0, d.cao)); int xa = d.kieu != 1 ? d.r - (im.w - 1 - d.C(m)) : d.rt < 0 ? d.r : Mathf.RoundToInt(Mathf.Lerp(d.r, d.rt, y / (float)d.cao)); return new Canh { m = m, x = Mathf.Clamp(x, -xa, xa), y = y }; }
         /// <summary>góc trên trái của bông so với gốc cuống; cành ngả qua trái thì lật hình</summary>
-        public static Vector2Int Goc(Do d, Canh c) { var im = Art.Img(d.Hinh(c.m)); return new Vector2Int(-(c.x < 0 ? im.w - 1 - d.cuong[c.m] : d.cuong[c.m]), 1 - im.h); }
+        public static Vector2Int Goc(Do d, Canh c) { var im = Art.Img(d.Hinh(c.m)); return new Vector2Int(-(c.x < 0 ? im.w - 1 - d.C(c.m) : d.C(c.m)), 1 - im.h); }
         /// <summary>thứ tự vẽ: cành cao nằm sau, cành thấp nằm trước</summary>
         public static List<Canh> Xep(List<Canh> l) { var o = new List<Canh>(); foreach (var c in l) { int i = o.Count; while (i > 0 && o[i - 1].y < c.y) i--; o.Insert(i, c); } return o; }
         static readonly Color32[] Xanh = { new Color32(28, 92, 76, 255), new Color32(76, 170, 48, 255) }, Nau = { new Color32(74, 44, 48, 255), new Color32(132, 72, 62, 255) };
@@ -119,14 +125,14 @@ namespace Shipper
         /// <summary>cả món: bình, cuống, phần trước của bình, rồi bông. Giữa cạnh đáy hình là giữa đáy bình</summary>
         public static Img Ghep(Do d, int de, List<Canh> l)
         {
-            int W = 2 * R + 2, H = d.mieng + CAO + DAU, cx = W / 2, my = H - d.mieng; var o = new Img(W, H); var x = Xep(l);
-            var b = Art.Img(d.De(de)); Dan(o, b, cx - b.w / 2, H - b.h, false);
-            foreach (var c in x)
+            var b = Art.Img(d.De(de)); int W = d.kieu == 1 ? Mathf.Max(2 * d.r + 22, b.w / 2 * 2 + 2) : 2 * d.r + 2, H = Mathf.Max(b.h, d.mieng + d.cao + d.dau), cx = W / 2, my = H - d.mieng; var o = new Img(W, H); var x = Xep(l);
+            Dan(o, b, cx - b.w / 2, H - b.h, false);
+            if (d.kieu == 0) foreach (var c in x)
             {
-                var mau = MauCuong(d, c.m); int hx = cx + c.x, hy = my - c.y, tx = cx + Mathf.Clamp(Mathf.RoundToInt(c.x * .3f), -4, 4);
+                var mau = MauCuong(d, c.m); int hx = cx + c.x, hy = my - c.y, tx = cx + Mathf.Clamp(Mathf.RoundToInt(c.x * (d.loe > 4 ? .6f : .3f)), -d.loe, d.loe);
                 for (int j = hy; j <= my; j++) { int q = Mathf.RoundToInt(tx + (hx - tx) * Mathf.Pow((my - j) / (float)Mathf.Max(1, my - hy), 1.5f)); for (int i = -1; i <= 1; i++) if (q + i >= 0 && q + i < W) o.px[j * W + q + i] = mau[i == 0 ? 1 : 0]; }
             }
-            Dan(o, Art.Img(d.De(de) + "-t"), cx - b.w / 2, H - b.h, false);
+            if (d.kieu == 0) Dan(o, Art.Img(d.De(de) + "-t"), cx - b.w / 2, H - b.h, false);
             foreach (var c in x) { var g = Goc(d, c); Dan(o, Art.Img(d.Hinh(c.m)), cx + c.x + g.x, my - c.y + g.y, c.x < 0); }
             return o;
         }
@@ -177,7 +183,7 @@ namespace Shipper
     public class LamScene : IMinigame, IPadDone
     {
         const int Z = 3, X0 = -1, GIUA = 107, CHAN = 70, KHAY = 268; // cỡ phóng, mép trái của cảnh, giữa bình, chân bình; mép trên khay bông
-        static readonly RectInt BINH = new RectInt(X0 + (GIUA - 11) * Z, (CHAN - 19) * Z, 22 * Z, 20 * Z), NXONG = new RectInt(527, KHAY + 10, 100, 34), NGO = new RectInt(527, KHAY + 50, 100, 28);
+        readonly RectInt BINH; static readonly RectInt NXONG = new RectInt(527, KHAY + 10, 100, 34), NGO = new RectInt(527, KHAY + 50, 100, 28);
         readonly Game g; readonly Lam.Do d; readonly Img[] hinh; readonly RectInt[] o;
         List<Lam.Canh> l = new List<Lam.Canh>(); int de, phase, chon, lua; float t, pt; bool meo; // phase: 0 đang cắm, 1 cắm xong chọn đem về hay gói tặng, 2 cầm bình lên
         int cam = -1, cuI; bool tuKhay, keo; Lam.Canh cu; Vector2 tay, goc, lech;                // đang cầm cành nào; lech: gốc cuống nằm cách ngón tay bao nhiêu
@@ -187,7 +193,7 @@ namespace Shipper
 
         public LamScene(Game g, Lam.Do d)
         {
-            this.g = g; this.d = d; int n = d.cuong.Length, x = 0; hinh = new Img[n]; o = new RectInt[n];
+            this.g = g; this.d = d; int n = d.So, x = 0; var b0 = Art.Img(d.De(0)); BINH = new RectInt(X0 + (GIUA - b0.w / 2 - 1) * Z, (CHAN - b0.h - 1) * Z, (b0.w + 2) * Z, (b0.h + 2) * Z); hinh = new Img[n]; o = new RectInt[n];
             for (int i = 0; i < n; i++) { hinh[i] = Art.Img(d.Hinh(i)); int w = Mathf.Max(48, hinh[i].w * Z + 14); o[i] = new RectInt(x, KHAY + 9, w, 70); x += w + 4; }
             int lui = (520 - (x - 4)) / 2 + 2; for (int i = 0; i < n; i++) o[i].x += lui;
             if (Lam.nhap != null && Lam.nhap.le == d.le) { l = new List<Lam.Canh>(Lam.nhap.l); de = Lam.nhap.de; meo = l.Count >= 3; } else Noi(d.chao, 6);
@@ -211,7 +217,7 @@ namespace Shipper
         /// <summary>chạm chứ không kéo: cành tự bay vô chỗ trống kế tiếp</summary>
         void Cham(int m)
         {
-            if (Day()) return; var toi = Lam.Ep(d, m, Random.Range(-14, 15), Random.Range(0, 13));
+            if (Day()) return; var toi = Lam.Ep(d, m, Random.Range(-d.r * 2 / 3, d.r * 2 / 3 + 1), Random.Range(0, d.cao - 2));
             foreach (var (x, y) in d.cho) { var c = Lam.Ep(d, m, x, y); if (l.Exists(q => Gan(q, c)) || bay.Exists(q => Gan(q.toi, c))) continue; toi = c; break; }
             bay.Add(new Bay { m = m, tu = GocKhay(m), toi = toi }); Sfx.Play("click");
         }
@@ -237,7 +243,7 @@ namespace Shipper
         void Dong()
         {
             g.ui.minigame = null; string id = Lam.Id(d.le);
-            g.ui.Toast(goi ? Lang.T("Gói xong rồi, ghé nhà người quen thì bấm Tặng món.") : (thay ? Lang.T("Đã thay bình bông mới trong phòng.") : Lang.T("Đã đem bình bông về phòng.")) + (Room.Stored(id) ? Room.GiftNote(id) : ""));
+            g.ui.Toast(goi ? Lang.T("Gói xong rồi, ghé nhà người quen thì bấm Tặng món.") : string.Format(thay ? Lang.T("Đã thay {0} mới trong phòng.") : Lang.T("Đã đem {0} về phòng."), d.ngan) + (Room.Stored(id) ? Room.GiftNote(id) : ""));
             if (!Life.Today("lam")) { Life.Mark("lam"); Life.Soul(g, 1); }
             if (Le.Earn(g, Le.LAM, 2) == 0) Needs.Buff("vui");
         }
@@ -264,7 +270,7 @@ namespace Shipper
         Lam.Canh? Toi()
         {
             if (!keo) return tuKhay ? (Lam.Canh?)null : cu; var n = tay + lech; float x = (n.x - X0) / Z - GIUA, y = CHAN - d.mieng - n.y / Z;
-            return Mathf.Abs(x) > Lam.R + 7 || y < -13 || y > Lam.CAO + 13 ? (Lam.Canh?)null : Lam.Ep(d, cam, Mathf.RoundToInt(x), Mathf.RoundToInt(y));
+            return Mathf.Abs(x) > d.r + 7 || y < -13 || y > d.cao + 13 ? (Lam.Canh?)null : Lam.Ep(d, cam, Mathf.RoundToInt(x), Mathf.RoundToInt(y));
         }
         void Tay(float dt)
         {
@@ -298,7 +304,7 @@ namespace Shipper
         void CanhRoi(Canvas32 c, int m, Vector2 p, bool lat)
         {
             var im = hinh[m]; var g0 = Lam.Goc(d, new Lam.Canh { m = m, x = lat ? -1 : 0 }); int x = Mathf.RoundToInt(p.x) - 1, y = Mathf.RoundToInt(p.y) - 1; var mau = Lam.MauCuong(d, m);
-            for (int i = -1; i <= 1; i++) c.Fill(x + i * Z, y, Z, 8 * Z, mau[i == 0 ? 1 : 0]);
+            if (d.kieu == 0) for (int i = -1; i <= 1; i++) c.Fill(x + i * Z, y, Z, 8 * Z, mau[i == 0 ? 1 : 0]);
             Hinh(c, im, x + g0.x * Z, y + g0.y * Z, lat);
         }
         static bool Nut(Ui u, RectInt r, string s, bool sang, bool on = true) { GridShop.WoodBtn(u.c, r, on && (sang || Inp.Over(r))); u.c.TextOutlined(u.F10, s, r.x + r.width / 2, r.y + (r.height - 14) / 2, on ? Pal.White : Pal.ConcreteLight); return on && Inp.ClickIn(r); }
@@ -334,13 +340,13 @@ namespace Shipper
             if (ha < 92) Khay(u, ha);
             if (phase == 1 && pt > .25f)
             {
-                int co = Lam.Goi.Count; var ten = new[] { Lam.Phong(d.le) != null ? Lang.T("Thay bình ở phòng") : Lang.T("Đem về phòng"), Lang.T("Gói đem tặng") + (co > 0 ? " (" + co + "/" + Lam.GIU + ")" : ""), Lang.T("Cắm tiếp") };
+                int co = Lam.Goi.Count; var ten = new[] { Lam.Phong(d.le) != null ? Lang.T("Thay món ở phòng") : Lang.T("Đem về phòng"), Lang.T("Gói đem tặng") + (co > 0 ? " (" + co + "/" + Lam.GIU + ")" : ""), d.tiep };
                 if (Inp.Down(K.Left)) lua = (lua + 2) % 3; if (Inp.Down(K.Right)) lua = (lua + 1) % 3; bool esc = Inp.Down(K.Esc);
                 for (int i = 0; i < 3; i++) if (Nut(u, new RectInt(83 + i * 162, 304, 150, 32), ten[i], !Pad.On && lua == i, i != 1 || co < Lam.GIU)) { Chon(i); return; }
                 if (esc) Chon(2);
             }
             if (noiT > 0 && (phase != 2 || pt > .9f)) Mg.Loi(u, noi, X0 + 64 * Z, 22 * Z, 190, 6, 250);
-            if (phase == 0 && l.Count == 0 && cam < 0 && bay.Count == 0) c.TextOutlined(u.F10, Lang.T("Kéo cành cắm vô bình, chạm bình để đổi màu, hoặc ← → chọn, Space cắm, ↓ gỡ"), Ui.SW / 2, 230, Pal.White);
+            if (phase == 0 && l.Count == 0 && cam < 0 && bay.Count == 0) c.TextOutlined(u.F10, d.nhac, Ui.SW / 2, 230, Pal.White);
             foreach (var b in bay) { float q = Mathf.SmoothStep(0, 1, b.t); CanhRoi(c, b.m, Vector2.Lerp(b.tu, Man(b.toi, d), q) - new Vector2(0, Mathf.Sin(q * Mathf.PI) * 26), b.toi.x < 0); }
             if (cam >= 0 && Toi() == null) CanhRoi(c, cam, tay + lech, false);
         }

@@ -25,7 +25,7 @@ namespace Shipper
         static void ResetStatics() { Da.Clear(); cho.Clear(); world = null; mo = false; }
 
         /// <summary>lễ này nhà nhà có treo đồ</summary>
-        public static bool Co(int f) => RealTime.On && f >= 0 && f <= Season.TET;
+        public static bool Co(int f) => RealTime.On && f >= 0 && Array.Exists(Town.All, x => x.set == "le-" + Season.All[f].key) || RealTime.On && f >= 0 && f <= Season.TET;
         /// <summary>còn nhà cần phụ không: qua giao thừa là nhà nào cũng xong rồi</summary>
         public static bool Con => Co(Season.Now) && !(Season.Now == Season.TET && Season.DayIn >= 2);
 

@@ -183,7 +183,7 @@ namespace Shipper
             g.ui.minigame = new GridShop(g, Lang.T("Tặng ") + f.name, Lang.T("Tặng"), () =>
             {
                 var l = new List<GridItem>(); var goi = Lam.Goi;
-                for (int i = 0; i < goi.Count; i++) { var m = goi[i]; l.Add(new GridItem { icon = "#lam:" + i, name = Lam.Cua(m.le).ten, desc = Lam.TaGoi(m), act = () => { Lam.Tang(m, f.key); Give(g, f, 6, Lam.Nhan(f.key)); return null; } }); }
+                for (int i = 0; i < goi.Count; i++) { var m = goi[i]; l.Add(new GridItem { icon = "#lam:" + i, name = Lam.Cua(m.le).ten, desc = Lam.TaGoi(m), act = () => { Lam.Tang(m, f.key); Give(g, f, 6, Lam.Nhan(f.key, m.le)); return null; } }); }
                 foreach (var d in Kitchen.dishes)
                 {
                     var dd = d;

@@ -149,7 +149,8 @@ namespace Shipper
             { "den-bi-ngo-lon", new Lamp(0, 12, 38, ORANGE) }, { "dau-bi", new Lamp(0, 8, 28, ORANGE) }, { "ma-bi", new Lamp(0, 9, 32, ORANGE) }, { "cay-thong", new Lamp(0, 20, 38, YELLOW) },
             { "caphe-banh", new Lamp(0, 17, 28, WARM) }, { "caphe-open", new Lamp(0, 4, 26, GREEN) }, { "kem-quay", new Lamp(0, 17, 30, COOL) }, { "mo-daytim", new Lamp(0, 7, 28, PINK) },
             { "kv-denquay", new Lamp(-6, 30, 52, 0xfff0d2) }, { "kv-dendong", new Lamp(0, 8, 40, WARM) }, { "be-ca", new Lamp(0, 24, 30, SEA) }, { "kv-hoca", new Lamp(0, 24, 34, SEA) }, { "game-thung", new Lamp(0, 22, 22, COOL) }, { "game-dua", new Lamp(0, 18, 22, COOL) },
-            { "le-den", new Lamp(0, 16, 40, RED) }, { "le-chai", new Lamp(0, 9, 34, SEA) },
+            { "le-den", new Lamp(0, 16, 40, RED) }, { "le-chai", new Lamp(0, 9, 34, SEA) }, { "le-dentim", new Lamp(0, 16, 36, PINK) }, { "le-giandn", new Lamp(0, 2, 44, WARM) },
+            { "le-tt-vang", new Lamp(-4, 18, 34, YELLOW) }, { "le-tt-day", new Lamp(0, 14, 44, YELLOW) }, { "le-tt-sao", new Lamp(0, 20, 34, RED) }, { "le-tt-ban", new Lamp(0, 27, 46, 0xfff0d2) }, { "le-hw-nen", new Lamp(0, 37, 44, WARM) }, { "le-hw-cay", new Lamp(0, 20, 48, ORANGE) }, { "le-xm-nho", new Lamp(0, 9, 28, YELLOW) }, { "le-xm-lo", new Lamp(0, 8, 46, ORANGE) },
         };
         // mấy món này sáng mà không có nút tắt (đang có việc khác khi bấm vào)
         static readonly HashSet<string> Always = new HashSet<string> { "be-ca", "kv-hoca", "game-thung", "game-dua", "caphe-banh", "kem-quay" };
@@ -253,7 +254,8 @@ namespace Shipper
         class Fly { public int k; public float t, sp; public Vector2 c, r; public Vector2 At => c + new Vector2(Mathf.Sin(t * sp) * r.x + Mathf.Sin(t * sp * 2.3f) * 10, Mathf.Cos(t * sp * .8f) * r.y + Mathf.Sin(t * 5) * 3); }
         static readonly List<Fly> flies = new List<Fly>(); static Img[] flyFr; static float flyT;
         public static bool IsPlant(string id) => Array.IndexOf(Plants, id) >= 0;
-        static readonly string[] Plants = { "cay-canh", "cay-sanh", "cay-mai", "tra-bonsai", "vuon-co", "vuon-leo", "vuon-xuongrong", "vuon-kehoa", "vuon-cattron", "vuon-bang", "kv-bonghoa", "st-vantho", "st-lai", "st-maoga", "st-layon", "st-daubiec", "st-huongduong", "le-cuc", "le-tac", "le-dao", "le-nieu" };
+        static readonly int[] HacNot = { 60, 64, 67, 72, 76, 79, 84, 88 }, PianoNot = { 64, 62, 60, 62, 64, 64, 64, 60 };
+        static readonly string[] Plants = { "cay-canh", "cay-sanh", "cay-mai", "tra-bonsai", "vuon-co", "vuon-leo", "vuon-xuongrong", "vuon-kehoa", "vuon-cattron", "vuon-bang", "kv-bonghoa", "st-vantho", "st-lai", "st-maoga", "st-layon", "st-daubiec", "st-huongduong", "le-cuc", "le-tac", "le-dao", "le-nieu", "le-oaihuong", "le-xobong", "le-batang" };
         static List<Room.Item> PlantsHere() => Room.Items().FindAll(z => Array.IndexOf(Plants, z.key) >= 0);
         static bool Watered(int room, int day) => Life.N("d:tuoi" + room, -9) == day;
         static void Butterflies(Game g, float dt)
@@ -560,6 +562,15 @@ namespace Shipper
             Q("le-to", Lang.T("Dò lại"), null, Lang.T("Dò lại lần nữa. Đủ năm số thiệt."));
             Q("le-ro", Lang.T("Nhồi banh"), (g, it) => { for (int i = 0; i < 5; i++) After(i * .32f, () => { Hop("le-ro", 3, .26f); Sfx.Play("drum", .3f, 1.9f); }); RoomCats.Watch(it.Pos, 4, 2); }, Lang.T("Nhồi được mấy cái thì nhớ dưới lầu có người đang ngủ."), Lang.T("Bốn trái mà có một trái xì hơi, nhồi không lên."));
             Q("le-lam-tet", Lang.T("Thay nước"), (g, it) => { Hop(it.key, 1, .2f); Sfx.Play("splash", .4f, 1.6f); }, Lang.T("Thay nước mới rồi cắt xéo gốc cành một chút cho bông dễ hút nước."), Lang.T("Mấy cánh bông rụng xuống sàn, lượm bỏ vô chậu cây."));
+            foreach (var (id, nut, kieu, cau) in Le.Choi()) // bộ đồ bảy lễ một tuần (LeBo.cs)
+            {
+                if (kieu == 'h') Hug(id, cau);
+                else if (kieu == 'g') Sit(id, nut, 0, id == "le-ghecuuho" ? 13 : id == "le-ghebo" ? 5 : 4, id == "le-tuingu" || id == "le-ghenam" ? -1 : TopView.DOWN, cau);
+                else if (kieu == 'n') Q(id, nut, (g, it) => { Hop(it.key, 1, .2f); Sfx.Play("splash", .4f, 1.6f); }, cau);
+                else if (kieu == 'b') Q(id, nut, (g, it) => { for (int i = 0; i < 5; i++) { int n = i; After(i * .22f, () => { Hop(it.key, 1, .2f); Sfx.Play("drum", .5f, 1.1f + n % 3 * .35f); }); } }, cau);
+                else if (kieu == 'a') Q(id, nut, (g, it) => { bool hac = it.key == "le-danhac"; for (int i = 0; i < 8; i++) { int n = i; After(i * (hac ? .09f : .3f), () => Synth.Note(hac ? Synth.HARP : Synth.PIANO, (hac ? HacNot : PianoNot)[n], .5f)); } }, cau);
+                else Q(id, nut, kieu == 'j' ? Jump(2) : Tap(1.5f), cau);
+            }
 
             // lều: chui vô nằm một chút
             T("kv-leu", Lang.T("Chui vô nằm"), (g, it) =>

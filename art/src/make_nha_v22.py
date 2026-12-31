@@ -21,7 +21,8 @@ FLOORS = Image.open(RB / "Room_Builder_Floors_16x16.png").convert("RGBA")
 GEN = Image.open(MI / "Theme_Sorter/1_Generic_16x16.png").convert("RGBA")
 BO = {"lr": "2_Living_Room_Singles_Shadowless", "bd": "4_Bedroom_Singles_Shadowless", "kt": "12_Kitchen_Singles_Shadowless", "lb": "5_Classroom_and_Library_Singles_Shadowless", "ar": "7_Art_Singles_Shadowless",
       "jp": "20_Japanese_Interiors_Singles_Shadowless", "bs": "14_Basement_Singles_Shadowless", "fi": "9_Fishing_Singles_Shadowless", "cd": "26_Condominium_Singles_Shadowless", "gr": "16_Grocery_Store_Singles_Shadowless",
-      "mu": "22_Museum_Singles_Shadowless", "ms": "6_Music_and_Sport_Shadowless", "cl": "21_Clothing_Store_Singles_Shadowless", "bt": "3_Bathroom_Singles_Shadowless", "by": "10_Birthday_Party_Singles_Shadowless"}
+      "mu": "22_Museum_Singles_Shadowless", "ms": "6_Music_and_Sport_Shadowless", "cl": "21_Clothing_Store_Singles_Shadowless", "bt": "3_Bathroom_Singles_Shadowless", "by": "10_Birthday_Party_Singles_Shadowless",
+      "xm": "15_Christmas_Singles_Shadowless", "hw": "11_Halloween_Singles_Shadowless", "ic": "24_Ice_Cream_Shop_Singles_Shadowless", "gy": "8_Gym_Singles_Shadowless", "tv": "23_Television_and_Film_Studio_Singles_Shadowless"}
 _f, _p = {}, {}
 
 
