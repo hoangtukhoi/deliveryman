@@ -122,6 +122,7 @@ namespace Shipper
                 if (fp.TestCoi) { if (k % 150 == 149) m.Key(-1); return; } if (!fp.TestCho) return; var q = fp.TestTam; float x0 = Mathf.MoveTowards(Lay<float>(m, "ax"), q.x, 4), y0 = Mathf.MoveTowards(Lay<float>(m, "ay"), q.y, 3); fp.TestDat(x0, y0);
                 if (k % 90 == 60) fp.Keu(); if (Mathf.Abs(x0 - q.x) + Mathf.Abs(y0 - q.y) < 1 && (k > 260 ? fp.Dieu() == 15 : (fp.Dieu() & 8) == 0)) fp.Chup();
             }
+            else if (m is CakeCut cc) { if (!cc.TestCho) return; float den = cc.TestDich + (k > 900 ? 6 : 0); cc.TestDao(Mathf.MoveTowards(cc.TestDaoX, den, .25f)); if (k % 60 == 59 && Mathf.Abs(cc.TestDaoX - den) < .3f || k % 400 == 399) cc.Cat(); } // khách sau cắt lố một chút
             else if (m is FishScoop)
             {
                 if (k < 30) return; float x0 = Lay<float>(m, "ax"), y0 = Lay<float>(m, "ay"), gan = 9999, fx = 0, fy = 0; // rê vợt tới con gần nhất, nhúng xuống, nó bơi vô giữa thì nhấc

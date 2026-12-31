@@ -185,6 +185,34 @@ def hoa():
     thuong("hoa", hinh_chung)
 
 
+def bong(im, i, x, y):
+    """buộc một trái bong bóng, chân dây ở (x, y); i: đỏ, hồng, xanh, trắng"""
+    dat(im, "by:" + str((21, 19, 23, 17)[i]), x, y)
+
+
+def sn():
+    """sinh nhật Giao Lẹ: bàn bánh dài, xe bong bóng, bốn màu bong bóng cầm tay"""
+    from make_mg_le_v23 import banh_dai, keo_ngang
+    MGA = PHONG / "mg"; b = Image.open(MGA / "bk-ban.png").convert("RGBA"); ban = Image.new("RGBA", (74, b.height)); ban.paste(b.crop((0, 0, 37, b.height)), (0, 0)); ban.paste(b.crop((b.width - 37, 0, b.width, b.height)), (37, 0)); dai = banh_dai(48, (8, 19, 29, 40))
+    o = Image.new("RGBA", (74, 44)); dat(o, ban, 37, 44); dat(o, "by:13", 62, 34); dat(o, dai, 27, 37); ngoai("sn-xebanh", o)
+    x = xe(("8ec8f0", "6fb0e0", "4f90c8", "bfe0f8", "34587c"), ("by:26", 16, 24), ("by:9", 30, 25)); o = Image.new("RGBA", (x.width + 16, x.height + 20)); w, h = o.size
+    for i, a, b in ((3, 8, 38), (2, w - 8, 38), (0, 15, 34), (1, w - 15, 34), (2, 5, 46), (0, w - 5, 46)):
+        bong(o, i, a, b)
+    dat(o, x, w // 2, h); ngoai("sn-xebong", o)
+    for i in range(4):
+        q = Image.new("RGBA", (15, 32)); bong(q, i, 7, 31); ngoai(f"sn-bong{i}", q)
+    ngoai("sn-ghe", hinh("e:tp:Bench_2"))
+    mieng = banh_dai(48, (8, 19, 29, 40)).crop((2, 0, 14, 28)); m = Image.new("RGBA", (22, 32)); dat(m, keo_ngang(Image.open(MGA / "bk-dia.png").convert("RGBA"), 7, 20), 11, 32); dat(m, mieng, 11, 29)
+    hai = Image.new("RGBA", (34, 32)); dat(hai, m.crop((0, 0, 22, 32)), 11, 32); dat(hai, m.crop((0, 0, 22, 32)), 23, 32)
+    dat_set = Image.new("RGBA", (34, 34)); dat(dat_set, keo_ngang(Image.open(PHONG / "lam/sn-de1.png").convert("RGBA"), 16, 32), 17, 34); dat(dat_set, PHONG / "lam/sn-m0.png", 12, 14); dat(dat_set, PHONG / "lam/sn-m2.png", 23, 14); dat_set = dat_set.crop(dat_set.getbbox())
+    o_so("sn", m.crop(m.getbbox()), hai.crop(hai.getbbox()), fest("sn-bong"), dat_set, don(), fest("treo-thung-sn"), TANG, TRO)
+
+    def hinh_chung(im):                                      # mình với một đứa nhỏ đứng cạnh ổ bánh kem, bong bóng sau lưng
+        co(im); bong(im, 0, 28, 27); bong(im, 2, 38, 28); bong(im, 1, 4, 29)
+        dat(im, nguoi("be"), 7, 32); dat(im, nguoi("shipper"), 19, 31); dat(im, "by:9", 32, 29)
+    thuong("sn", hinh_chung)
+
+
 def trai():
     T = "e:tr:"
     can = T + "Fish_Bucket_3"

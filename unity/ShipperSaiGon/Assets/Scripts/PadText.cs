@@ -34,6 +34,7 @@ namespace Shipper
             ["← →: chọn phần · Space: lật, gắp ra"] = ("Chạm vô phần thịt để lật, chạm lần nữa để gắp ra", "Tap a portion to flip it, tap again to serve"),
             ["← →: chọn · Space: lấy bông, đổi giấy · ↓: rút bớt một bông · Enter: buộc nơ"] = ("Chạm xô: lấy bông · chạm giấy: đổi giấy · chạm bó bông: rút bớt một bông", "Tap a bucket: add a flower · tap paper: change it · tap the bouquet: remove one"),
             ["Mũi tên, chuột: rê máy · Enter: kêu nhìn máy · Space: chụp"] = ("Kéo ngón tay để rê máy, đợi mọi người nhìn máy rồi chụp", "Drag to move the camera, shoot when everyone looks"),
+            ["← →, chuột: đưa dao · Space: cắt"] = ("Kéo ngón tay qua lại để đưa dao, canh vừa rồi bấm Cắt", "Drag to move the knife, then tap Cut"),
             ["Đè Space: hạ que xuống gần lửa · thả ra: nhấc lên"] = ("Đè ngón tay: hạ que xuống gần lửa · nhấc tay: đưa lên", "Hold to lower the stick · let go to raise it"),
             ["← →: đi qua lại · Space: đập"] = ("Bấm mũi tên để đi, tới chỗ thì bấm Đập", "Use the arrows to walk, then tap Smash"),
             ["Gió lùa! Bấm Space lúc ngọn đèn chao mạnh nhất"] = ("Gió lùa! Chạm lúc ngọn đèn chao mạnh nhất", "Wind! Tap when the flame leans the most"),

@@ -267,6 +267,43 @@ def chup():
     return goc
 
 
+# ---------------- cắt bánh sinh nhật ----------------
+def keo_ngang(im, trai, rong):
+    """kéo dài hình ra rong điểm: chừa trai điểm mép trái với phần mép phải, khúc giữa lặp cột thứ trai"""
+    o = Image.new("RGBA", (rong, im.height)); phai = im.width - trai - 1; giua = im.crop((trai, 0, trai + 1, im.height))
+    for x in range(trai, rong - phai):
+        o.paste(giua, (x, 0))
+    o.paste(im.crop((0, 0, trai, im.height)), (0, 0)); o.paste(im.crop((im.width - phai, 0, im.width, im.height)), (rong - phai, 0)); return o
+
+
+TIM_X = (8, 19, 29, 41, 51, 62, 74, 84, 95)
+
+
+def banh_dai(rong, tim=TIM_X):
+    """bánh kem dài của Giao Lẹ: bánh trong bàn nặn đất sét kéo ngang ra, trên mặt có một hàng trái tim"""
+    o = keo_ngang(Image.open(PROPS / "lam/sn-de1.png").convert("RGBA"), 16, rong); q = Image.open(PROPS / "lam/sn-m2.png").convert("RGBA")
+    for x in tim:
+        if x + 5 < rong:
+            o.alpha_composite(q, (x - 3, 5))
+    return o
+
+
+@mg
+def banh():
+    """Sinh nhật Giao Lẹ: bàn cắt bánh, cận cảnh. bk-nen(-dem), bk-ban, bk-dia (kéo ngang trong MgBanh.cs), bk-dao"""
+    im = Image.new("RGBA", (160, 90)); co(im); lat_da(im, 50)
+    for h, x, y in ((PROPS / "m2-tree-4.png", 6, 42), (PROPS / "m2-tree-3.png", 154, 40), (PROPS / "m2-tree-4.png", 84, 30)):
+        dan(im, Image.open(h).convert("RGBA"), x, y, True)
+    dan(im, fest("sn-bong"), 34, 46); dan(im, fest("sn-bong").transpose(Image.FLIP_LEFT_RIGHT), 128, 46); dan(im, fest("sn-qua"), 58, 50, True); dan(im, fest("sn-qua"), 106, 50, True); dan(im, fest("sn-ech"), 143, 50, True)
+    goc = im.copy(); day = fest("sn-string")
+    for x in (20, 92, 164):
+        dan(goc, day, x, 18)
+    for ten, a in (("bk-nen", goc), ("bk-nen-dem", dem(goc, [(84, 60, 92, 1.0, (1.08, .97, .82)), (34, 32, 34, .8, (1.05, .96, .84)), (128, 32, 34, .8, (1.05, .96, .84))]))):
+        luu(doi2(a), ten)
+    ban = keo_ngang(Image.open(M.OUT / "gb-ban.png").convert("RGBA"), 60, 150); luu(ban, "bk-ban"); dia = hinh("by:12"); luu(dia, "bk-dia"); luu(hinh("kt:209"), "bk-dao")
+    xem = goc.copy(); dan(xem, ban, 80, 80, True); dan(xem, keo_ngang(dia, 7, 24), 32, 72); dan(xem, banh_dai(104), 102, 70); dan(xem, hinh("kt:209"), 78, 42); return xem
+
+
 if __name__ == "__main__":
     for ten in sys.argv[1:] or list(MG):
         a = MG[ten](); a.convert("RGB").resize((a.width * 4, a.height * 4), 0).save(ROOT / f"art/work/v23/tam/xem-{ten}.png")
