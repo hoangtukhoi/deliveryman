@@ -42,7 +42,7 @@ namespace Shipper
                 int pick = r.Next(total); Kind kind = Kinds[0];
                 foreach (var k in Kinds) { if (pick < k.w) { kind = k; break; } pick -= k.w; }
                 float y;
-                do y = 60 + (float)r.NextDouble() * (World.HPX - 120); while (y > w.ExitY0 - 30 && y < w.ExitY1 + 30); // tránh chân cầu
+                do y = 60 + (float)r.NextDouble() * (World.HPX - 120); while (y > w.ExitY0 - 30 && y < w.ExitY1 + 30 || LeKhu.TrenCat(w, y)); // tránh chân cầu
                 var pos = new Vector2(World.WPX + 9 + (float)r.NextDouble() * 12, y);
                 if (Life.N("shp:" + g.day + ":" + i) > 0) continue; // hôm nay nhặt rồi
                 string path = "props/shells/" + kind.id;
@@ -75,7 +75,7 @@ namespace Shipper
             Life.Add("shp:" + g.day + ":" + l.i);
             bool first = Life.N("sh:" + l.k.id) == 0;
             Life.Add("sh:" + l.k.id);
-            Life.Add("shells");
+            Life.Add("shells"); LeKhu.Xong(g, "so");
             Sfx.Play("pick");
             int n = Count;
             if (first)

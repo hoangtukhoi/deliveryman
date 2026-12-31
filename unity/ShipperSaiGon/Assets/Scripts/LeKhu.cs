@@ -105,6 +105,22 @@ namespace Shipper
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
             },
+            new So
+            {
+                le = "he", map = 3, cho = Lang.T("Bãi cát Biển Hạnh Phúc, ngang công viên, từ 9h tới 22h. Cấp nào cũng đi tàu điện tới được."), moi = Lang.T("Bãi cát Biển Hạnh Phúc có sân bóng chuyền với quầy kem, từ 9h tới 22h. Cấp nào cũng đi tàu điện tới được."),
+                hinh = Lang.T("Hình chụp ngoài biển"), ta = Lang.T("Mình với hai đứa nhỏ bên kia lưới, trái banh còn dính cát."), coi = Lang.T("Hai đứa nhỏ giành nhau cầm trái banh, rốt cuộc mình phải ôm."), coi2 = Lang.T("Bữa đó về tới phòng, giũ giày ra còn cả nắm cát."),
+                v = new[]
+                {
+                    V("banh", Lang.T("Đánh bóng chuyền bãi biển"), Lang.T("Sân ở bãi cát Biển Hạnh Phúc, chạy qua khỏi công viên là thấy.")),
+                    V("lau", Lang.T("Giữ banh không rớt"), Lang.T("Đánh qua lưới thật nhiều cái, được ba vé trong một lượt.")),
+                    V("mat", Lang.T("Ăn kem ngoài biển"), Lang.T("Quầy tre trên bãi cát, có kem với nước mía.")),
+                    V("so", Lang.T("Lượm vỏ sò"), Lang.T("Dọc bãi cát Biển Hạnh Phúc, ngày nào cũng có mấy cái mới.")),
+                    V("bien", Lang.T("Câu cá biển"), Lang.T("Chỗ câu ở bãi cát, phía trên cầu vượt biển.")),
+                    V("lam", Lang.T("Xây lâu đài cát"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
+                }
+            },
         });
         public static So[] Tat => _Tat.V;
         public static So Cua(string le) => Array.Find(Tat, s => s.le == le);
@@ -244,7 +260,8 @@ namespace Shipper
             ng.Clear(); diem.Clear(); lo.Clear(); world = null; var s = Nay; var b = Season.Park(w); if (s == null || b == null || Maps.All[s.map] != w.map) return;
             world = w; im = 6; goc = root; g0 = new Vector2(b.ox, b.oy) * World.T;
             if (w.map.town) Don(w, 1.2f, 1.6f, 15.6f, 5.2f); // dọn cây trên hai thảm cỏ phía trên cho có chỗ bày
-            if (s.le == "trai") Trai(); else if (s.le == "an") An(); else if (s.le == "p8") P8(); else if (s.le == "hoa") Hoa(); else if (s.le == "sn") Sn();
+            if (s.le == "he") { g0.x = World.WPX; Don(w, -.4f, BIEN0, 5, BIEN1 - BIEN0); } // bãi cát ở mép phải map, ngang hàng với công viên
+            if (s.le == "trai") Trai(); else if (s.le == "an") An(); else if (s.le == "p8") P8(); else if (s.le == "hoa") Hoa(); else if (s.le == "sn") Sn(); else if (s.le == "he") He();
         }
         static readonly List<Vector2> lo = new List<Vector2>(); static float khoiT; static int khoiI; // chỗ bốc khói
         static readonly List<SpriteRenderer> cat = new List<SpriteRenderer>(); // cây cối đang cất tạm
@@ -381,6 +398,44 @@ namespace Shipper
             float v = (g.P.x - tayX) / Mathf.Max(Film.Dt, .001f); tayX = g.P.x; nghieng = Mathf.Lerp(nghieng, Mathf.Clamp(v * .16f, -26, 26), Film.Dt * 5); string h = "fest/kl-sn-bong" + tay; if (!tayBong.sprite.name.Contains("bong" + tay + "|")) tayBong.sprite = Art.Spr(h, Art.Bottom);
             tayBong.transform.localPosition = new Vector3(g.P.x + 9, -(g.P.y - 8), tayBong.transform.localPosition.z); tayBong.transform.localRotation = Quaternion.Euler(0, 0, nghieng + Mathf.Sin(t * 1.7f) * 4); tayBong.sortingOrder = Art.Sort(g.P.y) + 12;
         }
+        // đón hè: dải cát hẹp chừng ba ô ở mép phải Biển Hạnh Phúc. Trên là quầy kem, giữa là sân bóng chuyền ba đứa nhỏ đang chơi, dưới là dù của chị Thảo
+        const float BIEN0 = 1, BIEN1 = 20; // khúc cát dành cho khu lễ (ô, tính từ hàng trên của công viên)
+        /// <summary>khúc bãi cát đang có khu lễ, vỏ sò đừng nằm trong đó (Shells.cs)</summary>
+        public static bool TrenCat(World w, float y) { if (Nay?.le != "he") return false; var b = Season.Park(w); return b != null && y > (b.oy + BIEN0 - 2) * World.T && y < (b.oy + BIEN1 + 2) * World.T; }
+        static SpriteRenderer banh, banhBong; static float banhT; static int banhTu, banhToi; static readonly Vector2[] banhCho = { new Vector2(.8f, 7.6f), new Vector2(2.3f, 7.5f), new Vector2(2.3f, 11.1f), new Vector2(.7f, 11.2f) }; // bé gái, thằng nhỏ, Tít; chỗ trống cạnh Tít là của mình
+        static void He()
+        {
+            Den("kl-he-xequay", 1.6f, 4.9f); N("uncle", "idle-down", 1.7f, 4.1f, MO, DONG, false, Lang.T("Kem đây, nước mía đây! Nắng vầy mà không ăn là uổng nghen!"), Lang.T("Nước đá chở ra từ sáng mà giờ chảy gần hết rồi."));
+            D("mat", Lang.T("Quầy kem bãi biển"), Lang.T("Ăn kem"), -.3f, 3.4f, 40, Kem); // chỗ ghé hơi lệch lên trên: đứng ở mép phải map thì mấy thẻ đơn che góc trên màn hình
+            Dat("fest/kl-he-luoi", 1.6f, 9.6f); N("be", "idle-down", banhCho[0].x, banhCho[0].y, MO, DONG, false, Lang.T("Chú vô chơi với tụi con đi, đang thiếu một người!"), Lang.T("Banh rớt xuống nước là đứa đó phải đi lượm nha!")); N("nhoc", "idle-down", banhCho[1].x, banhCho[1].y, MO, DONG, false, Lang.T("Con đỡ giỏi lắm đó, chú chơi thử là biết."), Lang.T("Hồi nãy sóng cuốn trái banh ra xa thiệt xa luôn.")); N("tit", "idle", banhCho[2].x, banhCho[2].y, MO, DONG, false, Lang.T("Anh đứng bên trái đi, em canh bên phải cho."), Lang.T("Cát nóng quá, phải chạy hoài mới chịu nổi."));
+            D("banh", Lang.T("Sân bóng chuyền"), Lang.T("Chơi bóng chuyền"), -.3f, 8.4f, 40, g => Ru(g, "banh", "lau", Lang.T("Sân bóng chuyền"), "tit", Lang.T("Tít"), Lang.T("Anh ơi, bên em thiếu một người nè! Anh vô đứng với em đi. Hai đứa kia nhỏ vậy chớ đánh dữ lắm đó."), Lang.T("Thôi em mỏi tay quá rồi. Mai mình chơi tiếp nha anh."), Lang.T("Vô chơi"), d => new BeachVolley(d)));
+            banhBong = Dat("fest/kl-he-banh", 1, 8); banh = Dat("fest/kl-he-banh", 1, 8); if (banhBong != null) banhBong.color = new Color(.1f, .08f, .16f, .3f); banhTu = 0; banhToi = 2; banhT = 0;
+            N("long", "sit-side", .6f, 12.9f, 10, 20, false, Lang.T("Tui giao đơn xuống đây rồi ngồi luôn từ nãy giờ. Ông đừng nói ai nghe nha."), Lang.T("Bữa nay sóng êm, ngồi nhìn hoài không chán."));
+            Dat("fest/kl-he-du", 2.5f, 16.1f); var khan = Dat("fest/kl-he-khan", 1.1f, 17); if (khan != null) khan.sortingOrder -= 200; N("thao", "sit-down", 1.1f, 16.7f, 9, 18, false, Lang.T("Chị đem theo ba cuốn sách mà từ sáng tới giờ mới đọc được hai trang."), Lang.T("Gió mát quá, đọc một chút là buồn ngủ."));
+            Dat("fest/kl-he-dai", 2.2f, 19.7f); Dat("fest/kl-he-xo", 3.6f, 19.9f); N("ongtam", "idle-side", .5f, 18.9f, 6, 19, false, Lang.T("Ông dắt bà nhà ông ra đây hóng gió, bả thở dễ hơn trong phố nhiều."), Lang.T("Bà nhà ông đi dọc bãi kiếm vỏ sò rồi, ông đứng đây chờ."));
+        }
+        /// <summary>ba đứa nhỏ chuyền trái banh qua lại trên lưới</summary>
+        static void BanhTick(Game g)
+        {
+            if (banh == null || banhBong == null) return; bool on = g.Hour % 24 >= MO && g.Hour % 24 < DONG; banh.enabled = banhBong.enabled = on; if (!on) return;
+            banhT += Film.Dt / 1.35f; if (banhT >= 1) { banhT = 0; banhTu = banhToi; banhToi = banhTu == 2 ? Random.Range(0, 2) : Random.value < .75f ? 2 : 1 - banhTu; }
+            var p = Vector2.Lerp(Cho(banhCho[banhTu].x, banhCho[banhTu].y), Cho(banhCho[banhToi].x, banhCho[banhToi].y), banhT); float h = 15 + 4 * 30 * banhT * (1 - banhT);
+            banhBong.transform.localPosition = new Vector3(p.x, -(p.y + 1), banhBong.transform.localPosition.z); banhBong.transform.localScale = new Vector3(1, .5f, 1); banhBong.sortingOrder = Art.Sort(p.y) - 40;
+            banh.transform.localPosition = new Vector3(p.x, -(p.y - h), banh.transform.localPosition.z); banh.sortingOrder = Art.Sort(p.y) + 14; banh.flipX = (int)(Time.time * 6) % 2 == 0;
+        }
+        static void Kem(Game g)
+        {
+            string ten = Lang.T("Quầy kem bãi biển"), ai = Lang.T("Chú bán kem"); var o = new List<(string, Action)>();
+            void An(int gia, float no, string noi)
+            {
+                if (g.money < gia) { g.ui.Toast(Lang.T("Không đủ tiền")); return; }
+                string e = Needs.Eat(no, 2, "vui"); if (e != null) { g.ui.Toast(e); return; }
+                Life.Spend(g, gia); g.dayS.food += gia; g.Skip(6); Life.Say(g, ten, "shipper", "", noi, () => Xong(g, "mat", false));
+            }
+            o.Add((Lang.T("Kem ốc quế") + " (" + Data.K(15000) + ")", () => An(15000, 4, Lang.T("Kem chảy nhanh quá, phải liếm vòng vòng cho kịp. Lạnh buốt hết răng."))));
+            o.Add((Lang.T("Ly nước mía") + " (" + Data.K(12000) + ")", () => An(12000, 3, Lang.T("Nước mía ép với trái tắc, đá xay lạnh ngắt. Uống một hơi hết nửa ly."))));
+            o.Add((Lang.T("Để lát nữa"), null)); Life.Ask(g, ten, "chu-ba", new[] { (ai, Lang.T("Nắng quá con ha. Ăn cây kem hay uống ly nước mía cho mát? Mía chú mới ép xong.")) }, o.ToArray());
+        }
         // bãi trại bên hồ: Tít với cái nồi cơm điện, hai đứa nhỏ mê nước, ông Sáu câu cá; chiều tối thêm Duy ôm đàn với một chị ngồi quanh lửa
         static void Trai()
         {
@@ -398,7 +453,7 @@ namespace Shipper
         public static void Tick(Game g)
         {
             if (world == null || g.world != world || ng.Count == 0) return;
-            TuoiTick(g); BongTick(g); im -= Film.Dt; bool mo = g.Hour % 24 >= MO && g.Hour % 24 < DONG;
+            TuoiTick(g); BongTick(g); BanhTick(g); im -= Film.Dt; bool mo = g.Hour % 24 >= MO && g.Hour % 24 < DONG;
             if (lo.Count > 0 && mo && (khoiT -= Film.Dt) <= 0) { khoiT = .34f; var k = lo[++khoiI % lo.Count]; if (Mathf.Abs(g.P.x - k.x) < 260 && Mathf.Abs(g.P.y - k.y) < 180) g.fx.Spawn(g.fx.Exhaust, k.x + Random.Range(-6f, 6f), k.y, float.NaN, 16); } // khói lò nướng
             foreach (var n in ng)
             {

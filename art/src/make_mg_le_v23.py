@@ -304,6 +304,76 @@ def banh():
     xem = goc.copy(); dan(xem, ban, 80, 80, True); dan(xem, keo_ngang(dia, 7, 24), 32, 72); dan(xem, banh_dai(104), 102, 70); dan(xem, hinh("kt:209"), 78, 42); return xem
 
 
+# ---------------- bóng chuyền bãi biển ----------------
+LUOI_Y, SAN = 104, (64, 60, 256, 166)      # chân lưới; mép sân trái, trên, phải, dưới
+
+
+def luoi(khuc):
+    """lưới bóng chuyền: cọc trái, mấy khúc giữa 16 điểm, cọc phải"""
+    o = Image.new("RGBA", (64 + 16 * khuc, 48)); g = hinh_tho("Beach_Volley_Net_Middle_Modular")
+    o.alpha_composite(hinh_tho("Beach_Volley_Net_Left"), (0, 0)); o.alpha_composite(hinh_tho("Beach_Volley_Net_Right"), (32 + 16 * khuc, 0))
+    for i in range(khuc):
+        o.alpha_composite(g, (32 + 16 * i, 0))
+    return o
+
+
+def hinh_tho(k):
+    """ô LimeZu còn nguyên khung, chưa cắt mép trong suốt: ghép mấy khúc cho khớp"""
+    return Image.open(map21.ME / f"ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_{k}.png").convert("RGBA")
+
+
+def bien_tren(W, H, BO, ve, tren):
+    """cảnh bãi biển, biển nằm phía trên tới hàng BO. ve(im): bày đồ lên cát. Trả về (nền, dải tren hàng trên cùng x 8 khung sóng)"""
+    sea = Image.open(map21.ME / "Animated_16x16/Animated_Terrains_16x16/Sea_Water_Tileset_Basic_16x16.png").convert("RGBA"); da = [Image.open(map21.AN / f"Beach_Floating_Rock_{k}_16x16.png").convert("RGBA") for k in (10, 8)]
+    def khung(f):
+        im = Image.new("RGBA", (W, H), TOI)
+        for y in range(0, H, 16):
+            for x in range(0, W, 16):
+                im.paste(map21.CAT_DAC, (x, y))
+        for x in range(0, W, 16):
+            i, fx = x // 16 % 2, f * 64
+            for y in range(BO - (BO + 15) // 16 * 16, BO, 16):
+                im.alpha_composite(sea.crop((fx + 16 + i * 16, 16 + (y // 16 % 2) * 16, fx + 32 + i * 16, 32 + (y // 16 % 2) * 16)), (x, max(0, y)), (0, max(0, -y)))
+            im.alpha_composite(map21.nhat(sea.crop((fx + 16 + i * 16, 48, fx + 32 + i * 16, 64))), (x, BO))
+        for x, y, k in ((96, 40, 0), (232, 37, 1)):
+            q = da[k]; n = q.width // 8; dan(im, q.crop((f * n, 0, f * n + n, q.height)), x, y)
+        ve(im); return im
+    F = [khung(f) for f in range(8)]; s = Image.new("RGBA", (W, tren * 8))
+    for f in range(8):
+        s.paste(F[f].crop((0, 0, W, tren)), (0, f * tren))
+    return F[0], s
+
+
+@mg
+def chuyen():
+    """Đón hè: sân bóng chuyền trên bãi biển, vẽ 2x. bv-nen(-dem) 320 x 180, bv-bien(-dem) tám khung sóng của 60 hàng trên cùng, bv-luoi, bv-banh"""
+    x0, y0, x1, y1 = SAN
+    def ve(im):
+        q = lambda k: hinh(B + k)
+        for x in range(x0 + 16, x1 - 16, 16):
+            dan(im, q("Beach_Volley_Field_Line_Middle_Up_Modular"), x + 8, y0 + 4); dan(im, q("Beach_Volley_Field_Line_Middle_Down_Modular"), x + 8, y1)
+        for y in range(y0 + 16, y1 - 16, 16):
+            g = q("Beach_Volley_Field_Line_Left_Middle_Modular"); im.alpha_composite(g, (x0, y)); im.alpha_composite(q("Beach_Volley_Field_Line_Middle_Right_Modular"), (x1 - 4, y))
+        for k, x, y in (("Left_Up", x0, y0), ("Right_Up", x1 - 16, y0), ("Left_Down", x0, y1 - 16), ("Right_Down", x1 - 16, y1 - 16)):
+            im.alpha_composite(hinh_tho("Beach_Volley_Field_Line_" + k), (x, y))
+        dan(im, q("Yellow_Beach_Umbrella_Opened"), 26, 118); dan(im, q("Blue_Beach_Umbrella_Opened"), 296, 112)
+        dan(im, q("Purple_Beach_Towel_1"), 24, 132); dan(im, q("Green_Beach_Towel_1"), 292, 128)
+        dan(im, q("Sand_Castle_2_Vers_2"), 290, 160); dan(im, q("Small_Red_Bucket_Sand"), 268, 160)
+        dan(im, Image.open(PROPS / "m3-palm-1.png").convert("RGBA"), 12, 180); dan(im, q("Seagull_Right"), 44, 160)
+        for k, x, y in (("Yellow_Big_Starfish", 54, 134), ("Pink_Shell_1_Vers_1", 264, 122), ("Gold_Shell_1_Vers_1", 54, 172), ("Purple_Small_Starfish", 312, 142), ("Brown_Shell_2_Vers_1", 262, 142)):
+            dan(im, q(k), x, y)
+    nen, song = bien_tren(320, 180, 44, ve, 60)
+    den = [(160, 116, 120, 1.0, (1.06, .97, .82)), (26, 104, 50, .8, (1.05, .96, .84)), (296, 100, 50, .8, (1.05, .96, .84))]
+    toi = dem(nen, den); luu(nen, "bv-nen"); luu(toi, "bv-nen-dem"); luu(song, "bv-bien")
+    s = Image.new("RGBA", song.size)
+    for f in range(8):
+        k = nen.copy(); k.paste(song.crop((0, f * 60, 320, f * 60 + 60)), (0, 0)); s.paste(dem(k, den).crop((0, 0, 320, 60)), (0, f * 60))
+    luu(s, "bv-bien-dem"); l = luoi((x1 - x0) // 16 - 2); luu(l, "bv-luoi"); luu(hinh(B + "Ball"), "bv-banh")
+    xem = nen.copy()
+    from make_le_khu_v23 import nguoi
+    dan(xem, nguoi("be"), 116, 88); dan(xem, nguoi("nhoc"), 206, 88); xem.alpha_composite(l, (x0 - 16, LUOI_Y - 46)); dan(xem, nguoi("shipper", "idle-cycle"), 120, 150); dan(xem, nguoi("tit", "idle"), 206, 144); dan(xem, hinh(B + "Ball"), 150, 70); return xem
+
+
 if __name__ == "__main__":
     for ten in sys.argv[1:] or list(MG):
         a = MG[ten](); a.convert("RGB").resize((a.width * 4, a.height * 4), 0).save(ROOT / f"art/work/v23/tam/xem-{ten}.png")

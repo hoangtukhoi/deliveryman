@@ -20,7 +20,7 @@ namespace Shipper
         {
             bad = all = 0; Shot.At(g, 10f); keep = RealTime.offsetH;
             void Part(string id, string n, Action a) { if (part != "" && part != id) return; try { Fresh(g); a(); } catch (Exception e) { Ok(n + ": loi " + e, false); } RealTime.offsetH = keep; g.day = RealTime.Day; Clear(g); }
-            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g)); Part("so", "so choi le", () => Books(g)); Part("trai", "cam trai o ho", () => Camp(g)); Part("khu", "khu choi cua le", () => Areas(g)); Part("an", "le am thuc", () => Eats(g)); Part("p8", "le 8 thang 3", () => Flowers(g)); Part("hoa", "tuan duong hoa", () => Photos(g)); Part("sn", "sinh nhat Giao Le", () => Cakes(g));
+            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g)); Part("so", "so choi le", () => Books(g)); Part("trai", "cam trai o ho", () => Camp(g)); Part("khu", "khu choi cua le", () => Areas(g)); Part("an", "le am thuc", () => Eats(g)); Part("p8", "le 8 thang 3", () => Flowers(g)); Part("hoa", "tuan duong hoa", () => Photos(g)); Part("sn", "sinh nhat Giao Le", () => Cakes(g)); Part("he", "tuan don he", () => Beach(g));
             Debug.Log("TEST XONG le " + part + " hong=" + bad + " tong=" + all);
         }
 
@@ -472,6 +472,32 @@ namespace Shipper
             if (!CoSo("sn", "bong")) s += "khong vo so "; Clear(g); Lay(2); g.SwitchMap(1, 1); g.SwitchMap(0, 1); Pho(g, 10); LeKhu.Tick(g); if (LeKhu.TestBongBe != 3 || LeKhu.TestTay >= 0) s += "dung lai map " + LeKhu.TestBongBe + LeKhu.TestTay + " ";
             var cu = new[] { LeKhu.TestMau(0), LeKhu.TestMau(1), LeKhu.TestMau(2) }; To(g, 2028, 5, 17); g.SwitchMap(0, 1); Pho(g, 10); LeKhu.Tick(g); if (LeKhu.TestBongBe != 0 || LeKhu.TestMau(0) == cu[0] || cu[0] == cu[1] || cu[1] == cu[2] || cu[0] == cu[2]) s += "nam sau " + LeKhu.TestBongBe + " "; Ok("bong bong: hoi mau, sai thi khong lay, du ba dua, nam sau lam lai", s == "", s);
             To(g, 2027, 5, 17); g.SwitchMap(0, 1); s = Chung(g, "sn"); Ok("sinh nhat: giao don, phu treo, tang qua, choi quay deu vo so", s == "", s); g.SwitchMap(1, 1);
+        }
+
+        // ---------- đón hè: bóng chuyền, quầy kem, vỏ sò trên bãi cát ----------
+        static void Beach(Game g)
+        {
+            To(g, 2027, 6, 3); g.SwitchMap(3, 1); Pho(g, 10); string s = "";
+            // tre: mình thấy vòng tròn rồi mới chạy trễ mấy giây; dap: có canh nhảy đập không
+            (int qua, int rot) Choi(BeachVolley m, float tre, bool dap) { float cho = 0; var cuoi = Vector2.zero; for (int i = 0; i < 20000 && !m.PadDone; i++) { if (m.TestTui) { if (m.TestRoi != cuoi) { cuoi = m.TestRoi; cho = tre; } if ((cho -= 1 / 30f) <= 0) m.TestDi(m.TestRoi); if (dap && m.TestCon < .2f) m.Key(-2); } Step2(m, 1 / 30f); } return (m.TestQua, m.TestRot); }
+            float tong = 0, dapT = 0; string bang = ""; foreach (float tre in new[] { .3f, .45f, .75f, .9f }) { float x = 0; for (int v = 0; v < 40; v++) { UnityEngine.Random.InitState(900 + v); x += Choi(new BeachVolley(n => { }), tre, false).qua / 40f; } bang += tre.ToString("0.00") + ":" + x.ToString("0.0") + " "; } Debug.Log("TEST bong chuyen, tre bao nhieu giay thi qua luoi may cai: " + bang);
+            for (int v = 0; v < 40; v++)
+            {
+                UnityEngine.Random.InitState(900 + v); var a = Choi(new BeachVolley(n => { }), .15f, false); if (a.rot != 0 && a.qua < BeachVolley.NGHI || a.qua < BeachVolley.NGHI) s += v + ":chay kip ma rot " + a.qua + "/" + a.rot + " ";
+                UnityEngine.Random.InitState(900 + v); tong += Choi(new BeachVolley(n => { }), .62f, false).qua / 40f; UnityEngine.Random.InitState(900 + v); var d = Choi(new BeachVolley(n => { }), .15f, true); dapT += d.qua / 40f; if (d.qua < BeachVolley.NGHI) s += v + ":nhay dap ma rot " + d.qua + " ";
+            }
+            Ok("bong chuyen: trai nao cung chay toi kip", s == "", s); Debug.Log("TEST bong chuyen: nguoi cham (.62 giay moi chay) qua luoi trung binh " + tong.ToString("0.0") + ", nguoi le " + dapT.ToString("0.0"));
+            s = ""; { var m = new BeachVolley(n => { }); for (int i = 0; i < 20000 && !m.PadDone; i++) { m.TestDi(new Vector2(74, 156)); Step2(m, 1 / 30f); } if (m.TestRot != BeachVolley.ROT || BeachVolley.Ve(m.TestQua) == 3) s += "dung yen " + m.TestQua + "/" + m.TestRot + " "; }
+            int Van(float tre) { int q = BeachVolley.Ve(Choi((BeachVolley)g.ui.minigame, tre, false).qua); Het(g); return q; }
+            int ve = Season.Tickets; LeKhu.Vao(g, "banh"); Click(g, 0); { var m = (BeachVolley)g.ui.minigame; for (int i = 0; i < 20000 && !m.PadDone; i++) { m.TestDi(new Vector2(74, 156)); Step2(m, 1 / 30f); } } int a1 = BeachVolley.Ve(((BeachVolley)g.ui.minigame).TestQua); Het(g); bool banh = CoSo("he", "banh"), lau0 = CoSo("he", "lau"); LeKhu.Vao(g, "banh"); Click(g, 0); int a2 = Van(.1f);
+            if (a2 != 3 || !banh || lau0 || !CoSo("he", "lau") || Season.Tickets != ve + a1 + a2) s += "ve " + a1 + a2 + " " + banh + lau0; Ok("bong chuyen: dung yen thi thua, choi hay ba ve", s == "", s);
+            s = ""; g.money = 100000; Needs.full = 50; LeKhu.Vao(g, "mat"); Click(g, 0); Click(g, 0); if (g.money != 85000 || !CoSo("he", "mat")) s += "kem " + g.money + " "; Clear(g); LeKhu.Vao(g, "mat"); Click(g, 1); Clear(g); if (g.money != 73000) s += "nuoc mia " + g.money + " "; g.money = 5000; LeKhu.Vao(g, "mat"); Click(g, 0); if (g.money != 5000 || g.ui.modal != null) s += "het tien van ban "; g.money = 1000000; Clear(g);
+            var so = Food.stops.FindAll(x => x.kind == "shell"); if (so.Count == 0) s += "khong co vo so "; else { foreach (var x in so) if (LeKhu.TrenCat(g.world, x.pos.y)) s += "vo so nam trong khu "; Shells.Pick(g, so[0].id); if (!CoSo("he", "so")) s += "luom so khong vo so "; }
+            Clear(g); Fair.Enter(g, "nieu"); Clear(g); s += Chung2(g, "he"); Ok("don he: kem, vo so, don le, quay tro choi deu vo so", s == "", s); g.SwitchMap(1, 1);
+        }
+        static string Chung2(Game g, string le) // giao đơn, chơi quầy ngay ở thị trấn
+        {
+            g.SwitchMap(0, 1); return Chung(g, le);
         }
 
         static void ShortNames(Game g)

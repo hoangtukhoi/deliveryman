@@ -213,6 +213,27 @@ def sn():
     thuong("sn", hinh_chung)
 
 
+def he():
+    """đón hè: sân bóng chuyền với quầy kem trên bãi cát Biển Hạnh Phúc. Lưới với banh cắt từ hình trong trò (MgChuyen.cs)"""
+    from make_mg_le_v23 import luoi
+    B = "e:bi:21_Beach_16x16_"; BANH = hinh(B + "Ball"); l = luoi(0); ngoai("he-luoi", l.crop((8, 0, 56, 48))); ngoai("he-banh", BANH)
+    q = hinh(B + "Bamboo_Bar_Counter_2_Sand").copy(); dat(q, "ic:5", 38, 45); ngoai("he-xequay", q)
+    ngoai("he-du", hinh(B + "Blue_Beach_Umbrella_Opened")); ngoai("he-khan", hinh(B + "Purple_Beach_Towel_1")); ngoai("he-dai", hinh(B + "Sand_Castle_1_Vers_2")); ngoai("he-xo", hinh(B + "Small_Yellow_Bucket_Sand"))
+    a = Image.new("RGBA", (30, 34)); a.alpha_composite(l.crop((8, 0, 32, 34)), (0, 0)); dat(a, BANH, 20, 33)
+    so = Image.new("RGBA", (26, 22))
+    for k, x, y in (("pink-1", 6, 21), ("star-yellow", 18, 21), ("white-3", 8, 10), ("gold_blue-1", 19, 11)):
+        dat(so, PHONG / f"shells/{k}.png", x, y)
+    lau = Image.new("RGBA", (30, 30))
+    for x, y in ((6, 28), (12, 16), (19, 9), (25, 20)):
+        dat(lau, BANH, x, y)
+    o_so("he", a, lau, "ic:19", so, "e:tr:Fish_Bucket_2", lam("he", ("m0", 7, 21), ("m0", 23, 21), ("m1", 15, 24), ("m2", 16, 10)), don(), TRO)
+
+    def hinh_chung(im):                                      # mình với hai đứa nhỏ ôm trái banh, sau lưng là biển
+        nen = Image.open(PHONG / "mg/bv-nen.png").convert("RGBA"); im.paste(nen.crop((140, 26, 180, 54)), (0, 0)); im.paste(nen.crop((140, 116, 180, 130)), (0, 28 - 6))
+        dat(im, nguoi("be"), 7, 32); dat(im, nguoi("nhoc"), 33, 32); dat(im, nguoi("shipper"), 20, 31); dat(im, BANH, 27, 28)
+    thuong("he", hinh_chung)
+
+
 def trai():
     T = "e:tr:"
     can = T + "Fish_Bucket_3"

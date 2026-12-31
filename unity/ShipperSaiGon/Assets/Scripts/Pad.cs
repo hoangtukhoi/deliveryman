@@ -190,6 +190,7 @@ namespace Shipper
                 }
                 else if (m is TreoScene || m is LamScene) Round(K.Esc, Lang.T("Thôi"), 608 + q, 224, 25); // phụ treo đồ: kéo bằng ngón tay, chỉ cần nút bỏ ngang
                 else if (m is FlowerPhoto fp) { if (fp.TestCho) { Round(K.Brake, Lang.T("Chụp"), 592 + q, 290, R + 2); Round(K.Enter, Lang.T("Kêu"), 606 + q, 214, 25); } }
+                else if (m is BeachVolley) { Stick(); Round(K.Brake, Lang.T("Đập"), 592 + q, 290, R + 2); }
                 else if (m is CakeCut cc) { if (cc.TestCho) Round(K.Brake, Lang.T("Cắt"), 592 + q, 296, R); }
                 else if (m is StealthPhoto) Round(K.Brake, "SPACE", 592 + q, 290, R);
                 else if (m is HauntHouse hh) { Stick(); if (hh.PadVerb is string v) Round(K.E, v, 594 + q, 300, 36); } // nhà ma, nhà nguyện: đi lại, xem đồ
