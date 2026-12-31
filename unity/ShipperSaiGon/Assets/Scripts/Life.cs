@@ -243,7 +243,7 @@ namespace Shipper
             m.table.Add((Lang.T("Ngày đóng trọ"), Lang.T("Ngày ") + Due + " · " + Status(g)));
             m.table.Add((Lang.T("Trời hôm nay"), g.weather.Forecast()));
             var nf = Season.Next(g.day);
-            m.table.Add((Lang.T("Lễ kế tiếp"), nf.left == 0 ? nf.f.name + Lang.T(", đang diễn ra") : nf.f.name + " · " + (RealTime.On && !g.challenge ? RealTime.DateOf(g.day + nf.left).ToString("dd/MM") : Lang.T("Ngày ") + (g.day + nf.left))));
+            m.table.Add((Lang.T("Lễ kế tiếp"), RealTime.On ? Le.Row() : nf.left == 0 ? nf.f.name + Lang.T(", đang diễn ra") : nf.f.name + " · " + Lang.T("Ngày ") + (g.day + nf.left)));
             if (RealTime.On && !g.challenge) { float fi = Soon.FairIn(g); m.table.Add((Lang.T("Hội chợ đêm"), fi <= 0 ? Lang.T("đang mở, tới 22h") : Lang.T("còn ") + Soon.Span(fi))); }
             else m.table.Add((Lang.T("Hội chợ đêm"), Fair.Day(g.day) ? Lang.T("tối nay, 17h–22h") : Lang.T("Ngày ") + Mathf.Min((g.day + 6) / 7 * 7, g.day + nf.left)));
             if (!RealTime.On) m.table.Add((Lang.T("Tổng kết tháng đầu"), Lang.T("Ngày ") + Endings.LAST_DAY));

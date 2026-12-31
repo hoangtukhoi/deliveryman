@@ -100,7 +100,7 @@ namespace Shipper
                         return null;
                     } });
                 }
-                if (f != null)
+                if (f != null && f.rare != null)
                 {
                     AddFurn(f.rare, RARE_COST, Lang.T(" Hàng hiếm, chỉ có mùa này."));
                     int si = Array.FindIndex(Town.Skins, x => x.id == f.skin);

@@ -73,7 +73,7 @@ namespace Shipper
             var sets = new[] { PedLook.Load("nonla"), PedLook.Load("man"), PedLook.Load("girl"), PedLook.Load("vendor") };
             // mùa lễ: Halloween người ta hóa trang, Noel có người mặc đồ đỏ; mùng Một phố vắng
             PedLook[] fest = Season.Now == Season.HW ? new[] { PedLook.Load("masheet"), PedLook.Load("masheet2") } : Season.Now == Season.XM ? new[] { PedLook.Load("santa") } : null;
-            float dress = Season.Now == Season.HW ? .45f : .15f;
+            float dress = Season.Now == Season.HW && Season.Main ? .45f : .15f;
             if (Maps.Cur.noel) { fest = new[] { PedLook.Load("santa") }; dress = .35f; } // phố Noel: nhiều người mặc đồ ông già Noel
             if (Maps.Cur.haunt) { fest = new[] { PedLook.Load("ghost"), PedLook.Load("ghostg"), PedLook.Load("pumpkin"), PedLook.Load("ghost") }; dress = .8f; } // đồi ma: người đi đường toàn ma với con nít đầu bí ngô
             var umbs = Art.Has("props/umbrella") ? Art.Sheet("props/umbrella", 16, 10, 8, 9) : null;

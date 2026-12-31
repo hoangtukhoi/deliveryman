@@ -22,7 +22,7 @@ namespace Shipper
         public const string MAP = "ho_trang_ram";
         public static bool Here => Maps.Cur.camp;
         // tàu lên hồ: đêm rằm hoặc mùa Trung Thu, từ 17h (ngắm hoàng hôn trên hồ)
-        public static bool Open(Game g) => g != null && (DoiMa.FullMoon(g) || Season.Now == Season.TT);
+        public static bool Open(Game g) => g != null && (DoiMa.FullMoon(g) || Season.Now == Season.TT && Season.Main);
         public static bool Train(Game g) => Open(g) && g.Hour >= 17;
 
         class Npc { public string id; public SpriteRenderer sr; public Sprite[] fr; public Vector2 pos; public float ph, talkT; }
@@ -311,7 +311,7 @@ namespace Shipper
 
         static void Parade(Game g, float dt, float t)
         {
-            bool on = ParadeTime(g) && (Season.Now == Season.TT || DoiMa.FullMoon(g));
+            bool on = ParadeTime(g) && (Season.Now == Season.TT && Season.Main || DoiMa.FullMoon(g));
             if (!on) { if (parade.Count > 0) EndParade(); return; }
             if (parade.Count == 0) { StartParade(g); if (parade.Count == 0) return; }
             paradeS += dt * 20;

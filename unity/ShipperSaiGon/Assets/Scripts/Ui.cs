@@ -638,7 +638,7 @@ namespace Shipper
             if (Needs.On) { NeedRows(g, 6, 50); ly = 82; }
             void Line(string s, Color32 col) { c.TextOutlined(F10, s, 8, ly, col, 0); ly += 12; }
             if (pl.fuel < 15) Line(pl.fuel <= 0 ? Lang.T("HẾT XĂNG! Dắt xe tới cây xăng") : Lang.T("Sắp hết xăng!"), Pal.RedLight);
-            if (Season.Now >= 0) Line(Season.NewYear ? Lang.T("Mùng Một Tết") : Lang.T("Mùa lễ: ") + Season.Cur.name, Pal.WallYLight);
+            if (Season.Now >= 0) Line(Season.NewYear ? Lang.T("Mùng Một Tết") : RealTime.On ? Le.Up(Season.Cur.Mua) : Lang.T("Mùa lễ: ") + Season.Cur.name, Pal.WallYLight);
             if (g.inc.SantaLine is string sl) Line(sl, Pal.White);
             Line(Maps.Cur.name + (g.weather.Raining ? " · " + g.weather.Name : "") + (Bag.boostT > 0 ? Lang.T(" · tăng lực ") + Mathf.CeilToInt(Bag.boostT) + "s" : ""), Pal.ConcreteLight);
             string st = Needs.State();

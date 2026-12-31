@@ -75,6 +75,12 @@ namespace Shipper
 
         static void NextFest(Game g)
         {
+            if (RealTime.On) // giờ thật: cộng ngày giả tới lễ kế; đang trong lễ thì qua ngày kế
+            {
+                RealTime.offsetH += 24 * Mathf.Max(1, RealTime.NextFest().left); g.day = RealTime.Day; g.SkipGap();
+                g.ui.minigame = null; g.SwitchMap(Maps.cur, 0); g.mapTitleT = 0; g.ui.Toast("(test) " + RealTime.Now.ToString("dd/MM") + ": " + Season.Countdown(g.day));
+                return;
+            }
             var (f, n) = Season.Next(g.day + 1);
             int to = g.day + 1 + n;
             to -= Season.DayIn0(to);

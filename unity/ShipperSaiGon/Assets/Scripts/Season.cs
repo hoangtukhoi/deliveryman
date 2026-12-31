@@ -11,6 +11,8 @@ namespace Shipper
     {
         public string key, name, dish, skin, rare; // dish: món nấu theo lễ; skin, rare: quà đổi vé chỉ có mùa này
         public string hello;                       // Dì Nga nói sáng ngày đầu
+        public string open, mua;                   // giờ thật (Le.cs): Dì Nga nói bữa đầu cả đợt; tên gọi cả đợt
+        public string Mua => mua ?? name;
         public (string baseId, string name)[] items; // đơn lễ: mượn quán của món nào, tên món
         public (string kind, string id, int price)[] stall; // kind: furn, bag, dish
     }
@@ -21,22 +23,23 @@ namespace Shipper
         public const float FEST_PAY = 1.3f, TET_PAY = 1.5f;
         const int FIRST_DAY = 12; // ngày đầu của lễ trong tháng (kéo dài 3 ngày, ngày cuối là Chủ nhật)
 
-        public static Fest[] All => _All.V;
+        public static Fest[] All => RealTime.On ? _AllRt.V : _All.V;
+        static readonly Tr<Fest[]> _AllRt = new Tr<Fest[]>(() => { var l = new List<Fest>(_All.V); l.AddRange(Le.More()); return l.ToArray(); });
         static readonly Tr<Fest[]> _All = new Tr<Fest[]>(() => new Fest[]
         {
-            new Fest { key = "tt", name = Lang.T("Trung Thu"), dish = "banh-trung-thu", skin = "trung-thu", rare = "den-ong-sao",
+            new Fest { key = "tt", name = Lang.T("Trung Thu"), mua = Lang.T("dịp Trung Thu"), open = Lang.T("Vô tháng Tám ta rồi đó con, ngoài công viên bán lồng đèn đông nghẹt. Tụi nhỏ trong xóm đứa nào cũng đòi mua."), dish = "banh-trung-thu", skin = "trung-thu", rare = "den-ong-sao",
                 hello = Lang.T("Trung Thu rồi đó con! Mấy bữa nay ai cũng đặt bánh với lồng đèn. Tối ra thị trấn chơi hội chợ nghen, có sạp bán đồ làm bánh nữa đó."),
                 items = new[] { ("cake", Lang.T("Hộp bánh trung thu")), ("parcel", Lang.T("Lồng đèn ông sao")), ("cake", Lang.T("Bánh dẻo nhân đậu xanh")) },
                 stall = new[] { ("furn", "den-ca-chep", 120000), ("bag", "bot-mi", 12000), ("bag", "dau-xanh", 10000), ("bag", "keo", 10000), ("dish", "banh-trung-thu", 60000) } },
-            new Fest { key = "hw", name = "Halloween", dish = "sup-bi-do", skin = "bi-ngo", rare = "dau-bi",
+            new Fest { key = "hw", name = "Halloween", mua = Lang.T("dịp Halloween"), open = Lang.T("Sắp tới lễ ma quỷ gì của tụi nhỏ rồi đó con. Nay thấy mấy đứa trong xóm bày mặt nạ, đồ hóa trang ra chơi quá trời."), dish = "sup-bi-do", skin = "bi-ngo", rare = "dau-bi",
                 hello = Lang.T("Xóm mình giờ cũng chơi Halloween, tối qua con nít qua xin kẹo quá trời luôn. Nhớ thủ sẵn ít kẹo, tụi nó chặn xe đó."),
                 items = new[] { ("parcel", Lang.T("Bộ đồ hóa trang")), ("parcel", Lang.T("Túi kẹo ma quái")), ("cake", Lang.T("Bánh bí đỏ")) },
                 stall = new[] { ("furn", "ma-treo", 120000), ("bag", "keo", 10000), ("bag", "bi-do", 15000), ("bag", "toi", 8000), ("dish", "sup-bi-do", 70000) } },
-            new Fest { key = "xm", name = Lang.T("Giáng Sinh"), dish = "banh-khuc-cay", skin = "noel", rare = "cay-thong",
+            new Fest { key = "xm", name = Lang.T("Giáng Sinh"), mua = Lang.T("dịp Giáng Sinh"), open = Lang.T("Nhà thờ bên kia đường treo đèn rồi con, xóm mình cũng bắt đầu treo theo. Dì mới lôi cây thông nhựa trong kho ra, bụi không."), dish = "banh-khuc-cay", skin = "noel", rare = "cay-thong",
                 hello = Lang.T("Noel tới nơi rồi con. Trời Sài Gòn ba mươi hai độ mà ai cũng choàng khăn, dì nhìn mà dì nực giùm. Nay ngoài đường đông, chạy xe cẩn thận nha con."),
                 items = new[] { ("parcel", Lang.T("Hộp quà bí mật")), ("cake", Lang.T("Bánh khúc cây")), ("flower", Lang.T("Cây thông mini")) },
                 stall = new[] { ("furn", "vong-noel", 150000), ("bag", "bot-mi", 12000), ("bag", "socola", 20000), ("bag", "keo", 10000), ("dish", "banh-khuc-cay", 70000) } },
-            new Fest { key = "tet", name = Lang.T("Tết"), dish = "banh-chung", skin = "ngay-tet", rare = "cay-mai",
+            new Fest { key = "tet", name = Lang.T("Tết"), mua = Lang.T("dịp Tết"), dish = "banh-chung", skin = "ngay-tet", rare = "cay-mai",
                 hello = Lang.T("Hăm chín Tết rồi con! Hai bữa nay ai cũng gửi quà, tiền ship gấp rưỡi. Tối mai giao thừa, ráng về phòng trước nửa đêm nghen. Còn mùng Một phố nghỉ hết, đi chúc Tết người ta cho có tụ."),
                 items = new[] { ("parcel", Lang.T("Giỏ quà Tết")), ("flower", Lang.T("Chậu mai mini")), ("parcel", Lang.T("Cặp bánh tét")) },
                 stall = new[] { ("furn", "cau-doi", 150000), ("bag", "gao-nep", 20000), ("bag", "dau-xanh", 10000), ("bag", "la-dong", 8000), ("dish", "banh-chung", 95000) } },
@@ -58,7 +61,9 @@ namespace Shipper
         public static int DayIn0(int day) => RealTime.On ? RealTime.Fest(day).k : (InYear(day) - 1) % MONTH + 1 - FIRST_DAY;
         public static bool IsNewYear(int day) => RealTime.On ? RealTime.Fest(day) == (TET, 2) : Of(day) == TET && (InYear(day) - 1) % MONTH + 1 == FIRST_DAY + 2;
         public static bool NewYear => Now == TET && DayIn == 2;                   // mùng Một
-        public static int YearNo => (G.day - 1) / YEAR;
+        /// <summary>ngày chính của lễ. Bản thường: cả ba ngày lễ. Giờ thật: lễ dài một hai tuần, chỉ ba ngày chính là đơn dày, tiền cao</summary>
+        public static bool Main => Now >= 0 && (!RealTime.On || DayIn >= 0 && DayIn <= 2);
+        public static int YearNo => RealTime.On ? Le.Year(G) : (G.day - 1) / YEAR; // giờ thật: năm dương lịch, vì đếm ngày phố thì chưa đầy một tháng đã sang "năm" mới
 
         // lễ kế tiếp và còn mấy ngày (0 = đang lễ)
         public static (Fest f, int left) Next(int day)
@@ -74,8 +79,8 @@ namespace Shipper
         }
         public static string Countdown(int day)
         {
+            if (RealTime.On) return Le.Countdown(); // đếm bằng ngày thật
             var (f, n) = Next(day);
-            if (RealTime.On) { var (rf, rk) = RealTime.NextFest(); if (rf >= 0) { f = All[rf]; n = rk; } } // đếm bằng ngày thật
             return n == 0 ? Lang.T("Đang lễ ") + f.name : n == 1 ? Lang.T("Mai là ") + f.name : Lang.T("Còn ") + n + Lang.T(" ngày tới ") + f.name;
         }
 
@@ -88,13 +93,13 @@ namespace Shipper
         public static ItemDef Roll(ItemDef it)
         {
             var f = Cur;
-            if (f == null || UnityEngine.Random.value > (Now == TET ? .7f : .5f) && !NewYear) return null;
+            if (f == null || UnityEngine.Random.value > (!Main ? .4f : Now == TET ? .7f : .5f) && !NewYear) return null;
             var (b, name) = f.items[UnityEngine.Random.Range(0, f.items.Length)];
             var o = Array.Find(Data.Items, x => x.id == b);
             if (o == null || o.lot == null) return null;
             return new ItemDef { id = o.id, name = name, shopName = o.shopName, shell = o.shell, icon = o.icon, spill = o.spill, frag = o.frag, pay = o.pay, wet = o.wet, hot = false, urgent = false, lot = o.lot };
         }
-        public static float Pay(bool fest) => (fest ? FEST_PAY : 1) * (Now == TET && !NewYear ? TET_PAY : 1);
+        public static float Pay(bool fest) => !Main ? 1 : (fest ? FEST_PAY : 1) * (Now == TET && !NewYear ? TET_PAY : 1);
 
         public static void Delivered(Game g, Order o)
         {
@@ -120,10 +125,11 @@ namespace Shipper
         public static void Morning(Game g)
         {
             if (g.challenge) return;
+            if (RealTime.On) { Le.Morning(g); return; }
             var f = Cur;
             if (f == null)
             {
-                if (Fair.Day(g.day)) g.ui.Notify(RealTime.On ? Lang.T("Tối nay thị trấn Hội Phố có hội chợ, 17h–22h") : Lang.T("Chủ nhật: tối nay thị trấn có hội chợ, 17h–22h"));
+                if (Fair.Day(g.day)) g.ui.Notify(Lang.T("Chủ nhật: tối nay thị trấn có hội chợ, 17h–22h"));
                 else { var (nf, n) = Next(g.day); if (n == 3) g.ui.Notify(Lang.T("Còn 3 ngày tới ") + nf.name); }
                 return;
             }
@@ -205,6 +211,7 @@ namespace Shipper
         // dây treo ngang miệng hẻm, dưới dây điện
         static void Strings(Block b, int f)
         {
+            if (f > TET) return;
             string s = f == TT ? "tt-string" : f == HW ? "hw-string" : f == XM ? "xm-string" : "tet-string";
             float top = (b.oy + 8) * World.T - 42, x = (b.ox + 9) * World.T;
             for (int i = -1; i <= 1; i++) Put(s, x + i * 84, top, 20003, true);
@@ -217,7 +224,7 @@ namespace Shipper
             var b = Park(w);
             if (b == null) return;
             const int T = World.T;
-            if (f >= 0)
+            if (f >= 0 && f <= TET)
             {
                 var p = StallPos(w);
                 Put("stall-" + All[f].key, p.x, p.y - 10);
@@ -244,7 +251,7 @@ namespace Shipper
         public static void AddStops(World w)
         {
             if (!w.map.town || G == null || G.challenge || Park(w) == null) return;
-            if (Now >= 0) { var p = StallPos(w); Food.stops.Add(new Stop { kind = "fest", name = Lang.T("Sạp ") + Cur.name, pos = p, labelY = p.y - 62 }); }
+            if (Now >= 0 && Cur.stall != null) { var p = StallPos(w); Food.stops.Add(new Stop { kind = "fest", name = Lang.T("Sạp ") + Cur.name, pos = p, labelY = p.y - 62 }); }
             if (Fair.Day(G.day))
                 foreach (var (id, p) in Fair.Stalls(w)) Food.stops.Add(new Stop { kind = "fair", id = id, name = Fair.NameOf(id), pos = p, labelY = p.y - 62 });
         }
@@ -316,7 +323,7 @@ namespace Shipper
         static string[] Hosts(int f) => f == TT ? new[] { "be_na" } : f == HW ? new[] { "chu_nam_ga" } : f == XM ? new[] { "lan_nguoi_yeu", "chi_mai_chung_cu" } : new string[0];
         public static bool HasScene(Friend f) => Now >= 0 && Array.IndexOf(Hosts(Now), f.key) >= 0 && !G.story.done.Contains("le_" + Cur.key);
         public static string SceneHint(Friend f) => !HasScene(f) ? null : f.Hearts >= SCENE_HEARTS ? Lang.T("★ Chuyện mùa lễ, ghé nhà sau 17h nha") : Lang.T("Mùa lễ có chuyện muốn nhờ, cần ") + SCENE_HEARTS + Lang.T(" tim");
-        static bool CanGreet(Friend f) => NewYear && Life.N("chuc:" + f.key, -1) != YearNo;
+        static bool CanGreet(Friend f) => (NewYear || RealTime.On && Now == TET && DayIn > 2 && DayIn <= 4) && Life.N("chuc:" + f.key, -1) != YearNo; // giờ thật: chúc được tới mùng Ba
 
         public static void VisitOptions(Game g, Friend f, List<(string, Action)> opts)
         {
@@ -391,7 +398,7 @@ namespace Shipper
             foreach (var x in Friends.All) { Life.Set("fr:" + x.key, 1); g.story.rel[x.key] = 70; }
             AddTickets(15);
             Kitchen.Load();
-            foreach (var x in All) Kitchen.known.Add(x.dish);
+            foreach (var x in All) if (x.dish != null) Kitchen.known.Add(x.dish);
             g.weather.Plan(g.day); Trends.Plan(g.day); Missions.Plan(g.day); Kitchen.Plan(g.day);
             g.dayT = (15.5f - Game.START_H) / (Game.END_H - Game.START_H) * Game.DAY_LEN;
             g.SwitchMap(Maps.homeMap, 0);
@@ -414,7 +421,7 @@ namespace Shipper
             sub = Lang.T("Vào thẳng một ngày lễ, không ảnh hưởng bản lưu");
             onBack = back;
             string[] hint = { Lang.T("Múa lân, rước đèn với Bé Na"), Lang.T("Con nít đòi kẹo, con ma trên mái nhà Chú Năm"), Lang.T("Ông già Noel giành đơn, quà bí mật ở chung cư"), Lang.T("Đêm giao thừa ở phòng trọ, mùng Một đi chúc Tết") };
-            for (int i = 0; i < Season.All.Length; i++) { int k = i; Add(Season.All[i].name, () => Season.Trial(g, k), hint[i]); }
+            for (int i = 0; i < hint.Length; i++) { int k = i; Add(Season.All[i].name, () => Season.Trial(g, k), hint[i]); }
             Add(Lang.T("Quay lại"), back);
         }
     }

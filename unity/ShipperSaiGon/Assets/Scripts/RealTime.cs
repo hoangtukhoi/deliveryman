@@ -180,7 +180,7 @@ namespace Shipper
             foreach (var r in GAP) if (h < r.h) { a = r.a; b = r.b; break; }
             float k = 1;
             if (g.weather.rain > .3f) k *= .7f;
-            if (Season.Now >= 0) k *= .8f;
+            if (Season.Main) k *= .8f;
             if (Life.N("del") < 6) k *= .5f; // sáu đơn đầu: người mới khỏi đứng chờ
             return UnityEngine.Random.Range(a, b) * 60 * k;
         }
@@ -201,13 +201,14 @@ namespace Shipper
         // đêm rằm: 14, 15, 16 âm lịch (tháng nào cũng có, "đêm rằm nhỏ")
         public static bool FullMoon(int day) { var l = Lunar(DateOf(day)); return l.d >= 14 && l.d <= 16; }
 
-        // mùa lễ theo lịch thật: trả về chỉ số lễ (Season.TT...) và ngày thứ mấy trong lễ (0, 1, 2; Tết: 2 là mùng Một)
-        public static (int f, int k) Fest(int day) => FestOn(DateOf(day));
-        // lễ kế tiếp tính bằng ngày thật (0 = đang lễ). Dò cả năm: sau Tết phải tới Trung Thu mới có lễ
+        // mùa lễ theo lịch thật: trả về chỉ số lễ (Season.TT...) và ngày thứ mấy so với ngày chính đầu tiên (0, 1, 2 là ngày chính; Tết: 2 là mùng Một). Lịch cả năm: Le.cs
+        static DateTime festAt; static (int f, int k) festV = (-1, 0); // Season.Now hỏi nhiều lần mỗi khung
+        public static (int f, int k) Fest(int day) { var d = DateOf(day); if (d != festAt) { festAt = d; festV = Le.On(d); } return festV; }
+        // lễ kế tiếp tính bằng ngày thật (0 = đang lễ)
         public static (int f, int left) NextFest()
         {
             var t = DateOf(Day);
-            for (int k = 0; k < 400; k++) { var f = FestOn(t.AddDays(k)).f; if (f >= 0) return (f, k); }
+            for (int k = 0; k < 400; k++) { var f = Le.On(t.AddDays(k)).f; if (f >= 0) return (f, k); }
             return (-1, 0);
         }
         /// <summary>còn mấy ngày thật nữa tới đêm rằm (0 = đang rằm)</summary>
@@ -216,19 +217,6 @@ namespace Shipper
             var t = DateOf(Day);
             for (int k = 0; k < 31; k++) { var l = Lunar(t.AddDays(k)); if (l.d >= 14 && l.d <= 16) return k; }
             return 0;
-        }
-        static (int f, int k) FestOn(DateTime t)
-        {
-            var l = Lunar(t);
-            if (l.m == 8 && !l.leap && l.d >= 13 && l.d <= 15) return (Season.TT, l.d - 13);
-            if (t.Month == 10 && t.Day >= 29) return (Season.HW, t.Day - 29);
-            if (t.Month == 12 && t.Day >= 23 && t.Day <= 25) return (Season.XM, t.Day - 23);
-            for (int k = 0; k < 3; k++)
-            {
-                var n = Lunar(t.AddDays(k));
-                if (n.m == 1 && n.d == 1 && !n.leap) return (Season.TET, 2 - k);
-            }
-            return (-1, 0);
         }
         // Phố Noel: mở 1–26/12
         public static bool NoelOpen(int day) { var t = DateOf(day); return t.Month == 12 && t.Day <= 26; }

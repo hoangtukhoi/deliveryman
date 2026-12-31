@@ -39,7 +39,7 @@ namespace Shipper
             int moon = RealTime.MoonIn();
             if (moon > 0 && moon <= 12) l.Add((moon * 1440, Lang.T("đêm rằm, trại bên Hồ Trăng Rằm mở")));
             var (f, left) = RealTime.NextFest();
-            if (f >= 0 && left > 0 && left <= 60) l.Add((left * 1440, Season.All[f].name));
+            if (f >= 0 && left > 0 && left <= 60) l.Add((left * 1440, Season.All[f].Mua));
             float sol = Season.SolarIn(g);
             if (sol >= 0) l.Add((sol, sol > 1440 ? Lang.T("bắn pháo bông đầu năm") : Lang.T("bắn pháo bông, về phòng Dì Nga rủ lên sân thượng coi")));
             int rent = Rent.Due - g.day; // ngày phố

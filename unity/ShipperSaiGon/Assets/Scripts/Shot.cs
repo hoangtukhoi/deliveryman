@@ -155,10 +155,10 @@ namespace Shipper
                 RealTime.offsetH = keep + d * 24; g.day = RealTime.Day; var (f, left) = RealTime.NextFest();
                 if (f < 0 || left > 250) { fest = false; bad = d + ":" + f + "," + left; }
                 if (prev > 0 && pf == f && left != prev - 1 && left != prev) { fest = false; bad = d + ":" + prev + "->" + left; }
-                bool now = RealTime.Fest(g.day).f >= 0; if (now != Season.Countdown(g.day).StartsWith(Lang.T("Đang lễ "))) { says = false; bad += " noi sai " + RealTime.Now.ToString("dd/MM"); }
+                bool now = RealTime.Fest(g.day).f >= 0; string cdn = Season.Countdown(g.day); if (now == (cdn.StartsWith(Lang.T("Mai bắt đầu ")) || cdn.EndsWith(Lang.T(" ngày tới ") + Season.All[f].Mua))) { says = false; bad += " noi sai " + RealTime.Now.ToString("dd/MM"); }
                 prev = left; pf = f;
             }
-            Ok("dem ngay toi le chay lui deu ca nam", fest, bad); Ok("chi noi 'Dang le' dung ngay le", says, bad);
+            Ok("dem ngay toi le chay lui deu ca nam", fest, bad); Ok("chi noi dang mua le dung ngay le", says, bad);
             RealTime.offsetH = keep; g.day = RealTime.Day;
 
             // --- sổ làm quen + quà tự tìm chỗ ---
@@ -834,6 +834,7 @@ namespace Shipper
                     var pa = pho.Split('-'); g.weather.planned = false; g.weather.rain = 0; g.SwitchMap(int.Parse(pa[1]), 1); g.P.x = int.Parse(pa[2]); g.P.y = int.Parse(pa[3]); g.P.a = 0; g.P.sp = 0; g.fade = 0; g.mapTitleT = 0; if (pa.Length > 4 && pa[4] == "bo") { g.P.ToggleBike(); g.P.x += 22; } g.SnapCamera(); break; // thêm "-bo": xuống xe đi bộ
                 }
                 case string st6 when st6.StartsWith("selftest6"): Test24.Go(g, st6.Length > 10 ? st6.Substring(10) : ""); break; // bản 2.1 đợt 5: Bãi Sông Lau, các map
+                case string st9 when st9.StartsWith("selftest9"): TestLe.Go(g, st9.Length > 10 ? st9.Substring(10) : ""); break; // lễ mỗi tháng (Le.cs)
                 case "selftest8": Test25.Rest(g); break; // bản 2.1.1: nằm giường hết buồn ngủ
                 case string ng when ng.StartsWith("ngu-") || ng.StartsWith("moi-"): Test25.SleepScene(g, ng); break;
                 case string st7 when st7.StartsWith("selftest7"): Test25.Go(g, st7.Length > 10 ? st7.Substring(10) : ""); break; // bản 2.1.1: nhà hàng xóm

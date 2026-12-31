@@ -128,7 +128,7 @@ namespace Shipper
             if (rtRide < rtGap || Busy || StoryOn() || G.P.onFoot || G.day <= 1 || show != 0 || weddingOn) return;
             var kinds = new List<int>();
             for (int i = 0; i < KINDS; i++) if (i != last && (i != CHECKPOINT || Rnd < .25f)) kinds.Add(i);
-            int k = Season.Now >= 0 && Rnd < .5f ? LION + Season.Now : kinds[Random.Range(0, kinds.Count)];
+            int k = Season.Now >= 0 && Season.Now <= Season.TET && Rnd < (Season.Main ? .5f : .2f) ? LION + Season.Now : kinds[Random.Range(0, kinds.Count)];
             if (Start(k)) { rtRide = 0; rtGap = Random.Range(300f, 540f); }
             else rtRide = rtGap - 15; // chưa có chỗ trống: 15 giây nữa thử lại
         }
