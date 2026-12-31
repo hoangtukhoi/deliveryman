@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class StreetSell : IMinigame, IPadDone
+    public partial class StreetSell : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         enum P { Walk, Come, Wait, Leave }
@@ -54,7 +54,7 @@ namespace Shipper
         void StartShout()
         {
             if (charging) return;
-            if (voice < V0) { msg = Lang.T("Khản cổ rồi, đợi chút..."); Sfx.Play("click", .6f, .7f); return; }
+            if (voice < V0) { msg = Lang.T("Khàn cổ rồi, đợi chút..."); Sfx.Play("click", .6f, .7f); return; }
             charging = true; charge = 0;
         }
 
@@ -87,12 +87,12 @@ namespace Shipper
                     }
                     else { p.bub = "..."; p.bubT = .8f; p.deaf = 3; }
                 }
-                msg = come > 0 ? Lang.T("\"Pizza đâyyy! 120 một hộp!\" Có ") + come + Lang.T(" người ghé lại.")
+                msg = come > 0 ? Lang.T("\"Pizza đâyyy! Trăm hai một hộp!\" Có ") + come + Lang.T(" người ghé lại.")
                     : charge < .5f ? Lang.T("Chưa có ai trong tầm nghe. Giữ SPACE lâu hơn để rao xa hơn.") : Lang.T("Chưa có ai trong tầm nghe, đợi người tới gần đã.");
             }
             if (loud)
             {
-                msg += Lang.T(" Rao to quá, trật tự nghe thấy rồi!");
+                msg += Lang.T(" Rao lớn quá, trật tự nghe rồi!");
                 if (copWalking) alert = Mathf.Min(6, alert + 3); // đang đi tuần: vòng sau quay lại sớm hơn
                 else if (patrolT > 2.6f) patrolT = Mathf.Max(2.6f, patrolT - 4);
             }
@@ -205,8 +205,8 @@ namespace Shipper
                 if (!copCaught && copX > STALL - 50 && copX < STALL + 50 && !packed)
                 {
                     copCaught = true; warns++; shake = .4f;
-                    if (warns >= 2) { finished = true; won = false; msg = Lang.T("\"Lại là cậu à?\" Bị mời về phường. Mới bán được ") + sold + Lang.T(" hộp."); return; }
-                    msg = Lang.T("\"Cậu kia! Lần đầu nhắc nhở, lần sau là mời về phường!\"");
+                    if (warns >= 2) { finished = true; won = false; msg = Lang.T("\"Lại là anh nữa hả?\" Bị mời về phường. Mới bán được ") + sold + Lang.T(" hộp."); return; }
+                    msg = Lang.T("\"Anh kia! Lần đầu nhắc nhở, lần sau là mời về phường!\"");
                 }
                 if (copX > STALL + 80 && packed && copX < STALL + 90) msg = Lang.T("Họ đi qua rồi. ENTER bày hàng lại!");
                 if (copX > Ui.SW + 40) { copWalking = false; patrolT = UnityEngine.Random.Range(12f, 17f) - alert; alert = 0; }
@@ -219,6 +219,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("bp-nen")) { VeMoi(u, dt); return; } // bản giờ thật: hình mới ở MgPizza.cs
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             int sx = shake > 0 ? (((int)(t * 40)) % 2 == 0 ? 2 : -2) : 0;

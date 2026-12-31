@@ -216,7 +216,7 @@ namespace Shipper
             { "doi_suong_mu", new[] { // map 6 (bản 1.7): đồi ma, art/src/make_lz_map6.py
                 new Special { shell = "m6-haunted", place = Lang.T("Biệt thự Bà Bảy"), ids = new[] { "biet_thu_ma" }, bx0 = 1, bx1 = 2, by = 0 },
                 new Special { shell = "m6-chapel", place = Lang.T("Nhà nguyện trên đồi"), ids = new[] { "nha_nguyen_doi" }, bx0 = 1, bx1 = 1, by = 2 },
-                new Special { shell = "m6-shop", place = Lang.T("Tiệm Bí Ngô"), ids = new[] { "tiem_bi_ngo" }, bx0 = 3, bx1 = 3, by = 0 },
+                new Special { shell = "m6-shop", place = Lang.T("Tiệm Bí Đỏ"), ids = new[] { "tiem_bi_ngo" }, bx0 = 3, bx1 = 3, by = 0 },
             } },
             { "ho_trang_ram", new[] { // map 7 (bản 1.7b): bãi cắm trại đêm rằm, art/src/make_lz_map7.py
                 new Special { shell = "m7-leader", place = Lang.T("Nhà xe Trưởng Trại"), ids = new[] { "trai_truong" }, bx0 = 1, bx1 = 2, by = 0 },
@@ -460,12 +460,12 @@ namespace Shipper
         {
             string p = "tiles/tiles-road-" + (map.Remote ? "hoi_pho" : map.id); // đồi ma: đường đá thị trấn
             if (RealTime.On && Art.Has("tiles/tiles-road21-" + map.id)) p = "tiles/tiles-road21-" + map.id; // bản giờ thật: mấy map cũ thay mặt đường tự vẽ
-            if (!Art.Has(p)) { tilesImg = Art.Img("tiles/tiles-road"); return; }
+            var idx = Art.Has(p) ? MiniJson.D(MiniJson.Parse(Art.Text("Art/" + p)), "tiles") : null;
+            if (idx == null) { tilesImg = Art.Img("tiles/tiles-road"); return; } // map chưa có bộ riêng, hoặc bảng ô bị hỏng: xài bộ chung
             tilesImg = Art.Img(p);
             lzRoad = true;
             tileIdx = new Dictionary<string, Vector2Int>();
-            var root = MiniJson.Parse(Art.Text("Art/" + p)) as Dictionary<string, object>;
-            foreach (var kv in root["tiles"] as Dictionary<string, object>)
+            foreach (var kv in idx)
             {
                 var l = kv.Value as List<object>;
                 tileIdx[kv.Key] = new Vector2Int(System.Convert.ToInt32(l[0]), System.Convert.ToInt32(l[1]));
@@ -611,6 +611,22 @@ namespace Shipper
             var ts = Data.TreesFor(map.id);
             var name = ts[Ri(0, ts.Length - 1)];
             treeSrs.Add(Art.SR(name, Art.Spr("props/" + name, Art.Bottom), x, baseY, Art.Sort(baseY), root));
+        }
+
+        // Bản giờ thật: vỉa hè mép trên mỗi khối nằm sát mặt đường, cây cao 41-64 điểm trồng ở đó thì tán trùm nửa đường, che mất xe với đèn.
+        // Thay hình bằng bụi, chậu, bồn bông thấp (LimeZu, art/src/make_bui_v23.py), mỗi khối một kiểu. Chỗ trồng, số thứ tự, số lần bốc ngẫu nhiên giữ y cũ để map không xê dịch.
+        static readonly string[][] BuiTown = { new[] { "tron", "rao", "tron-hoa" }, new[] { "rao-hoa", "tron-la", "rao" }, new[] { "tron-hoa2", "nho-hoa", "tron" } };
+        static readonly string[][] BuiPho = { new[] { "bon-hong", "chau-cao", "bon-trang" }, new[] { "chau2", "bon-cam", "chau" }, new[] { "chau-tang", "rao-hoa", "chau-tang" }, new[] { "nho", "bon-hong", "nho-hoa" } };
+        static readonly string[][] BuiBien = { new[] { "bon-cam", "nho-hoa", "bon-trang" }, new[] { "rao-hoa", "bon-hong", "nho" } };
+        static readonly string[][] BuiMoi = { new[] { "chau-cao", "rao", "chau-cao" }, new[] { "chau-tang", "bon-trang", "chau-tang" }, new[] { "rao-hoa", "chau2", "rao" } };
+        void EdgeTree(Block b, int lx)
+        {
+            float x = (b.ox + lx + .5f) * T, y = (b.oy + 1) * T - 1;
+            if (!RealTime.On || map.Remote) { Tree(x, y); return; }
+            Ri(0, Data.TreesFor(map.id).Length - 1);
+            var set = map.town ? BuiTown : map.id == "nuoc_len" ? BuiBien : map.id == "sao_mai" ? BuiMoi : BuiPho;
+            var name = "bui/" + set[(b.ox / BS * 2 + b.oy / BS) % set.Length][lx / 5];
+            treeSrs.Add(Art.SR(name, Art.Spr("props/" + name, Art.Bottom), x, y, Art.Sort(y), root));
         }
 
         // ---------- Cầu sang map bên cạnh ----------
@@ -761,7 +777,7 @@ namespace Shipper
                 }
                 if ((map.town || map.Remote) && b.Normal) // sân vườn sau nhà: cây lấp chỗ trống quanh nhà thấp
                     for (int i = 0; i < 5; i++) Tree((b.ox + 2.5f + R() * 13) * T, (b.oy + 3.5f + R() * 5) * T);
-                foreach (var lx in new[] { 3, 9, 14 }) if (R() < .55f) Tree((b.ox + lx + .5f) * T, (b.oy + 1) * T - 1);
+                foreach (var lx in new[] { 3, 9, 14 }) if (R() < .55f) EdgeTree(b, lx);
                 foreach (var lx in new[] { 0, 17 })
                     foreach (var ly in new[] { 4, 14 })
                         if (R() < .35f) Tree((b.ox + lx + .5f) * T, (b.oy + ly + 1) * T - 1);

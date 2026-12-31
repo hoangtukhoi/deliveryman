@@ -206,7 +206,7 @@ namespace Shipper
                 foreach (var (l, i) in Lines(u, way ? Lang.T("Anh Bảy đang chở món này tới phòng.") : Lang.T("Chưa có món này. Muốn có sớm thì dặn chợ tìm giùm, có người đăng là chợ giữ lại cho."), 224)) c.TextOutlined(u.F10, l, 376, ty + i * 13, Pal.White, 0);
                 if (way) return;
                 bool sale = false; for (int i = 0; i < Market.SIZE; i++) sale |= Market.Slot(i) == f;
-                GridShop.WoodBtn(c, WishBtn, WishBtn.Contains(ms)); c.TextOutlined(u.F10, sale ? Lang.T("Đang rao, qua mua") : Market.Wish == f ? Lang.T("Đang dặn (bấm để thôi)") : Lang.T("Dặn tìm món này"), WishBtn.x + 64, WishBtn.y + 5, Pal.WallYLight, 1);
+                GridShop.WoodBtn(c, WishBtn, WishBtn.Contains(ms)); c.TextOutlined(u.F10, sale ? Lang.T("Đang rao, qua mua") : Market.Wish == f ? Lang.T("Đang dặn (bấm để hủy)") : Lang.T("Dặn tìm món này"), WishBtn.x + 64, WishBtn.y + 5, Pal.WallYLight, 1);
                 if (click && WishBtn.Contains(ms)) WishSel();
                 return;
             }

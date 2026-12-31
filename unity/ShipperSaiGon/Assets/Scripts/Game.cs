@@ -222,7 +222,7 @@ namespace Shipper
         {
             var m = Maps.Cur;
             var md = new Modal { title = Lang.T("Phòng cho thuê · ") + m.name, portrait = "people/portraits/portrait-shipper", escClose = true };
-            md.lines.Add(("", Lang.T("Phòng trọ một gian, tiền trọ ") + Data.K(m.rent) + Lang.T(" một tháng (28 ngày), trả trước tháng đầu. Thuê ở đây thì trả phòng cũ ở ") + Maps.All[Maps.homeMap].name + Lang.T(", đồ đạc chở hết qua.")));
+            md.lines.Add(("", Lang.T("Phòng trọ nhỏ, tiền trọ ") + Data.K(m.rent) + Lang.T(" một tháng (28 ngày), trả trước tháng đầu. Thuê ở đây thì trả phòng cũ ở ") + Maps.All[Maps.homeMap].name + Lang.T(", đồ đạc chở hết qua.")));
             if (Market.Rooms > 0) md.lines.Add(("", string.Format(Lang.T("Bên này cũng có {0} phòng thông nhau, con khỏi phải trả thêm tiền thuê phòng."), Market.Rooms + 1)));
             md.buttons.Add(Lang.T("1. Thuê, trả ") + Data.K(m.rent));
             md.buttons.Add(Lang.T("2. Thôi"));
@@ -265,7 +265,7 @@ namespace Shipper
             var gone = AwayNews(away); // trước khi vào phòng: ai đang ngồi chờ thì thấy liền
             EnterHome();
             if (Needs.InBed) home?.LieInBed(); // tắt game lúc đang ngủ: mở lên vẫn còn nằm trên giường
-            ui.Toast(Lang.T("Chào mừng trở lại, ngày ") + day + (Trends.hot.Count > 0 ? Lang.T(" · Hot hôm nay: ") + Trends.Today() : ""));
+            ui.Toast(Lang.T("Vô ca tiếp, ngày ") + day + (Trends.hot.Count > 0 ? Lang.T(" · Hot hôm nay: ") + Trends.Today() : ""));
             Rent.Morning(this);
             Season.Morning(this);
             Race.Morning(this);
@@ -327,7 +327,7 @@ namespace Shipper
                 m.lines.Add(("", Lang.T("Đói bụng thì ghé quán, xe bánh mì hoặc nấu ở phòng. Mệt thì về phòng nghỉ, có khi gặp khách ngồi chờ.")));
                 m.lines.Add(("", Lang.T("Phố chạy theo giờ thật. Tắt game thì phố vẫn chạy, mở lại là có chuyện mới. Bạn đi vắng thì Dì Nga ngó chừng phòng giùm.")));
             }
-            else m.lines.Add(("", Lang.T("Đứng yên cũng đói. Đói sạch bụng thì mất sức khỏe và app không cho nhận đơn. Ghé quán, xe bánh mì hay tạp hóa mua đồ ăn; bệnh thì ghé nhà thuốc. Tối về phòng ngủ thì mới sang ngày mới.")));
+            else m.lines.Add(("", Lang.T("Đứng yên cũng đói. Đói quá thì mất sức khỏe và app không cho nhận đơn. Ghé quán, xe bánh mì hay tạp hóa mua đồ ăn; bệnh thì ghé nhà thuốc. Tối về phòng ngủ thì mới sang ngày mới.")));
             m.lines.Add(("", Lang.T("Phím điều khiển xem trong Hướng dẫn ở menu.")));
             m.buttons.Add(Lang.T("Bắt đầu"));
             m.cb = _ => { FirstOffers(); if (home == null) EnterHome(); };
@@ -540,7 +540,7 @@ namespace Shipper
             if (!challenge && Hour >= (RealTime.On ? RealTime.APP_CLOSE : 22) && !nightTold)
             {
                 nightTold = true;
-                ui.Toast(RealTime.On ? Lang.T("23 giờ rồi, app Giao Lẹ nghỉ tới 6 giờ sáng, chừng ") + Soon.Span(RealTime.MinutesUntil(6)) + Lang.T(" nữa mở lại. Phố đêm vẫn đi chơi được.") : Lang.T("22 giờ rồi: app ngừng phát đơn mới. Giao nốt đơn đang chở rồi về nhà ngủ."));
+                ui.Toast(RealTime.On ? Lang.T("23 giờ rồi, app Giao Lẹ nghỉ tới 6 giờ sáng, chừng ") + Soon.Span(RealTime.MinutesUntil(6)) + Lang.T(" nữa mở lại. Phố đêm vẫn đi chơi được.") : Lang.T("22 giờ rồi: app ngừng phát đơn mới. Giao cho xong đơn đang chở rồi về nhà ngủ."));
             }
             P.Update(dt);
             DoorCheck();
@@ -694,7 +694,7 @@ namespace Shipper
             orders.active.Clear();
             Missions.OnCancel();
             var m = new Modal { title = Lang.T("Ngất xỉu"), portrait = "people/portraits/portrait-shipper-sad" };
-            m.lines.Add(("", Lang.T("Mắt tối sầm, xe đổ kềnh. Tỉnh dậy đã nằm ở trạm y tế phường, tay cắm dây truyền nước.")));
+            m.lines.Add(("", Lang.T("Mắt tối sầm, xe ngã cái rầm. Tỉnh dậy đã nằm ở trạm y tế phường, tay đang vô nước biển.")));
             m.lines.Add(("", Lang.T("Viện phí ") + Data.K(fee) + Lang.T(". Bác sĩ dặn ăn uống đàng hoàng, nghỉ hết hôm nay. Đơn đang chở bị huỷ.")));
             m.buttons.Add(Lang.T("Tiếp tục"));
             if (RealTime.On) { m.cb = _ => RtWakeClinic(); Sfx.Play("lose"); ui.Open(m); return; } // giờ phố gắn đồng hồ thật: không nhảy ngày
@@ -800,9 +800,11 @@ namespace Shipper
             if (rtLast <= 0 || now - rtLast > .1) Needs.RtDay(); // vừa vô game lại, hoặc đồng hồ nhảy hơn 6 phút
             if (rtLast > 0 && now - rtLast > .1 && now - rtLast < 2) Needs.Away(now - rtLast); // máy ngủ chưa tới 2 tiếng: vẫn đói theo giờ phố
             rtLast = now;
+            if (Idle) Bag.LottoTick(this); // 16h15 đài xổ. Trước RtBack: vé ai cho lúc mình đi vắng thì để dò kỳ sau
             if (Idle && RealTime.Day > day) RtNewDay();
             if (Idle && rtGone > 0) RtBack();
             if (Idle && goneRows != null) { ui.minigame = new AwayBoard(this, goneRows, goneH); goneRows = null; }
+            if (Idle && home != null && !home.edit && !home.feed && !home.Busy && !home.Lying && !ui.phoneOpen && !Debt.Ask(this)) Endings.Month(this); // mấy việc bản thường làm ở bảng hết ngày: về tới phòng mới tính
             rtSaveT += Time.unscaledDeltaTime;
             if (rtSaveT > 60) RtSave(); // không có cuối ngày nên lưu mỗi phút
             if (Hour >= 25 && Hour < 27 && lateTold != day && ui.modal == null) { lateTold = day; ui.Toast(Lang.T("1 giờ sáng rồi. Mai còn chạy đơn, ngủ sớm đi anh shipper.")); }
@@ -825,7 +827,7 @@ namespace Shipper
             Needs.full = Mathf.Max(Needs.full, 30); // y tá cho hộp cháo
             P.sp = 0;
             RtSave();
-            ui.Toast(Lang.T("Truyền xong chai nước, y tá cho hộp cháo rồi dặn: ăn uống đàng hoàng nghen. Đi tiếp được rồi."));
+            ui.Toast(Lang.T("Vô xong chai nước biển, y tá đưa hộp cháo rồi dặn: ăn uống đàng hoàng nghen. Đi tiếp được rồi."));
         }
 
         public void RtSave() { rtSaveT = 0; Save.Write(this); RealTime.Touch(); PlayerPrefs.Save(); }
@@ -834,7 +836,6 @@ namespace Shipper
         void RtNewDay()
         {
             int old = day;
-            int repaid = Debt.Repay(this);
             day = RealTime.Day;
             nightTold = false; wakeLate = false; Needs.RtDay();
             dayS = new DayStats();
@@ -856,7 +857,6 @@ namespace Shipper
             FishBook.Morning(this); // ngày cá về: Ông Sáu Câu nhắn vào điện thoại
             PhoneUI.Morning(this); // ốp quà lễ, mốc 50 đơn
             if (spoil != null) ui.Notify(spoil);
-            if (repaid > 0) ui.Notify(Lang.T("Trả góp chị Hai -") + Data.K(repaid));
             ui.Notify(Lang.T("Phố sang ngày ") + day + (Trends.hot.Count > 0 ? Lang.T(" · Hot hôm nay: ") + Trends.Today() : ""));
         }
 
@@ -868,6 +868,7 @@ namespace Shipper
             double away = RealTime.AwayHours();
             if (RealTime.Day > day) { int old = day; day = RealTime.Day; dayS = new DayStats(); CatStray.DayOver(this, old, day); } // đồng hồ lùi thì giữ ngày cũ
             Rested(away);
+            Bag.LottoTick(this); // dò trước khi coi ai ghé: vé cô Ba vừa nhét dưới cửa thì để kỳ sau
             return away;
         }
         static void Rested(double away)
@@ -900,6 +901,7 @@ namespace Shipper
         void RtWelcome(double away, List<Guests.Row> gone)
         {
             RealTime.Touch(); rtLast = 0;
+            HoTrang.RtWake(this); // hôm bữa ngủ lều rồi tắt game
             if (Life.N("v20") == 0)
             {
                 Life.Set("v20", 1);
@@ -919,7 +921,8 @@ namespace Shipper
         // đi ngủ: lưu game, hồi sức một lần mỗi ngày, ngày mới tự tới lúc 4h
         void RtSleep(int bedLv)
         {
-            HoTrang.campWake = false;
+            bool leu = HoTrang.campWake; HoTrang.campWake = false;
+            if (leu) Life.Set("leu", 1); // phần trà với bắp nướng sáng dậy (HoTrang.RtWake)
             if (Life.N("d:rtsleep", -1) != day)
             {
                 Life.Set("d:rtsleep", day);
@@ -935,7 +938,7 @@ namespace Shipper
             m.lines.Add(("", Lang.T("Đã lưu game. Phố vẫn chạy tiếp lúc bạn ngủ, đủ 6 tiếng là tỉnh hẳn.") + (nx == "" ? "" : nx + ".")));
             m.buttons.Add(Lang.T("Tắt game (đã lưu)"));
             m.buttons.Add(Lang.T("Nằm nướng chút rồi chơi tiếp"));
-            m.cb = c => { if (c == 0) { if (Application.isEditor) ToTitle(); else Application.Quit(); } };
+            m.cb = c => { if (c != 0) { if (leu) HoTrang.RtWake(this); } else if (Application.isEditor) ToTitle(); else Application.Quit(); };
             ui.Open(m);
         }
 
@@ -978,7 +981,7 @@ namespace Shipper
             var m = new Modal { title = Lang.T("Hết ngày ") + day };
             if (note != null) m.lines.Add(("", note));
             m.table.Add((Lang.T("Đơn đã giao"), dayS.del.ToString()));
-            m.table.Add((Lang.T("Đơn hỏng, huỷ"), dayS.fail.ToString()));
+            m.table.Add((Lang.T("Đơn hư, hủy"), dayS.fail.ToString()));
             m.table.Add((Lang.T("Thu nhập"), Data.K(dayS.earn)));
             m.table.Add((Lang.T("Tiền xăng"), Data.K(dayS.fuel)));
             m.table.Add((Lang.T("Tiền phạt"), Data.K(dayS.fines)));

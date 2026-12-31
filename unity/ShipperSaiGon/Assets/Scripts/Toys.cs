@@ -303,8 +303,8 @@ namespace Shipper
             Action<Game, Room.Item> Jump(float pow = 3, string snd = "pick", float pitch = 1) => (g, it) => { Hop(it.key, pow, .3f); Sfx.Play(snd, .6f, pitch); };
 
             // đèn: chỉ tắt, bật
-            foreach (var id in Lamps.Keys) if (!Always.Contains(id) && id != "caphe-open") { string k = id; d[id] = new Toy { dyn = () => Lit(k) ? Lang.T("Tắt đèn") : Lang.T("Bật đèn"), act = Toggle }; }
-            d["caphe-open"] = new Toy { dyn = () => Lit("caphe-open") ? Lang.T("Tắt bảng") : Lang.T("Bật bảng"), act = (g, it) => { Toggle(g, it); Tell(g, it.key, Lit(it.key) ? Lang.T("Bảng sáng rồi. Bà con đi ngang thấy là ghé.") : Lang.T("Tắt bảng. Bữa nay nghỉ, khỏi ai ghé.")); } };
+            foreach (var id in Lamps.Keys) if (!Always.Contains(id) && id != "caphe-open") { string k = id; d[id] = new Toy { dyn = () => Lit(k) ? Lang.T("Tắt đèn") : Lang.T("Mở đèn"), act = Toggle }; }
+            d["caphe-open"] = new Toy { dyn = () => Lit("caphe-open") ? Lang.T("Tắt bảng") : Lang.T("Mở bảng"), act = (g, it) => { Toggle(g, it); Tell(g, it.key, Lit(it.key) ? Lang.T("Bảng sáng rồi. Bà con đi ngang thấy là ghé.") : Lang.T("Tắt bảng. Bữa nay nghỉ, khỏi ai ghé.")); } };
             // cây: một lần tưới là tưới hết chậu trong phòng
             foreach (var id in Plants) T(id, Lang.T("Tưới cây"), Water);
 
@@ -363,7 +363,7 @@ namespace Shipper
             });
             Reps("tap-ta", Lang.T("Nâng tạ"), 10, 3, Lang.T("Nâng đủ mười cái. Cục một ký, mà mười cái là mười cái."), Lang.T("Nâng tới cái thứ bảy thì nhớ ra chưa ăn cơm."), Lang.T("Đổi qua cục năm ký. Mai chắc cầm ga không nổi."));
             Reps("tap-ghe", Lang.T("Đẩy tạ"), 8, 2, Lang.T("Đẩy được tám cái rồi nghỉ. Nghỉ lâu hơn đẩy."), Lang.T("Anh Hùng nói đúng, nằm đây coi điện thoại êm thiệt."));
-            T("tap-bong", Lang.T("Nhún thử"), (g, it) => { for (int i = 0; i < 4; i++) { int k = i; After(i * .34f, () => { Hop("tap-bong", 6 - k * 1.3f, .32f); Sfx.Play("drum", .35f - k * .06f, 1.7f); }); } Turn(g, it.key, new[] { Lang.T("Nhún mấy cái rồi ngồi lên. Lưng thẳng được chừng một phút."), Lang.T("Trái bóng lăn tuốt vô góc, phải đi lượm về.") }); });
+            T("tap-bong", Lang.T("Nhún thử"), (g, it) => { for (int i = 0; i < 4; i++) { int k = i; After(i * .34f, () => { Hop("tap-bong", 6 - k * 1.3f, .32f); Sfx.Play("drum", .35f - k * .06f, 1.7f); }); } Turn(g, it.key, new[] { Lang.T("Nhún mấy cái rồi ngồi lên. Lưng thẳng được chừng một phút."), Lang.T("Trái banh lăn tuốt vô góc, phải đi lượm về.") }); });
 
             // đồ chơi
             foreach (var id in new[] { "choi-tau", "kv-tau" }) { string k = id; T(id, Lang.T("Cho tàu chạy"), (g, it) => { Slide(k, 12, 5); Shake(k, 1, 5); Sfx.Play("coi-tau", .35f, 1.5f); After(3.4f, () => Sfx.Play("coi-tau", .2f, 1.7f)); RoomCats.Watch(it.Pos, 7, 3); Turn(g, k, new[] { Lang.T("Tu tu! Tàu chạy một vòng rồi dừng ngay chỗ cũ."), Lang.T("Lấy hộp sữa làm thêm một toa. Chạy được nửa vòng thì rớt."), Lang.T("Tàu chạy ngang, bụi dưới gầm bàn bay ra một nùi.") }); }); }
@@ -379,7 +379,7 @@ namespace Shipper
             T("mo-bongbay", Lang.T("Khều"), (g, it) => { Hop(it.key, 4, .9f); Shake(it.key, 2, 1.2f); Sfx.Play("click", .4f, 1.6f); RoomCats.Watch(it.Pos, 4, 2); });
 
             // góc nhà ma
-            T("ma-tv", Lang.T("Bật TV"), (g, it) =>
+            T("ma-tv", Lang.T("Mở TV"), (g, it) =>
             {
                 Strip("ma-tv", 14, 9); Synth.Static(); RoomCats.Watch(it.Pos, 9, 2);
                 Turn(g, it.key, new[] { Lang.T("Kênh 3 toàn sọc. Vỗ hông máy hai cái, vẫn sọc."), Lang.T("Kênh 5 nghe được tiếng dao thớt. Chắc ai nấu ăn, mà hình thì chịu."), string.Format(Lang.T("Kênh 7 báo thời tiết bữa nay: {0}. Nghe tới đó thì mất tiếng."), Market.Low(g.weather.Forecast())),
@@ -400,7 +400,7 @@ namespace Shipper
             Q("vac-xanh", Lang.T("Khuấy"), (g, it) => { Shake("vac-xanh", 1.5f, 1.2f); for (int i = 0; i < 5; i++) After(i * .25f, () => Sfx.Play("splash", .25f, R(.6f, 1))); }, Lang.T("Khuấy ba vòng. Nó sôi lục bục thêm một hồi rồi thôi."), Lang.T("Nếm thử một muỗng. Vị y như rau má."));
 
             // trường học, sách vở
-            T("truong-bancogiao", Lang.T("Kéo ngăn kéo"), Drawer);
+            T("truong-bancogiao", Lang.T("Kéo hộc bàn"), Drawer);
             Q("truong-tusach", Lang.T("Đọc thử"), Tap(1, "pick", .7f), Lang.T("Rút đại một cuốn. Trang đầu có chữ Lan Anh 4A, bút chì mờ rồi."), Lang.T("Trong cuốn địa lý có ép cái lá bàng. Khô queo mà còn đỏ."), Lang.T("Cuốn truyện mất ba trang cuối. Có đứa viết tay thêm: rồi ai cũng về nhà ăn cơm."), Lang.T("Có tờ giấy kẹp làm dấu: thứ sáu trả. Không ghi thứ sáu năm nào."));
             Q("ke-sach", Lang.T("Đọc thử"), Tap(1, "pick", .7f), Lang.T("Mở tập thơ của Lan. Trang có chữ ký quăn góc rồi, tại lật hoài."), Lang.T("Đọc được hai bài thơ thì buồn ngủ. Thơ hay, tại bữa nay chạy nhiều."), Lang.T("Có cuốn dạy sửa xe. Hình vẽ thì hiểu, chữ thì không."));
             Q("truong-tusat", Lang.T("Mở coi"), Tap(1.5f, "crash", 2), Lang.T("Trong tủ có một chiếc dép với trái banh xẹp. Dép bên trái."), Lang.T("Cánh tủ dán đầy hình cầu thủ, có ông giải nghệ lâu rồi."));
@@ -466,25 +466,25 @@ namespace Shipper
             Sit("song-ghe", Lang.T("Ngồi thử"), 0, 0, TopView.DOWN, Lang.T("Ngồi ghế xếp, gác chân lên thùng. Thiếu có con sông."), Lang.T("Ghế kêu cọt kẹt mỗi lần nhúc nhích. Ngồi yên thì nó cũng yên."));
             Sit("ngoai-ghe", Lang.T("Ngồi thử"), -8, 2, TopView.DOWN, Lang.T("Cái này cập kênh thiệt. Gấp miếng giấy chêm vô là êm."), Lang.T("Ngồi cái bên kia. Cái bên kia không cập kênh."));
             Sit("caphe-ban", Lang.T("Ngồi uống nước"), -19, 2, TopView.RIGHT, Lang.T("Ngồi thử cái bàn có cặp cầu hôn. Ngồi một mình thì rộng."), Lang.T("Ngồi ngó ra cửa sổ. Không ai kêu món gì hết, sướng."));
-            Sit("kem-ban", Lang.T("Ngồi thử"), -14, 2, TopView.RIGHT, Lang.T("Mặt bàn có khắc hai cái tên với trái tim. Chữ mờ rồi."), Lang.T("Chân bàn dính cục kẹo cao su. Thôi kệ, của ai để lại thì để đó."));
+            Sit("kem-ban", Lang.T("Ngồi thử"), -14, 2, TopView.RIGHT, Lang.T("Mặt bàn có khắc hai cái tên với trái tim. Chữ mờ rồi."), Lang.T("Chân bàn dính cục kẹo singum. Thôi kệ, của ai để lại thì để đó."));
             Sit("kv-ghenoel", Lang.T("Ngồi thử"), 0, 3, TopView.DOWN, Lang.T("Ngồi ghế ông Noel. Chân không chạm đất, thấy mình nhỏ xíu."), Lang.T("Trong kẹt ghế có cây kẹo gậy còn nguyên. Chắc ổng để quên."));
             Sit("ban-ghe", Lang.T("Ngồi nghỉ"), -18, 2, TopView.DOWN, Lang.T("Ngồi ghế nhựa đỏ, chống cằm. Bàn có vết mì gói hình tròn."), Lang.T("Ngồi ghế xanh cho đổi gió. Cảnh cũng y vậy."));
-            Sit("tra-chieu", Lang.T("Ngồi nghỉ"), 0, 9, TopView.RIGHT, Lang.T("Ngồi xếp bằng được chừng mười phút thì tê chân."), Lang.T("Nằm lăn ra chiếu, mát lưng, khỏi bật quạt."));
+            Sit("tra-chieu", Lang.T("Ngồi nghỉ"), 0, 9, TopView.RIGHT, Lang.T("Ngồi xếp bằng được chừng mười phút thì tê chân."), Lang.T("Nằm lăn ra chiếu, mát lưng, khỏi mở quạt."));
             Sit("mo-tham", Lang.T("Nằm lăn"), 0, 6, -1, Lang.T("Nằm lăn một vòng trên thảm. Êm, mà tóc dính lông."), Lang.T("Nằm ngửa ngó trần nhà. Có một vết ố hình con vịt."));
             Sit("kv-thammeo", Lang.T("Ngồi nghỉ"), 0, 9, TopView.LEFT, Lang.T("Ngồi ké một góc thảm. Phần còn lại là của mèo."), Lang.T("Đứng dậy thì quần dính lông đủ ba màu."));
             Sit("tham", Lang.T("Ngồi nghỉ"), 0, 8, TopView.RIGHT, Lang.T("Ngồi bệt xuống thảm cho mát chân."), Lang.T("Dưới mép thảm có đồng năm trăm. Để lại chỗ cũ lấy hên."));
 
             // xưởng vẽ, góc trà, nhà ngoại, quán cà phê, tiệm kem
             Q("tra-tranh", Lang.T("Ngắm tranh"), null, Lang.T("Đứng coi một hồi. Vẽ có mấy nét mà ra cành đào thiệt."), Lang.T("Lại gần thì thấy mực, lùi ra thì thấy hoa."));
-            T("tra-binhphong", Lang.T("Nấp phía sau"), (g, it) =>
+            T("tra-binhphong", Lang.T("Núp phía sau"), (g, it) =>
             {
                 var p = it.Pos; bool cat = Cat; Sfx.Play("pick", .4f, .7f); RoomCats.Watch(p, 6, 2);
-                g.home.Begin(new HomeScene.Doing { at = new Vector2(p.x, p.y - 12), layer = p.y - 6, dir = TopView.DOWN, len = 5, end = () => Turn(g, "tra-binhphong", cat ? new[] { Lang.T("Nấp sau bình phong. Con mèo đi vòng ra sau, ngó một cái rồi bỏ đi."), Lang.T("Nấp kỹ lắm mà ló cái nón ra ngoài.") } : new[] { Lang.T("Phòng có một mình, không ai đi kiếm."), Lang.T("Nấp kỹ lắm mà ló cái nón ra ngoài.") }) });
+                g.home.Begin(new HomeScene.Doing { at = new Vector2(p.x, p.y - 12), layer = p.y - 6, dir = TopView.DOWN, len = 5, end = () => Turn(g, "tra-binhphong", cat ? new[] { Lang.T("Núp sau bình phong. Con mèo đi vòng ra sau, ngó một cái rồi bỏ đi."), Lang.T("Núp kỹ lắm mà ló cái nón ra ngoài.") } : new[] { Lang.T("Phòng có một mình, không ai đi kiếm."), Lang.T("Núp kỹ lắm mà ló cái nón ra ngoài.") }) });
             });
             Q("ve-ban", Lang.T("Pha màu"), (g, it) => { Shake(it.key, 1, .4f); for (int i = 0; i < 3; i++) After(i * .2f, () => Sfx.Play("splash", .25f, 1.7f)); }, Lang.T("Trộn xanh với vàng ra màu lá chuối. Trộn thêm đỏ thì ra màu nước rửa cọ."), Lang.T("Trên bàn có vệt sơn khô hình bàn tay. Ướm thử, tay Nhật nhỏ hơn."));
             Q("ve-son", Lang.T("Nạy nắp"), Tap(2, "click", .6f), Lang.T("Nạy nắp bằng muỗng. Muỗng cong, nắp chưa ra."), Lang.T("Nắp bật ra, sơn còn đặc. Khuấy hai vòng rồi đậy lại."));
             Q("ve-tranh", Lang.T("Nhìn mặt nó"), Tap(.8f), Lang.T("Nhìn kỹ thì thấy nó cười chứ đâu có dữ."), Lang.T("Đếm được bảy cái răng, cái nào cũng tô màu khác nhau."));
-            Q("ngoai-khanren", Lang.T("Coi khăn"), Tap(.6f, "pick", .8f), Lang.T("Rờ đường ren, mũi nào cũng đều. Móc tay chắc cả tháng mới xong."), Lang.T("Khăn còn mùi băng phiến. Ngửi là nhớ tủ áo của ngoại."));
+            Q("ngoai-khanren", Lang.T("Coi khăn"), Tap(.6f, "pick", .8f), Lang.T("Rờ đường ren, mũi nào cũng đều. Móc tay chắc cả tháng mới xong."), Lang.T("Khăn còn mùi long não. Ngửi là nhớ tủ áo của ngoại."));
             Q("mo-hoahong", Lang.T("Ngửi thử"), Jump(1), Lang.T("Toàn mùi nhựa, mà nhìn thì đẹp."), Lang.T("Phủi bụi từng cánh. Bông này khỏi tưới, chỉ cần phủi."));
             Q("caphe-bang", Lang.T("Đọc bảng"), null, Lang.T("Cà phê sữa, bạc xỉu, trà đào. Hàng chữ nhỏ ở dưới: hôm nay bé Na sinh nhật, giảm nửa giá."), Lang.T("Góc bảng có ai vẽ con mèo đội nón. Vẽ bằng phấn mà không nỡ lau."));
             Q("caphe-giatreo", Lang.T("Treo lại ly"), (g, it) => { Shake(it.key, 1, .5f); for (int i = 0; i < 3; i++) { int n = i; After(i * .16f, () => Synth.Bell(new[] { 784f, 988f, 880f }[n])); } }, Lang.T("Treo lại hai cái ly cho ngay. Móc thứ ba gãy thiệt."), Lang.T("Gõ nhẹ cái ly, kêu keng. Ly thiệt chứ không phải đồ mẫu."));
@@ -575,7 +575,7 @@ namespace Shipper
         static void Drawer(Game g, Room.Item it)
         {
             Shake(it.key, 2, .35f); Sfx.Play("drum", .4f, 1.6f);
-            if (++pulls < 3) { Tell(g, it.key, pulls == 1 ? Lang.T("Ngăn kéo kẹt cứng. Nhấc lên một chút rồi kéo lại coi.") : Lang.T("Nhúc nhích rồi, ráng cái nữa.")); return; }
+            if (++pulls < 3) { Tell(g, it.key, pulls == 1 ? Lang.T("Hộc bàn kẹt cứng. Nhấc lên một chút rồi kéo lại coi.") : Lang.T("Nhúc nhích rồi, ráng cái nữa.")); return; }
             pulls = 0; Sfx.Play("pick");
             var l = new[]
             {

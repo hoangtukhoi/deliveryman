@@ -36,12 +36,12 @@ namespace Shipper
             this.onEnd = onEnd;
             steps.Add(new Step
             {
-                screen = "lock", ask = Lang.T("Cái màn hình đen thui à con."), done = Lang.T("À, nó mở ra rồi nè!"),
+                screen = "lock", ask = Lang.T("Nó khóa màn hình rồi con ơi, mở sao vậy?"), done = Lang.T("À, nó mở ra rồi nè!"),
                 opts = new List<Opt>
                 {
                     O(Lang.T("Bà vuốt nhẹ một ngón từ dưới lên ạ"), "", true),
                     O(Lang.T("Bà vuốt lên ạ"), Lang.T("Bà lấy nguyên bàn tay chà lên màn hình như lau bụi. \"Vuốt rồi đó, sao nó không ra?\"")),
-                    O(Lang.T("Bà bấm cái nút bên hông"), Lang.T("Bà bấm giữ nút nguồn. Màn hình tắt ngóm. \"Trời, chết máy rồi con ơi!\"")),
+                    O(Lang.T("Bà bấm cái nút bên hông"), Lang.T("Bà bấm giữ nút nguồn. Màn hình tắt ngóm. \"Trời, nó tắt luôn rồi con ơi!\"")),
                 },
             });
             steps.Add(new Step
@@ -50,17 +50,17 @@ namespace Shipper
                 opts = new List<Opt>
                 {
                     O(Lang.T("Bà bấm ô màu xanh lá có hình máy quay"), "", true),
-                    O(Lang.T("Bà bấm cái hình màu xanh dương"), Lang.T("Bà mở nhầm app Mặt Sách, coi một mạch 3 video nấu canh chua. \"Ủa con, cái này hay nè.\"")),
-                    O(Lang.T("Bà bấm cái app gọi điện"), Lang.T("Bà bấm nút gọi thường, gọi trúng tổng đài. \"Nó nói tiếng gì bà không hiểu con ơi!\"")),
+                    O(Lang.T("Bà bấm cái hình màu xanh dương"), Lang.T("Bà mở nhầm app Mặt Sách, trúng cái video nấu canh chua. \"Khoan con, để bà coi hết cái này cái đã.\"")),
+                    O(Lang.T("Bà bấm cái app gọi điện"), Lang.T("Bà bấm nút gọi thường, gọi trúng tổng đài. \"Nó kêu bấm phím 1 phím 2 gì lẹ quá, bà nghe không kịp con ơi!\"")),
                 },
             });
             steps.Add(new Step
             {
-                screen = "contacts", ask = Lang.T("Trời, sao nhiều tên quá vậy con?"), done = Lang.T("Đây rồi! Thằng Hiếu (Úc). Hình nó nè."),
+                screen = "contacts", ask = Lang.T("Trời, sao nhiều tên quá vậy con?"), done = Lang.T("Đây rồi! Thằng Hiếu bên Úc đây nè."),
                 opts = new List<Opt>
                 {
                     O(Lang.T("Bà gõ chữ \"Úc\" vô ô tìm kiếm ở trên"), "", true),
-                    O(Lang.T("Bà kéo xuống tìm tên anh Hiếu"), Lang.T("Bà kéo, kéo, kéo... \"Có 300 đứa tên Hiếu con ơi, đứa nào là con bà?\"")),
+                    O(Lang.T("Bà kéo xuống tìm tên anh Hiếu"), Lang.T("Bà kéo, kéo, kéo... \"Quá trời đứa tên Hiếu luôn con ơi, biết đứa nào là con bà?\"")),
                     O(Lang.T("Bà bấm người đầu tiên"), Lang.T("Bà bấm trúng \"Hiếu Bán Xôi\". Đầu bên kia: \"Dạ xôi mặn hay xôi ngọt cô?\"")),
                 },
             });
@@ -70,7 +70,7 @@ namespace Shipper
                 opts = new List<Opt>
                 {
                     O(Lang.T("Bà bấm cái nút máy quay nhỏ cạnh tên anh Hiếu"), "", true),
-                    O(Lang.T("Bà bấm nút hình máy quay phim"), Lang.T("Bà mở nhầm camera, quay một đoạn dài cái trần nhà. \"Thấy thằng Hiếu đâu?\"")),
+                    O(Lang.T("Bà bấm nút hình máy quay phim"), Lang.T("Bà mở nhầm camera, quay một đoạn dài cái trần nhà. \"Ủa, sao hổng thấy mặt thằng Hiếu đâu hết con?\"")),
                     O(Lang.T("Bà bấm cái nút ống nghe"), Lang.T("Bà gọi thường. \"Alo, alo... sao không thấy mặt nó?\" Bà cúp máy.")),
                 },
             });
@@ -88,21 +88,21 @@ namespace Shipper
             var trouble = UnityEngine.Random.value < .5f
                 ? new Step
                 {
-                    screen = "torch", ask = Lang.T("Ủa, sao đằng sau nó sáng trưng vậy con?"), done = Lang.T("Tắt rồi. Bà hết hồn."),
+                    screen = "torch", ask = Lang.T("Ủa, sao đằng sau nó sáng trưng vậy con?"), done = Lang.T("Tắt rồi. Nãy giờ làm bà hết hồn."),
                     opts = new List<Opt>
                     {
                         O(Lang.T("Bà vuốt từ trên xuống, bấm hình bóng đèn"), "", true),
                         O(Lang.T("Bà thổi tắt đi"), Lang.T("Bà thổi phù phù vô cái đèn. Đèn vẫn sáng. Bà thổi mạnh hơn.")),
-                        O(Lang.T("Kệ nó bà, làm tiếp đi"), Lang.T("\"Kệ sao được, nó nóng ran nè con!\" Bà úp máy xuống bàn.")),
+                        O(Lang.T("Kệ nó bà, làm tiếp đi"), Lang.T("\"Kệ sao được, nó chói mắt quá trời nè con!\" Bà úp máy xuống bàn.")),
                     },
                 }
                 : new Step
                 {
-                    screen = "zoom", ask = Lang.T("Chữ nó to bự tổ chảng, bà thấy có một chữ à."), done = Lang.T("Nhỏ lại rồi, đọc được rồi."),
+                    screen = "zoom", ask = Lang.T("Chữ nó bự tổ chảng, bà thấy có một chữ à."), done = Lang.T("Nhỏ lại rồi, đọc được rồi."),
                     opts = new List<Opt>
                     {
                         O(Lang.T("Bà chụm hai ngón tay lại trên màn hình"), "", true),
-                        O(Lang.T("Bà đeo kính vô thử"), Lang.T("Bà đeo kính. Chữ còn to hơn. \"Giờ bà thấy được nửa chữ.\"")),
+                        O(Lang.T("Bà đeo kiếng vô thử"), Lang.T("Bà đeo kiếng vô. Chữ còn bự hơn. \"Giờ bà thấy được có nửa chữ à.\"")),
                         O(Lang.T("Bà lắc lắc cái máy"), Lang.T("Bà lắc mạnh. Máy bật luôn chế độ... đèn pin.")),
                     },
                 };

@@ -86,7 +86,7 @@ namespace Shipper
             if (driving && g.weather.Raining && !Upgrades.Tarp && warmH <= 0 && cold <= 0 && Random.value < h * COLD_CHANCE * Mathf.Clamp01(g.weather.rain * 1.5f))
             {
                 cold = 18;
-                g.ui.Toast(Lang.T("Dầm mưa lâu quá, hắt xì liên tục: bị cảm rồi."));
+                g.ui.Toast(Lang.T("Dầm mưa lâu quá, nhảy mũi liên tục: bị cảm rồi."));
             }
             if (g.Hour >= 24 && !lateHit) { lateHit = true; Hurt(8); g.ui.Toast(Lang.T("Quá nửa đêm rồi, thức khuya hại sức lắm.")); }
             if (full < 20 && full > 0 && !warned) { warned = true; g.ui.Toast(Lang.T("Bụng kêu ọc ọc... sắp đói lả rồi, kiếm gì ăn thôi.")); Sfx.Play("toast"); }
@@ -177,7 +177,7 @@ namespace Shipper
             if (!On) return "";
             var s = new System.Collections.Generic.List<string>();
             if (full <= 0) s.Add(Lang.T("Đói"));
-            if (hp < 25) s.Add(Lang.T("Ốm")); else if (hp < 50) s.Add(Lang.T("Mệt"));
+            if (hp < 25) s.Add(Lang.T("Bệnh")); else if (hp < 50) s.Add(Lang.T("Mệt"));
             if (stomach > 0) s.Add(Lang.T("Đau bụng"));
             if (cold > 0) s.Add(Lang.T("Cảm"));
             if (Sleepy) s.Add(Lang.T("Buồn ngủ"));

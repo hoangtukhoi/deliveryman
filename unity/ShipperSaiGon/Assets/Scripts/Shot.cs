@@ -31,6 +31,8 @@ namespace Shipper
             On = i >= 0 && i + 2 < a.Length;
             if (Array.IndexOf(a, "-film") >= 0 || Array.IndexOf(a, "-bot") >= 0) { On = true; return; } // quay phim: Film.cs, máy tự chơi: Bot.cs
             if (!On) return;
+            AudioListener.volume = 0; // chụp thử, tự kiểm tra thì im lặng
+            Application.runInBackground = true; // mở hai cửa sổ thử một lúc, hoặc đang chụp mà bấm qua cửa sổ khác thì vẫn chạy tiếp, không đứng im tới hết giờ
             scene = a[i + 1];
             file = a[i + 2];
             frame = 0;
@@ -153,10 +155,10 @@ namespace Shipper
                 RealTime.offsetH = keep + d * 24; g.day = RealTime.Day; var (f, left) = RealTime.NextFest();
                 if (f < 0 || left > 250) { fest = false; bad = d + ":" + f + "," + left; }
                 if (prev > 0 && pf == f && left != prev - 1 && left != prev) { fest = false; bad = d + ":" + prev + "->" + left; }
-                bool now = RealTime.Fest(g.day).f >= 0; if (now != Season.Countdown(g.day).StartsWith(Lang.T("Đang lễ "))) { says = false; bad += " noi sai " + RealTime.Now.ToString("dd/MM"); }
+                bool now = RealTime.Fest(g.day).f >= 0; string cdn = Season.Countdown(g.day); if (now == (cdn.StartsWith(Lang.T("Mai bắt đầu ")) || cdn.EndsWith(Lang.T(" ngày tới ") + Season.All[f].Mua))) { says = false; bad += " noi sai " + RealTime.Now.ToString("dd/MM"); }
                 prev = left; pf = f;
             }
-            Ok("dem ngay toi le chay lui deu ca nam", fest, bad); Ok("chi noi 'Dang le' dung ngay le", says, bad);
+            Ok("dem ngay toi le chay lui deu ca nam", fest, bad); Ok("chi noi dang mua le dung ngay le", says, bad);
             RealTime.offsetH = keep; g.day = RealTime.Day;
 
             // --- sổ làm quen + quà tự tìm chỗ ---
@@ -458,6 +460,7 @@ namespace Shipper
                     if (scene == "household") Town.Household(g);
                     break;
                 }
+                case "tu-ao": At(g, 10f); Town.skins.Add("0:red"); Town.skins.Add("0:blue"); Wear(g, 1, 0, 0); g.EnterHome(); Town.Wardrobe(g); break; // tủ áo trong phòng
                 case "testmenu": g.ui.minigame = new TestMenu(g); break;
                 // ---- bản 1.5 ----
                 case "lift": g.ui.minigame = new LiftRush(_ => { }); break;
@@ -665,6 +668,13 @@ namespace Shipper
                     }
                     break;
                 }
+                case string cp when cp.StartsWith("cho-pho"): // cho-pho<map>: chó ngoài phố ở ngã tư gần nhất, đủ dáng: ngồi, sủa, rượt theo xe từ bốn phía
+                {
+                    At(g, 10f); Level.lv = 40; g.LeaveHome(); g.SwitchMap(cp.Length > 7 ? cp[7] - '0' : 1, 1); g.mapTitleT = 0; g.orders.offers.Clear();
+                    var bl = g.world.blocks.Find(b => b.Normal && b.ox > 10 && b.oy > 10) ?? g.world.blocks.Find(b => b.Normal);
+                    g.P.x = (bl.ox + 20) * World.T; g.P.y = (bl.oy + 20) * World.T; g.P.sp = 0; g.SnapCamera(); g.peds.TestDogs(g.P.x, g.P.y);
+                    break;
+                }
                 case "park-0": case "park-1": case "park-2": case "park-3": case "park-4": // công viên từng map (Góp xóm)
                 {
                     At(g, 10f); Level.lv = 40; g.LeaveHome(); g.SwitchMap(scene[5] - '0', 1); g.mapTitleT = 0;
@@ -824,6 +834,9 @@ namespace Shipper
                     var pa = pho.Split('-'); g.weather.planned = false; g.weather.rain = 0; g.SwitchMap(int.Parse(pa[1]), 1); g.P.x = int.Parse(pa[2]); g.P.y = int.Parse(pa[3]); g.P.a = 0; g.P.sp = 0; g.fade = 0; g.mapTitleT = 0; if (pa.Length > 4 && pa[4] == "bo") { g.P.ToggleBike(); g.P.x += 22; } g.SnapCamera(); break; // thêm "-bo": xuống xe đi bộ
                 }
                 case string st6 when st6.StartsWith("selftest6"): Test24.Go(g, st6.Length > 10 ? st6.Substring(10) : ""); break; // bản 2.1 đợt 5: Bãi Sông Lau, các map
+                case string va when va.StartsWith("va-"): TestVa.Scene(g, va); break;
+                case string s10 when s10.StartsWith("selftest10"): TestVa.Go(g, s10.Length > 11 ? s10.Substring(11) : ""); break; // việc cuối ngày ở bản giờ thật: vé số, âm tiền, màn kết (TestVa.cs)
+                case string st9 when st9.StartsWith("selftest9"): TestLe.Go(g, st9.Length > 10 ? st9.Substring(10) : ""); break; // lễ mỗi tháng (Le.cs)
                 case "selftest8": Test25.Rest(g); break; // bản 2.1.1: nằm giường hết buồn ngủ
                 case string ng when ng.StartsWith("ngu-") || ng.StartsWith("moi-"): Test25.SleepScene(g, ng); break;
                 case string st7 when st7.StartsWith("selftest7"): Test25.Go(g, st7.Length > 10 ? st7.Substring(10) : ""); break; // bản 2.1.1: nhà hàng xóm

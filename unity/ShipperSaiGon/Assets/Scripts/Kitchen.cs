@@ -124,7 +124,7 @@ namespace Shipper
             });
         }
 
-        static string Keep(BagDef d) => !d.Fresh ? "" : d.kind == "dam" ? (boxLv == 0 ? Lang.T(" Đồ tươi: nấu trong ngày, để qua đêm là ôi.") : boxLv == 1 ? Lang.T(" Thùng xốp giữ được 1 đêm.") : Lang.T(" Tủ lạnh giữ được 3 đêm.")) : (boxLv == 0 ? Lang.T(" Rau để được tới mai.") : boxLv == 1 ? Lang.T(" Thùng xốp giữ được 2 đêm.") : Lang.T(" Tủ lạnh giữ được 4 đêm."));
+        static string Keep(BagDef d) => !d.Fresh ? "" : d.kind == "dam" ? (boxLv == 0 ? Lang.T(" Đồ tươi: nấu trong ngày, để qua đêm là hư.") : boxLv == 1 ? Lang.T(" Thùng xốp giữ được 1 đêm.") : Lang.T(" Tủ lạnh giữ được 3 đêm.")) : (boxLv == 0 ? Lang.T(" Rau để được tới mai.") : boxLv == 1 ? Lang.T(" Thùng xốp giữ được 2 đêm.") : Lang.T(" Tủ lạnh giữ được 4 đêm."));
 
         // bản giờ thật: hạn giữ đồ tính theo ngày thật (1 ngày thật ≈ 4 ngày phố), mua sáng tối mở lại không hư sạch
         static int Span(Game g, int keep) => RealTime.On && !g.challenge ? keep * 4 + 3 : keep;
@@ -143,7 +143,7 @@ namespace Shipper
             int keepDish = boxLv >= 2 ? 1 : 0;
             for (int k = dishes.Count - 1; k >= 0; k--)
                 if (g.day - dishes[k].day > Span(g, keepDish)) { gone.Add(DishName(dishes[k]).ToLower()); dishes.RemoveAt(k); }
-            return gone.Count == 0 ? null : Lang.T("Để qua đêm bị ôi, phải bỏ: ") + string.Join(", ", gone);
+            return gone.Count == 0 ? null : Lang.T("Để qua đêm bị hư, phải bỏ: ") + string.Join(", ", gone);
         }
 
         // ---------- món đã nấu ----------
@@ -152,7 +152,7 @@ namespace Shipper
 
         public static string DishDesc(Dish d)
         {
-            if (d.rid == "fail") return Lang.T("Nấu hỏng. Ăn vào dễ đau bụng, mất sức khỏe.");
+            if (d.rid == "fail") return Lang.T("Nấu hư rồi. Ăn vô dễ đau bụng, mất sức khỏe.");
             var r = Get(d.rid);
             if (r == null) return "";
             string s = QName[d.q] + " · +" + Mathf.RoundToInt(r.full * QMul[d.q]) + Lang.T(" no");
@@ -192,7 +192,7 @@ namespace Shipper
                 string e0 = Needs.Eat(10);
                 if (e0 != null) return e0;
                 Needs.Hurt(8); Needs.stomach = Mathf.Max(Needs.stomach, 6);
-                g.ui.Toast(Lang.T("Ăn món thất bại... bụng bắt đầu quặn lên. -8 sức khỏe, đau bụng."));
+                g.ui.Toast(Lang.T("Ăn món nấu hư... bụng bắt đầu quặn lên. -8 sức khỏe, đau bụng."));
                 Sfx.Play("lose");
                 return null;
             }
@@ -231,7 +231,7 @@ namespace Shipper
                 l.Add(new GridItem
                 {
                     icon = DishIcon(d), name = DishName(d), count = d.n, price = v, off = v <= 0, verb = Lang.T("Bán"), most = () => dd.n,
-                    desc = v <= 0 ? Lang.T("Món hỏng, không ai mua đâu.") : Lang.T("Món nhà nấu, bán ") + Data.K(v) + Lang.T(" một phần. ") + DishDesc(d),
+                    desc = v <= 0 ? Lang.T("Món hư, không ai mua đâu.") : Lang.T("Món nhà nấu, bán ") + Data.K(v) + Lang.T(" một phần. ") + DishDesc(d),
                     many = v <= 0 ? null : (Func<int, string>)(q =>
                     {
                         q = Mathf.Min(q, dd.n);
@@ -597,7 +597,7 @@ namespace Shipper
             GridShop.Slot(c, ir, false);
             Icons.Draw(u, Kitchen.DishIcon(d), Kitchen.DishName(d), ir.x + 4, ir.y + 4);
             c.TextOutlined(u.F12, Kitchen.DishName(d) + (result != null ? " · " + Kitchen.QName[quality] : ""), x + 66, y + 16, result == null ? Pal.RedLight : Pal.White, 0);
-            c.TextOutlined(u.F10, result == null ? Lang.T("Bộ này không thành món. Ăn vào dễ đau bụng.") : result.type + " · " + (Kitchen.known.Count) + Lang.T(" món trong sổ tay"), x + 66, y + 34, Pal.WallYLight, 0);
+            c.TextOutlined(u.F10, result == null ? Lang.T("Bộ này không thành món. Ăn vô dễ đau bụng.") : result.type + " · " + (Kitchen.known.Count) + Lang.T(" món trong sổ tay"), x + 66, y + 34, Pal.WallYLight, 0);
             { int ly = y + 48; foreach (var l in u.F10.Wrap(Kitchen.DishDesc(d), w - 82)) { c.TextOutlined(u.F10, l, x + 66, ly, Pal.White, 0); ly += 11; } }
             int bw = (w - 40) / 2;
             bEat = new RectInt(x + 14, y + h - 34, bw, 22);
@@ -616,7 +616,7 @@ namespace Shipper
             }
             else if (bStore.Contains(mp))
             {
-                if (result == null) { g.ui.Toast(Lang.T("Đổ nồi hỏng đi, làm lại")); state = 0; return; }
+                if (result == null) { g.ui.Toast(Lang.T("Đổ nồi hư đi, nấu lại")); state = 0; return; }
                 if (dump) { state = 0; return; }
                 Store(d);
             }

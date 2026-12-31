@@ -68,7 +68,7 @@ namespace Shipper
                 Sfx.Play("crash", .4f);
                 Rep(-2);
                 var aa = a;
-                G.ui.Say(() => new Vector2(aa.x, aa.y - 32), show == CONVOY ? Lang.T("Không sao, tụi anh mình đồng da sắt mà.") : show == KEOLOA ? Lang.T("Ủa alo? Đi đứng vậy đó hả?") : Lang.T("Á! Đang quay mà!"));
+                G.ui.Say(() => new Vector2(aa.x, aa.y - 32), show == CONVOY ? Lang.T("Không sao, tụi anh tập dưỡng sinh nên dai sức lắm.") : show == KEOLOA ? Lang.T("Chạy xe kiểu gì vậy trời?") : Lang.T("Á! Đang quay clip mà!"));
                 G.ui.Toast(Lang.T("Đụng trúng người ta rồi, danh tiếng -2"));
             }
             if (s2Done) return;
@@ -106,7 +106,7 @@ namespace Shipper
                 G.money += 40000; G.dayS.bonus += 40000; Rep(3);
                 Sfx.Play("win");
                 G.ui.Float(P.x, P.y - 24, "+40k", Pal.WallY);
-                G.ui.Say(() => new Vector2(a.x, a.y - 32), Lang.T("Góc quay đẹp quá anh ơi! Chốt được chục đơn!"));
+                G.ui.Say(() => new Vector2(a.x, a.y - 32), Lang.T("Góc quay đẹp quá anh ơi! Đăng cái này lên là nổ đơn liền!"));
                 G.ui.Toast(Lang.T("Quay giùm clip chạy quảng cáo: +40k, danh tiếng +3") + (gift ? Lang.T(", tặng 1 áo mưa giấy") : ""));
             }
         }
@@ -121,8 +121,8 @@ namespace Shipper
             s2Honk = 1; s2Done = true;
             Aside();
             Rep(1);
-            G.ui.Say(cx, ry - 18, Lang.T("Anh em, cúi chào! Né ra nhường đường cho người ta!"));
-            G.ui.Toast(Lang.T("Cả đoàn cúi chào rồi dạt ra hai bên. Danh tiếng +1"));
+            G.ui.Say(cx, ry - 18, Lang.T("Anh em dạt vô lề, nhường đường cho người ta đi làm!"));
+            G.ui.Toast(Lang.T("Cả đoàn dạt ra hai bên nhường đường. Danh tiếng +1"));
         }
 
         void Sing()
@@ -153,7 +153,7 @@ namespace Shipper
                 (Lang.T("Xin vặn nhỏ loa giùm xóm"), () =>
                 {
                     s2Beat = 999; Rep(2);
-                    Life.Say(G, t, "khach-nu", who, Lang.T("Dạ em xin lỗi. Sai thì em nhận, em vặn nhỏ liền. (Hàng xóm vỗ tay, danh tiếng +2)"));
+                    Life.Say(G, t, "khach-nu", who, Lang.T("Dạ em xin lỗi, để em vặn nhỏ liền cho bà con nghỉ. (Hàng xóm vỗ tay, danh tiếng +2)"));
                 }));
         }
 
@@ -177,7 +177,7 @@ namespace Shipper
             if (show == CONVOY)
             {
                 u.Mark(cx, ry - 36, Lang.T("Đoàn anh Sáu Ký"), Pal.WallYLight);
-                if (close && s2Honk == 0) u.Mark(cx, ry + RW + 20, G.P.NoBike ? Lang.T("Đứng sát bên: tập chung") : Lang.T("H: bấm còi nhẹ một cái · dừng sát bên: tập chung"), Pal.White);
+                if (close && s2Honk == 0) u.Mark(cx, ry + RW + 20, G.P.NoBike ? Lang.T("Đứng sát bên: tập ké") : Lang.T("H: bấm còi nhẹ một cái · dừng sát bên: tập ké"), Pal.White);
                 if (s2T > 0 && !s2Done) u.RingAt(P.x, P.y - 28, s2T / 4);
             }
             else if (show == KEOLOA)

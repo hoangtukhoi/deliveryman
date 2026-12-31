@@ -154,7 +154,7 @@ namespace Shipper
         public readonly string spot;
         readonly Game g;
         float t, waitT, nibT, nib, window;
-        FishDef got; int cm; bool fresh, rec; string junk;
+        FishDef got; int cm; bool fresh, rec, dut; string junk;
         static Dictionary<string, Vector2Int> hands;
         const float CAST_LEN = .7f, REEL_LEN = 1f, SHOW_LEN = 2.4f;
 
@@ -182,13 +182,13 @@ namespace Shipper
         void Hook()
         {
             var f = FishBook.Pick(g, spot);
-            got = null; junk = null;
+            got = null; junk = null; dut = false;
             if (f == null)
             {
-                string[] js = { Lang.T("Dính chiếc dép tổ ong... thả lại."), Lang.T("Dính cái lon nước ngọt. Bỏ vô túi rác mang về."), Lang.T("Dính cái chai, trong có mẩu giấy: \"Ai đọc được thì đi đường bình an\".") };
+                string[] js = { Lang.T("Dính chiếc dép tổ ong... thả lại."), Lang.T("Dính cái lon nước ngọt. Bỏ vô túi rác đem về."), Lang.T("Dính cái chai, trong có mẩu giấy: \"Ai lượm được thì bỏ thùng rác giùm, cảm ơn\".") };
                 junk = js[Random.Range(0, js.Length)];
             }
-            else if (f.id == "ca-loc" && SongLau.rod < 2 && Random.value < .6f) junk = Lang.T("Cá lóc to quá, cần tre gãy dây! (cần máy mới giữ được)");
+            else if (f.id == "ca-loc" && SongLau.rod < 2 && Random.value < .6f) { dut = true; junk = Lang.T("Cá lóc bự quá, cần tre đứt dây luôn! (cần máy mới giữ nổi)"); }
             else got = f;
             state = REEL; t = 0; Sfx.Play("splash");
         }
@@ -196,11 +196,11 @@ namespace Shipper
         void Land()
         {
             state = SHOW; t = 0;
-            if (got == null) { g.ui.Toast(junk); if (junk.Contains("gãy")) Sfx.Play("lose"); state = READY; return; }
+            if (got == null) { g.ui.Toast(junk); if (dut) Sfx.Play("lose"); state = READY; return; }
             cm = FishBook.Cm(got);
             (fresh, rec) = FishBook.Record(g, got, cm);
             Sfx.Play(got.rare >= 2 || fresh ? "win" : "coin");
-            if (got.bag == null) { g.ui.Toast(Lang.T("Ui, rùa biển! Chụp tấm hình rồi thả nó về biển thôi. (Sổ ghi: đã gặp)")); return; }
+            if (got.bag == null) { g.ui.Toast(Lang.T("Trời, rùa biển! Chụp tấm hình rồi thả nó về biển thôi. (Sổ ghi: đã gặp)")); return; }
             if (SongLau.Give(g, got.bag, 1) == 0) g.ui.Toast(Lang.T("Túi đầy, đành thả ") + got.name.ToLower() + Lang.T(" về nước"));
             else { string old = Tank.Meet(g, got); if (old != null) g.ui.Toast(old); } // gặp lại loài mình từng thả (HoCa.cs)
         }

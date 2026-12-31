@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class BrickStack : IMinigame, IPadDone
+    public partial class BrickStack : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         const int MAX = 15, WIN = 10, H = 14, BASE = 300, W0 = 130;
@@ -50,7 +50,7 @@ namespace Shipper
             }
             flash = .2f;
             rows.Add((l, r - l)); cur = r - l; side = -side; t = .2f;
-            if (Done >= MAX) { finished = true; msg = Lang.T("Đủ 15 lớp, bác thợ cả gật gù!"); Sfx.Play("win"); }
+            if (Done >= MAX) { finished = true; msg = Lang.T("Đủ 15 lớp, bác cai thầu gật gù!"); Sfx.Play("win"); }
         }
 
         static readonly Color32 Br = new Color32(0xc2, 0x5c, 0x3e, 255), BrD = new Color32(0x93, 0x3e, 0x30, 255), BrL = new Color32(0xe0, 0x85, 0x5c, 255), Mo = new Color32(0xd8, 0xc8, 0xb0, 255);
@@ -78,6 +78,7 @@ namespace Shipper
             foreach (var b in bits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
             camY = Mathf.Lerp(camY, Mathf.Max(0, (rows.Count - 7) * H), Mathf.Min(1, dt * 5));
             int cy = Mathf.RoundToInt(camY);
+            if (Mg.Co("xg-nen")) { VeMoi(u, dt, top, cy & ~1); return; } // hình mới, chỉ bản giờ thật: MgGach.cs
 
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;

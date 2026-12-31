@@ -83,7 +83,7 @@ namespace Shipper
                 g.ui.Notify(string.Format(Lang.T("Sổ vỏ sò: thêm {0} ({1}/{2})"), l.k.name, n, Kinds.Length));
                 if (n == Kinds.Length) { Life.Pay(g, 100000); Life.Rep(g, 2); Sfx.Play("win"); g.ui.Notify(Lang.T("Đủ bộ 25 loại! Tiệm đồ lưu niệm mua bộ ảnh vỏ sò: +100k, Danh tiếng +2"), Lang.T("Biển Hạnh Phúc")); }
             }
-            else g.ui.Toast(string.Format(Lang.T("Nhặt được {0} (có rồi, x{1})"), l.k.name, Life.N("sh:" + l.k.id)));
+            else g.ui.Toast(string.Format(Lang.T("Lượm được {0} (có rồi, x{1})"), l.k.name, Life.N("sh:" + l.k.id)));
         }
 
         public static void Open(Game g) { Sfx.Play("select"); g.ui.minigame = new ShellBookScreen(g); }
@@ -106,7 +106,7 @@ namespace Shipper
             c.Fill(0, 0, Ui.SW, Ui.SH, Pal.A(Pal.Outline, 200));
             GridShop.Wood(c, 24, 8, 592, 344);
             c.TextOutlined(u.F12, Lang.T("Sổ vỏ sò · Biển Hạnh Phúc"), 40, 14, Pal.White, 0);
-            c.TextOutlined(u.F10, Shells.Count + "/" + Shells.Kinds.Length + Lang.T(" loại · đã nhặt ") + Life.N("shells"), 600, 16, Pal.WallYLight, 2);
+            c.TextOutlined(u.F10, Shells.Count + "/" + Shells.Kinds.Length + Lang.T(" loại · đã lượm ") + Life.N("shells"), 600, 16, Pal.WallYLight, 2);
             var ks = Shells.Kinds;
             for (int i = 0; i < ks.Length; i++)
             {

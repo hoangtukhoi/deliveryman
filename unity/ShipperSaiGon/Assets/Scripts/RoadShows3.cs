@@ -34,13 +34,13 @@ namespace Shipper
         void PlanSeason()
         {
             int f = Season.Now;
-            if (f < 0) return;
+            if (f < 0 || f > Season.TET) return; // bảy lễ thêm ở bản giờ thật (Le.cs) không có sự cố riêng
             if (Season.NewYear) plan.Clear();
             if (plan.Count == 0) plan.Add((Random.Range(45f, 120f), RELATIVE));
-            else if (Rnd < .9f) plan[0] = (plan[0].at, LION + f);
+            else if (Rnd < (Season.Main ? .9f : .35f)) plan[0] = (plan[0].at, LION + f);
             if (f == Season.XM && plan.Count == 1 && Rnd < .5f) plan.Add((Random.Range(215f, 300f), SANTA));
         }
-        public void PlanFest(float at) { plan.Clear(); if (Season.Now >= 0) plan.Add((at, LION + Season.Now)); }
+        public void PlanFest(float at) { plan.Clear(); if (Season.Now >= 0 && Season.Now <= Season.TET) plan.Add((at, LION + Season.Now)); }
 
         bool StartShow3(int kind)
         {
@@ -404,7 +404,7 @@ namespace Shipper
                 }
             else
             {
-                c.TextOutlined(u.F12, answered == 0 ? Lang.T("Trả lời khéo!") : Lang.T("Ui, hớ rồi!"), 320, 212, answered == 0 ? Pal.WallYLight : Pal.RedLight);
+                c.TextOutlined(u.F12, answered == 0 ? Lang.T("Trả lời khéo!") : Lang.T("Trời, hớ rồi!"), 320, 212, answered == 0 ? Pal.WallYLight : Pal.RedLight);
                 var r = new RectInt(250, 260, 140, 24);
                 GridShop.WoodBtn(c, r, Inp.Over(r));
                 c.TextOutlined(u.F10, Lang.T("Tiếp tục (Enter)"), 320, 265, Pal.White);

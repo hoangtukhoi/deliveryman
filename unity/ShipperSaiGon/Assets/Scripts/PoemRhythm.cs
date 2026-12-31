@@ -92,7 +92,7 @@ namespace Shipper
                 int ok = 0, all = 0;
                 foreach (var x in notes) if (x.line == l) { all++; if (x.res > 0) ok++; }
                 float r = ok / (float)all;
-                string[] good = { Lang.T("(Lan bụm miệng cười)"), Lang.T("(Lan đỏ mặt, cúi xuống nhìn bó hoa)"), Lang.T("(Lan khẽ \"ơ...\")"), Lang.T("(Mắt Lan long lanh)") };
+                string[] good = { Lang.T("(Lan bụm miệng cười)"), Lang.T("(Lan đỏ mặt, cúi xuống nhìn bó hoa)"), Lang.T("(Lan ngẩn người một chút)"), Lang.T("(Lan cười tủm tỉm)") };
                 string[] bad = { Lang.T("(Lan nhíu mày)"), Lang.T("(Hàng xóm ló đầu ra nhìn)"), Lang.T("(Lan cố nhịn cười)"), Lang.T("(Có tiếng ai đó bấm quay video)") };
                 bubble = r >= .75f ? good[l % good.Length] : bad[l % bad.Length];
             }

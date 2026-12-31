@@ -46,7 +46,7 @@ namespace Shipper
             if (txt == null) { Debug.LogWarning(Lang.T("Thiếu Resources/Data/events.json (chạy art/src/export_unity.py)")); return; }
             var root = Lang.Json(txt) as Dictionary<string, object>;
             if (MiniJson.D(root, "npcs") is Dictionary<string, object> n) foreach (var kv in n) npcs[kv.Key] = kv.Value;
-            foreach (var o in MiniJson.L(root, "events"))
+            foreach (var o in MiniJson.L(root, "events") ?? new List<object>())
             {
                 var e = o as Dictionary<string, object>;
                 string id = MiniJson.S(e, "id");
@@ -306,8 +306,8 @@ namespace Shipper
             escapeCd = ESCAPE_REST;
             g.P.sp = 0;
             Sfx.Play("cluck");
-            var m = new Modal { title = Lang.T("Gà sổng rồi!"), portrait = Data.FaceOf("") };
-            m.lines.Add(("", Lang.T("Xe xóc một cái, dây bung. Con gà đá của chú Năm nhảy xuống đường, chạy tót vào sân chợ.")));
+            var m = new Modal { title = Lang.T("Gà xổng rồi!"), portrait = Data.FaceOf("") };
+            m.lines.Add(("", Lang.T("Xe xóc một cái, dây bung. Con gà đá của chú Năm nhảy xuống đường, chạy tọt vô sân chợ.")));
             m.buttons.Add(Lang.T("Bắt nó lại!"));
             m.cb = _ => g.ui.minigame = new CatchChicken(w =>
             {

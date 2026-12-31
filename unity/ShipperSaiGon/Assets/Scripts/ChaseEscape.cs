@@ -9,11 +9,11 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class ChaseEscape : IMinigame, IPadDone
+    public partial class ChaseEscape : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         // 0 xe bánh mì, 1 xe mía, 2 ghế nhựa, 3 vũng nước, 4 chó chạy ngang, 5 xe ngược chiều, 6 đồng bọn
-        class Ob { public int kind; public float x, y, vx, vy, anim; public bool hit; }
+        class Ob { public int kind; public float x, y, vx, vy, anim, va = -1; public bool hit; public int so = -1; }
 
         const int CX = 320, LW = 56, RL = CX - 92, RR = CX + 92, PY = 214, SEG = 256, NEED = 3;
         const float SPD = 165, BOOST = 240, STUMBLE = 70, CHASE = 180;
@@ -23,7 +23,7 @@ namespace Shipper
         float px = CX, t, gap = 50, gas = 100, stumble, slow, spawnT = 1.4f, openT = 5.5f, scroll, flash, turnT, tuanX = CX, spd = SPD;
         float openY;
         bool openActive, boosting, finished, won;
-        string msg = Lang.T("←/→ đổi làn · giữ SPACE rồ ga · thấy hẻm có mũi tên thì ôm sát làn đó để rẽ!");
+        string msg = Lang.T("←/→ đổi làn · giữ SPACE rồ ga · thấy hẻm có mũi tên thì ôm sát làn đó để quẹo!");
 
         // mỗi bên vài đoạn dãy nhà cao SEG, nướng sẵn rồi nối tiếp nhau khi cuộn
         const int VAR = 4, FOOT = SEG - 6; // FOOT: chân nhà trong đoạn
@@ -102,7 +102,7 @@ namespace Shipper
                     {
                         turns++; gap = Mathf.Min(100, gap + 22); turnT = .6f; flash = .6f; openActive = false;
                         openT = UnityEngine.Random.Range(5f, 7f);
-                        msg = turns >= NEED ? Lang.T("Rẽ!") : Lang.T("Rẽ hẻm! (") + turns + "/" + NEED + Lang.T(") Anh ta chạy lố, phải quay xe lại.");
+                        msg = turns >= NEED ? Lang.T("Quẹo!") : Lang.T("Quẹo hẻm! (") + turns + "/" + NEED + Lang.T(") Anh ta chạy lố, phải quay xe lại.");
                         return;
                     }
                     msg = Lang.T("Lỡ mất con hẻm rồi! Chờ hẻm sau.");
@@ -123,7 +123,7 @@ namespace Shipper
                 if (!o.hit && Mathf.Abs(o.x - px) < hw + 9 && Mathf.Abs(o.y - PY) < hh + 28) Hit(o);
             }
 
-            if (gap <= 0) { gap = 0; finished = true; won = false; msg = who + Lang.T(" đuổi kịp, ép xe bạn vào lề..."); }
+            if (gap <= 0) { gap = 0; finished = true; won = false; msg = who + Lang.T(" đuổi kịp, ép xe bạn vô lề..."); }
             else if (gap >= 100) { finished = true; won = true; msg = Lang.T("Ngoái lại chỉ còn con hẻm trống. Bạn bỏ xa anh ta rồi!"); }
         }
 
@@ -135,12 +135,12 @@ namespace Shipper
             Sfx.Play(o.kind == 3 ? "splash" : "crash", .7f);
             switch (o.kind)
             {
-                case 3: slow = .6f; gap -= 3; msg = Lang.T("Ọc! Lội qua vũng nước, xe chậm lại."); break;
+                case 3: slow = .6f; gap -= 3; msg = Lang.T("Ào! Cán vô vũng nước, xe chậm lại."); break;
                 case 4: stumble = .5f; gap -= 9; msg = Lang.T("Con chó lao ra! Bạn thắng gấp."); break;
                 case 2: stumble = .5f; gap -= 8; msg = Lang.T("Văng cả chồng ghế nhựa! \"Ê cái thằng kia!\""); break;
                 case 5: stumble = .8f; gap -= 14; msg = Lang.T("Suýt đâm xe ngược chiều, bạn loạng choạng."); break;
                 case 6: stumble = .8f; gap -= 16; msg = Lang.T("Đồng bọn của nó ép xe bạn!"); break;
-                default: stumble = .7f; gap -= 12; msg = o.kind == 0 ? Lang.T("Rầm! Tông vào xe bánh mì.") : Lang.T("Rầm! Tông vào xe nước mía."); break;
+                default: stumble = .7f; gap -= 12; msg = o.kind == 0 ? Lang.T("Rầm! Tông trúng xe bánh mì.") : Lang.T("Rầm! Tông trúng xe nước mía."); break;
             }
         }
 
@@ -183,6 +183,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("hem-duong")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
 

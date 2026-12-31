@@ -34,7 +34,7 @@ namespace Shipper
                     case 0: if (g.orders.active.Count > 0) Next(); else return Lang.T("Đơn mới hiện ở cột bên phải. Click vào đơn để nhận."); break;
                     case 1: if (Any(g, Order.COOK)) Next(); else return Lang.T("Chạy theo mũi tên tới quán (điểm cam). Gần tới thì đi chậm lại."); break;
                     case 2: if (Any(g, Order.DELIVER)) Next(); else return Lang.T("Đứng yên trước cửa quán, chờ vòng tròn chạy đủ là lấy được hàng."); break;
-                    case 3: if (g.dayS.del > 0) Next(); else return Lang.T("Giao tới nhà khách (điểm xanh). Phanh gấp hay ổ gà làm đổ hàng, mất sao."); break;
+                    case 3: if (g.dayS.del > 0) Next(); else return Lang.T("Giao tới nhà khách (điểm xanh). Thắng gấp hay ổ gà làm đổ hàng, mất sao."); break;
                     case 4: if (stepT > 8) Next(); else return Lang.T("Giỏi lắm! Giữ được 2 đơn cùng lúc. Điện thoại có bản đồ nhỏ."); break;
                     case 5: if (stepT > 8) Next(); else return Lang.T("Xăng tụt dần: dừng ở cây xăng (chấm đỏ trên bản đồ) rồi bấm nút Vào."); break;
                 }
@@ -56,8 +56,33 @@ namespace Shipper
     {
         public const int LAST_DAY = 30;
 
-        // gọi ở cuối ngày LAST_DAY
-        public static Modal Make(Game g, System.Action keepPlaying)
+        // ---------- bản giờ thật ----------
+        // Không có bảng hết ngày 30, mà ngày phố trôi cả lúc tắt game nên cũng không tính theo ngày phố được: đếm số ngày có chạy đơn (Life "ngaycong"), đủ 30 ngày là hết một tháng.
+        // Tháng đầu luôn hiện màn kết như bản thường. Mấy tháng sau chỉ hiện khi ra một kết thúc chưa thấy trong ván này, nên chơi một ván dài vẫn gom được đủ 5 cái.
+        public static int Days => Life.N("ngaycong", Mathf.Min(LAST_DAY - 1, Life.N("del") / 6)); // bản lưu cũ chưa đếm: ước sáu đơn một ngày
+        /// <summary>vừa giao xong một đơn</summary>
+        public static void Worked(Game g)
+        {
+            if (!RealTime.On || g.challenge || Life.Today("ngaycong")) return;
+            Life.Set("ngaycong", Days + 1); Life.Mark("ngaycong");
+        }
+        /// <summary>về tới phòng: đủ tháng thì tổng kết</summary>
+        public static bool Month(Game g)
+        {
+            int m = Days / LAST_DAY; if (m <= Life.N("ketthuc")) return false;
+            Life.Set("ketthuc", m); string id = Which(g).id; if (m > 1 && Life.Has("kt:" + id)) return false;
+            Life.Set("kt:" + id, 1); g.ui.Open(Make(g, () => { })); return true;
+        }
+        // ở bản giờ thật ai cũng sắm đồ cho căn phòng: cạn túi vì mua bàn mua ghế thì chưa phải là hết đường, khỏi về quê
+        static int Things()
+        {
+            if (!RealTime.On) return 0;
+            int v = 0; foreach (var f in Town.All) if (!f.gift && Town.Has(f.id)) v += f.price;
+            for (int i = 0; i < Upgrades.lv.Length; i++) for (int k = 0; k < Upgrades.lv[i]; k++) v += Upgrades.Defs[i].price[k];
+            return v;
+        }
+
+        static (string id, string name, string txt, string face) Which(Game g)
         {
             string id, name, txt, face = "people/portraits/portrait-shipper";
             int net = g.money - g.loan + Rent.Paid; // tiền thật sau khi trừ nợ chị Hai, không tính tiền trọ đã đóng
@@ -69,18 +94,18 @@ namespace Shipper
             else if (net >= 4000000 && g.soul < 35)
             {
                 id = "cold"; name = Lang.T("Giàu nhưng lạnh");
-                txt = Lang.T("Tiền nhiều lên, nhưng trong hẻm ít ai chào bạn nữa. Bà Tư nhờ gì cũng bị từ chối.");
+                txt = Lang.T("Tiền nhiều lên, nhưng trong hẻm ít ai chào bạn nữa. Bà Tư nhờ gì bạn cũng lắc đầu.");
                 face += "-sad";
             }
             else if (g.soul >= 70 && g.rep >= 65)
             {
                 id = "loved"; name = Lang.T("Cả phố thương");
-                txt = Lang.T("Không giàu, nhưng đi đâu cũng có người gọi \"con ơi vô uống miếng nước\". Đơn nào khó, khách cũng chỉ đích danh bạn.");
+                txt = Lang.T("Không giàu, nhưng đi đâu cũng có người gọi \"con ơi vô uống miếng nước\". Đơn nào khó, khách cũng kêu đúng tên bạn.");
             }
-            else if (net < 300000)
+            else if (net + Things() < 300000)
             {
                 id = "home"; name = Lang.T("Về quê");
-                txt = Lang.T("Tiền xăng, tiền phạt, tiền đền hàng... cuối tháng trong túi còn đúng vé xe về quê. Má bảo: \"Thôi về đây phụ má bán tạp hoá.\"");
+                txt = Lang.T("Tiền xăng, tiền phạt, tiền đền hàng... cuối tháng trong túi còn đúng vé xe về quê. Má nói: \"Thôi về đây phụ má bán tạp hoá.\"");
                 face += "-sad";
             }
             else
@@ -88,21 +113,29 @@ namespace Shipper
                 id = "normal"; name = Lang.T("Shipper bình thường");
                 txt = Lang.T("Một tháng trôi qua như mọi tháng: nắng, mưa, khách dễ, khách khó. Mai lại chạy tiếp.");
             }
+            return (id, name, txt, face);
+        }
+
+        // bản thường: gọi ở cuối ngày LAST_DAY. Bản giờ thật: xem Month
+        public static Modal Make(Game g, System.Action keepPlaying)
+        {
+            var (id, name, txt, face) = Which(g); int month = RealTime.On ? Life.N("ketthuc") : 1;
             var seen = PlayerPrefs.GetString("shipper-endings", "");
             if (!seen.Contains(id + ";")) seen += id + ";"; // lưu mã chứ không lưu tên, để đổi ngôn ngữ không bị đếm hai lần
             if (!Shot.On) { PlayerPrefs.SetString("shipper-endings", seen); PlayerPrefs.Save(); }
             int count = seen.Split(';').Length - 1;
 
-            var m = new Modal { title = Lang.T("Hết tháng đầu tiên · ") + name, portrait = face };
+            var m = new Modal { title = (month > 1 ? string.Format(Lang.T("Hết tháng thứ {0} · "), month) : Lang.T("Hết tháng đầu tiên · ")) + name, portrait = face };
             m.lines.Add(("", txt));
             m.table.Add((Lang.T("Tiền"), Data.K(g.money)));
             m.table.Add((Lang.T("Danh tiếng"), g.rep.ToString()));
             m.table.Add((Lang.T("Lương tâm"), g.soul.ToString()));
             m.table.Add((Lang.T("Đã mở kết thúc"), count + "/5"));
+            Sfx.Play("win");
+            if (RealTime.On) { m.buttons.Add(Lang.T("Chạy tiếp")); m.cb = _ => keepPlaying(); return m; }
             m.buttons.Add(Lang.T("1. Chạy tiếp (chơi không giới hạn)"));
             m.buttons.Add(Lang.T("2. Về menu chính"));
             m.cb = c => { keepPlaying(); if (c != 0) g.ToTitle(); }; // về menu vẫn sang ngày 31 và lưu trước
-            Sfx.Play("win");
             return m;
         }
     }
@@ -126,7 +159,7 @@ namespace Shipper
                 if (l > best) { PlayerPrefs.SetInt("shipper-best-storm", l); m.lines.Add(("", Lang.T("Kỷ lục mới!"))); }
                 else m.table.Add((Lang.T("Kỷ lục"), Data.MMSS(best)));
             }
-            else m.lines.Add(("", Lang.T("Bão vẫn còn đó. Thử lại, chọn đơn gần và tránh chỗ ngập nhé.")));
+            else m.lines.Add(("", Lang.T("Bão vẫn còn đó. Thử lại, chọn đơn gần và tránh chỗ ngập nha.")));
             m.buttons.Add(Lang.T("1. Chơi lại thử thách"));
             m.buttons.Add(Lang.T("2. Về menu chính"));
             m.cb = c => { if (c == 0) g.Restart(Game.Boot2.Challenge); else g.ToTitle(); };

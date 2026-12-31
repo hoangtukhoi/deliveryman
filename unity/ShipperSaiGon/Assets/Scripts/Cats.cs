@@ -225,7 +225,7 @@ namespace Shipper
             if (RealTime.On && CatStray.Lost(c)) { CatStray.Meet(g, c); return; }
             int fed = Life.N("cat:" + id);
             bool today = Life.Today("catfed:" + id);
-            string mood = fed == 0 ? Lang.T("Nó nheo mắt nhìn bạn, chưa tin lắm.")
+            string mood = fed == 0 ? Lang.T("Nó nhìn bạn chằm chằm, chưa tin lắm.")
                 : fed == 1 ? Lang.T("Nó nhận ra bạn rồi, kêu meo một tiếng rồi lăn ra.")
                 : Lang.T("Thấy bạn là nó đứng dậy cọ đầu vô chân, đuôi dựng đứng.");
             var ch = new List<(string, Action)>();

@@ -171,7 +171,7 @@ namespace Shipper
                         if (st != null) { st.pos = n.pos; st.labelY = n.pos.y - 44; }
                         if ((n.talkT -= dt) <= 0) { n.talkT = Random.Range(14f, 26f); g.ui.Say(n.pos.x, n.pos.y - 40, Chatter[Random.Range(0, Chatter.Length)]); }
                     }
-                    else if ((n.talkT -= dt) <= 0 && Vector2.Distance(me, n.pos) < 140) { g.ui.Say(n.pos.x, n.pos.y - 40, Masked ? Lang.T("Ủa bí ngô biết đi?! ...Anh đó hả, hù em hết hồn!") : Life.N("mamo_met") == 0 ? Lang.T("Ê! Người sống! Lại đây nè!") : Lang.T("Hù! ...Hông sợ hả?")); n.talkT = 9; }
+                    else if ((n.talkT -= dt) <= 0 && Vector2.Distance(me, n.pos) < 140) { g.ui.Say(n.pos.x, n.pos.y - 40, Masked ? Lang.T("Ủa bí đỏ biết đi?! ...Anh đó hả, hù em hết hồn!") : Life.N("mamo_met") == 0 ? Lang.T("Ê! Người sống! Lại đây nè!") : Lang.T("Hù! ...Hông sợ hả?")); n.talkT = 9; }
                     n.sr.transform.localPosition = Art.W(n.pos.x, n.pos.y - 4 - Mathf.Sin(t * 2) * 3);
                     continue;
                 }
@@ -253,7 +253,7 @@ namespace Shipper
         static float palTalk = 4, palScare = 5;
         public static bool StreetWalk(Game g) => follow && Life.N("mamo_home") > 0 && g.Hour >= 18;
 
-        static string[] StreetChatter => new[] { Lang.T("Dưới phố đông vui ghê! Em hù ai trước đây?"), Lang.T("Mùi bánh mì nướng! Em hít một hơi là no."), Lang.T("Anh chạy chậm thôi, đèn đỏ kìa! Em thì bay xuyên được, anh thì hông."), Lang.T("Ủa sao người ta nhìn anh lạ vậy? À, tại em."), Lang.T("Trên đồi hông có trà sữa. Em ghen tị với người sống quá.") };
+        static string[] StreetChatter => new[] { Lang.T("Dưới phố đông vui ghê! Em hù ai trước đây?"), Lang.T("Mùi bánh mì nướng! Em hít một hơi là no."), Lang.T("Anh chạy chậm thôi, đèn đỏ kìa! Em thì bay xuyên được, anh thì hông."), Lang.T("Ủa sao người ta nhìn anh lạ vậy? À, tại em."), Lang.T("Trên đồi hông có trà sữa. Em ganh tị với người sống quá.") };
         static string[] CampCheers => new[] { Lang.T("Ủa dễ thương quá! Hóa trang ma hả em?"), Lang.T("Chụp hình chung một tấm nha bé ma!"), Lang.T("Đồ hóa trang xịn ghê, bay được luôn!"), Lang.T("Con cũng muốn hóa trang vậy mẹ ơi!") };
         static string[] Screams => new[] { Lang.T("MA!!!"), Lang.T("Á á á! Má ơi!"), Lang.T("Có ma! Có ma!"), Lang.T("Trời đất ơi!"), Lang.T("Quay clip lẹ lên!") };
 
@@ -327,7 +327,7 @@ namespace Shipper
             if (near != null) { g.P.x = near.pos.x + 46; g.P.y = near.pos.y + 6; g.P.sp = 0; g.SnapCamera(); palPos = new Vector2(g.P.x - 20, g.P.y); }
         }
 
-        static string[] Chatter => new[] { Lang.T("Hù! ...Hông ai sợ hết trơn."), Lang.T("Anh chạy chậm thôi, em bay hụt hơi!"), Lang.T("Nhà kia có cây cười đó, hỏi nó đi!"), Lang.T("Hồi xưa em cũng muốn làm shipper."), Lang.T("Ủa, sao anh có bóng còn em hông có?"), Lang.T("Chụp hình em đi! Em ăn ảnh lắm, mà hình hay bị nhòe.") };
+        static string[] Chatter => new[] { Lang.T("Hù! ...Hông ai sợ hết trơn."), Lang.T("Anh chạy chậm thôi, em bay hụt hơi!"), Lang.T("Nhà kia có cây cười đó, hỏi nó đi!"), Lang.T("Hồi xưa em cũng khoái chạy xe vòng vòng lắm."), Lang.T("Ủa, sao anh có bóng còn em hông có?"), Lang.T("Chụp hình em đi! Em ăn ảnh lắm, mà hình hay bị nhòe.") };
 
         static Stop AddSnap(Vector2 p, string name)
         {
@@ -395,12 +395,12 @@ namespace Shipper
             Life.Set("mamo_met", 1);
             int q = Life.N("haunt_q");
             string hint = Life.N("haunt_done") > 0 ? Lang.T("Bà Bảy với anh Tư giờ ngày nào cũng ngồi ăn hủ tiếu, cười quá trời. Anh rảnh thì vô chơi trốn tìm với tụi em nha, trong biệt thự đó!")
-                : q == 0 ? Lang.T("Thấy cái biệt thự nhọn hoắt trên đỉnh đồi hông? Nhà Bà Bảy đó. Bà chờ một đơn hàng ba chục năm rồi chưa tới, buồn thiu à. Anh là shipper mà, vô coi thử đi!")
-                : Lang.T("Đơn của Bà Bảy hả? Muỗng ở bếp, đũa ở thư viện, còn cái hóa đơn thì... con ma nào cũng sợ soi gương, nên giấu sau gương là chắc ăn nhất. Hì hì.");
+                : q == 0 ? Lang.T("Thấy cái biệt thự nhọn hoắt trên đỉnh đồi hông? Nhà Bà Bảy đó. Bà chờ người ta giao đồ ăn tới, ba chục năm rồi chưa thấy đâu, buồn thiu à. Anh cũng đi giao đồ ăn mà, vô coi thử đi!")
+                : Lang.T("Tô hủ tiếu của Bà Bảy hả? Muỗng ở bếp, đũa ở thư viện, còn tờ giấy tính tiền thì... con ma nào cũng sợ soi gương, nên giấu sau gương là chắc ăn nhất. Hì hì.");
             var ch = new List<(string, Action)>
             {
                 (Lang.T("Hỏi chuyện Biệt thự Bà Bảy"), () => Life.Say(g, Lang.T("Bé Ma Mỡ"), "ma-mo", Lang.T("Ma Mỡ"), hint)),
-                (Lang.T("Hỏi trên đồi có gì chơi"), () => Life.Say(g, Lang.T("Bé Ma Mỡ"), "ma-mo", Lang.T("Ma Mỡ"), Lang.T("Nghĩa trang có ông Từ kể chuyện ma hay lắm. Nhà nguyện thắp nến thì ngủ ngon. Tiệm Bí Ngô bán đồ trang trí, mang về phòng trọ cho ma ghé chơi. Còn đi lòng vòng thì hay gặp chuyện lạ lắm, nhớ mở camera nha!"))),
+                (Lang.T("Hỏi trên đồi có gì chơi"), () => Life.Say(g, Lang.T("Bé Ma Mỡ"), "ma-mo", Lang.T("Ma Mỡ"), Lang.T("Nghĩa trang có ông Từ kể chuyện ma hay lắm. Nhà nguyện thắp đèn cầy thì ngủ ngon. Tiệm Bí Đỏ bán đồ trang trí, đem về phòng trọ cho ma ghé chơi. Còn đi lòng vòng thì hay gặp chuyện lạ lắm, nhớ mở camera nha!"))),
                 (follow ? Lang.T("Thôi, Ma Mỡ về ga đi") : Lang.T("Rủ Ma Mỡ đi dạo một vòng"), () =>
                 {
                     follow = !follow; Sfx.Play("select");
@@ -469,7 +469,7 @@ namespace Shipper
             "Cái cây ngay ngã ba đó, nó cười suốt. Hồi trước nó hiền, từ hồi có người đố nó câu \"con gì đầu dê mình ốc\" mà nó trả lời sai, nó tức, giờ gặp ai nó cũng đố lại.",
             "Nhà nguyện trên đồi nửa đêm có tiếng hát. Ông lên coi thử, thì ra ma trong xóm tập văn nghệ chuẩn bị Trung thu. Hát dở mà nhiệt tình.",
             "Mấy con quạ ở đây biết nói. Nó chỉ biết đúng một câu: \"Còn nợ!\". Hông biết ai dạy nó nữa.",
-            "Ma ở đây hiền lắm con. Dưới phố mới đáng sợ: đặt hàng xong bom. Ma đặt đơn thì chờ ba chục năm cũng chờ.",
+            "Ma ở đây hiền lắm con. Dưới phố mới đáng sợ: đặt hàng xong bom. Còn ma mà hẹn thì ba chục năm cũng chờ.",
         };
 
         static void OngTu(Game g)
@@ -501,8 +501,8 @@ namespace Shipper
             ("Bệnh gì bác sĩ bó tay?", new[] { "Bệnh lười", "Bệnh gãy tay", "Bệnh tương tư" }, 1, "Gãy tay thì bác sĩ phải bó tay chớ sao! Khà khà!"),
             ("Tháng nào có 28 ngày?", new[] { "Tháng Hai", "Tháng nào cũng có", "Không tháng nào" }, 1, "Tháng nào cũng có ngày 28 hết! Khà khà khà!"),
             ("Đàn chim đậu trên cành, thợ săn bắn một phát. Còn mấy con?", new[] { "Không con nào", "Một con", "Còn y nguyên" }, 0, "Nghe tiếng súng bay hết rồi còn con nào!"),
-            ("Cái gì có cổ mà không có đầu?", new[] { "Con rắn", "Cái chai", "Cây nến" }, 1, "Cái chai! Có cổ chai mà đâu có đầu chai!"),
-            ("Cái gì đi hoài mà không bao giờ tới?", new[] { "Ngày mai", "Xe buýt", "Đơn hàng của Bà Bảy" }, 0, "Ngày mai! Tới rồi thì nó thành hôm nay mất rồi. Khà khà!"),
+            ("Cái gì có cổ mà không có đầu?", new[] { "Con rắn", "Cái chai", "Cây đèn cầy" }, 1, "Cái chai! Có cổ chai mà đâu có đầu chai!"),
+            ("Cái gì đi hoài mà không bao giờ tới?", new[] { "Ngày mai", "Xe buýt", "Đồ ăn của Bà Bảy" }, 0, "Ngày mai! Tới rồi thì nó thành hôm nay mất rồi. Khà khà!"),
             ("Shipper sợ nhất cái gì?", new[] { "Ma", "Khách bom hàng", "Chó rượt" }, 1, "Ma thì có gì đâu mà sợ. Bom hàng mới đáng sợ!"),
             ("Con gì càng to càng nhỏ?", new[] { "Con cua", "Con voi", "Con chim" }, 0, "Con cua! Càng nó to thì người nó nhỏ. Khà khà!"),
             ("Ở đâu mà ai cũng nằm, không ai đứng?", new[] { "Bệnh viện", "Nghĩa trang", "Phòng trọ" }, 1, "Ngay sau lưng bạn đó! Khà khà khà khà!"),
@@ -563,12 +563,12 @@ namespace Shipper
         public static void ChapelCandle(Game g)
         {
             if (Life.Today("chapel_candle")) { g.ui.Toast(Lang.T("Hôm nay thắp rồi")); return; }
-            Life.Ask(g, Lang.T("Nhà nguyện trên đồi"), "shipper", new[] { ("", Lang.T("Trên bàn có cả trăm cây nến ai thắp dở. Gió lùa qua khe cửa nghe như có người thở dài. Mà ấm áp lạ.")) },
-                (Lang.T("Thắp một cây nến (10k)"), () =>
+            Life.Ask(g, Lang.T("Nhà nguyện trên đồi"), "shipper", new[] { ("", Lang.T("Trên bàn có cả trăm cây đèn cầy ai thắp dở. Gió lùa qua khe cửa nghe như có người thở dài. Mà ấm áp lạ.")) },
+                (Lang.T("Thắp một cây đèn cầy (10k)"), () =>
                 {
                     if (!Life.Spend(g, 10000)) return;
                     Life.Mark("chapel_candle"); Needs.Buff("tinh"); Needs.Heal(4); Life.Soul(g, 2);
-                    Life.Say(g, Lang.T("Nhà nguyện trên đồi"), "shipper", "", Lang.T("Bạn thắp một cây nến, cầu cho mai đường thông hè thoáng, khách không bom hàng. Hình như có ai đứng sau lưng nói nhỏ \"Amen\", quay lại thì không thấy ai. (Tỉnh táo, +4 sức khỏe)"));
+                    Life.Say(g, Lang.T("Nhà nguyện trên đồi"), "shipper", "", Lang.T("Bạn thắp một cây đèn cầy, cầu cho mai đường bớt kẹt, khách đừng bom hàng. Hình như có ai đứng sau lưng nói nhỏ \"Amen\", quay lại thì không thấy ai. (Tỉnh táo, +4 sức khỏe)"));
                 }), (Lang.T("Thôi"), null));
         }
 
@@ -599,27 +599,27 @@ namespace Shipper
                     if (own) { g.ui.Toast(Lang.T("Có rồi, đang ở phòng trọ")); return; }
                     if (!Life.Spend(g, price)) return;
                     Town.furn.Add(id); Sfx.Play("coin");
-                    Life.Say(g, Lang.T("Tiệm Bí Ngô"), "khach-nu", Lang.T("Cô Tư Bí Ngô"), f.name + Lang.T(" gói rồi đó. Về treo lên, tối có ma ghé thăm thì đừng la nghen. ") + f.desc);
+                    Life.Say(g, Lang.T("Tiệm Bí Đỏ"), "khach-nu", Lang.T("Cô Tư Bí Đỏ"), f.name + Lang.T(" gói rồi đó. Về treo lên, tối có ma ghé thăm thì đừng la nghen. ") + f.desc);
                 }));
             }
             bool hasMask = Life.N("mask_own") > 0, on = Life.N("mask_on") > 0;
-            ch.Add((!hasMask ? Lang.T("Mặt nạ bí ngô · ") + Data.K(60000) : on ? Lang.T("Tháo mặt nạ bí ngô") : Lang.T("Đội mặt nạ bí ngô"), () =>
+            ch.Add((!hasMask ? Lang.T("Mặt nạ bí đỏ · ") + Data.K(60000) : on ? Lang.T("Tháo mặt nạ bí đỏ") : Lang.T("Đội mặt nạ bí đỏ"), () =>
             {
                 if (!hasMask) { if (!Life.Spend(g, 60000)) return; Life.Set("mask_own", 1); Sfx.Play("coin"); }
                 Life.Set("mask_on", on && hasMask ? 0 : 1);
                 g.P.Reskin();
-                Life.Say(g, Lang.T("Tiệm Bí Ngô"), "khach-nu", Lang.T("Cô Tư Bí Ngô"), Life.N("mask_on") > 0
+                Life.Say(g, Lang.T("Tiệm Bí Đỏ"), "khach-nu", Lang.T("Cô Tư Bí Đỏ"), Life.N("mask_on") > 0
                     ? Lang.T("Đội vô rồi đó! Chạy xe hay đi bộ gì cũng thành đầu bí, ma trên đồi tưởng con là bà con xa. Vô Biệt thự Bà Bảy là hết bị hù luôn. Xuống phố thì cô cất giùm vô cốp xe.")
-                    : Lang.T("Tháo ra rồi. Mặt con cũng dễ thương, mà đầu bí ngô dễ thương hơn chút xíu."));
+                    : Lang.T("Tháo ra rồi. Mặt con cũng dễ thương, mà đầu bí đỏ dễ thương hơn chút xíu."));
             }));
-            ch.Add((Lang.T("Mua kẹo bí ngô ăn liền (15k)"), () =>
+            ch.Add((Lang.T("Mua kẹo bí đỏ ăn liền (15k)"), () =>
             {
                 if (!Life.Spend(g, 15000)) return;
                 Needs.full = Mathf.Min(100, Needs.full + 8); Needs.Buff("vui");
-                Life.Say(g, Lang.T("Tiệm Bí Ngô"), "khach-nu", Lang.T("Cô Tư Bí Ngô"), Lang.T("Kẹo bí ngô nhà làm, ngọt lịm. Ăn xong lưỡi cam lè, chụp hình đăng lên là tưởng bị ma nhập."));
+                Life.Say(g, Lang.T("Tiệm Bí Đỏ"), "khach-nu", Lang.T("Cô Tư Bí Đỏ"), Lang.T("Kẹo bí đỏ nhà làm, ngọt lịm. Ăn xong lưỡi cam lè, chụp hình đăng lên là tưởng bị ma nhập."));
             }));
             ch.Add(Bye);
-            Life.Ask(g, Lang.T("Tiệm Bí Ngô"), "khach-nu", new[] { (Lang.T("Cô Tư Bí Ngô"), Lang.T("Tiệm mở từ sáu giờ chiều tới khi gà gáy. Đồ trang trí cho phòng ma ám, à không, phòng trọ. Mua về ma trên đồi theo xuống chơi đó nha.")) }, ch.ToArray());
+            Life.Ask(g, Lang.T("Tiệm Bí Đỏ"), "khach-nu", new[] { (Lang.T("Cô Tư Bí Đỏ"), Lang.T("Tiệm mở từ sáu giờ chiều tới khi gà gáy. Đồ trang trí cho phòng ma ám, à không, phòng trọ. Mua về ma trên đồi theo xuống chơi đó nha.")) }, ch.ToArray());
         }
     }
 }

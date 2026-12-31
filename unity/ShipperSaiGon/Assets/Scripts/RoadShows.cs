@@ -216,7 +216,7 @@ namespace Shipper
                     cp = 4;
                     int p2 = Fine(Spots.Fine(cpFine));
                     Sfx.Play("cash");
-                    G.ui.Say(cx, ry + MID - 22, cpWhy + Lang.T(", phạt ") + Data.K(p2) + Lang.T(". Lần sau nhớ nghe em."));
+                    G.ui.Say(cx, ry + MID - 22, cpWhy + Lang.T(", phạt ") + Data.K(p2) + Lang.T(". Lần sau chạy đàng hoàng nghe em."));
                     break;
                 case 4:
                     if (Mathf.Abs(dx) > 170 || !InRow(60)) cp = 0;
@@ -298,7 +298,7 @@ namespace Shipper
             b.charge = BULL_TIME + .8f; b.vx = b.vy = 0;
             G.P.shake = .25f;
             Sfx.Play("moo", 1, .7f);
-            G.ui.Say(() => new Vector2(b.x, b.y - 30), Lang.T("ỤM BÒÒÒ!!!"));
+            G.ui.Say(() => new Vector2(b.x, b.y - 30), Lang.T("NGHÉ ỌỌỌ!!!"));
             G.ui.Toast(Lang.T("Trâu điên rồi! Chạy lẹ, quẹo đường khác là thoát!"));
         }
 
@@ -377,7 +377,7 @@ namespace Shipper
                 m.sr = Prop("Melon", spr, m.x, m.y);
                 melons.Add(m);
             }
-            G.ui.Say(cart.xMax + 12, ry - 22, Lang.T("Trời ơi dưa của tui! Ai phụ nhặt với!"));
+            G.ui.Say(cart.xMax + 12, ry - 22, Lang.T("Trời ơi dưa của tui! Ai phụ lượm với!"));
             return true;
         }
 
@@ -423,7 +423,7 @@ namespace Shipper
             pickT = 0;
             near.st = 2; picked++;
             Sfx.Play("pick", .7f);
-            if (melonDone || picked < MELON_NEED) { G.ui.Float(P.x, P.y - 24, melonDone ? Lang.T("Thêm trái nữa!") : Lang.T("Nhặt ") + picked + "/" + MELON_NEED, Pal.TealLight); return; }
+            if (melonDone || picked < MELON_NEED) { G.ui.Float(P.x, P.y - 24, melonDone ? Lang.T("Thêm trái nữa!") : Lang.T("Lượm ") + picked + "/" + MELON_NEED, Pal.TealLight); return; }
             melonDone = true;
             Soul(4); Rep(2);
             foreach (var o in G.orders.active) o.t += 8;
@@ -432,7 +432,7 @@ namespace Shipper
             Sfx.Play("win");
             G.ui.Float(P.x, P.y - 24, Lang.T("Lương tâm +4"), Pal.TealLight);
             G.ui.Say(cart.xMax + 12, ry - 22, Lang.T("Trời ơi cảm ơn con nhiều lắm!"));
-            G.ui.Toast((room ? Lang.T("Cô dúi cho ly nước ép dưa: nhận thêm 1 Nước tăng lực (Q).") : Lang.T("Cô bổ dưa mời ăn tại chỗ, ngọt thiệt.")) + Lang.T(" Danh tiếng +2."));
+            G.ui.Toast((room ? Lang.T("Cô dúi cho chai nước tăng lực (Q).") : Lang.T("Cô xẻ trái dưa bị nứt mời ăn tại chỗ, ngọt lịm.")) + Lang.T(" Danh tiếng +2."));
         }
 
         void Squash(Fruit m)
@@ -531,7 +531,7 @@ namespace Shipper
                 Rep(5); Soul(1);
                 Sfx.Play("win");
                 G.ui.Float(P.x, P.y - 24, Lang.T("Danh tiếng +5"), Pal.TealLight);
-                G.ui.Toast(Lang.T("Shipper xuống xe nhảy chung, clip lên triệu view! Danh tiếng +5."));
+                G.ui.Toast(Lang.T("Shipper xuống xe nhảy chung, ai coi clip cũng khoái! Danh tiếng +5."));
             }
             else if (inClip)
             {
@@ -545,8 +545,8 @@ namespace Shipper
                 G.ui.Float(P.x, P.y - 24, Lang.T("Danh tiếng ") + (good ? "+3" : "-3"), good ? Pal.TealLight : Pal.RedLight);
                 G.ui.Toast(good
                     ? slow ? Lang.T("Lên clip: \"Anh shipper dễ thương đi ngang\". Mọi người thả tim tới tấp, danh tiếng +3.")
-                           : Lang.T("Lên clip: \"Shipper chạy như phim hành động\". May mà ai cũng khen, danh tiếng +3.")
-                    : slow ? Lang.T("Lên clip đúng lúc đang ngáp, bị đem ra chế ảnh khắp nơi. Danh tiếng -3.")
+                           : Lang.T("Lên clip: \"Anh shipper né ổ gà như xiếc\". Ai coi cũng khen, danh tiếng +3.")
+                    : slow ? Lang.T("Lên clip đúng lúc đang ngáp, bị chế hình khắp nơi. Danh tiếng -3.")
                            : Lang.T("Lên clip: \"Shipper phóng ẩu suýt tông người\". Dân mạng mắng quá trời, danh tiếng -3."));
             }
         }
@@ -603,7 +603,7 @@ namespace Shipper
                 P.Crash(Mathf.Max(90, Mathf.Min(125, f * 1.3f)), "", P.x, P.y - 6);
                 Rep(-1);
                 G.ui.Say(cx + (P.x < cx ? -92 : 94), ry + 6, Lang.T("Cờ đỏ mà cũng ráng lách hả?"));
-                G.ui.Toast(Lang.T("Đụng máy xúc! Danh tiếng -1."));
+                G.ui.Toast(Lang.T("Đụng xe cuốc! Danh tiếng -1."));
             }
             float dx = P.x - cx;
             bool lane = Mathf.Abs(dx) < 72 && P.y > ry + 34 && P.y < ry + RW + 6;
@@ -682,7 +682,7 @@ namespace Shipper
             }
             else if (show == MELON)
             {
-                if (close && !melonDone) u.Say(cart.xMax + 12, ry - 22, Lang.T("Trời ơi dưa của tui! Ai phụ nhặt với!"));
+                if (close && !melonDone) u.Say(cart.xMax + 12, ry - 22, Lang.T("Trời ơi dưa của tui! Ai phụ lượm với!"));
                 if (pickT > 0) u.RingAt(P.x, P.y - 28, pickT / .5f);
             }
             else if (show == ROADWORK)

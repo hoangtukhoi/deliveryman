@@ -1,6 +1,6 @@
 #if !(UNITY_WEBGL || UNITY_ANDROID) || UNITY_EDITOR
 // Chụp nhiều cảnh minigame trong một lần mở game:  -shot mgs <file.png> -mg "6:90;6:200:step=57,heart=80;3:240:lai"
-//   số minigame (thứ tự trong MinigameMenu) : số khung chạy trước khi chụp : trường muốn đặt sẵn (a=b), "lai" là cho máy tự lái, "+Left+Brake" là giữ phím
+//   số minigame (thứ tự trong MinigameMenu) : số khung chạy trước khi chụp : trường muốn đặt sẵn (a=b), "lai" là cho máy tự lái, "den=trường" là chạy tới khi trường đó dương, "het" là chạy tới lúc xong trò rồi thêm 75 khung, "+Left+Brake" là giữ phím
 // Ra <file>-0.png, <file>-1.png ... Chạy trước bằng cách gọi Draw liên tiếp nên không phải chờ.
 using System;
 using System.Collections.Generic;
@@ -40,20 +40,27 @@ namespace Shipper
         static void Mo(Game g)
         {
             var p = ds[i].Split(':'); g.ui.modal = null; Shot.Gia.Clear(); UnityEngine.Random.InitState(7 + i);
-            MinigameMenu.Launch(g, int.Parse(p[0])); var m = g.ui.minigame is MinigameTest t ? t.inner : g.ui.minigame; int n = p.Length > 1 ? int.Parse(p[1]) : 60; bool lai = false; var giu = new List<K>();
-            if (p.Length > 2) foreach (var s in p[2].Split(',')) { if (s == "lai") lai = true; else if (s.StartsWith("+")) foreach (var q in s.Substring(1).Split('+')) giu.Add((K)Enum.Parse(typeof(K), q)); else if (s.Contains("=")) { var q = s.Split('='); Dat(m, q[0], q[1]); } }
+            MinigameMenu.Launch(g, int.Parse(p[0])); var m = g.ui.minigame is MinigameTest t ? t.inner : g.ui.minigame; int n = p.Length > 1 ? int.Parse(p[1]) : 60; string den = null; bool lai = false, het = false; Func<bool> xong = () => { foreach (var q in new[] { "finished", "done", "over" }) { var f = Truong(m, q); if (f != null && f.FieldType == typeof(bool)) return (bool)f.GetValue(m); } return false; }; var giu = new List<K>();
+            if (p.Length > 2) foreach (var s in p[2].Split(',')) { if (s == "lai") lai = true; else if (s == "het") het = true; else if (s.StartsWith("den=")) den = s.Substring(4); else if (s.StartsWith("khach=")) Khach(m, s[6] - '0'); else if (s.StartsWith("+")) foreach (var q in s.Substring(1).Split('+')) giu.Add((K)Enum.Parse(typeof(K), q)); else if (s.Contains("=")) { var q = s.Split('='); Dat(m, q[0], q[1]); } }
             var chay = m.GetType().GetMethod("Tick", MOI, null, new[] { typeof(float) }, null); var dh = new System.Diagnostics.Stopwatch(); int ve = 0; // khúc đầu chỉ tính luật cho lẹ, 40 khung cuối mới vẽ
             try
             {
                 for (int k = 0; k < n && g.ui.modal == null; k++)
                 {
-                    Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q); if (lai) Lai(m, k); if (chay != null && k < n - 40 && k % 30 != 0) { chay.Invoke(m, new object[] { 1 / 60f }); continue; }
+                    if (den != null && Lay<float>(m, den) > 0) { n = k + 14; den = null; } // "den=turnT": chạy tới lúc trường đó dương thì thêm 14 khung rồi chụp
+                    Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q); if (het && xong()) { Debug.Log("MG " + m.GetType().Name + " het o khung " + k); n = k + 75; het = false; lai = false; } if (lai) Lai(m, k); if (chay != null && k < n - 40 && k % 30 != 0) { chay.Invoke(m, new object[] { 1 / 60f }); continue; }
                     if (k >= n - 30) { dh.Start(); ve++; } g.ui.c.Clear(); m.Draw(g.ui, 1 / 60f); dh.Stop();
                 }
             }
             catch (Exception e) { Debug.LogException(e); }
             Debug.Log("MG " + m.GetType().Name + " ve 1 khung " + (dh.Elapsed.TotalMilliseconds / Mathf.Max(1, ve)).ToString("0.0", CultureInfo.InvariantCulture) + " ms");
             Shot.Gia.Clear(); foreach (var q in giu) Shot.Gia.Add(q);
+        }
+
+        // chọn người mở cửa trong trò Năn nỉ (0 Hạnh, 1 Vy, 2 Tú, 3 chú Ba)
+        static void Khach(object m, int k)
+        {
+            var w = ((Array)typeof(Persuade).GetProperty("People", MOI | BindingFlags.Static).GetValue(null)).GetValue(k); Truong(m, "who").SetValue(m, w); Truong(m, "theirs").SetValue(m, Lay<string>(w, "open"));
         }
 
         // máy lái giùm từng trò, đủ để tới đoạn giữa trò mà chụp
@@ -68,10 +75,68 @@ namespace Shipper
             {
                 if (k % 20 == 0 && k < 200 && !Lay<bool>(m, "finished")) { int j = 0; foreach (var x in (System.Collections.IEnumerable)Truong(m, "shown").GetValue(m)) { if (Lay<bool>(x, "ok")) { m.Key(j); break; } j++; } } // cứ 20 khung nói đúng một câu
             }
+            else if (m is ChaseEscape)
+            {
+                int lane = Lay<int>(m, "lane"), dich = lane, phia = Lay<int>(m, "openSide"); var ban = new bool[3]; // né món gần nhất, thấy hẻm thì ôm sát làn ngoài
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "obs").GetValue(m)) { float oy = Lay<float>(x, "y"); if (oy > 0 && oy < 230) ban[Mathf.Clamp(Mathf.RoundToInt((Lay<float>(x, "x") - 320) / 56f) + 1, 0, 2)] = true; }
+                if (Lay<bool>(m, "openActive")) dich = phia < 0 ? 0 : 2; else if (ban[lane]) dich = !ban[1] ? 1 : !ban[0] ? 0 : 2;
+                if (k % 6 == 0 && dich != lane) Shot.Gia.Add(dich < lane ? K.Left : K.Right);
+            }
             else if (m is PoemRhythm)
             {
                 float t = Lay<float>(m, "t"); int j = 0; // đọc đúng nhịp, lâu lâu vấp một tiếng
                 foreach (var x in (System.Collections.IEnumerable)Truong(m, "notes").GetValue(m)) { if (Lay<int>(x, "res") < 0 && Mathf.Abs(Lay<float>(x, "at") - t) < .012f && ++j > 0 && Lay<float>(x, "at") % 1.7f > .2f) { m.Key(-2); break; } }
+            }
+            else if (m is CanToss) // nhắm cái lon còn đứng đầu tiên từ giữa ra, lực vừa đúng hàng dưới
+            {
+                int ph = Lay<int>(m, "phase"); object lon = null; foreach (var x in (System.Collections.IEnumerable)Truong(m, "cans").GetValue(m)) if (!Lay<bool>(x, "down") && (lon == null || Lay<int>(x, "row") == 0 && Lay<int>(x, "col") == 1)) lon = x;
+                float P(string s) => (float)typeof(CanToss).GetProperty(s, MOI).GetValue(m);
+                if (lon != null && (ph == 0 && Mathf.Abs(P("AimX") - Lay<float>(lon, "x")) < 5 || ph == 1 && Mathf.Abs(P("Pow") - .43f) < .02f)) m.Key(-2);
+            }
+            else if (m is BalloonPop) // dời tâm tới chỗ bong bóng sắp bay tới rồi phóng
+            {
+                object b = null; foreach (var x in (System.Collections.IEnumerable)Truong(m, "bals").GetValue(m)) { float y = Lay<float>(x, "y"); if (Lay<float>(x, "pop") <= 0 && y > 110 && y < 270 && (b == null || y < Lay<float>(b, "y"))) b = x; }
+                if (b == null) return; Dat(m, "ax", Lay<float>(b, "x").ToString(CultureInfo.InvariantCulture)); Dat(m, "ay", (Lay<float>(b, "y") - 24).ToString(CultureInfo.InvariantCulture)); if (k % 40 == 39) m.Key(-2);
+            }
+            else if (m is FishScoop)
+            {
+                if (k < 30) return; float x0 = Lay<float>(m, "ax"), y0 = Lay<float>(m, "ay"), gan = 9999, fx = 0, fy = 0; // rê vợt tới con gần nhất, nhúng xuống, nó bơi vô giữa thì nhấc
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "fish").GetValue(m)) { float dx = Lay<float>(x, "x"), dy = Lay<float>(x, "y"), d = Vector2.Distance(new Vector2(dx, dy), new Vector2(x0, y0)); if (d < gan) { gan = d; fx = dx; fy = dy; } }
+                if (Lay<bool>(m, "was")) { if (Lay<float>(m, "dip") < .15f || gan > 17) Shot.Gia.Add(K.Brake); return; }
+                if (Lay<float>(m, "shown") > -.3f) return; if (gan < 8) { Shot.Gia.Add(K.Brake); return; }
+                var toi = Vector2.MoveTowards(new Vector2(x0, y0), new Vector2(fx, fy), 3); Dat(m, "ax", toi.x.ToString(CultureInfo.InvariantCulture)); Dat(m, "ay", toi.y.ToString(CultureInfo.InvariantCulture));
+            }
+            else if (m is CatchChicken)
+            {
+                if (Lay<bool>(m, "finished") || k < 20) return; float dx = Lay<float>(m, "cx") - Lay<float>(m, "px"), dy = Lay<float>(m, "cy") - Lay<float>(m, "py"); // rượt thẳng tới con gà, sát thì chộp
+                if (Mathf.Abs(dx) > 6) Shot.Gia.Add(dx > 0 ? K.Right : K.Left); if (Mathf.Abs(dy) > 6) Shot.Gia.Add(dy > 0 ? K.Down : K.Up); if (dx * dx + dy * dy < 55 * 55 && Lay<float>(m, "downT") <= 0) m.Key(-2);
+            }
+            else if (m is BrickStack)
+            {
+                var ds = (List<(int x, int w)>)Truong(m, "rows").GetValue(m); if (k < 20 || Lay<bool>(m, "finished") || Lay<float>(m, "drop") >= 0) return; // canh ngay lớp dưới thì thả; cứ 4 lớp cố ý lệch một chút
+                int lech = Lay<int>(m, "curX") - ds[ds.Count - 1].x - (ds.Count % 4 == 2 ? 9 : 0); if (Mathf.Abs(lech) <= 3) m.Key(-2);
+            }
+            else if (m is FireHose)
+            {
+                var lua = Lay<float[]>(m, "fire"); int to = 0; for (int j = 1; j < lua.Length; j++) if (lua[j] > lua[to]) to = j; int s = Lay<int>(m, "sel"); // dập xong đám này mới qua đám to nhất còn lại
+                if (lua[s] <= 0) Truong(m, "sel").SetValue(m, to); if (Lay<bool>(m, "empty") == false) Shot.Gia.Add(K.Brake);
+            }
+            else if (m is DanceTrend) // bấm trúng gần hết, cứ chín mũi tên bỏ một
+            {
+                float t = Lay<float>(m, "t"); int j = 0;
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "notes").GetValue(m)) if (++j % 9 != 0 && Lay<int>(x, "res") < 0 && Mathf.Abs(Lay<float>(x, "at") - t) < .02f) Shot.Gia.Add(new[] { K.Left, K.Down, K.Up, K.Right }[Lay<int>(x, "lane")]);
+            }
+            else if (m is StreetSell)
+            {
+                bool don = Lay<bool>(m, "packed"); float cx = Lay<float>(m, "copX"); bool tuan = Lay<bool>(m, "copWalking"), nguy = Lay<float>(m, "warnT") > 0 && Lay<float>(m, "warnT") < .8f || tuan && cx < 340; // nghe loa thì dọn, đi qua thì bày lại
+                if (don != nguy) { m.Key(-1); return; }
+                if (don) return; var q0 = ((Array)Truong(m, "queue").GetValue(m)).GetValue(0);
+                if (Lay<bool>(m, "charging")) { if (Lay<float>(m, "charge") < .6f) Shot.Gia.Add(K.Brake); } else if (Lay<float>(m, "voice") > 40 && k % 40 == 0) { m.Key(-2); Shot.Gia.Add(K.Brake); }
+                if (q0 != null && k % 35 == 0) m.Key(Lay<int>(q0, "want") - 1);
+            }
+            else if (m is Persuade) // đổi qua đổi lại hai cách hợp tính nhất
+            {
+                if (k < 60 || Lay<bool>(m, "finished") || Lay<float>(m, "reactT") > 0) return; var g = Lay<int[]>(Truong(m, "who").GetValue(m), "gain"); int nay = Lay<int>(m, "last"), a = -1; for (int i = 0; i < 4; i++) if (i != nay && (a < 0 || g[i] > g[a])) a = i; m.Key(a);
             }
         }
     }

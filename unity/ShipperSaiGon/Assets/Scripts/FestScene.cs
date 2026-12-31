@@ -30,7 +30,7 @@ namespace Shipper
         }
         readonly List<Act> acts = new List<Act>();
 
-        public const int SOLAR = 9; // 31/12 dương lịch (bản 2.0)
+        public const int SOLAR = 99; // 31/12 dương lịch (bản 2.0)
         public static string TitleOf(int f) => f == SOLAR ? Lang.T("Pháo bông đầu năm") : f == Season.TT ? Lang.T("Rước đèn với Bé Na") : f == Season.HW ? Lang.T("Con ma trên mái nhà") : f == Season.XM ? Lang.T("Quà bí mật ở chung cư") : Lang.T("Đêm giao thừa");
 
         public static void Play(Game g, int f, Action then = null) { g.ui.minigame = new FestScene(g, f, then); Sfx.Play("select"); }
@@ -682,7 +682,7 @@ namespace Shipper
             lampsRoom = true; if (Moi) mat = HomeScene.Roomy(320, 238, 104, 40, 30);
             front = c => { lamps.Clear(); lamps.Add((320, 190, 250)); Night(c, .38f); if (!Moi) Table(c); };
             yield return Light();
-            yield return Tell(Lang.T("Ba mươi Tết. Chạy ráng thêm mấy đơn, tới lúc ngó lại thì chuyến xe cuối về quê đã chạy từ ba giờ chiều."));
+            yield return Tell(Le.Eve29(g) ? Lang.T("Hăm chín Tết. Ráng chạy thêm mấy đơn, tới lúc ngó đồng hồ thì chuyến xe cuối về quê đi hồi ba giờ chiều rồi.") : Lang.T("Ba mươi Tết. Chạy ráng thêm mấy đơn, tới lúc ngó lại thì chuyến xe cuối về quê đã chạy từ ba giờ chiều."));
             yield return Say("shipper-sad", Lang.T("Má (gọi điện)"), Lang.T("Không về được hả con? Ừ... không sao. Má nấu nồi thịt kho rồi, để tủ lạnh, mùng mấy về cũng còn. Ráng ăn uống nghen."));
             yield return Tell(Lang.T("Cúp máy. Phòng trọ im re. Ngoài kia nhà nào cũng sáng đèn, có tiếng ai hát karaoke lạc tông."));
             yield return .8f;
@@ -813,7 +813,7 @@ namespace Shipper
             if (met.Count > 6) met.RemoveRange(6, met.Count - 6);
             int year = Season.SolarYear, count = -1; bool shooting = false, snap = false; float flash = 0, next = 0;
             back = c => { if (Moi) Roof21(c); else c.Blit(roofs, 0, 0); };
-            void Snap(Canvas32 c) { if (snap) { snap = false; Photo.Keep(g, c, Lang.T("Giao thừa ") + year + Lang.T(" · sân thượng nhà trọ")); } }
+            void Snap(Canvas32 c) { if (snap) { snap = false; Photo.Keep(g, c, Lang.T("Giao thừa ") + year + Lang.T(" · sân thượng")); } }
             front = c =>
             {
                 if (Moi)

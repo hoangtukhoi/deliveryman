@@ -78,7 +78,7 @@ namespace Shipper
             var wt = g.weather;
             float target = wt.storm && wt.rain > .8f ? 1 : 0;
             level = Mathf.MoveTowards(level, target, dt * (target > level ? .025f : .04f));
-            if (level > .35f && !announced) { announced = true; g.ui.Toast(Lang.T("Đường ngập rồi! Đi chậm qua chỗ ngập kẻo chết máy.")); }
+            if (level > .35f && !announced) { announced = true; g.ui.Toast(Lang.T("Đường ngập rồi! Qua chỗ ngập nhớ đi chậm, chạy nhanh là chết máy.")); }
             if (level <= 0) announced = false;
         }
 

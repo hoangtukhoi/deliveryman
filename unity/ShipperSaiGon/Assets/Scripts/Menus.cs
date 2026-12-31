@@ -220,13 +220,13 @@ namespace Shipper
             (Lang.T("Len qua đám đông 66B"), Lang.T("Mũi tên: đi · giữ Space: cúi đầu · canh ống kính ở từng khe"), d => new CrowdWeave(d)),
             (Lang.T("Leo 25 tầng"), Lang.T("← → luân phiên: bước · Space: qua vật cản"), d => new StairClimb(d)),
             (Lang.T("Năn nỉ mua pizza"), Lang.T("Phím 1-4: chọn cách nói"), d => new Persuade(d)),
-            (Lang.T("Bắt gà sổng"), Lang.T("Mũi tên: chạy · Space: chộp · Enter: rải thóc"), d => new CatchChicken(d)),
+            (Lang.T("Bắt gà xổng"), Lang.T("Mũi tên: chạy · Space: chộp · Enter: rải lúa"), d => new CatchChicken(d)),
             (Lang.T("Nhảy theo trend"), Lang.T("Mũi tên đúng nhịp khi ô chạm vạch"), d => new DanceTrend(d)),
             (Lang.T("Xịt nước chữa cháy"), Lang.T("← →: lia vòi · giữ Space: xịt"), d => new FireHose(d)),
             (Lang.T("Xếp gạch"), Lang.T("Space: thả chồng gạch"), d => new BrickStack((w, n) => d(w))),
             (Lang.T("Ném lon"), Lang.T("Space: chọn hướng, rồi chọn lực"), d => new CanToss(n => d(n >= 3))),
             (Lang.T("Phi tiêu bong bóng"), Lang.T("Mũi tên: nhắm · Space: phóng"), d => new BalloonPop(n => d(n >= 3))),
-            (Lang.T("Vớt cá"), Lang.T("Mũi tên: đi vợt · giữ Space: nhúng"), d => new FishScoop(n => d(n >= 3))),
+            (Lang.T("Vớt cá"), Lang.T("Mũi tên: đưa vợt · giữ Space: nhúng"), d => new FishScoop(n => d(n >= 3))),
             (Lang.T("Thang máy giờ trưa"), Lang.T("↑ ↓: chạy thang · Space: mở cửa giao cơm"), d => new LiftRush(d)),
             (Lang.T("Ném rổ"), Lang.T("Space: ném khi kim nằm trong vùng xanh"), d => new HoopShot(n => d(n >= 3))),
         });
@@ -334,7 +334,7 @@ namespace Shipper
         static readonly Tr<string[]> _Rt = new Tr<string[]>(() => new string[]
         {
             Lang.T("Phố chạy theo giờ thật, một ngày phố dài 5 tiếng 40 phút. Tắt game thì phố vẫn chạy. Đi vắng bao lâu cũng không bị phạt, chơi mười phút rồi nghỉ cũng được."),
-            Lang.T("W A S D / mũi tên: lái xe · Space: phanh gấp"),
+            Lang.T("W A S D / mũi tên: lái xe · Space: thắng gấp"),
             Lang.T("Click đơn hoặc 1 2 3: nhận đơn · Tab: điện thoại, bản đồ nhỏ"),
             Lang.T("Điểm cam: quán lấy hàng (đứng yên chờ làm món) · điểm xanh: nhà khách"),
             Lang.T("Dừng gần quán thấy mũi tên vàng: Enter, E hoặc click mũi tên để vào quán, cây xăng · chạy xe vào cửa nhà là về phòng · Q: túi đồ · H: còi · F: xuống xe đi bộ / lên lại xe (xe dựng chỗ nào nằm yên chỗ đó, có chấm xanh trên bản đồ) · Esc/P: tạm dừng"),
@@ -342,7 +342,7 @@ namespace Shipper
             Lang.T("Trong phòng bấm Kê đồ để dời món. Chật quá thì thả bớt vô thùng đồ, lúc nào lấy ra cũng được."),
             Lang.T("Điện thoại, mục Hôm nay: lát nữa phố có gì. Mục Album: sổ làm quen phố, sổ khách ghé, góp xóm, ảnh, sổ cá, sổ vỏ sò."),
             Lang.T("Dư tiền thì góp cho công viên ở cái bảng gỗ: đèn, bồn hoa, góc đọc sách, khu chơi con nít, đài phun nước. Đủ tiền là thợ làm, tính theo giờ thật."),
-            Lang.T("Phanh gấp, ổ gà, va chạm làm đổ trà sữa, vỡ bánh. Đồ nóng để lâu sẽ nguội."),
+            Lang.T("Thắng gấp, ổ gà, va chạm làm đổ trà sữa, nát bánh. Đồ nóng để lâu sẽ nguội."),
             Lang.T("Mưa: đường trơn, hàng dễ ướt (bạt hoặc áo mưa giấy che được), đơn +30%. Bão: ngập, đơn x2."),
             Lang.T("Vượt đèn đỏ chỗ có CSGT là bị phạt. Hết xăng thì dắt xe rất chậm."),
             Lang.T("Độ no tụt dần: ăn ở quán hoặc nấu ở phòng. Đói lả thì app khoá đơn. Đau bụng, cảm: mua thuốc ở nhà thuốc. Ngủ ở phòng để hồi sức."),
@@ -355,15 +355,15 @@ namespace Shipper
             Lang.T("Lễ theo lịch thật: Trung Thu, Halloween, Giáng Sinh, Tết. Đêm 31/12 lên sân thượng coi pháo bông. Đơn lễ trả thêm 30% và tặng vé hội chợ."),
             Lang.T("Hội chợ đêm ở công viên thị trấn Hội Phố mở 17h–22h, 7 ngày phố một lần và cả mùa lễ: chơi lấy vé, đổi vé lấy đồ phòng, còi lạ, bộ đồ mùa lễ."),
             Lang.T("Đơn đặc biệt có câu chuyện, lựa chọn và minigame. Bạn chọn sao thì người ta nhớ vậy."),
-            Lang.T("Bán đồ: vào cửa hàng nào cũng được, bấm đồ trong khung túi (hoặc B). Món tự nấu bán đủ giá, ngon thì bán được giá; đồ khác bán lại 80%."),
+            Lang.T("Bán đồ: vô tiệm nào cũng được, bấm đồ trong khung túi (hoặc B). Món tự nấu bán đủ giá, nấu ngon thì giá còn cao hơn; đồ khác bán lại 80%."),
         });
         static readonly Tr<string[]> _Lines = new Tr<string[]>(() => new string[]
         {
-            Lang.T("W A S D / mũi tên: lái xe · Space: phanh gấp"),
+            Lang.T("W A S D / mũi tên: lái xe · Space: thắng gấp"),
             Lang.T("Click đơn hoặc 1 2 3: nhận đơn · Tab: điện thoại, bản đồ nhỏ"),
             Lang.T("Dừng gần quán thấy mũi tên vàng: Enter, E hoặc click mũi tên để vào quán, cây xăng · chạy xe vào cửa nhà là về phòng · Q: túi đồ · H: còi · F: xuống xe đi bộ / lên lại xe (xe dựng chỗ nào nằm yên chỗ đó, có chấm xanh trên bản đồ) · Esc/P: tạm dừng"),
             Lang.T("Điểm cam: quán lấy hàng (đứng yên chờ làm món) · điểm xanh: nhà khách"),
-            Lang.T("Phanh gấp, ổ gà, va chạm làm đổ trà sữa, vỡ bánh. Đồ nóng để lâu sẽ nguội."),
+            Lang.T("Thắng gấp, ổ gà, va chạm làm đổ trà sữa, nát bánh. Đồ nóng để lâu sẽ nguội."),
             Lang.T("Mưa: đường trơn, hàng dễ ướt (bạt hoặc áo mưa giấy che được), đơn +30%. Bão: ngập, đơn x2."),
             Lang.T("Vượt đèn đỏ chỗ có CSGT là bị phạt. Hết xăng thì dắt xe rất chậm."),
             Lang.T("Mỗi đơn được 1–5 XP. Cấp 2 qua cầu sang Xóm Hẻm Rối, cấp 3 sang Biển Hạnh Phúc: chạy ra cầu ở rìa map. Map xa trả nhiều tiền hơn."),
@@ -375,7 +375,7 @@ namespace Shipper
             Lang.T("Hội chợ đêm ở công viên thị trấn, 17h–22h mỗi Chủ nhật và cả mùa lễ: chơi lấy vé, đổi vé lấy đồ phòng, còi lạ, bộ đồ mùa lễ. Sạp lễ bán nguyên liệu nấu món lễ."),
             Lang.T("Đơn đặc biệt có câu chuyện, lựa chọn và minigame. Lương tâm, danh tiếng quyết định kết thúc."),
             Lang.T("Độ no tụt dần: ăn ở quán hoặc nấu mì ở nhà. Đói lả thì app khoá đơn, mất sức khỏe."),
-            Lang.T("Bán đồ: vào cửa hàng nào cũng được, bấm đồ trong khung túi (hoặc B). Món tự nấu bán đủ giá, ngon thì bán được giá; đồ khác bán lại 80%."),
+            Lang.T("Bán đồ: vô tiệm nào cũng được, bấm đồ trong khung túi (hoặc B). Món tự nấu bán đủ giá, nấu ngon thì giá còn cao hơn; đồ khác bán lại 80%."),
             Lang.T("Sức khỏe thấp thì chạy chậm. Đau bụng, cảm: mua thuốc ở nhà thuốc. Ngủ ở nhà để hồi sức."),
             Lang.T("Ngày chỉ hết khi đi ngủ. Thức quá khuya là gật gù, 2 giờ sáng sẽ ngất ngoài đường."),
         });

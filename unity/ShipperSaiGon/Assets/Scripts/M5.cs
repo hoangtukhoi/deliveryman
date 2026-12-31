@@ -63,7 +63,7 @@ namespace Shipper
             if (gate != null) { g.P.x = gate.Value.x; g.P.y = gate.Value.y + 14; g.P.a = Mathf.PI / 2; g.SnapCamera(); }
             int n = Life.Add("metro_rides");
             if (Maps.Cur.haunt && DoiMa.FullMoon(g) && Life.N("d:moon") != g.day) { Life.Set("d:moon", g.day); g.ui.Toast(Lang.T("Đêm nay trăng tròn: ma trên đồi ra đông lắm, nhớ cầm máy chụp!")); }
-            if (Maps.Cur.noel && Life.N("noel_arrive") == 0) { Life.Set("noel_arrive", 1); g.ui.Toast(Lang.T("Ga Phố Noel: chuông leng keng, đèn nhấp nháy, ba mươi hai độ mà ai cũng quàng khăn.")); return; }
+            if (Maps.Cur.noel && Life.N("noel_arrive") == 0) { Life.Set("noel_arrive", 1); g.ui.Toast(Lang.T("Ga Phố Noel: chuông leng keng, đèn nhấp nháy, ba mươi hai độ mà ai cũng choàng khăn.")); return; }
             if (Maps.Cur.camp && Life.N("camp_arrive") == 0) { Life.Set("camp_arrive", 1); g.ui.Toast(Lang.T("Ga Hồ Trăng Rằm: mùi khói củi thông, tiếng đàn ghi-ta, trăng tròn vành vạnh trên mặt hồ.")); return; }
             if (Maps.Cur.haunt && Life.N("haunt_arrive") == 0) { Life.Set("haunt_arrive", 1); g.ui.Toast(Lang.T("Ga cuối: Đồi Sương Mù. Cửa tàu mở ra toàn sương, có ai đó vẫy tay chào...")); return; }
             g.ui.Toast(n == 1 ? Lang.T("Chuyến tàu điện đầu tiên! Mát lạnh, êm ru, xe máy chờ sẵn ở cửa ga") : Lang.T("Tới ga ") + Maps.Cur.name);
@@ -83,13 +83,13 @@ namespace Shipper
                         (Lang.T("Mở cửa toa sau ra coi"), () => { Life.Soul(g, 1); Life.Say(g, Lang.T(T), "shipper", "", Lang.T("Toa sau trống trơn, ghế còn ấm. Trên ghế có cái kẹp vé, kèm tờ giấy: \"Đi đường bình an.\" Bạn cất vô túi.")); }), Bye);
                     break;
                 case 1:
-                    Life.Ask(g, Lang.T(T), "ma-xanh", new[] { (Lang.T("Hành khách mặc đồ xanh"), Lang.T("Ông khách ngồi đối diện xanh lè từ đầu tới chân, ôm bó nhang chưa đốt. \"Cháu đi đâu giờ này? Tui đi thăm nhà, mỗi rằm về một lần. Tàu này êm hơn hồi tui còn đi xe đò nhiều lắm.\"")) },
+                    Life.Ask(g, Lang.T(T), "ma-xanh", new[] { (Lang.T("Hành khách mặc đồ xanh"), Lang.T("Ông khách ngồi đối diện xanh lè từ đầu tới chân, ôm bó nhang chưa đốt. \"Con đi đâu giờ này? Tui đi thăm nhà, mỗi rằm về một lần. Tàu này êm hơn hồi tui còn đi xe đò nhiều lắm.\"")) },
                         (Lang.T("Hỏi nhà ông ở đâu"), () => { Needs.Buff("vui"); Life.Say(g, Lang.T(T), "ma-xanh", Lang.T("Hành khách mặc đồ xanh"), Lang.T("\"Nhà tui ở trên đồi, ngay hàng mộ thứ ba, cái bia có con quạ đậu. Rảnh ghé chơi, tui mời trà. Trà hơi nguội.\" (Vui vẻ)")); }),
                         (Lang.T("Mời ông cái bánh"), () => { Life.Soul(g, 2); Life.Say(g, Lang.T(T), "ma-xanh", Lang.T("Hành khách mặc đồ xanh"), Lang.T("Ông cầm bánh, ngửi một hơi dài rồi trả lại: \"Cảm ơn con. Tụi tui ngửi mùi là no rồi.\" Cái bánh vẫn nguyên, mà hết thơm.")); }));
                     break;
                 case 2:
-                    Life.Ask(g, Lang.T(T), "be-na", new[] { (Lang.T("Bé gái ôm đèn"), Lang.T("Một bé gái ôm cái đèn lồng giấy ngồi kế bên, chân đung đưa không chạm sàn. \"Anh ơi, đèn em hết nến rồi. Tới ga mà đèn không sáng là ba em không thấy em.\"")) },
-                        (Lang.T("Lấy bật lửa thắp giùm"), () => { Life.Soul(g, 2); Life.Rep(g, 1); Life.Say(g, Lang.T(T), "be-na", Lang.T("Bé gái ôm đèn"), Lang.T("Đèn sáng lên, vàng ấm cả toa. Tới ga, bé chạy xuống trước, một người đàn ông bế bé lên quay vòng vòng. Bạn chớp mắt cái thì sân ga trống trơn, chỉ còn cái đèn đỏ treo ở cột. (Danh tiếng +1)")); }),
+                    Life.Ask(g, Lang.T(T), "be-na", new[] { (Lang.T("Bé gái ôm đèn"), Lang.T("Một bé gái ôm cái đèn lồng giấy ngồi kế bên, chân đung đưa không chạm sàn. \"Anh ơi, lồng đèn em tắt mất rồi. Tới ga mà đèn không sáng là ba em không thấy em.\"")) },
+                        (Lang.T("Lấy hột quẹt thắp giùm"), () => { Life.Soul(g, 2); Life.Rep(g, 1); Life.Say(g, Lang.T(T), "be-na", Lang.T("Bé gái ôm đèn"), Lang.T("Đèn sáng lên, vàng ấm cả toa. Tới ga, bé chạy xuống trước, một người đàn ông ẵm bé lên quay vòng vòng. Bạn chớp mắt cái thì sân ga trống trơn, chỉ còn cái đèn đỏ treo ở cột. (Danh tiếng +1)")); }),
                         Bye);
                     break;
                 case 3:
@@ -390,7 +390,7 @@ namespace Shipper
                 {
                     fly = -1; shot++;
                     if (hit) { made++; Sfx.Play("coin"); msg = Lang.T("Vô! Tụi nhỏ la ầm lên."); }
-                    else { Sfx.Play("lose", .5f); msg = bar < Center ? Lang.T("Ngắn quá, trái bóng chạm vành rớt ra.") : Lang.T("Mạnh quá, bóng bay qua luôn bảng rổ."); }
+                    else { Sfx.Play("lose", .5f); msg = bar < Center ? Lang.T("Ngắn quá, trái banh chạm vành rớt ra.") : Lang.T("Mạnh quá, bóng bay qua luôn bảng rổ."); }
                     if (shot >= SHOTS) { finished = true; msg = Lang.T("Xong 5 trái: vô ") + made + Lang.T(" trái."); if (made >= 3) Sfx.Play("win"); }
                 }
                 return;

@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class Persuade : IMinigame
+    public partial class Persuade : IMinigame
     {
         class Who
         {
@@ -24,10 +24,10 @@ namespace Shipper
         static string[][] Lines => _Lines.V;
         static readonly Tr<string[][]> _Lines = new Tr<string[][]>(() => new string[][]
         {
-            new[] { Lang.T("Dạ em bị boom nguyên 20 hộp, mất gần hết tháng lương ạ..."), Lang.T("Em chạy từ sáng chưa có miếng gì vô bụng, còn ôm 20 hộp này..."), Lang.T("Không bán được chắc em phải ăn pizza trừ cơm cả tháng {x} ơi.") },
+            new[] { Lang.T("Dạ em bị bom nguyên 20 hộp, mất gần hết tháng lương rồi..."), Lang.T("Em chạy từ sáng chưa có miếng gì vô bụng, còn ôm 20 hộp này..."), Lang.T("Không bán được chắc em phải ăn pizza trừ cơm cả tháng {x} ơi.") },
             new[] { Lang.T("{X} mua một hộp, em tặng kèm... một nụ cười!"), Lang.T("Pizza này ăn vô là trúng vé số đó {x}, em thề!"), Lang.T("Em ôm 20 hộp mệt quá trời, {x} phụ em bớt nha.") },
             new[] { Lang.T("Em để 100k thôi, rẻ hơn trên app 20k luôn!"), Lang.T("Mua 2 hộp em bớt thêm 30k, mua 5 hộp em... khóc."), Lang.T("Giá vốn em để lại, lỗ cũng được, miễn đừng bỏ phí {x} ơi.") },
-            new[] { Lang.T("Nhìn nhà {x} là biết người có gu ăn uống rồi."), Lang.T("{X} nói chuyện dễ thương vậy chắc hàng xóm quý lắm."), Lang.T("Cả hẻm này em thấy có mỗi {x} là nhìn hiền.") },
+            new[] { Lang.T("Nhìn {x} là biết người sành ăn rồi."), Lang.T("{X} nói chuyện dễ thương vậy chắc hàng xóm quý lắm."), Lang.T("Cả hẻm này em thấy có mỗi {x} là nhìn hiền.") },
         });
 
         static Who[] People => _People.V;
@@ -36,21 +36,21 @@ namespace Shipper
             new Who { name = Lang.T("Chị Hạnh (mẹ bỉm)"), face = "people/portraits/portrait-khach-nu", ped = "ped-girl", house = "tube-house-b", x = Lang.T("chị"),
                 open = Lang.T("Suỵt! Nói nhỏ thôi em, con chị mới ngủ... Pizza gì? Chị có đặt đâu."),
                 gain = new[] { 38, 8, 18, 22 },
-                good = new[] { Lang.T("Trời ơi tội nghiệp... con chị mà lớn đi ship chắc chị khóc."), Lang.T("Thôi thôi đừng kể nữa, chị nghe mà xót.") },
+                good = new[] { Lang.T("Trời ơi tội nghiệp... con chị mai mốt mà đi ship chắc chị khóc."), Lang.T("Thôi thôi đừng kể nữa, chị nghe mà xót.") },
                 ok = new[] { Lang.T("Ừm... nói tiếp đi, nhỏ thôi."), Lang.T("Cũng được... mà chị đang tính tiền sữa tháng này.") },
                 bad = new[] { Lang.T("Suỵt! Cười gì to vậy, bé thức bây giờ!"), Lang.T("Em làm ồn quá à.") },
                 win = Lang.T("Thôi lấy chị 5 hộp, để chị nhắn nhóm mẹ bỉm trong chung cư luôn.") },
             new Who { name = Lang.T("Chị Vy (dân văn phòng)"), face = "people/portraits/portrait-vy", ped = "ped-girl", house = "apartment", x = Lang.T("chị"),
                 open = Lang.T("Chị đang họp online, có 30 giây thôi. Bao nhiêu một hộp, nói nhanh."),
                 gain = new[] { 5, 14, 40, 4 },
-                good = new[] { Lang.T("Ok giá này được. Còn gì nữa không?"), Lang.T("Hmm, tính ra rẻ hơn đặt văn phòng đó.") },
+                good = new[] { Lang.T("Ok giá này được. Còn gì nữa không?"), Lang.T("Hmm, tính ra rẻ hơn đặt qua app đó.") },
                 ok = new[] { Lang.T("Ừ, rồi sao nữa?"), Lang.T("Chị cười rồi đó, nói lẹ đi.") },
                 bad = new[] { Lang.T("Em ơi chị không có thời gian nghe tâm sự."), Lang.T("Khen gì tầm này, chị đang tắt mic đó.") },
-                win = Lang.T("Deal. Chị lấy 5 hộp cho team, còn 6 hộp gửi xuống phòng kế toán.") },
+                win = Lang.T("Deal. Chị lấy 5 hộp cho team, để chị nhắn phòng kế toán lấy thêm.") },
             new Who { name = Lang.T("Tú (sinh viên)"), face = "people/portraits/portrait-bao", ped = "ped-man", house = "tube-house-a-tile", x = Lang.T("anh"),
                 open = Lang.T("Ủa gì dzậy trời, 20 hộp pizza luôn hả? Ai đặt vậy, quay TikTok hả anh?"),
                 gain = new[] { 16, 40, 24, 8 },
-                good = new[] { Lang.T("Hahaha trời ơi anh này mặn ghê!"), Lang.T("Cười xỉu, để em quay lại đăng story.") },
+                good = new[] { Lang.T("Hahaha trời ơi anh này nói chuyện duyên ghê!"), Lang.T("Cười xỉu, để em quay lại đăng story.") },
                 ok = new[] { Lang.T("Cũng hợp lý... sinh viên tụi em nghèo lắm á."), Lang.T("Ờ ờ, được đó.") },
                 bad = new[] { Lang.T("Khen gì kỳ vậy anh, sượng trân."), Lang.T("Anh nói gì nghe như đi lừa đảo.") },
                 win = Lang.T("Tụi em góp tiền lấy 5 hộp! Để em hú cả phòng trọ bên cạnh ra mua nữa.") },
@@ -78,7 +78,7 @@ namespace Shipper
             this.onEnd = onEnd;
             who = People[UnityEngine.Random.Range(0, People.Length)];
             theirs = who.open;
-            mine = Fmt(Lang.T("Dạ ai đặt 20 hộp pizza tới đây rồi tắt máy, em lỡ ứng 2 triệu 4 trả quán rồi. {X} mua giùm em vài hộp nha?"), who.x);
+            mine = Fmt(Lang.T("Dạ có người đặt 20 hộp pizza tới đây rồi tắt máy, mà em lỡ ứng 2 triệu 4 trả quán rồi. {X} mua giùm em vài hộp nha?"), who.x);
         }
 
         static string Fmt(string s, string x) => s.Replace("{x}", x).Replace("{X}", char.ToUpper(x[0]) + x.Substring(1));
@@ -142,6 +142,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("nn-nen0")) { VeMoi(u, dt); return; }
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
 

@@ -1,4 +1,4 @@
-// Minigame "Bắt gà sổng" (sự kiện con_ga_song: qua ổ gà hoặc phanh gấp thì gà đá của chú Năm có thể sổng). Nhìn từ trên xuống.
+// Minigame "Bắt gà xổng" (sự kiện con_ga_song: qua ổ gà hoặc phanh gấp thì gà đá của chú Năm có thể sổng). Nhìn từ trên xuống.
 // Mũi tên: chạy. SPACE: lao tới chộp theo hướng đang chạy; hụt thì té sấp một lúc.
 // ENTER: rải một nắm thóc (có 3 nắm): gà ham ăn chạy lại mổ, lúc mổ nó lơ là nên lại gần được hơn.
 // Gà chạy nhanh hơn người nhưng mau mệt (thanh "Sức gà"): rượt cho nó xỉu, dồn vào góc hoặc nhử thóc rồi chộp.
@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class CatchChicken : IMinigame, IPadDone
+    public partial class CatchChicken : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         struct Ob { public float x, y, r; public int kind; } // 0 giỏ tre, 1 ghế nhựa, 2 xe máy
@@ -28,7 +28,7 @@ namespace Shipper
         bool cLeft; // gà đang quay mặt sang trái
         Img bg;
         bool moving, fleeing, finished, won;
-        string bub = "", msg = ArcadeScreen.Playing ? Lang.T("Mũi tên: chạy · SPACE: chộp · ENTER: rải thóc nhử gà") : Lang.T("Mũi tên: chạy · SPACE: chộp · ENTER: rải thóc nhử gà. Nó sổng là đi tong 500 ngàn!");
+        string bub = "", msg = ArcadeScreen.Playing ? Lang.T("Mũi tên: chạy · SPACE: chộp · ENTER: rải lúa nhử gà") : Lang.T("Mũi tên: chạy · SPACE: chộp · ENTER: rải lúa nhử gà. Nó xổng là đi tong 500 ngàn!");
 
         // chụp ảnh kiểm tra (Shot.cs: chicken, chicken-fall): người nằm sấp sau cú vồ hụt về bên trái
         internal void ShotFallen() { downT = 999; dirX = -1; dirY = 0; }
@@ -59,11 +59,11 @@ namespace Shipper
 
         void Throw()
         {
-            if (rice <= 0) { msg = Lang.T("Hết thóc rồi, rượt thôi!"); return; }
+            if (rice <= 0) { msg = Lang.T("Hết lúa rồi, rượt thôi!"); return; }
             rice--;
             rx = Mathf.Clamp(px + dirX * 44, L + 12, R - 12); ry = Mathf.Clamp(py + dirY * 44, TOP + 14, BOT - 14);
             riceT = 9; eatT = EAT;
-            msg = Lang.T("Rải thóc rồi, lùi ra cho nó lại ăn, đừng đứng sát quá.");
+            msg = Lang.T("Rải lúa rồi, lùi ra cho nó lại ăn, đừng đứng sát quá.");
         }
 
         // đẩy ra khỏi tường và vật cản
@@ -163,7 +163,7 @@ namespace Shipper
             cx += cvx * sp * dt; cy += cvy * sp * dt;
             Solve(ref cx, ref cy, 6);
 
-            if (t >= LIMIT) { finished = true; won = false; msg = ArcadeScreen.Playing ? Lang.T("Con gà nhảy lên nóc xe, bay qua tường mất tiêu.") : Lang.T("Con gà nhảy lên nóc xe, bay qua tường mất tiêu. Đi tong 500 ngàn."); }
+            if (t >= LIMIT) { finished = true; won = false; msg = ArcadeScreen.Playing ? Lang.T("Con gà nhảy lên yên xe, bay qua tường mất tiêu.") : Lang.T("Con gà nhảy lên yên xe, bay qua tường mất tiêu. Đi tong 500 ngàn."); }
         }
 
         // thử 16 hướng, chọn hướng xa người nhất mà không vướng; bị dồn góc thì luồn qua bên hông
@@ -186,6 +186,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("bg-nen")) { VeMoi(u, dt); return; } // hình mới, chỉ bản giờ thật: MgGa.cs
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
 
@@ -201,11 +202,11 @@ namespace Shipper
 
             // thanh trạng thái
             c.Fill(0, 0, SW, 34, Pal.A(Pal.Outline, 240));
-            c.Text(u.F12, Lang.T("Bắt gà sổng"), 8, 4, Pal.White);
+            c.Text(u.F12, Lang.T("Bắt gà xổng"), 8, 4, Pal.White);
             c.Text(u.F10, Lang.T("Sức gà"), 170, 8, Pal.White);
             c.Fill(222, 10, 102, 8, Pal.Outline);
             c.Fill(223, 11, Mathf.RoundToInt(stam), 6, pantT > 0 || stam < 25 ? Pal.RedLight : Pal.LeafLight);
-            c.Text(u.F10, Lang.T("Thóc (Enter): ") + rice, 360, 8, rice > 0 ? Pal.WallYLight : Pal.Concrete);
+            c.Text(u.F10, Lang.T("Lúa (Enter): ") + rice, 360, 8, rice > 0 ? Pal.WallYLight : Pal.Concrete);
             float left = LIMIT - t;
             c.Text(u.F10, Mathf.Max(0, Mathf.CeilToInt(left)) + "s", SW - 10, 8, left < 10 ? Pal.RedLight : Pal.White, 2);
             u.HintBar(msg, SH - 30);

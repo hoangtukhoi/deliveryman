@@ -87,7 +87,7 @@ namespace Shipper
             "", Lang.T("Tân binh: chạy đơn ở Phường Bến Mới."),
             Lang.T("Mở cầu sang Xóm Hẻm Rối: tiền ship +15%."),
             Lang.T("Mở cầu sang Biển Hạnh Phúc: tiền ship +30%."),
-            Lang.T("Mở cầu vượt biển sang Phố Mới Sao Mai: tiền ship +45%. Bấm R để đổi cả bảng đơn mới (mỗi ngày 1 lần). Phanh gấp đổ ít hơn 15%."),
+            Lang.T("Mở cầu vượt biển sang Phố Mới Sao Mai: tiền ship +45%. Bấm R để đổi cả bảng đơn mới (mỗi ngày 1 lần). Thắng gấp đổ ít hơn 15%."),
             Lang.T("Đơn VIP: giao đạt 5 sao thì tiền ship nhân đôi, mỗi ngày tối đa 2 đơn. Chuyến tàu đêm lên Đồi Sương Mù bắt đầu chạy."),
             Lang.T("Lão làng: đồ màu vàng kim ở shop quần áo, quán làm nhanh hơn 20%, mỗi ngày 3 đơn VIP."),
         });
@@ -101,7 +101,7 @@ namespace Shipper
             int lv = levelShown; levelShown = 0;
             var m = new Modal { title = Lang.T("Lên cấp ") + lv + (lv >= Level.MAX ? Lang.T(" · cấp cao nhất") : "") };
             m.lines.Add(("", Perks[lv]));
-            m.lines.Add(("", lv < Level.MAX ? Lang.T("Cấp kế cần ") + Level.Need + " XP. " + Perks[lv + 1] : Lang.T("Không còn cấp nào nữa. Từ giờ cả phố gọi bạn là Lão làng.")));
+            m.lines.Add(("", lv < Level.MAX ? Lang.T("Cấp kế cần ") + Level.Need + " XP. " + Perks[lv + 1] : Lang.T("Hết cấp rồi. Giờ cả phố kêu bạn là Lão làng.")));
             m.buttons.Add(Lang.T("Tiếp tục"));
             g.ui.Open(m);
             Sfx.Play("win");
@@ -243,10 +243,11 @@ namespace Shipper
             m.table.Add((Lang.T("Ngày đóng trọ"), Lang.T("Ngày ") + Due + " · " + Status(g)));
             m.table.Add((Lang.T("Trời hôm nay"), g.weather.Forecast()));
             var nf = Season.Next(g.day);
-            m.table.Add((Lang.T("Lễ kế tiếp"), nf.left == 0 ? nf.f.name + Lang.T(", đang diễn ra") : nf.f.name + " · " + (RealTime.On && !g.challenge ? RealTime.DateOf(g.day + nf.left).ToString("dd/MM") : Lang.T("Ngày ") + (g.day + nf.left))));
+            m.table.Add((Lang.T("Lễ kế tiếp"), RealTime.On ? Le.Row() : nf.left == 0 ? nf.f.name + Lang.T(", đang diễn ra") : nf.f.name + " · " + Lang.T("Ngày ") + (g.day + nf.left)));
             if (RealTime.On && !g.challenge) { float fi = Soon.FairIn(g); m.table.Add((Lang.T("Hội chợ đêm"), fi <= 0 ? Lang.T("đang mở, tới 22h") : Lang.T("còn ") + Soon.Span(fi))); }
             else m.table.Add((Lang.T("Hội chợ đêm"), Fair.Day(g.day) ? Lang.T("tối nay, 17h–22h") : Lang.T("Ngày ") + Mathf.Min((g.day + 6) / 7 * 7, g.day + nf.left)));
             if (!RealTime.On) m.table.Add((Lang.T("Tổng kết tháng đầu"), Lang.T("Ngày ") + Endings.LAST_DAY));
+            else if (!g.challenge) m.table.Add((Lang.T("Tổng kết tháng"), string.Format(Lang.T("{0}/{1} ngày có chạy đơn"), Endings.Days % Endings.LAST_DAY, Endings.LAST_DAY)));
             bool pay = Due - D(g) <= 7;
             if (pay) m.buttons.Add(Lang.T("1. Gọi Dì Nga, đóng trọ luôn") + " (" + Data.K(Price) + ")");
             m.buttons.Add((m.buttons.Count + 1) + ". " + Lang.T("Đóng lịch"));

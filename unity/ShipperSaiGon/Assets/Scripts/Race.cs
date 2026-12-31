@@ -76,14 +76,14 @@ namespace Shipper
                 win = Lang.T("Về tập thêm đi anh! Ở thị trấn này em chưa thua ai đâu nha.") },
             new RivalDef { map = "ben_moi", name = Lang.T("Bà Sáu Cub"), face = "ba-cu", bike = "vehicles/moto/npc-4", speed = 94, paint = "tim",
                 hi = Lang.T("Con Cub năm chục của bà chạy từ hồi con chưa đẻ. Phường này hẻm nào bà cũng thuộc. Đua không con?"),
-                lose = Lang.T("Trời đất, bà già rồi, mắt kém. Thôi bà phục. Hũ sơn tím này hồi xưa bà tính sơn xe, giờ cho con."),
+                lose = Lang.T("Trời đất, bà già rồi, mắt kém. Thôi bà phục. Lon sơn tím này hồi xưa bà tính sơn xe, giờ cho con."),
                 win = Lang.T("Hì hì, gừng càng già càng cay con ơi. Mai mốt ghé đua tiếp nha con.") },
             new RivalDef { map = "hem_roi", name = Lang.T("Long Hẻm"), face = "long", bike = "vehicles/moto/npc-5", speed = 104, paint = "dien",
                 hi = Lang.T("Xóm này là sân nhà anh. Ổ gà chỗ nào, mèo nằm chỗ nào anh biết hết. Dám chạy không?"),
-                lose = Lang.T("Được, có nghề. Từ nay hẻm này chia đôi. Cầm hộp sơn xanh điện của anh đi, sơn lên cho ngầu."),
+                lose = Lang.T("Được, có nghề. Từ nay hẻm này chia đôi. Cầm lon sơn xanh điện của anh đi, sơn lên cho ngầu."),
                 win = Lang.T("Hẻm Rối đâu phải chỗ để chạy dạo. Luyện thêm rồi quay lại.") },
             new RivalDef { map = "nuoc_len", name = Lang.T("Chị Ninja Lead"), face = "ninja-lead", bike = "vehicles/moto/npc-2", speed = 114, paint = "ninja",
-                hi = Lang.T("Áo chống nắng, găng tay, khẩu trang, kính râm. Đường biển này chị thuộc như lòng bàn tay."),
+                hi = Lang.T("Áo chống nắng, bao tay, khẩu trang, kiếng đen. Đường biển này chị thuộc như lòng bàn tay."),
                 lose = Lang.T("Em chạy giỏi thiệt. Chị tặng em màu đen nhám, kiểu ninja đó. Nhớ đội nón đàng hoàng nghen."),
                 win = Lang.T("Gió biển thổi bay luôn em rồi. Về đổi xe xịn hơn đi rồi tính.") },
             new RivalDef { map = "sao_mai", name = Lang.T("Cậu Ba Siêu Xe"), face = "cau-ba", bike = "vehicles/moto/rival-2", speed = 122, paint = "neon",
@@ -92,7 +92,7 @@ namespace Shipper
                 win = Lang.T("Thấy chưa, tiền nào của nấy. Em chạy cũng khá đó, độ thêm xe rồi quay lại.") },
             new RivalDef { map = "doi_suong_mu", name = Lang.T("Shipper ma Tư Đèn"), face = "anh-tu", bike = "vehicles/moto/npc-4", speed = 108, paint = "matroi",
                 hi = Lang.T("Ba chục năm anh chạy vòng vòng cái đồi này, nhắm mắt cũng thuộc. Đua một vòng hông em? Anh hông chạy xuyên bia mộ đâu, hứa."),
-                lose = Lang.T("Trời, thua người sống! Ma cả đồi cười anh cho coi. Nè, hũ sơn xanh ma trơi, sơn lên chạy đêm ai cũng tưởng em là ma."),
+                lose = Lang.T("Trời, thua người sống! Ma cả đồi cười anh cho coi. Nè, lon sơn xanh ma trơi, sơn lên chạy đêm ai cũng tưởng em là ma."),
                 win = Lang.T("Hehe, đường này anh chạy ba chục năm rồi em ơi. Mà em chạy hay đó, hồi đó mà có em giao giùm thì Bà Bảy đâu có chờ.") },
         });
 
@@ -244,7 +244,7 @@ namespace Shipper
             string info = course.name + ": " + course.gates.Count + Lang.T(" cổng. ")
                 + Lang.T("Vàng ") + Data.MMSS(course.Gold) + Lang.T(" · Bạc ") + Data.MMSS(course.Silver) + Lang.T(" · Đồng ") + Data.MMSS(course.Bronze) + ". "
                 + (best > 0 ? Lang.T("Kỷ lục của em: ") + Clock(best / 100f) + ". " : "")
-                + Lang.T("Đường đua cấm ô tô, xe máy vẫn chạy. Vượt đèn đỏ bị cộng ") + (int)RED_PEN + Lang.T(" giây.");
+                + Lang.T("Đường đua cấm xe hơi, xe máy vẫn chạy. Vượt đèn đỏ bị cộng ") + (int)RED_PEN + Lang.T(" giây.");
             var opts = new List<(string, Action)>
             {
                 (Lang.T("Chạy tính giờ") + (best > 0 ? Lang.T(" (có xe ma)") : ""), () => Begin(g, false)),
@@ -575,7 +575,7 @@ namespace Shipper
                     Sfx.Play("win");
                 }
                 else { m.table.Add((Lang.T("Kỷ lục"), Clock(best / 100f) + " (" + Lang.T("chậm hơn ") + ((cs - best) / 100f).ToString("0.0") + "s)")); Sfx.Play(medal > 0 ? "coin" : "lose"); }
-                if (medal < 3) m.lines.Add(("", medal == 0 ? Lang.T("Chưa có huy chương. Đồng là ") + Data.MMSS(c.Bronze) + Lang.T(". Mẹo: ôm cua sát góc, nhả ga trước ngã tư, né đèn đỏ.") : Lang.T("Huy chương kế tiếp: ") + MedalName(medal + 1) + " " + Data.MMSS(medal == 1 ? c.Silver : c.Gold) + "."));
+                if (medal < 3) m.lines.Add(("", medal == 0 ? Lang.T("Chưa có huy chương. Đồng là ") + Data.MMSS(c.Bronze) + Lang.T(". Mẹo: ôm cua sát góc, nhả ga trước ngã tư, canh đèn xanh.") : Lang.T("Huy chương kế tiếp: ") + MedalName(medal + 1) + " " + Data.MMSS(medal == 1 ? c.Silver : c.Gold) + "."));
                 var np = PaintsUnlockedByMedals();
                 if (np != null) m.lines.Add(("", Lang.T("Mở được sơn ") + np + Lang.T("! Ra gara Hội Phố để sơn.")));
             }

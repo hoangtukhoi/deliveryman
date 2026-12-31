@@ -203,7 +203,7 @@ namespace Shipper
         static readonly Tr<string[]> _Pier = new Tr<string[]>(() => new[]
         {
             Lang.T("Nước đang lớn đó con. Quăng sát mấy bụi lau thử coi."),
-            Lang.T("Nãy giờ được hai con rô, đủ nấu nồi canh chua rồi. Chú ngồi thêm chút cho mát."),
+            Lang.T("Nãy giờ được hai con rô, đủ nấu tô canh cải rồi. Chú ngồi thêm chút cho mát."),
             Lang.T("Cầu này chú với mấy ông trong xóm bắc hồi trước. Mưa trơn lắm, đi từ từ nghen."),
             Lang.T("Con muốn câu thì qua đầu bên kia đứng cho khỏi vướng dây."),
             Lang.T("Hụt thì thôi, quăng lại đi con."),
@@ -213,7 +213,7 @@ namespace Shipper
             Lang.T("Trưa nắng cá ít ăn câu lắm. Chú vô hiên ngồi cho mát, chiều ra lại."),
             Lang.T("Rau trong vườn con cứ hái ăn, cả xóm trồng chung mà."),
             Lang.T("Con trâu đó của thằng Út bên kia sông, nó gởi chú coi giùm."),
-            Lang.T("Nhà tôn trưa hơi hầm, cũng nhờ có gió sông. Mưa lớn thì ồn lắm."),
+            Lang.T("Mái tôn trưa hơi hầm, cũng nhờ có gió sông. Mưa lớn thì ồn lắm."),
         });
         static readonly Tr<string[]> _Fire = new Tr<string[]>(() => new[]
         {
@@ -244,7 +244,7 @@ namespace Shipper
             {
                 Life.Mark("tu-ca"); int k = Life.Add("tu_ca_n");
                 text = _Share.V[(k - 1) % _Share.V.Length];
-                Life.Say(g, title, "tu-rau", who, text, () => { Needs.full = Mathf.Min(100, Needs.full + 30); Life.Soul(g, 2); Sfx.Play("pick"); g.ui.Toast(Lang.T("Ăn cá lóc nướng với Chú Tư, no thêm 30")); });
+                Life.Say(g, title, "tu-rau", who, text, () => { Needs.full = Mathf.Min(100, Needs.full + 30); Life.Soul(g, 2); Sfx.Play("pick"); g.ui.Toast(Lang.T("Ăn cá lóc nướng với Chú Tư (+30 no)")); });
                 return;
             }
             else { var l = tuNow == Tu.Pier ? _Pier.V : tuNow == Tu.Porch ? _Porch.V : _Fire.V; text = l[n % l.Length]; }
@@ -271,8 +271,8 @@ namespace Shipper
             for (int i = 0; i < Lay.traps.Count; i++) if (SongLau.trapDay[i] >= 0 && SongLau.trapDay[i] < g.day) l++;
             var m = new Modal { title = Lang.T("Vườn chung xóm bờ sông"), escClose = true };
             m.lines.Add(("", Lang.T("Rau bà con trồng chung. Hái vừa đủ ăn, nhớ chừa gốc.")));
-            m.table.Add((Lang.T("Rau chín"), r + "/" + Lay.beds.Count + Lang.T(" ô"))); m.table.Add((Lang.T("Xoài chín"), x + "/" + Lay.trees.Count + Lang.T(" cây")));
-            if (SongLau.Traps > 0) m.table.Add((Lang.T("Lờ kéo được"), l + "/" + SongLau.Traps));
+            m.table.Add((Lang.T("Rau hái được"), r + "/" + Lay.beds.Count + Lang.T(" ô"))); m.table.Add((Lang.T("Xoài chín"), x + "/" + Lay.trees.Count + Lang.T(" cây")));
+            if (SongLau.Traps > 0) m.table.Add((Lang.T("Lờ kéo lên được"), l + "/" + SongLau.Traps));
             m.buttons.Add(Lang.T("Đóng")); g.ui.Open(m);
         }
 
@@ -347,7 +347,7 @@ namespace Shipper
             if (boatSaid || boatX < 470) return;
             boatSaid = true;
             if (TuOut && tuNow == Tu.Pier) { var p = _Boat.V[(g.day + (int)(h / 3)) % _Boat.V.Length]; Say21(1, p.Item1); Say21(0, p.Item2, 2.6f); }
-            else if (y > 780) Say21(1, Lang.T("Xuống chơi hả em? Đứng xích vô trong chút nghen!"));
+            else if (y > 780) Say21(1, Lang.T("Xuống chơi hả con? Đứng xích vô trong chút nghen!"));
         }
 
         // ---------- trâu, vịt, gà ----------

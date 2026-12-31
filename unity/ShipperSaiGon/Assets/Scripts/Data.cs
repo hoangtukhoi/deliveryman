@@ -61,8 +61,8 @@ namespace Shipper
         static readonly Tr<System.Collections.Generic.Dictionary<string, string>> _NameFaces = new Tr<System.Collections.Generic.Dictionary<string, string>>(() => new System.Collections.Generic.Dictionary<string, string>
         {
             [Lang.T("Chị bán vé")] = "loan", [Lang.T("Chị bán xoài")] = "thao", [Lang.T("Cô Hoa")] = "co-ut", [Lang.T("Cô dâu")] = "co-dau", [Lang.T("Cô bưu tá")] = "vy", [Lang.T("Cô Út họ")] = "co-ut",
-            [Lang.T("Cô Tư Bí Ngô")] = "co-tu", [Lang.T("Chị lễ tân")] = "ngan", [Lang.T("Cô bán đèn")] = "co-den", [Lang.T("Cô bán quà")] = "co-qua", [Lang.T("Chị chủ quán")] = "loan",
-            [Lang.T("Cô bán bánh mì")] = "co-ut", [Lang.T("Cô soát vé")] = "truc", [Lang.T("Cô giữ trò")] = "co-ba", [Lang.T("Cô kẹo kéo")] = "co-ut", [Lang.T("Chị chủ chó")] = "thao",
+            [Lang.T("Cô Tư Bí Đỏ")] = "co-tu", [Lang.T("Chị lễ tân")] = "ngan", [Lang.T("Cô bán đèn")] = "co-den", [Lang.T("Cô bán quà")] = "co-qua", [Lang.T("Chị chủ quán")] = "loan",
+            [Lang.T("Cô bán bánh mì")] = "co-ut", [Lang.T("Cô soát vé")] = "truc", [Lang.T("Cô giữ trò")] = "co-ba", [Lang.T("Cô kẹo kéo")] = "co-ut", [Lang.T("Chị dắt chó")] = "thao",
             [Lang.T("Chị trại bên")] = "loan", [Lang.T("Chú hàng xóm")] = "tu-rau", [Lang.T("Chú Năm Lều")] = "nam-leu", [Lang.T("Anh thanh niên")] = "duy", [Lang.T("Chủ shop")] = "dung",
             [Lang.T("Shipper mới")] = "bao", [Lang.T("Anh bảo vệ")] = "khoa", [Lang.T("Anh thợ điện")] = "dung", [Lang.T("Chú chở cá")] = "tu-rau", [Lang.T("Khách hồi nãy")] = "khoa",
             [Lang.T("Anh shipper khác")] = "long", [Lang.T("Anh lễ tân")] = "con-trai", [Lang.T("Đội trưởng")] = "cuu-hoa", [Lang.T("Ông Noel lạ")] = "noel", [Lang.T("Ông Noel Bảy Râu")] = "noel",
@@ -102,7 +102,7 @@ namespace Shipper
         {
             new[] { Lang.T("Hội Phố"), Lang.T("Đèn Lồng"), Lang.T("Gánh Hát"), Lang.T("Bến Xe"), Lang.T("Cổng Chợ"), Lang.T("Đình Làng") },
             new[] { Lang.T("Cây Sao"), Lang.T("Hoa Giấy"), Lang.T("Me Tây"), Lang.T("Bờ Kè"), Lang.T("Ông Lái"), Lang.T("Chợ Cá") },
-            new[] { Lang.T("Dây Leo"), Lang.T("Giếng Cũ"), Lang.T("Mái Ngói"), Lang.T("Ngõ Trúc"), Lang.T("Lò Bánh"), Lang.T("Bà Hai"), Lang.T("Bưu Cục"), Lang.T("Ống Khói") },
+            new[] { Lang.T("Dây Leo"), Lang.T("Giếng Cũ"), Lang.T("Mái Ngói"), Lang.T("Hẻm Trúc"), Lang.T("Lò Bánh"), Lang.T("Bà Hai"), Lang.T("Bưu Cục"), Lang.T("Ống Khói") },
             new[] { Lang.T("Mé Nước"), Lang.T("Cột Đèn"), Lang.T("Bến Đò"), Lang.T("Rạch Lá"), Lang.T("Thuyền Nan"), Lang.T("Cây Bần"), Lang.T("Hải Đăng"), Lang.T("Sóng Vỗ") },
             new[] { Lang.T("Sao Mai"), Lang.T("Đại Lộ Kính"), Lang.T("Công Viên"), Lang.T("Nhà Ga"), Lang.T("Ánh Dương"), Lang.T("Cầu Biển"), Lang.T("Thương Mại"), Lang.T("Trường Học") },
             new[] { Lang.T("Sương Mù"), Lang.T("Quạ Kêu"), Lang.T("Nến Tắt"), Lang.T("Cây Cười"), Lang.T("Gió Hú") },
@@ -144,7 +144,8 @@ namespace Shipper
         static readonly string[] M5Shops = { "m5-store-1", "m5-store-2", "m5-store-3", "m5-store-4", "m5-store-5", "m5-store-6", "m5-store-7", "m5-store-8", "m5-store-9", "m5-store-10", "m5-store-11", "m5-store-12", "m5-market-1", "m5-market-2", "m5-market-3", "m5-market-4", "m5-market-5", "m5-market-6", "m5-market-7", "m5-market-8", "m5-market-9", "m5-market-10", "m5-market-11", "m5-market-12" };
         static readonly string[] M5Trees = { "m5-palm-1", "m5-palm-2", "m5-palm-3", "m5-tree-2", "m5-tree-4", "m5-tree-6", "m5-tree-9", "m5-tree-11" };
 
-        public static string K(int v) => (v < 0 ? "-" : "") + UnityEngine.Mathf.RoundToInt(UnityEngine.Mathf.Abs(v) / 1000f) + "k";
+        /// <summary>12.500 thành "13k": nửa ngàn thì làm tròn lên (Mathf.RoundToInt làm tròn về số chẵn: 500 thành "0k", 2.500 thành "2k")</summary>
+        public static string K(int v) { int k = (UnityEngine.Mathf.Abs(v) + 500) / 1000; return (v < 0 && k > 0 ? "-" : "") + k + "k"; }
 
         public static string MMSS(float s)
         {

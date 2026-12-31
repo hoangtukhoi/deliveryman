@@ -25,7 +25,7 @@ namespace Shipper
         {
             if (maps != null) return; maps = new Dictionary<string, Map>();
             string t = Art.Text("Art/props/nha/nha"); if (t == null) return;
-            foreach (var kv in (Dictionary<string, object>)MiniJson.Parse(t))
+            foreach (var kv in MiniJson.Parse(t) as Dictionary<string, object> ?? new Dictionary<string, object>())
             {
                 var d = kv.Value; int N(string k) => (int)MiniJson.N(d, k); var m = maps[kv.Key] = new Map { w = N("w"), h = N("h"), x0 = N("x0"), x1 = N("x1"), wb = N("wb"), fb = N("fb") };
                 float F(object o) => Convert.ToSingle(o); int I(object o) => Convert.ToInt32(o);

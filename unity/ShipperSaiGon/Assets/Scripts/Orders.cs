@@ -102,7 +102,7 @@ namespace Shipper
             if (i < 0 || i >= offers.Count) return;
             if (Needs.Starving) { G.ui.Toast(Lang.T("Đói lả rồi, app khoá nhận đơn. Ăn gì đã!")); return; }
             int max = Needs.MaxActive(Upgrades.MaxActive);
-            if (active.Count >= max) { G.ui.Toast(max < Upgrades.MaxActive ? Lang.T("Đang ốm, chỉ kham nổi 1 đơn") : Lang.T("Tối đa ") + max + Lang.T(" đơn cùng lúc") + (max < 3 ? Lang.T(" (điện thoại xịn nhận được 3)") : "")); return; }
+            if (active.Count >= max) { G.ui.Toast(max < Upgrades.MaxActive ? Lang.T("Đang bệnh, chỉ kham nổi 1 đơn") : Lang.T("Tối đa ") + max + Lang.T(" đơn cùng lúc") + (max < 3 ? Lang.T(" (điện thoại xịn nhận được 3)") : "")); return; }
             var o = offers[i];
             offers.RemoveAt(i);
             o.t = LimitOf(o);
@@ -193,7 +193,7 @@ namespace Shipper
             if (vip) g.ui.Toast(Lang.T("Đơn VIP 5 sao: tiền ship nhân đôi!"));
             Season.Delivered(g, o);
             if (Life.Today("sticker")) { Life.Set("d:sticker", -1); g.money += 10000; g.dayS.earn += 10000; g.ui.Toast(Lang.T("Khách thấy thùng hàng dán đầy sticker con ma, cười bể bụng, bo thêm 10k")); }
-            if (!g.challenge) { Level.Add(g, xp); Friends.Delivered(g, o, late > 0, s); Life.Add("del"); Spots.OnDelivered(g); }
+            if (!g.challenge) { Level.Add(g, xp); Friends.Delivered(g, o, late > 0, s); Endings.Worked(g); Life.Add("del"); Spots.OnDelivered(g); Debt.Earned(g, pay + tip + Mathf.Max(0, e.money)); }
         }
 
         void Relocate(Order o)
@@ -316,16 +316,16 @@ namespace Shipper
             {
                 new EvDef
                 {
-                    w = 3, ok = o => true, title = Lang.T("Tờ 500 hay tờ 50?"),
-                    lines = o => new List<(string, string)> { ("", Lang.T("Khách dúi vội tờ tiền rồi đóng cửa. Nhìn lại thì là tờ 500 ngàn, không phải 50.")) },
+                    w = 3, ok = o => true, title = Lang.T("Tờ 500 hay tờ 20?"),
+                    lines = o => new List<(string, string)> { ("", Lang.T("Khách dúi vội tờ tiền rồi đóng cửa. Nhìn lại thì là tờ 500 ngàn, không phải 20.")) },
                     ch = new List<(string, Func<Order, EvRes>)>
                     {
                         (Lang.T("Gõ cửa trả lại"), o => Rnd < .8f
                             ? new EvRes { txt = Lang.T("\"Trời ơi cảm ơn em!\" Khách cho thêm 50k."), money = 50000, soul = 5, stars = 5 }
                             : new EvRes { txt = Lang.T("Khách cầm lại tiền, đóng cửa cái rầm."), soul = 5 }),
                         (Lang.T("Lặng lẽ đi luôn"), o => Rnd < .75f
-                            ? new EvRes { txt = Lang.T("Không ai phát hiện ra."), money = 450000, soul = -15 }
-                            : new EvRes { txt = Lang.T("Tối đó khách đăng lên group khu phố, kèm hình bạn từ camera cổng."), money = 450000, soul = -15, rep = -25 }),
+                            ? new EvRes { txt = Lang.T("Không ai phát hiện ra."), money = 480000, soul = -15 }
+                            : new EvRes { txt = Lang.T("Tối đó khách đăng lên group khu phố, kèm hình bạn từ camera cổng."), money = 480000, soul = -15, rep = -25 }),
                     },
                 },
                 new EvDef
@@ -335,7 +335,7 @@ namespace Shipper
                     ch = new List<(string, Func<Order, EvRes>)>
                     {
                         (Lang.T("Chạy theo địa chỉ mới"), o => { Relocate(o); return new EvRes { txt = Lang.T("Địa chỉ mới đã cập nhật trên app (") + o.c.addr + Lang.T("). Khách cho thêm 40 giây."), cont = true }; }),
-                        (Lang.T("\"Em giao theo địa chỉ ban đầu ạ\""), o => Rnd < .5f
+                        (Lang.T("\"Em giao đúng địa chỉ trên app nha\""), o => Rnd < .5f
                             ? new EvRes { txt = Lang.T("\"ok e\", khách tự đi bộ về lấy."), stars = 4 }
                             : new EvRes { txt = Lang.T("Khách cho 1 sao: \"shipper thái độ\"."), stars = 1 }),
                     },
@@ -360,7 +360,7 @@ namespace Shipper
                     lines = o => new List<(string, string)> { ("", Lang.T("Gọi 6 cuộc không ai nghe. Hàng xóm ra nói: \"Nhà đó đi Đà Lạt từ hôm qua rồi.\"")) },
                     ch = new List<(string, Func<Order, EvRes>)>
                     {
-                        (Lang.T("Mang hàng về trả shop"), o => new EvRes { txt = Lang.T("Bị bom hàng. Mất công chạy, không có tiền ship."), cancel = true, fuel = -3 }),
+                        (Lang.T("Đem hàng về trả shop"), o => new EvRes { txt = Lang.T("Bị bom hàng. Mất công chạy, không có tiền ship."), cancel = true, fuel = -3 }),
                         (Lang.T("Gửi nhờ hàng xóm"), o => Rnd < .5f
                             ? new EvRes { txt = Lang.T("Tối khách nhắn cảm ơn, chuyển tiền đủ."), stars = 4 }
                             : new EvRes { txt = Lang.T("Khách nói không nhận được hàng. Bạn phải đền tiền hàng."), money = -o.pay * 3, cancel = true, rep = -5 }),

@@ -39,10 +39,10 @@ namespace Shipper
             new Slot { id = "tree", name = Lang.T("Cây Cười"), how = Lang.T("Hỏi Cây Cười sau khi đố"), draw = (c, x, y) => { Strip(c, "props/m6-htree", 64, 0, x, y, 1); Strip(c, "props/m6-htree-laugh", 64, 2, x, y, 1); } },
             new Slot { id = "babay", name = Lang.T("Bà Bảy"), how = Lang.T("Xong chuyện nhà ma"), draw = (c, x, y) => TopView.Person(c, "ped-ghost", TopView.DOWN, 1, x, y) },
             new Slot { id = "choir", name = Lang.T("Ca đoàn ma"), how = Lang.T("Nhà nguyện sau 21h"), draw = (c, x, y) => { TopView.Person(c, "ped-ghost", TopView.DOWN, 1, x - 14, y); TopView.Person(c, "ped-ghostg", TopView.DOWN, 1, x + 14, y); } },
-            new Slot { id = "tuden", name = Lang.T("Shipper Tư Đèn"), how = Lang.T("Chuyện lạ: chiếc Cub đỏ"), draw = (c, x, y) => TopView.Person(c, "ped-ghostship", TopView.DOWN, 1, x, y) },
+            new Slot { id = "tuden", name = Lang.T("Anh Tư Đèn"), how = Lang.T("Chuyện lạ: chiếc Cub đỏ"), draw = (c, x, y) => TopView.Person(c, "ped-ghostship", TopView.DOWN, 1, x, y) },
             new Slot { id = "xuong", name = Lang.T("Bộ xương"), how = Lang.T("Chuyện lạ: bộ xương mất xương"), draw = (c, x, y) => One(c, "props/m6g/skeleton", x, y) },
             new Slot { id = "cuoima", name = Lang.T("Đám cưới ma"), how = Lang.T("Chuyện lạ: đám cưới trong sương"), draw = (c, x, y) => { TopView.Person(c, "ped-ghost", TopView.RIGHT, 1, x - 12, y); TopView.Person(c, "ped-ghostg", TopView.LEFT, 1, x + 12, y); } },
-            new Slot { id = "bingo", name = Lang.T("Lũ nhỏ bí ngô"), how = Lang.T("Chuyện lạ: cho kẹo hay bị ghẹo"), draw = (c, x, y) => TopView.Person(c, "ped-pumpkin", TopView.DOWN, 1, x, y) },
+            new Slot { id = "bingo", name = Lang.T("Tụi nhỏ bí đỏ"), how = Lang.T("Chuyện lạ: cho kẹo hay bị ghẹo"), draw = (c, x, y) => TopView.Person(c, "ped-pumpkin", TopView.DOWN, 1, x, y) },
         });
 
         public static bool Has(string id) => Life.N("alb:" + id) > 0;

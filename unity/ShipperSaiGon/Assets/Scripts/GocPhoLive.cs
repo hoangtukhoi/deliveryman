@@ -233,7 +233,7 @@ namespace Shipper
             // cột trái: ảnh là ai, giờ live, câu đang chỉ vô; bên phải: clip
             F(0, 0, VW, VH, Screen); var c = u.c; bool can = ChinChan.LiveNow(g); if (can) { Pill(10, 8, 60, 60, 30, Red); Pill(12, 10, 56, 56, 28, Screen); } c.Blit(Disc("chin", 52, 14, 0, 52), VX + 14, VY + 12); bool x = Shut(ms);
             Str(Art.F13, Lang.T("Chín Chắn"), 78, 13, Txt); string fs = Followed ? Lang.T("Đang theo dõi") : Lang.T("Theo dõi"); bool fh = Button(u, new RectInt(78, 37, u.F10.Width(fs) + 20, 20), fs, ms, Followed ? Card : Red, Followed ? Sub : Txt); Str(u.F10, string.Format(Lang.T("{0} theo dõi · {1} tim"), Fans, Num(likes)), 12, 74, Sub);
-            string s = can ? Lang.T("Ảnh đang live, bấm vô hình ảnh để coi.") : g.day < 2 ? Lang.T("Mai ảnh mới bắt đầu live.") : Lang.T("Ảnh lên live lúc 11 giờ rưỡi trưa với 7 giờ tối, giờ ở phố."); int y = 90; foreach (var l in u.F10.Wrap(s, 166)) { Str(u.F10, l, 12, y, can ? Gold : Sub); y += 13; }
+            string s = can ? Lang.T("Ảnh đang live, bấm vô hình của ảnh để coi.") : g.day < 2 ? Lang.T("Mai ảnh mới bắt đầu live.") : Lang.T("Ảnh lên live lúc 11 giờ rưỡi trưa với 7 giờ tối, giờ ở phố."); int y = 90; foreach (var l in u.F10.Wrap(s, 166)) { Str(u.F10, l, 12, y, can ? Gold : Sub); y += 13; }
             var all = ChinChan.All; int pages = (all.Length + PER - 1) / PER, show = sel; Str(u.F10, string.Format(Lang.T("Đã nghe {0}/{1} câu"), ChinChan.HeardN, ChinChan.Total), 12, y + 4, Gold); y += 24;
             for (int i = 0; i < PER; i++)
             {

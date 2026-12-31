@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Shipper
 {
-    public class DanceTrend : IMinigame, IPadDone
+    public partial class DanceTrend : IMinigame, IPadDone
     {
         public bool PadDone => finished;
         public int Best => best; // liên hoàn dài nhất (kỷ lục trên máy game trong phòng)
@@ -95,6 +95,7 @@ namespace Shipper
         public void Draw(Ui u, float dt)
         {
             Tick(dt);
+            if (Mg.Co("nt-nen")) { VeMoi(u, dt); return; } // bản giờ thật: hình mới ở MgNhay.cs
             var c = u.c;
             int SW = Ui.SW, SH = Ui.SH;
             // biển đêm, cát, sân khấu gỗ
