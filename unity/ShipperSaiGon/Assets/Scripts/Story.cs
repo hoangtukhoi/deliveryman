@@ -253,6 +253,7 @@ namespace Shipper
             Run(e, o);
         }
         /// <summary>tự kiểm tra: sự kiện ở cửa nào không có khách nào hợp</summary>
+        public List<(string id, string title)> TestTitles() => evs.ConvertAll(e => (Id(e), Clean(MiniJson.S(e, "title"))));
         public List<string> TestNobody()
         {
             var l = new List<string>();

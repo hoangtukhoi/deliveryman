@@ -23,6 +23,8 @@ namespace Shipper
         public Dictionary<string, object> pending; // lựa chọn chốt lúc lấy hàng, tới nơi mới ra kết quả
         public EvRes acc;           // kết quả lúc lấy hàng, cộng vào khi giao xong
         public string Label => title ?? it.name;
+        /// <summary>tên ngắn cho thẻ đơn hẹp; đơn nào tên vốn đã ngắn thì như cũ</summary>
+        public string Ngan => title != null && story != null && TenGon.Bang.TryGetValue(story, out var t) ? (Lang.En ? t.en : t.vi) ?? Label : Label;
         public string From => shop.place ?? it.shopName; // tên nơi lấy hàng
         public Vector2? at; // hàng đang bị giật: vị trí túi hàng ngoài đường
         public bool Carried => stage == DELIVER && at == null; // hàng đang nằm trên xe mình
@@ -368,5 +370,24 @@ namespace Shipper
                 },
             };
         }
+    }
+
+    /// <summary>tên rút gọn của đơn đặc biệt, theo mã sự kiện trong events.json: (tiếng Việt, tiếng Anh); null là tên đầy đủ vừa thẻ rồi. Rộng nhất 97 điểm (art/work/v23/ngan.py)</summary>
+    static class TenGon
+    {
+        internal static readonly Dictionary<string, (string vi, string en)> Bang = new Dictionary<string, (string, string)>
+        {
+            ["bat_ghen_quan_cafe"] = (null, "Cheating spouse"), ["anh_tuan_chan_duong"] = ("Người chặn đầu xe", "A man in the way"), ["ba_tu_pho_1"] = (null, "Phở for Grandma"), ["ba_tu_pho_2"] = (null, "Grandma Tư again"),
+            ["be_na_banh_sinh_nhat"] = ("Bánh kem của bé Na", null), ["me_be_na_cam_on"] = ("Mẹ bé Na cảm ơn", "Na's mom's thanks"), ["goi_hang_dang_ngo"] = ("Hàng không được mở", "Do not open"),
+            ["khach_doi_dia_chi"] = ("Chị ơi, chị ở đâu?", "Where are you?"), ["pizza_tra_thu"] = ("Pizza không ai đặt", "20 stray pizzas"), ["chung_cu_thang_may_hong"] = ("Leo bộ lên lầu 25", "25 floors on foot"),
+            ["che_cau_nguyet_lien_tinh"] = ("Chè Cầu Nguyệt", null), ["con_ga_song"] = ("Giao con gà sống", "A live rooster"), ["nguoi_ao_den_quay_lai"] = ("Người áo đen", "The man in black"),
+            ["giay_moi_len_phuong"] = ("Mời lên phường", "The ward office"), ["to_ve_so_trung"] = ("Vé số của cô Sáu", "Lottery tickets"), ["mac_ca_phi_ship"] = (null, "Knock a bit off"),
+            ["boom_hang_tai_cua"] = (null, "Didn't order this"), ["don_thuoc_trong_mua"] = ("Thuốc gấp trong mưa", "Rainy day medicine"), ["thung_do_nguoi_yeu_cu"] = ("Đồ người yêu cũ", null),
+            ["cay_mai_ngay_tet"] = (null, "Apricot blossoms"), ["kq_be_na_3"] = (null, "Burnt dinner"), ["kq_lan_1"] = ("Tập thơ trong hộc", null), ["kq_lan_2"] = (null, "Six at the cafe"),
+            ["kq_chi_mai_1"] = (null, "8 months of stairs"), ["kq_chi_mai_2"] = ("120 chữ ký", "120 signatures"), ["tr_hoi_chieu_mua"] = (null, "Afternoon rain"), ["tr_mo_hon"] = (null, "Room princess"),
+            ["tr_khong_ai_hoi"] = ("Không ai hỏi", "Nobody asked"), ["tr_da_tan"] = (null, "Until the ice melts"), ["tr_xoai_van_don"] = ("Trái xoài dán mã", "A labeled mango"), ["tr_ferrari"] = (null, "An old bike"),
+            ["tr_cau_tai"] = ("Kết ấn cầu tài", "Money hand signs"), ["tr_2016"] = ("2016 nhắn 2026", null), ["le_tt_mooncake"] = (null, "Lost mooncakes"), ["le_tt_concept"] = ("Chụp hình lồng đèn", null),
+            ["le_hw_ma_that"] = ("Hóa trang shipper", "Shipper costume"), ["le_tet_mut"] = (null, "Candied coconut"),
+        };
     }
 }

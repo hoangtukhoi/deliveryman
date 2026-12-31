@@ -657,6 +657,14 @@ namespace Shipper
             }
         }
 
+        // giờ thật: tên đơn không lọt thẻ thì bớt dần cho tới khi lọt: tên ngắn, bỏ khúc tiền, rồi tên ngắn không kèm tiền
+        string Ten(Order o, int w, string them = "")
+        {
+            if (!RealTime.On || F10.Width(o.Label + them) <= w) return o.Label + them;
+            foreach (var s in new[] { o.Ngan + them, o.Label, o.Ngan }) if (F10.Width(s) <= w) return s;
+            return o.Ngan;
+        }
+
         void Cards(Game g, int x0)
         {
             const int cw = 150;
@@ -678,7 +686,7 @@ namespace Shipper
                 c.Text(F10, (i + 1).ToString(), x0 + 11, y + 5, Pal.White, 1);
                 string pay = Data.K(o.pay);
                 int pw = F10.Width(pay);
-                c.Text(F10, Fit(F10, o.Label, cw - 30 - pw), x0 + 22, y, Ink);
+                c.Text(F10, Fit(F10, Ten(o, cw - 30 - pw), cw - 30 - pw), x0 + 22, y, Ink);
                 c.Text(F10, pay, x0 + cw - 5, y, Pal.TealDark, 2);
                 string tag = o.vip ? "VIP x2" : o.fest ? Lang.T("đơn lễ +vé") : o.friend != null ? Lang.T("khách quen") : o.title != null ? Lang.T("đặc biệt") : o.trend != null ? "HOT" : o.it.urgent ? Lang.T("gấp") : o.rain > 1 ? (o.rain >= 2 ? Lang.T("bão x2") : Lang.T("mưa +30%")) : o.rush ? Lang.T("cao điểm") : o.it.spill >= .8f ? Lang.T("dễ đổ") : o.it.frag >= .6f ? Lang.T("dễ vỡ") : o.it.hot ? Lang.T("giữ nóng") : "";
                 string sub = (o.d / 700f).ToString("0.0") + " km · " + ord.LimitOf(o) + "s";
@@ -700,7 +708,7 @@ namespace Shipper
                 c.Blit(cargo, o.it.icon * 16, 0, 16, 16, x0 + 7, y + 7);
                 string tm = o.t < 0 ? Lang.T("Trễ ") + Data.MMSS(o.t) : Data.MMSS(o.t);
                 int tw = F10.Width(tm);
-                c.Text(F10, Fit(F10, o.Label + " · " + Data.K(o.pay), cw - 34 - tw), x0 + 27, y, Ink);
+                c.Text(F10, Fit(F10, Ten(o, cw - 34 - tw, " · " + Data.K(o.pay)), cw - 34 - tw), x0 + 27, y, Ink);
                 c.Text(F10, tm, x0 + cw - 5, y, o.t < 10 ? Pal.Red : Ink, 2);
                 string sub = o.at != null ? Lang.T("BỊ GIẬT! Lấy lại mau!") : del ? Lang.T("Giao ") + o.name + " · " + o.c.addr : o.stage == Order.COOK ? (o.shop.place != null ? Lang.T("Đang chuẩn bị hàng…") : Lang.T("Quán đang làm món…")) : Lang.T("Lấy ở ") + o.From;
                 if (o.at == null && o.stage != Order.COOK && F10.Width(sub) > cw - 32) { sub = del ? o.name + " · " + o.c.addr : o.From; if (del && F10.Width(sub) > cw - 32) sub = o.c.addr; } // dài quá: bỏ chữ "Giao", rồi bỏ tên, giữ số nhà với tên đường

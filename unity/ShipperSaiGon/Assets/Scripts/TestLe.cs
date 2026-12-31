@@ -20,7 +20,7 @@ namespace Shipper
         {
             bad = all = 0; Shot.At(g, 10f); keep = RealTime.offsetH;
             void Part(string id, string n, Action a) { if (part != "" && part != id) return; try { Fresh(g); a(); } catch (Exception e) { Ok(n + ": loi " + e, false); } RealTime.offsetH = keep; g.day = RealTime.Day; Clear(g); }
-            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g));
+            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g));
             Debug.Log("TEST XONG le " + part + " hong=" + bad + " tong=" + all);
         }
 
@@ -55,6 +55,11 @@ namespace Shipper
                     if (st == 4) { Town.furn.Add("giuong"); g.EnterHome(); g.home.TestNote("le-lam-tet"); return; }
                     var ban = Array.Find(Friends.All, x => x.key == (p.Length > 5 ? p[5] : "ba_tu")); g.story.done.Add(ban.intro); Friends.Add(g, ban, 60, true); if (st == 5) { Friends.TestGifts(g, ban); return; }
                     Lam.Tang(Lam.Goi[0], ban.key); NhaScene.Open(g, ban.key); return;
+                }
+                case "the": // thẻ đơn có tên dài: le-the
+                {
+                    var l = g.story.TestTitles(); var lot = g.world.custLots; Order D(string id, int pay, int st) => new Order { it = Data.Items[1], shop = Data.Items[1].lot, c = lot[7], d = 900, name = Data.Names[0], ttl = 40, pay = pay, story = id, title = l.Find(x => x.id == id).title, stage = st, t = 74, cookNeed = 9 };
+                    At(1); g.orders.offers.Clear(); g.orders.active.Clear(); g.orders.offerTimer = 99; g.orders.offers.Add(D("tr_khong_ai_hoi", 25000, 0)); g.orders.offers.Add(D("anh_tuan_chan_duong", 120000, 0)); g.orders.active.Add(D("con_ga_song", 45000, 0)); g.orders.active.Add(D("be_na_banh_sinh_nhat", 60000, Order.DELIVER)); break;
                 }
                 case "so": Have(4); Le.Earn(g, Le.DON, 3); Le.Stall(g, true); break;
                 case "phong": Town.furn.Add("giuong"); Have(99); g.EnterHome(); if (p.Length > 2) g.home.TestNote("le-" + p[2]); break; // cả bộ bày trong phòng
@@ -269,6 +274,20 @@ namespace Shipper
             // điện thoại báo có bàn, đúng một lần sau lời Dì Nga
             Life.Import(null); PhoneUI.inbox.Clear(); To(g, 2027, 1, 30); Clear(g); Le.Morning(g); Click(g, 0); string ban = Lam.Cua("tet").ban.Substring(1); int Bao() => PhoneUI.inbox.FindAll(x => x.text.Contains(ban)).Count; int bao = Bao(); Clear(g); Le.Morning(g); Click(g, 0); Ok("mo le thi dien thoai bao mot lan", bao == 1 && Bao() == 1, bao + ": " + (PhoneUI.inbox.Count > 0 ? PhoneUI.inbox[0].text : "trong"));
             Shot.Gia = cu; g.SwitchMap(back, 1);
+        }
+
+        // ---------- tên đơn trên thẻ (TenGon trong Orders.cs) ----------
+        static void ShortNames(Game g)
+        {
+            string s = "", la = ""; int dai = 0, ngan = 0; var co = new HashSet<string>(); const int W = 97; // chỗ còn lại trên thẻ đơn mới khi tiền ship hai số
+            foreach (var (id, t) in g.story.TestTitles())
+            {
+                co.Add(id); var o = new Order { story = id, title = t, it = Data.Items[0] }; int w = g.ui.F10.Width(t); if (w <= W) { if (o.Ngan != t && Lang.En == (TenGon.Bang[id].en != null)) la += id + " "; continue; }
+                dai++; if (o.Ngan == t || g.ui.F10.Width(o.Ngan) > W) s += t + " (" + w + ") "; else ngan++;
+            }
+            foreach (var k in TenGon.Bang.Keys) if (!co.Contains(k) && k != "khach_doi_dia_chi") la += k + "? ";
+            Ok("ten don dai nao cung co ten ngan vua the", s == "" && ngan == dai && dai > 10, s + ngan + "/" + dai); Ok("ten vua the thi de nguyen, ma su kien nao cung co that", la == "", la);
+            Ok("don thuong, don khong co ten ngan thi nhu cu", new Order { it = Data.Items[0] }.Ngan == Data.Items[0].name && new Order { it = Data.Items[0], title = "abc", story = "khong_co" }.Ngan == "abc");
         }
 
         // ---------- luật ba trò, chạy khống không vẽ ----------
