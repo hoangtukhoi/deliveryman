@@ -137,6 +137,101 @@ def keo():
     dan(xem, C + "Campfire_3", 80, 86); return xem
 
 
+# ---------------- gói bông ----------------
+VIEN = (58, 58, 80, 255)
+GIAY = [((250, 246, 236), (226, 216, 208), (190, 178, 186)), ((255, 206, 214), (240, 160, 180), (198, 112, 142)), ((222, 178, 126), (196, 146, 98), (150, 104, 76)), ((190, 232, 214), (138, 200, 184), (90, 150, 146))]  # trắng, hồng, nâu, xanh: sáng, vừa, đậm
+
+
+def vien(im):
+    """thêm một đường viền đậm quanh hình"""
+    o = Image.new("RGBA", (im.width + 2, im.height + 2)); a, p = im.load(), o.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if a[x, y][3]:
+                for i, j in ((0, 1), (2, 1), (1, 0), (1, 2)):
+                    if not p[x + i, y + j][3]:
+                        p[x + i, y + j] = VIEN
+    o.alpha_composite(im, (1, 1)); return o
+
+
+def quat(R, goc, k, sam=False):
+    """tờ giấy xoè: rẻ quạt bán kính R, nửa góc goc (độ), xếp nếp như cánh dù LimeZu. Đỉnh quạt ở giữa cạnh đáy"""
+    import math
+    A, B, D = GIAY[k]; A, B, D = (B, D, tuple(int(v * .8) for v in D)) if sam else (A, B, D)
+    w = R * 2 + 1; im = Image.new("RGBA", (w, R + 1)); p = im.load(); n = 7
+    for y in range(R + 1):
+        for x in range(w):
+            dx, dy = x - R, R - y; r = math.hypot(dx, dy); g = math.degrees(math.atan2(dx, dy + .001))
+            if r > R + .3 or abs(g) > goc or dy < 0:
+                continue
+            nep = (g + goc) / (2 * goc) * n; q = nep % 1; mau = D if q < .16 and r > 5 else A if int(nep) % 2 == 0 else B
+            if r > R - 1.2:
+                mau = A if not sam else B                    # mép giấy sáng
+            p[x, y] = mau + (255,)
+    return im
+
+
+@mg
+def goi():
+    """8/3: bàn gói bông của chị Thảo, cận cảnh. gb-nen(-dem), gb-ban (cái bàn), gb-xo-<màu> (xô bông), gb-hoa-<màu> (một đầu bông), gb-giay-<k> với gb-sau-<k> (tờ giấy phía trước, phía sau), gb-to-<k> (xấp giấy trên bàn), gb-no (cái nơ).
+    Màu bông: 0 đỏ, 1 hồng, 2 trắng, 3 xanh, 4 vàng, 5 tím"""
+    im = Image.new("RGBA", (160, 90)); co(im); lat_da(im, 50)
+    for h, x, y in ((PROPS / "m2-tree-4.png", 8, 40), (PROPS / "m2-tree-3.png", 150, 40)):
+        dan(im, Image.open(h).convert("RGBA"), x, y, True)
+    dan(im, fest("stall-p8"), 118, 50, True); dan(im, V + "Flowers_Bench_Horizontal", 40, 49, True); dan(im, fest("p8-hong"), 150, 52, True); dan(im, fest("p8-phan"), 9, 53, True)
+    goc = im.copy(); day = fest("p8-string")
+    for x in (20, 92, 164):
+        dan(goc, day, x, 22)
+    for ten, a in (("gb-nen", goc), ("gb-nen-dem", dem(goc, [(80, 62, 84, 1.0, (1.08, .96, .82)), (118, 30, 36, .9, (1.05, .96, .84)), (30, 30, 34, .7, (1.05, .96, .84))]))):
+        luu(doi2(a), ten)
+    # bàn gỗ dài: hai đầu của bàn bếp, giữa lặp lại
+    b = hinh("kt:311"); W = 124; ban = Image.new("RGBA", (W, b.height)); giua = b.crop((9, 0, b.width - 9, b.height))
+    for x in range(9, W - 9, giua.width):
+        ban.paste(giua, (x, 0))
+    ban.paste((0, 0, 0, 0), (W - 9, 0, W, b.height)); ban.paste(b.crop((0, 0, 9, b.height)), (0, 0)); ban.paste(b.crop((b.width - 9, 0, b.width, b.height)), (W - 9, 0))
+    luu(ban, "gb-ban")
+    # đầu bông: hồng đỏ, cúc hồng, cúc trắng, cúc xanh, hướng dương nhỏ, oải hương
+    bon = hinh(V + "Blue_Vase_1_Four_Flowers"); hong = bon.crop((8, 7, 14, 13)); xanh = bon.crop((7, 0, 13, 6))
+    for q in (hong, xanh):                                  # mấy góc dính viền tối thì bỏ, lát nữa kẻ viền lại
+        w = q.load()
+        for y in range(6):
+            for x in range(6):
+                if sum(w[x, y][:3]) < 270 or (x in (0, 5) and y in (0, 5)):
+                    w[x, y] = (0, 0, 0, 0)
+    dem_mau = lambda q: sorted({q.getpixel((x, y))[:3] for x in range(q.width) for y in range(q.height) if q.getpixel((x, y))[3]}, key=sum)
+    he = lambda c: "%02x%02x%02x" % c
+    ds = [c for c in dem_mau(hong) if c[0] > c[1] + 20 and c[2] > 90]; tr = doi_mau(hong, dict(zip(map(he, ds), [he(c) for c in ((176, 184, 212), (206, 214, 232), (232, 236, 246), (252, 252, 255), (255, 255, 255))][-len(ds):])))
+    dx = [c for c in dem_mau(xanh) if c[2] > c[0] + 20]; nhuy = [c for c in dem_mau(xanh) if c not in dx]
+    vang = doi_mau(xanh, dict(zip(map(he, dx), ["d88a20", "f0a124", "f8c832", "f8d850", "fbe880", "fff2a8"][-len(dx):]))); vang = doi_mau(vang, dict(zip(map(he, nhuy), ["66451e", "84542a", "9c6a36", "9c6a36"])))   # hướng dương: cúc đổi cánh vàng, nhuỵ nâu
+    do = hinh("gr:476").crop((14, 4, 20, 10)); w = do.load()
+    for y in range(6):
+        for x in range(6):
+            if w[x, y][3] and sum(w[x, y][:3]) < 190:
+                w[x, y] = (0, 0, 0, 0)
+    tim = hinh("gr:440").crop((0, 0, 10, 7)); H = [vien(q.crop(q.getbbox())) for q in (do, hong, tr, xanh, vang)] + [tim.crop(tim.getbbox())]; xo = hinh(V + "Blue_Vase_1_Empty"); xam = [he(c) for c in dem_mau(xo)]
+    for i, q in enumerate(H):
+        luu(q, f"gb-hoa-{i}"); v = Image.new("RGBA", (20, 26)); x0 = (20 - xo.width) // 2; v.alpha_composite(xo, (x0, 26 - xo.height))
+        for x, y in ((6, 12), (14, 12), (10, 9), (5, 17), (15, 17), (10, 15)):
+            dan(v, q, x, y)
+        t = xo.crop((0, 6, xo.width, xo.height)); v.alpha_composite(t, (x0, 26 - t.height)); luu(v.crop(v.getbbox()), f"gb-xo-{i}")
+    for k in range(4):
+        q = quat(17, 40, k); w = vien(q.crop(q.getbbox())); duoi = quat(6, 38, k).transpose(Image.FLIP_TOP_BOTTOM); duoi = vien(duoi.crop(duoi.getbbox())); o = Image.new("RGBA", (w.width, w.height + duoi.height - 4)); o.alpha_composite(duoi, ((w.width - duoi.width) // 2, w.height - 4)); o.alpha_composite(w); luu(o, f"gb-giay-{k}")
+        q = quat(27, 36, k, True); luu(vien(q.crop(q.getbbox())), f"gb-sau-{k}")
+        t = Image.new("RGBA", (9, 11)); A, B, D = GIAY[k]
+        for y in range(11):
+            for x in range(9):
+                t.putpixel((x, y), (D if y in (3, 7) else A if x < 7 else B) + (255,))
+        luu(vien(t), f"gb-to-{k}")
+    no = hinh("by:1").crop((0, 0, 15, 7)); luu(no.crop(no.getbbox()), "gb-no")
+    g = lambda t: Image.open(M.OUT / f"{t}.png").convert("RGBA"); xem = goc.copy(); dan(xem, ban, 82, 74, True)          # hình ghép coi thử, chỗ nào giống trong MgGoi.cs
+    dan(xem, g("gb-sau-1"), 80, 58); [dan(xem, H[i % 6], 80 + x, 58 - y) for i, (x, y) in enumerate(((-4, 24), (4, 24), (-10, 21), (10, 21), (-6, 17), (6, 17), (0, 18)))]; dan(xem, g("gb-giay-1"), 80, 61); dan(xem, g("gb-no"), 80, 58)
+    for k in range(4):
+        dan(xem, g(f"gb-to-{k}"), 103 + k * 12, 62)
+    for i in range(6):
+        dan(xem, g(f"gb-xo-{i}"), 29 + i * 19, 84)
+    return xem
+
+
 if __name__ == "__main__":
     for ten in sys.argv[1:] or list(MG):
         a = MG[ten](); a.convert("RGB").resize((a.width * 4, a.height * 4), 0).save(ROOT / f"art/work/v23/tam/xem-{ten}.png")

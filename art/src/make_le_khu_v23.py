@@ -134,6 +134,33 @@ def an():
     thuong("an", hinh_chung)
 
 
+def bo_bong(giay, *h, cam=((0, 18), (-7, 19), (7, 19), (-11, 21), (11, 21))):
+    """bó bông gói giấy trong trò gói bông (MgGoi.cs), h là màu từng bông"""
+    A = PHONG / "mg"; o = Image.new("RGBA", (33, 46))
+    dat(o, A / f"gb-sau-{giay}.png", 16, 43)
+    for i, (x, y) in sorted(enumerate(cam[:len(h)]), key=lambda q: -q[1][1]):
+        dat(o, A / f"gb-hoa-{h[i]}.png", 16 + x, 43 - y)
+    dat(o, A / f"gb-giay-{giay}.png", 16, 46); dat(o, A / "gb-no.png", 16, 43); return o.crop(o.getbbox())
+
+
+def p8():
+    """tuần lễ 8/3: quầy bông của chị Thảo, xe quà cho Tít chọn"""
+    A = PHONG / "mg"; bong = bo_bong(1, 0, 2, 1, 3, 4)
+    ngoai("p8-xe0", xe(("eea5b8", "e88dad", "d6779d", "f8c7cf", "94566f"), ("gr:438", 14, 23), ("gr:436", 22, 23), ("gr:440", 30, 23)))
+    ngoai("p8-ke0", hinh("gr:417")); ngoai("p8-ke1", hinh("gr:418"))
+    for i in range(6):
+        ngoai(f"p8-xo{i}", Image.open(A / f"gb-xo-{i}.png"))
+    ngoai("p8-xe1", xe(("b9a2e0", "a288d0", "866ab4", "d8c8f0", "5c4a80"), ("xm:84", 15, 25), ("by:7", 26, 23), ("by:8", 34, 23)))
+    ngoai("p8-ghe", hinh("e:tp:Bench_2"))
+    o_so("p8", bong, "e:tp:Kiosk_Mushroom_Props_4", nguoi("tit"), lam("p8", ("de0", 15, 25), ("m0", 9, 15), ("m3", 21, 15), ("m1", 15, 13), ("de0-t", 15, 25)), don(), fest("treo-thung-p8"), TANG, TRO)
+
+    def hinh_chung(im):                                      # mình với chị Thảo đứng sau quầy bông
+        co(im); mai = fest("stall-p8").crop((0, 0, 46, 13)); dat(im, nguoi("thao"), 11, 33); dat(im, nguoi("shipper"), 29, 33); dat(im, mai, 20, 8)
+        for i, x in ((0, 1), (3, 20), (4, 39)):
+            dat(im, A / f"gb-xo-{i}.png", x, 45)
+    thuong("p8", hinh_chung)
+
+
 def trai():
     T = "e:tr:"
     can = T + "Fish_Bucket_3"

@@ -20,7 +20,7 @@ namespace Shipper
         {
             bad = all = 0; Shot.At(g, 10f); keep = RealTime.offsetH;
             void Part(string id, string n, Action a) { if (part != "" && part != id) return; try { Fresh(g); a(); } catch (Exception e) { Ok(n + ": loi " + e, false); } RealTime.offsetH = keep; g.day = RealTime.Day; Clear(g); }
-            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g)); Part("so", "so choi le", () => Books(g)); Part("trai", "cam trai o ho", () => Camp(g)); Part("khu", "khu choi cua le", () => Areas(g)); Part("an", "le am thuc", () => Eats(g));
+            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g)); Part("so", "so choi le", () => Books(g)); Part("trai", "cam trai o ho", () => Camp(g)); Part("khu", "khu choi cua le", () => Areas(g)); Part("an", "le am thuc", () => Eats(g)); Part("p8", "le 8 thang 3", () => Flowers(g));
             Debug.Log("TEST XONG le " + part + " hong=" + bad + " tong=" + all);
         }
 
@@ -398,6 +398,28 @@ namespace Shipper
             s = ""; Needs.full = 40; int tien = g.money; foreach (var (id, i) in new[] { ("xeo", 1), ("tieu", 0), ("hu", 1) }) { LeKhu.Vao(g, id); Click(g, i); Click(g, 0); if (id == "tieu" && CoSo("an", "nem")) s += "moi hai mon "; }
             if (!CoSo("an", "nem") || tien - g.money != 5000 + 40000 + 5000 || Needs.full < 80) s += "nem " + (tien - g.money) + " " + Needs.full; g.money = 1000; LeKhu.Vao(g, "xeo"); Click(g, 1); if (g.money != 1000 || g.ui.modal != null) s += "het tien van an "; g.money = 1000000; Needs.full = 95; LeKhu.Vao(g, "hu"); Click(g, 0); if (g.money != 1000000) s += "no roi van an "; Clear(g); Ok("an thu ba mon", s == "", s);
             s = Chung(g, "an"); Ok("am thuc: giao don, phu treo, tang qua, choi quay deu vo so", s == "", s); g.SwitchMap(1, 1);
+        }
+
+        // ---------- lễ 8/3: gói bông, lựa quà giùm Tít ----------
+        static void Flowers(Game g)
+        {
+            To(g, 2027, 3, 4); g.SwitchMap(0, 1); Pho(g, 10); string s = "";
+            BouquetWrap.Bo Tim(BouquetWrap.Ai a, int diem) // dò một bó được đúng ngần đó điểm
+            {
+                if (diem == 2) return a.mau;
+                for (int k = 0; k < 4; k++) for (int x = 0; x < 6; x++) for (int n = 1; n <= 4; n++) for (int y = 0; y < 6; y++) for (int m = 0; m <= 3; m++)
+                { var b = new BouquetWrap.Bo { giay = k }; for (int i = 0; i < n; i++) b.h.Add(x); for (int i = 0; i < m; i++) b.h.Add(y); if (BouquetWrap.Cham(a, b, out _) == diem) return b; }
+                return null;
+            }
+            foreach (var a in BouquetWrap.TestDs) { int d = BouquetWrap.Cham(a, a.mau, out var n); if (d != 2 || n != a.ung || a.mau.N > BouquetWrap.NHIEU || a.mau.N == 0) s += a.hinh + " bo mau " + d + " "; foreach (int q in new[] { 0, 1 }) { var b = Tim(a, q); if (b == null) { s += a.hinh + " khong co muc " + q + " "; continue; } BouquetWrap.Cham(a, b, out n); if (n == a.ung) s += a.hinh + " trat van khen "; } }
+            Ok("goi bong: khach nao cung lam vua y duoc, trat thi noi trat cho nao", s == "" && BouquetWrap.TestDs.Length >= 8, s);
+            int Goi(params int[] diem) { var m = (BouquetWrap)g.ui.minigame; int lan = 0; for (int i = 0; i < 9000 && !m.PadDone; i++) { if (m.TestCho) { if (m.TestBo.N == 0) { var b = Tim(m.TestAi, diem[Mathf.Min(lan++, diem.Length - 1)]); m.Giay(b.giay); foreach (int x in b.h) m.Them(x); } m.Giao(); } Step2(m, 1 / 30f); } int v = m.PadDone ? BouquetWrap.Ve(m.TestTong) : -1; Het(g); return v; }
+            s = ""; int ve = Season.Tickets; LeKhu.Vao(g, "goi"); Click(g, 0); { var m = (BouquetWrap)g.ui.minigame; for (int i = 0; i < 200 && !m.TestCho; i++) Step2(m, 1 / 30f); for (int i = 0; i < 20; i++) Step2(m, 1 / 30f); m.Giao(); if (!m.TestCho) s += "bo trong van giao "; for (int i = 0; i < 9; i++) m.Them(i % 6); if (m.TestBo.N != BouquetWrap.NHIEU) s += "bo " + m.TestBo.N + " bong "; m.Rut(); if (m.TestBo.N != 6) s += "rut "; while (m.TestBo.N > 0) m.Rut(); m.Rut(); }
+            int a1 = Goi(1, 2, 0); bool goi = CoSo("p8", "goi"), y0 = CoSo("p8", "y"); LeKhu.Vao(g, "goi"); Click(g, 0); int a2 = Goi(2); LeKhu.Vao(g, "goi"); Click(g, 0); int a3 = Goi(0);
+            if (a1 != 2 || a2 != 3 || a3 != 1 || !goi || y0 || !CoSo("p8", "y") || Season.Tickets != ve + 6) s += "ve " + a1 + a2 + a3 + " " + goi + y0; LeKhu.Vao(g, "goi"); if (g.ui.modal == null || g.ui.modal.buttons.Count != 1) s += "van con luot "; Clear(g); Ok("goi bong: them, rut, giao, ba luot mot ngay", s == "", s);
+            s = ""; for (int k = 0; k < 3; k++) { Life.Del("qua_tit"); Life.Del("so:p8"); LeKhu.Vao(g, "chon"); if (g.ui.modal == null || g.ui.modal.buttons.Count != 4) s += "hoi " + k + " "; Click(g, k); string noi = g.ui.modal?.lines[0].Item2; Click(g, 0); if (string.IsNullOrEmpty(noi) || !CoSo("p8", "chon")) s += "lua " + k + " "; Clear(g); }
+            LeKhu.Vao(g, "chon"); if (g.ui.modal == null || g.ui.modal.buttons.Count != 1) s += "mua roi con hoi "; Clear(g); To(g, 2028, 3, 4); g.SwitchMap(0, 1); Pho(g, 10); LeKhu.Vao(g, "chon"); if (g.ui.modal == null || g.ui.modal.buttons.Count != 4) s += "nam sau khong hoi "; Clear(g); Ok("Tit hoi lua qua moi nam mot lan", s == "", s);
+            To(g, 2027, 3, 4); g.SwitchMap(0, 1); s = Chung(g, "p8"); Ok("8/3: giao don, phu treo, tang qua, choi quay deu vo so", s == "", s); g.SwitchMap(1, 1);
         }
 
         static void ShortNames(Game g)

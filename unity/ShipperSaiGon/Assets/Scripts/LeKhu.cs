@@ -57,6 +57,22 @@ namespace Shipper
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
             },
+            new So
+            {
+                le = "p8", map = 0, cho = Lang.T("Công viên thị trấn Hội Phố, quầy bông của chị Thảo bán từ 9h tới 22h."), moi = Lang.T("Công viên thị trấn Hội Phố có quầy bông của chị Thảo, bán từ 9h tới 22h."),
+                hinh = Lang.T("Hình chụp ở quầy bông"), ta = Lang.T("Mình với chị Thảo đứng sau mấy xô bông, khách chụp giùm."), coi = Lang.T("Lúc chụp tấm này tay mình còn dính băng keo gói bông."), coi2 = Lang.T("Bữa đó về tới phòng mà áo còn thơm mùi bông."),
+                v = new[]
+                {
+                    V("goi", Lang.T("Phụ chị Thảo gói bông"), Lang.T("Quầy bông ở thảm cỏ bên trái công viên thị trấn.")),
+                    V("y", Lang.T("Gói đúng ý cả ba khách"), Lang.T("Khách dặn sao thì gói vậy, trong một lượt ai cũng ưng.")),
+                    V("chon", Lang.T("Chọn quà giùm Tít"), Lang.T("Tít đứng ở xe quà bên phải công viên thị trấn.")),
+                    V("lam", Lang.T("Cắm giỏ bông"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
+                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen, đem theo món gì đó tặng họ.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("treo", Lang.T("Phụ bà con trang trí"), Lang.T("Coi trên bản đồ, nhà nào có hình cái đèn là đang cần người phụ.")),
+                    V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
+                }
+            },
         });
         public static So[] Tat => _Tat.V;
         public static So Cua(string le) => Array.Find(Tat, s => s.le == le);
@@ -196,7 +212,7 @@ namespace Shipper
             ng.Clear(); diem.Clear(); lo.Clear(); world = null; var s = Nay; var b = Season.Park(w); if (s == null || b == null || Maps.All[s.map] != w.map) return;
             world = w; im = 6; goc = root; g0 = new Vector2(b.ox, b.oy) * World.T;
             if (w.map.town) Don(w, 1.2f, 1.6f, 15.6f, 5.2f); // dọn cây trên hai thảm cỏ phía trên cho có chỗ bày
-            if (s.le == "trai") Trai(); else if (s.le == "an") An();
+            if (s.le == "trai") Trai(); else if (s.le == "an") An(); else if (s.le == "p8") P8();
         }
         static readonly List<Vector2> lo = new List<Vector2>(); static float khoiT; static int khoiI; // chỗ bốc khói
         static readonly List<SpriteRenderer> cat = new List<SpriteRenderer>(); // cây cối đang cất tạm
@@ -223,6 +239,33 @@ namespace Shipper
             Dat("fest/kl-an-ban0", 12.2f, 6.8f); Dat("fest/kl-an-ban0", 15.4f, 6.8f); N("girl", "sit-down", 11.7f, 5.35f, 10, 22, false, Lang.T("Bánh xèo ở đây cuốn được mười mấy loại rau lận."), Lang.T("No quá rồi mà thấy tàu hũ vẫn muốn ăn thêm."));
             N("long", "sit-down", 12.75f, 5.35f, 11, 21, false, Lang.T("Ăn từ đầu dãy tới cuối dãy là khỏi ăn cơm luôn.")); N("coba", "sit-down", 15.4f, 5.35f, 9, 20, false, Lang.T("Tô hủ tiếu này nước ngọt xương thiệt, không phải bột ngọt."));
             N("vendor", "idle-down", 7.2f, 6.2f, MO, DONG, false, Lang.T("Ai tàu hũ nước đường hông?"), Lang.T("Gánh này cô gánh hơn hai chục năm rồi đó con.")); D("hu", _An.V[2].ten, _An.V[2].nut, 7.3f, 6.7f, 48, g => Quan(g, 2));
+        }
+        // tuần lễ 8/3: bên trái là quầy bông chị Thảo ra bán phụ bạn, bên phải là xe quà, Tít đứng lựa quà cho mẹ
+        static void P8()
+        {
+            Den("kl-p8-xe0", 2.9f, 3.9f); Dat("fest/kl-p8-ke0", 5.9f, 4.1f); for (int i = 0; i < 6; i++) Dat("fest/kl-p8-xo" + i, i < 3 ? 1.7f + i * 1.15f : 5.2f + (i - 3) * 1.15f, i < 3 ? 4.85f : 5.05f);
+            N("thao", "idle-down", 4.6f, 4.2f, MO, DONG, false, Lang.T("Ai lựa bông thì cứ lựa nha, chưa mua cũng không sao."), Lang.T("Nhỏ bạn chị đi chợ đầu mối từ hai giờ sáng mới có bông tươi vầy đó."));
+            N("man", "idle-side", 2f, 6.3f, 9, 21, false, Lang.T("Cưới bảy năm rồi mà anh không nhớ vợ thích bông gì. Chết thiệt."), Lang.T("Năm ngoái tặng bông rồi, năm nay chẳng lẽ tặng bông nữa ta."));
+            N("girl", "idle-side", 7.3f, 6.3f, 10, 22, true, Lang.T("Mua tặng mình luôn chớ đợi ai tặng."), Lang.T("Em lấy bó này nha chị Thảo, khỏi gói cũng được."));
+            D("goi", Lang.T("Quầy bông của chị Thảo"), Lang.T("Phụ gói bông"), 4.6f, 5.9f, 66, g => Ru(g, "goi", "y", Lang.T("Quầy bông của chị Thảo"), "thao", Lang.T("Chị Thảo"), Lang.T("Quầy này của nhỏ bạn chị, mấy bữa nay đông quá nên chị ra phụ. Em gói giùm chị mấy bó nha? Khách dặn sao thì mình gói vậy."), Lang.T("Nay em gói giùm chị nhiều rồi đó, đi chơi đi. Mai rảnh lại ra nha."), Lang.T("Dạ, để em gói cho"), d => new BouquetWrap(d)));
+            Den("kl-p8-xe1", 12.3f, 3.9f); Dat("fest/kl-p8-ke1", 15.7f, 3.6f); N("chimai", "idle-down", 10.6f, 4.1f, MO, DONG, false, Lang.T("Quà đây, mấy đứa nhỏ lại lựa tặng mẹ nè!"), Lang.T("Gấu bông còn đúng một con thôi đó."));
+            N("tit", "idle-down", 13.9f, 5f, 9, 22, false, Lang.T("Mua gì giờ ta..."), Lang.T("Anh ơi, lại đây chỉ em cái này với!")); D("chon", Lang.T("Xe quà"), Lang.T("Lựa quà giùm Tít"), 13.7f, 5.6f, 38, QuaTit);
+            Dat("fest/kl-p8-ghe", 15.7f, 6.5f); N("ongtam", "sit-down", 15.4f, 6.55f, 9, 20, false, Lang.T("Bà nhà ông lựa bông nãy giờ chưa xong. Ông ngồi đây chờ, quen rồi."), Lang.T("Ngồi đây coi người ta mua bông cũng vui."));
+            N("be", "idle-side", 11.2f, 5.9f, 9, 20, false, Lang.T("Con mua cho bà ngoại một bông thôi, mà phải là bông bự nhất."));
+        }
+        // Tít để dành tiền mua quà cho mẹ, mỗi năm mẹ nó cần một thứ khác. Mình chỉ giùm một lần, sau đó nó khoe đã mua rồi
+        static void QuaTit(Game g)
+        {
+            string ten = Lang.T("Xe quà"), ai = Lang.T("Tít"); int nam = RealTime.Now.Year, k = nam % 3;
+            if (Life.N("qua_tit") == nam) { Life.Say(g, ten, "tit", ai, Lang.T("Em mua rồi nè anh. Em giấu trong cặp, anh đừng nói mẹ em nghe nha.")); return; }
+            string can = k == 0 ? Lang.T("Mẹ em rửa chén hoài nên tay khô nứt hết trơn, tối nào cũng than rát.") : k == 1 ? Lang.T("Mẹ em cột tóc bằng cọng thun không à, bữa nào gỡ ra cũng la đau.") : Lang.T("Đi ngang nhà nào có bông là mẹ em đứng lại khen, mà nhà em đâu có bông gì đâu.");
+            void Lay(int c)
+            {
+                Life.Set("qua_tit", nam); Sfx.Play("select"); Needs.Buff("vui");
+                string s = c != k ? Lang.T("Cái này hả anh? Dạ, em cũng thấy đẹp. Mẹ em nói em tặng gì mẹ cũng thích hết.") : k == 0 ? Lang.T("Ừ ha! Vậy mà nãy giờ em không nghĩ ra. Mẹ em chắc bất ngờ lắm.") : k == 1 ? Lang.T("Đúng rồi! Có cây kẹp này là mẹ em khỏi cột cọng thun nữa.") : Lang.T("Bó này vừa đủ tiền luôn nè! Tối em để lên bàn ăn cho mẹ thấy.");
+                Life.Say(g, ten, "tit", ai, s, () => Xong(g, "chon", false));
+            }
+            Life.Ask(g, ten, "tit", new[] { (ai, Lang.T("Anh ơi, em để dành được bốn chục ngàn, tính mua quà cho mẹ mà không biết lựa cái nào. ") + can) }, (Lang.T("Tuýp kem thoa tay"), () => Lay(0)), (Lang.T("Cây kẹp tóc"), () => Lay(1)), (Lang.T("Bó cúc nhỏ"), () => Lay(2)), (Lang.T("Để lát nữa"), null));
         }
         // bãi trại bên hồ: Tít với cái nồi cơm điện, hai đứa nhỏ mê nước, ông Sáu câu cá; chiều tối thêm Duy ôm đàn với một chị ngồi quanh lửa
         static void Trai()
