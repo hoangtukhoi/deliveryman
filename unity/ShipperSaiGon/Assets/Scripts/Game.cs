@@ -83,7 +83,7 @@ namespace Shipper
 
             easy = PlayerPrefs.GetInt("shipper-drive", 1) == 1;
             // trạng thái tĩnh của màn chơi trước (khi về menu chính rồi chơi lại)
-            Upgrades.Reset(); Bag.Reset(); Kitchen.Reset(); Maps.cur = Maps.homeMap = Maps.FIRST; Level.Reset(); Town.Reset(); SongLau.Reset(); Tutorial.Reset(); Needs.Reset(); Life.Reset(); Gallery.Reset(); Race.ApplyPaint();
+            Upgrades.Reset(); Bag.Reset(); Kitchen.Reset(); Maps.cur = Maps.homeMap = Maps.FIRST; Level.Reset(); Town.Reset(); SongLau.Reset(); Tutorial.Reset(); Needs.Reset(); Life.Reset(); Gallery.Reset(); Lam.Import(null); Race.ApplyPaint();
             BuildWorld();
             var hd = world.home != null ? world.home.door : new Vector2(World.WPX / 2, 2 * World.BP + 170);
             P = new Player(transform, hd.x, hd.y);
@@ -554,7 +554,7 @@ namespace Shipper
             story.Update(dt);
             Life.Tick(this, dt);
             Xom.Tick(this, dt);
-            Treo.Tick(this);
+            Treo.Tick(this); Lam.Tick(this);
             Quen.Tick(this);
             Market.Tick(this);
             Bag.Update(dt);

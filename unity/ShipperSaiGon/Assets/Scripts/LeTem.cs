@@ -84,7 +84,9 @@ namespace Shipper
                 D("chai", 0, Lang.T("Chai cắm đèn"), Lang.T("Chai ném vòng bỏ dây đèn vô, tối bật lên xanh cả góc phòng.")),
                 D("to", 0, Lang.T("Tờ lô tô lồng kiếng"), Lang.T("Tờ trúng bữa đó, đem ra tiệm lồng kiếng luôn."), true),
                 D("nieu", 0, Lang.T("Niêu trồng cây"), Lang.T("Cái niêu nứt miệng, bỏ đất vô trồng cây vẫn được.")),
-                D("ro", 0, Lang.T("Kệ banh"), Lang.T("Bốn trái banh cũ của quầy ném rổ, còn căng lắm.")));
+                D("ro", 0, Lang.T("Kệ banh"), Lang.T("Bốn trái banh cũ của quầy ném rổ, có một trái hơi mềm.")));
+            // món tự làm ở bàn trong công viên (LamDo.cs)
+            Bo("lam", D("lam-tet", 0, Lang.T("Bình bông tự cắm"), Lam.Ta("tet")));
             return l.ToArray();
         }
         public static FurnDef[] Set(Fest f) => Array.FindAll(Town.All, x => x.set == "le-" + f.key);
@@ -92,7 +94,7 @@ namespace Shipper
         public static bool Full(Fest f) { var s = Set(f); return s.Length > 0 && Array.TrueForAll(s, x => Town.Has(x.id)); }
         public static bool IsSet(string set) => set != null && set.StartsWith("le-");
         /// <summary>tên bộ, ghi trong phòng khi bấm vô món đồ</summary>
-        public static string SetName(string set) { var f = Array.Find(Season.All, x => "le-" + x.key == set); return f == null ? Lang.T("Quà đổi vé") : string.Format(Lang.T("Bộ đồ {0}"), f.name); }
+        public static string SetName(string set) { if (set == "le-lam") return Lang.T("Đồ tự làm"); var f = Array.Find(Season.All, x => "le-" + x.key == set); return f == null ? Lang.T("Quà đổi vé") : string.Format(Lang.T("Bộ đồ {0}"), f.name); }
         /// <summary>ốp điện thoại thưởng khi đủ bộ</summary>
         public static string CaseOf(Fest f) => f.key == "tt" ? "chep" : f.key == "xm" ? "thong" : f.key;
 
@@ -114,6 +116,7 @@ namespace Shipper
             Sfx.Play("select");
         }
 
+        static string Gia(int n) => Lang.En ? n.ToString() : n + Lang.T(" tem"); // chữ "stamps" dài hơn ô, đè qua ô kế bên
         static List<GridItem> SetItems(Game g, Fest f, bool book)
         {
             var l = new List<GridItem>();
@@ -122,14 +125,14 @@ namespace Shipper
                 var x = d; bool own = Town.Has(x.id);
                 l.Add(new GridItem
                 {
-                    icon = "#room:" + x.id, name = x.name, desc = x.desc + (book && !own ? Lang.T(" Đổi ở sạp trong công viên.") : ""), under = own ? Lang.T("có rồi") : x.tem + Lang.T(" tem"),
+                    icon = "#room:" + x.id, name = x.name, desc = x.desc + (book && !own ? Lang.T(" Đổi ở sạp trong công viên.") : ""), under = own ? Lang.T("có rồi") : Gia(x.tem),
                     off = book ? !own : own || Tem < x.tem, verb = own ? Lang.T("Phòng có rồi") : string.Format(Lang.T("Đổi {0} tem"), x.tem), act = book ? null : (Func<string>)(() => Trade(g, f, x)),
                 });
             }
             if (!book && f.dish != null && Kitchen.Get(f.dish) is Recipe r)
                 l.Add(new GridItem
                 {
-                    icon = "d-" + f.dish, name = r.name, desc = Lang.T("Đồ ăn ngày lễ, đem tặng ai cũng thích."), under = DISH + Lang.T(" tem"), off = Tem < DISH, verb = string.Format(Lang.T("Đổi {0} tem"), DISH), act = () =>
+                    icon = "d-" + f.dish, name = r.name, desc = Lang.T("Đồ ăn ngày lễ, đem tặng ai cũng thích."), under = Gia(DISH), off = Tem < DISH, verb = string.Format(Lang.T("Đổi {0} tem"), DISH), act = () =>
                     {
                         if (Tem < DISH) return string.Format(Lang.T("Còn thiếu {0} tem"), DISH - Tem);
                         string e = Kitchen.StoreDish(g, f.dish, 1, 1);
@@ -159,8 +162,8 @@ namespace Shipper
         }
 
         // khung bên phải: con tem đang có, hôm nay còn việc nào được tem, gom được mấy món
-        static string JobName(int k) => k == DON ? Lang.T("Giao đơn lễ") : k == TRO ? Lang.T("Chơi trò ở công viên") : k == TREO ? Lang.T("Phụ bà con treo đồ") : k == LAM ? Lang.T("Làm đồ thủ công") : Lang.T("Tặng quà người quen");
-        static bool Ready(int k) => k == TREO ? Treo.Con : k != LAM;
+        static string JobName(int k) => k == DON ? Lang.T("Giao đơn lễ") : k == TRO ? Lang.T("Chơi trò ở công viên") : k == TREO ? Lang.T("Phụ bà con trang trí") : k == LAM ? Lam.Nay?.tua ?? "" : Lang.T("Tặng quà người quen");
+        static bool Ready(int k) => k == TREO ? Treo.Con : k != LAM || Lam.Nay != null;
         static readonly Color32 Cream = new Color32(255, 238, 212, 255), Red = new Color32(0xc8, 0x2f, 0x34, 255), Gone = new Color32(0xa3, 0x5a, 0x37, 255);
         static void Board(Ui u, RectInt r, Fest f)
         {

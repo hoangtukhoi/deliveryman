@@ -388,6 +388,12 @@ namespace Shipper
             }
         }
 
+        /// <summary>nền đặc phóng 3 lần phủ kín màn, bỏ ox điểm màn hình ở mép trái</summary>
+        public void Nen3(Img im, int ox)
+        {
+            for (int y = 0, i = 0; y < h; y++) { int r = Mathf.Min(y / 3, im.h - 1) * im.w; for (int x = 0; x < w; x++, i++) { var k = im.px[r + Mathf.Min((x + ox) / 3, im.w - 1)]; if (has[i]) Cover(x, y, k); buf[i] = k; } }
+        }
+
         // Vẽ một vùng ảnh, kéo giãn kiểu "lấy pixel gần nhất" (dùng cho 9-slice).
         void Stretch(Img src, int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh)
         {

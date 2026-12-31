@@ -253,7 +253,7 @@ namespace Shipper
         class Fly { public int k; public float t, sp; public Vector2 c, r; public Vector2 At => c + new Vector2(Mathf.Sin(t * sp) * r.x + Mathf.Sin(t * sp * 2.3f) * 10, Mathf.Cos(t * sp * .8f) * r.y + Mathf.Sin(t * 5) * 3); }
         static readonly List<Fly> flies = new List<Fly>(); static Img[] flyFr; static float flyT;
         public static bool IsPlant(string id) => Array.IndexOf(Plants, id) >= 0;
-        static readonly string[] Plants = { "cay-canh", "cay-sanh", "cay-mai", "tra-bonsai", "vuon-co", "vuon-leo", "vuon-xuongrong", "vuon-kehoa", "vuon-cattron", "vuon-bang", "kv-bonghoa", "st-vantho", "st-lai", "st-maoga", "st-layon", "st-daubiec", "st-huongduong" };
+        static readonly string[] Plants = { "cay-canh", "cay-sanh", "cay-mai", "tra-bonsai", "vuon-co", "vuon-leo", "vuon-xuongrong", "vuon-kehoa", "vuon-cattron", "vuon-bang", "kv-bonghoa", "st-vantho", "st-lai", "st-maoga", "st-layon", "st-daubiec", "st-huongduong", "le-cuc", "le-tac", "le-dao", "le-nieu" };
         static List<Room.Item> PlantsHere() => Room.Items().FindAll(z => Array.IndexOf(Plants, z.key) >= 0);
         static bool Watered(int room, int day) => Life.N("d:tuoi" + room, -9) == day;
         static void Butterflies(Game g, float dt)
@@ -549,6 +549,17 @@ namespace Shipper
                     Emo(NOTE, () => Top(it), 2, 1); Emo(NOTE2, () => Top(it), 2, len * .5f); RoomCats.Watch(it.Pos, Mathf.Min(14, len), 3); Turn(g, it.key, new[] { Lang.T("Vặn ba vòng. Ngựa chạy, nhạc kêu leng keng."), Lang.T("Trong hộp có bốn bài, hết bài này tới bài kia."), Lang.T("Gần hết dây cót là nó chậm dần, nghe buồn ngủ ghê.") });
                 }
             };
+
+            // đồ lễ (LeTem.cs), bình bông tự cắm (LamDo.cs)
+            Q("le-dua", Lang.T("Gõ thử"), (g, it) => { for (int i = 0; i < 2; i++) { int n = i; After(i * .35f, () => { Shake("le-dua", 1, .25f); Sfx.Play("drum", .4f, 1.5f + n * .5f); }); } }, Lang.T("Gõ nghe bịch bịch, chắc ruột đỏ."), Lang.T("Gõ trái lớn rồi gõ trái nhỏ, kêu hai tiếng khác nhau."));
+            Q("le-day", Lang.T("Vuốt cho ngay"), Tap(1.5f, "pick", .8f), Lang.T("Sợi dây bị xệ một bên, kéo bên này lên thì bên kia lại xệ xuống."));
+            Q("le-banh", Lang.T("Ngửi thử"), Jump(1), Lang.T("Chưa lột lá mà đã nghe mùi thơm rồi."), Lang.T("Bánh để mấy bữa hơi cứng, đem chiên lên ăn ngon hơn."));
+            Q("le-mam", Lang.T("Sửa mâm lại"), Tap(1, "click", .8f), Lang.T("Trái xoài cứ lăn qua một bên, kê lại hoài."), Lang.T("Xoài chín thơm cả phòng, mở cửa ra là nghe mùi."));
+            Q("le-trong", Lang.T("Gõ trống"), (g, it) => { for (int i = 0; i < 2; i++) After(i * .4f, () => { Shake("le-trong", 1.5f, .3f); Sfx.Play("drum", .9f, .75f); }); After(.4f, RoomCats.Startle); }, Lang.T("Gõ có hai cái mà phòng kế bên ho lên một tiếng."), Lang.T("Để tay lên mặt trống, nghe rung tới cùi chỏ."));
+            Hug("le-lan", Lang.T("Ôm không hết vòng tay, cái đầu nó nặng hơn cái mình nữa."), Lang.T("Bụi bám đầy râu, phải lấy ra giũ mới được."));
+            Q("le-to", Lang.T("Dò lại"), null, Lang.T("Dò lại lần nữa. Đủ năm số thiệt."));
+            Q("le-ro", Lang.T("Nhồi banh"), (g, it) => { for (int i = 0; i < 5; i++) After(i * .32f, () => { Hop("le-ro", 3, .26f); Sfx.Play("drum", .3f, 1.9f); }); RoomCats.Watch(it.Pos, 4, 2); }, Lang.T("Nhồi được mấy cái thì nhớ dưới lầu có người đang ngủ."), Lang.T("Bốn trái mà có một trái xì hơi, nhồi không lên."));
+            Q("le-lam-tet", Lang.T("Thay nước"), (g, it) => { Hop(it.key, 1, .2f); Sfx.Play("splash", .4f, 1.6f); }, Lang.T("Thay nước mới rồi cắt xéo gốc cành một chút cho bông dễ hút nước."), Lang.T("Mấy cánh bông rụng xuống sàn, lượm bỏ vô chậu cây."));
 
             // lều: chui vô nằm một chút
             T("kv-leu", Lang.T("Chui vô nằm"), (g, it) =>

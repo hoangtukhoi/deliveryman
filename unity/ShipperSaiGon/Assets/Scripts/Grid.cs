@@ -48,6 +48,7 @@ namespace Shipper
                 var im = Art.Img(art); if (im.w > S || im.h > S) im = im.Sub(Mathf.Max(0, (im.w - S) / 2), 0, Mathf.Min(S, im.w), Mathf.Min(S, im.h));
                 TopView.Blit(u.c, im, x + S / 2, y + (S + im.h) / 2, 1); return;
             }
+            if (id != null && id.StartsWith("#lam:")) { Lam.Icon(u, int.Parse(id.Substring(5)), x, y); return; }
             if (id != null && id.StartsWith("#cloth")) { var pr = id.Substring(6).Split(':'); Cloth(u, int.Parse(pr[0]), Town.Skins[int.Parse(pr[1])], x, y); return; }
             if (id != null && Art.Has("icons/i-" + id)) { u.c.Blit(Art.Img("icons/i-" + id), 0, 0, S, S, x, y); return; } // icon để riêng từng file (hạt mèo, pate)
             u.c.Fill(x + 6, y + 6, 20, 20, Pal.Concrete);

@@ -31,8 +31,8 @@ namespace Shipper
         public virtual void Tick(NhaScene s, float dt) { }
         public virtual void Extra(NhaScene s, List<(float y, Action draw)> ls, Canvas32 c) { }
 
-        public string[] Look(Game g, string id) { var t = Thing(g, id); return t == null || t.Value.say.Length == 0 ? null : t.Value.say; }
-        public string Name(string id) => id == "tranh" ? Lang.T("Bức tranh") : Thing(Game.I, id)?.name ?? "";
+        public string[] Look(Game g, string id) { if (id == "binh-bong") return Lam.O(key) is Lam.Mon q ? new[] { Lam.TaNha(q) } : null; var t = Thing(g, id); return t == null || t.Value.say.Length == 0 ? null : t.Value.say; }
+        public string Name(string id) => id == "tranh" ? Lang.T("Bức tranh") : id == "binh-bong" ? Lang.T("Bình bông") : Thing(Game.I, id)?.name ?? "";
         public string Chat(Game g, NhaScene s) { var l = Lines(g, s.At); return l.Length == 0 ? "" : l[(Life.Add("nhac:" + key + ":" + s.At) - 1) % l.Length]; }
 
         protected static bool Done(Game g, string ev) => g.story.done.Contains(ev);

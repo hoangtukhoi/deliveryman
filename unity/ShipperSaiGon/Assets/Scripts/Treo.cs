@@ -95,7 +95,7 @@ namespace Shipper
                 n.chu = Art.SR("treo-chu", n.fr[0], n.at.x, n.at.y, Art.Sort(n.at.y), root);
                 n.thung = Art.SR("treo-thung", Art.Spr("fest/treo-thung-" + Season.All[f].key, Art.Bottom), th.x, th.y + 1, Art.Sort(th.y + 1), root);
                 n.thang = Art.SR("treo-thang", Art.Spr("fest/treo-thang", Art.Bottom), l.door.x - n.ben * Mathf.Min(l.w / 2 - 9, 44), l.bottom + 4, Art.Sort(l.bottom) + 1, root);
-                n.stop = new Stop { kind = "treo", id = i.ToString(), name = Lang.T("Nhà đang treo đồ"), verb = Lang.T("Phụ treo"), pos = th, labelY = n.at.y - 30 }; // mũi tên chỉ vô thùng đồ, để bong bóng của chủ nhà khỏi đè lên
+                n.stop = new Stop { kind = "treo", id = i.ToString(), name = Lang.T("Nhà đang trang trí"), verb = Lang.T("Phụ treo"), pos = th, labelY = n.at.y - 30 }; // mũi tên chỉ vô thùng đồ, để bong bóng của chủ nhà khỏi đè lên
                 cho.Add(n); Hien(n, mo);
             }
         }
@@ -290,10 +290,10 @@ namespace Shipper
             if (phase == 0) for (int j = 0; j < mon.Count; j++) if (!day[j]) VeBong(c, j, m >= 0 ? mon[m].id == mon[j].id : mon[chon].id == mon[j].id);
             for (int i = sao.Count - 1; i >= 0; i--) { var s = sao[i]; s.z += dt; sao[i] = s; if (s.z > .5f) { sao.RemoveAt(i); continue; } for (int q = 0; q < 8; q++) { float a = q * Mathf.PI / 4, r = 14 + s.z * 60; int e = q % 2 == 0 ? 4 : 2; c.Fill((int)(s.x + Mathf.Cos(a) * r) / 2 * 2, (int)(s.y + Mathf.Sin(a) * r) / 2 * 2, e, e, q % 2 == 0 ? Pal.WallYLight : Pal.White); } }
             Khay(u, m);
-            Mg.Bang(u, Lang.T("Phụ treo đồ"), treo + "/" + mon.Count + Lang.T(" món"), false, 24);
+            Mg.Bang(u, Lang.T("Phụ trang trí"), treo + "/" + mon.Count + Lang.T(" món"), false, 24);
             if (phase == 0 && !noi && t < 5.2f) Loi(u, Treo.Nho(n.ai));
             if (phase == 1 && xongT > .5f) { Loi(u, Treo.CamOn(n.ai)); if (xongT < 2.6f) TopView.Blit(c, Mg.Khung("props/mg/emo-tim", 16, (int)(t * 5) % 2), X(sx), Y(n.l.bottom - 24), 2); }
-            if (phase == 0 && treo == 0 && m < 0) c.TextOutlined(u.F10, Lang.T("Kéo từng món lên chỗ in bóng mờ, hoặc ← → chọn, Space treo"), Ui.SW / 2, KHAY - 16, Pal.White);
+            if (phase == 0 && treo == 0 && m < 0) c.TextOutlined(u.F10, Lang.T("Kéo từng món vô đúng chỗ có bóng mờ, hoặc ← → chọn, Space treo"), Ui.SW / 2, KHAY - 16, Pal.White);
             if (m >= 0) TopView.Blit(c, hinh[m], Mathf.RoundToInt(tay.x), Mathf.RoundToInt(tay.y) + hinh[m].h, 2); // món đang cầm nằm trên cùng
         }
         void Loi(Ui u, string s) { int x = X(n.at.x); Mg.Loi(u, s, x, Y(n.at.y - 34), 200, n.ben > 0 ? x - 34 : 6, n.ben > 0 ? Ui.SW - 6 : x + 34); } // bong bóng ngả ra phía ngoài, khỏi che mặt nhà

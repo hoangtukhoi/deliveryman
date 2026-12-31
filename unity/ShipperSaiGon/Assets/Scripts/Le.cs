@@ -60,6 +60,7 @@ namespace Shipper
         public static string Row() { var (f, n) = RealTime.NextFest(); return n == 0 ? Countdown() : Up(Season.All[f].Mua) + " · " + Date(RealTime.DateOf(RealTime.Day).AddDays(n)); }
         /// <summary>30/1; tiếng Anh thì Jan 30, để khỏi đọc nhầm ngày với tháng</summary>
         public static string Date(DateTime t) => Lang.En ? t.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture) : t.Day + "/" + t.Month;
+        static string Low(string s) => string.IsNullOrEmpty(s) ? s : char.ToLower(s[0]) + s.Substring(1);
         public static string Up(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
 
         // ---------- bảy lễ thêm ----------
@@ -104,7 +105,11 @@ namespace Shipper
                 then = () => { Life.Pay(g, 50000); g.ui.Toast(Lang.T("Dì Nga lì xì 50k")); };
             }
             else if (k == 0 && f.hello != null && Life.N("lechinh:" + f.key) != y) { id = "lechinh:" + f.key; t = now == Season.TET ? TetHello(g) : f.hello; then = () => { g.ui.Notify(Lang.T("Đơn lễ trả thêm 30%, mỗi đơn kèm một vé hội chợ. Hội chợ ở thị trấn mở 17h–22h.")); if (now == Season.TET) g.ui.Notify(Lang.T("Tiền ship gấp rưỡi tới hết ngày mai. Tối mai sau 19h nhớ về phòng trọ đón giao thừa.")); }; }
-            else if (k < 0 && Life.N("lemo:" + f.key) != y) { id = "lemo:" + f.key; t = now == Season.TET ? TetOpen(g) : f.open; }
+            else if (k < 0 && Life.N("lemo:" + f.key) != y)
+            {
+                id = "lemo:" + f.key; t = now == Season.TET ? TetOpen(g) : f.open;
+                if (Live) then = () => g.ui.Notify(Lam.Nay is Lam.Do d ? string.Format(Lang.T("Ngoài công viên đã mở sạp đổi tem, quầy trò chơi với {0}."), Low(d.ban)) : Lang.T("Ngoài công viên đã mở sạp đổi tem với quầy trò chơi."));
+            }
             if (t == null) return;
             if (busy) { g.ui.Notify(Up(f.Mua)); return; }
             Life.Set(id, y);

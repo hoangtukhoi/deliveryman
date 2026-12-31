@@ -154,7 +154,7 @@ namespace Shipper
         {
             string p = "fest/" + name;
             if (!Art.Has(p)) return;
-            float gr = name.StartsWith("stall") || name.StartsWith("fair-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") ? 26 : 0;
+            float gr = name.StartsWith("stall") || name.StartsWith("fair-") || name.StartsWith("ban-") ? 46 : name.EndsWith("-string") ? 40 : name.StartsWith("lantern") || name.StartsWith("star") || name == "carp" ? 20 : name.StartsWith("hw-pump") ? 18 : name.StartsWith("xm-tree") ? 26 : 0;
             if (gr > 0) { var v = new Vector3(x, top ? y + 14 : y - (gr > 40 ? 22 : name.Contains("-coc") ? 24 : 9), gr); Lights.Add(v); mine.Add(v); } // cọc đèn thì đèn nằm trên cao
             Art.SR(name, Art.Spr(p, top ? new Vector2(.5f, 1f) : Art.Bottom), x, y, order == int.MinValue ? Art.Sort(y) : order, deco);
         }
@@ -258,6 +258,7 @@ namespace Shipper
                     Put(a, p.x - (xm ? 34 : 40), p.y + (xm ? 16 : -6)); Put(f == TET ? "tet-dao" : a, p.x + (xm ? 34 : 40), p.y + (xm ? 16 : -6));
                 }
             }
+            if (Lam.Co(w)) { var p = Lam.Cho(w); Put("ban-" + All[f].key, p.x, p.y - 12); Lam.Build(w, deco); } // bàn làm đồ (LamDo.cs)
             if (!Fair.Here(w)) return;
             foreach (var (id, p) in Fair.Stalls(w)) Put("fair-" + id, p.x, p.y - 12);
             if (!w.map.town) return;
@@ -269,7 +270,7 @@ namespace Shipper
         public static void AddStops(World w)
         {
             if (!w.map.town && !Le.Here(w) || G == null || G.challenge || Park(w) == null) return;
-            Treo.AddStops();
+            Treo.AddStops(); Lam.AddStops(w);
             if (Now >= 0 && Art.Has("fest/stall-" + Cur.key)) { var p = StallPos(w); Food.stops.Add(new Stop { kind = "fest", name = Cur.Sap, pos = p, labelY = p.y - 62 }); }
             if (Fair.Here(w))
                 foreach (var (id, p) in Fair.Stalls(w)) Food.stops.Add(new Stop { kind = "fair", id = id, name = Fair.NameOf(id), pos = p, labelY = p.y - 62 });

@@ -210,7 +210,7 @@ namespace Shipper
                         bool w = n >= 3;
                         Needs.Buff(w ? "vui" : "sung"); Needs.Hurt(4);
                         if (w) Life.Pay(g, 40000);
-                        int best = Mathf.Max(Life.N("hoop_best"), n); Life.Set("hoop_best", best);
+                        int best = Mathf.Max(Life.N("hoop_best"), n); Life.Set("hoop_best", best); Le.Played(g, "ro");
                         Life.Say(g, Lang.T("Sân bóng rổ"), "tit", Lang.T("Tụi nhỏ"), w ? Lang.T("Vô ") + n + Lang.T("/5 trái! Anh shipper ném như thiệt! Tụi em hùn tiền mời anh ly trà sữa nè (40k).")
                             : Lang.T("Vô ") + n + Lang.T("/5... Anh chạy xe giỏi chứ ném rổ thì để tụi em dạy. Mai ra chơi tiếp nha!"));
                     });

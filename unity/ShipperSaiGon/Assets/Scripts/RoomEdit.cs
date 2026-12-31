@@ -232,7 +232,7 @@ namespace Shipper
                 int k = i - page * per; var r = new RectInt(BX + 12 + k % COLS * S, BY + 30 + k / COLS * S, S - 4, S - 4);
                 bool hv = r.Contains(ms) || i == sel;
                 GridShop.Slot(c, r, hv);
-                string art = "props/room2-" + l[i].id;
+                string art = Gallery.Live(l[i].id) ?? "props/room2-" + l[i].id;
                 if (Art.Has(art))
                 {
                     var im = Art.Img(art); int s = im.w * 2 <= 60 && im.h * 2 <= 60 ? 2 : 1;

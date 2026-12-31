@@ -89,6 +89,7 @@ namespace Shipper
         /// <summary>món này đang có hình người chơi vẽ thì dùng hình nào; null: hình gốc</summary>
         public static string Live(string id)
         {
+            if (id.StartsWith("le-lam-")) return Lam.Live(id); // bình bông tự cắm (LamDo.cs)
             if (id == "be-ca") return Toys.On && Art.Has("props/be-ca-trong") ? "props/be-ca-trong" : null; // cá vàng lội được (HoCa.cs)
             bool on = id == "truong-bang" ? board != null : id == "tra-vuonda" ? sand != null : (id == "ve-gia" || id == "ve-dodang") && Life.N("ve_at:" + id) > 0;
             return on && Art.Has("props/ve-live-" + id) ? "props/ve-live-" + id : null;

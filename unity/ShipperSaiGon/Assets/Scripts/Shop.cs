@@ -381,6 +381,7 @@ namespace Shipper
         public List<string> life;                     // bản 1.2: số đếm của Life.cs (tiền trọ, khách quen, việc mỗi ngày...)
         public List<string> mail; public int mailNew; // bản 2.0: 20 tin gần nhất trong máy, bao nhiêu tin chưa đọc
         public List<string> ve;                       // bản 2.1: tranh, bảng phấn, vườn đá người chơi vẽ (Ve.cs, Gallery)
+        public List<string> lam;                      // bản 2.1.1: món tự làm mùa lễ (LamDo.cs)
         public List<string> mis; public int misDay, misRun; // bản 2.0: tiến độ thưởng chuyến trong ngày (trước đây tắt game là mất)
     }
 
@@ -416,7 +417,7 @@ namespace Shipper
             SongLau.Export(s);
             g.story.Export(s);
             s.life = Life.Export();
-            PhoneUI.Export(s); Missions.Export(s); Gallery.Export(s);
+            PhoneUI.Export(s); Missions.Export(s); Gallery.Export(s); Lam.Export(s);
             return s;
         }
 
@@ -454,7 +455,7 @@ namespace Shipper
             }
             g.story.Import(s);
             Life.Import(s.life);
-            PhoneUI.Import(s); Missions.Import(s); Gallery.Import(s);
+            PhoneUI.Import(s); Missions.Import(s); Gallery.Import(s); Lam.Import(s);
             Race.ApplyPaint(); g.P?.Reskin();
         }
 

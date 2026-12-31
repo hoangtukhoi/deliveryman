@@ -179,10 +179,11 @@ namespace Shipper
         {
             if (Life.Today("gift:" + f.key)) { g.ui.Toast(Lang.T("Hôm nay tặng rồi, mai tặng tiếp")); return; }
             int xo = Bag.Find("xoai");
-            if (Kitchen.dishes.Count == 0 && Bag.n[xo] <= 0) { Life.Say(g, f.name, f.face, f.name, f.like, () => g.ui.Toast(Lang.T("Trong túi chưa có món nấu hay trái cây nào để tặng"))); return; }
+            if (Kitchen.dishes.Count == 0 && Bag.n[xo] <= 0 && Lam.Goi.Count == 0) { Life.Say(g, f.name, f.face, f.name, f.like, () => g.ui.Toast(Lang.T("Trong túi chưa có món nấu hay trái cây nào để tặng"))); return; }
             g.ui.minigame = new GridShop(g, Lang.T("Tặng ") + f.name, Lang.T("Tặng"), () =>
             {
-                var l = new List<GridItem>();
+                var l = new List<GridItem>(); var goi = Lam.Goi;
+                for (int i = 0; i < goi.Count; i++) { var m = goi[i]; l.Add(new GridItem { icon = "#lam:" + i, name = Lam.Cua(m.le).ten, desc = Lam.TaGoi(m), act = () => { Lam.Tang(m, f.key); Give(g, f, 6, Lam.Nhan(f.key)); return null; } }); }
                 foreach (var d in Kitchen.dishes)
                 {
                     var dd = d;
@@ -199,6 +200,7 @@ namespace Shipper
             });
         }
 
+        internal static void TestGifts(Game g, Friend f) => Gifts(g, f);
         static void Give(Game g, Friend f, int pts, string say)
         {
             Life.Mark("gift:" + f.key);

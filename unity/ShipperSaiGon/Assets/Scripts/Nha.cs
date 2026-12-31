@@ -55,12 +55,21 @@ namespace Shipper
 
         NhaScene(Game g, string key)
         {
-            this.g = g; this.key = key; Load(); m = maps[key]; l = Loi.Of(key); var src = Art.Img("props/nha/" + key); bg = new Img(src.w, src.h); Array.Copy(src.px, bg.px, src.px.Length);
+            this.g = g; this.key = key; Load(); m = CoBinh(maps[key]); l = Loi.Of(key); var src = Art.Img("props/nha/" + key); bg = new Img(src.w, src.h); Array.Copy(src.px, bg.px, src.px.Length);
             for (int i = 0; i < bg.px.Length; i++) if (bg.px[i].r == Pal.Night.r && bg.px[i].g == Pal.Night.g && bg.px[i].b == Pal.Night.b) glass.Add(i);
             OX = (Ui.SW - m.w * S) / 2; OY = (Ui.SH - m.h * S) / 2 + 4; x = (m.c0 + m.c1) / 2f; y = m.fb - 6;
             spot = l.Where(g); var s = m.spot[spot]; h = s.at; hdir = s.dir; hsit = s.sit; Build();
             bool first = Life.N("nha:" + key) == 0; Life.Add("nha:" + key); if (!Life.Today("nhad:" + key)) { Life.Mark("nhad:" + key); var f = Array.Find(Friends.All, z => z.key == key); if (f != null) Friends.Add(g, f, 2, true); else if (l.gift != null) Life.Add("gp:" + l.gift); }
             l.Enter(this); Tell(first ? l.first : l.Hello(g), 6);
+        }
+
+        // bình bông mình cắm tặng (LamDo.cs) thì bày thêm vô nhà
+        static readonly Dictionary<string, Vector2> choBinh = new Dictionary<string, Vector2> { ["ba_tu"] = new Vector2(58, 63), ["be_na"] = new Vector2(88, 58), ["lan_nguoi_yeu"] = new Vector2(236, 60), ["chu_nam_ga"] = new Vector2(44, 60), ["chi_mai_chung_cu"] = new Vector2(86, 58) };
+        Map CoBinh(Map a)
+        {
+            var q = Lam.O(key); if (q == null || !choBinh.TryGetValue(key, out var p)) return a;
+            var b = new Map { w = a.w, h = a.h, x0 = a.x0, x1 = a.x1, wb = a.wb, fb = a.fb, c0 = a.c0, c1 = a.c1, pic = a.pic }; b.obj.AddRange(a.obj); b.wall.AddRange(a.wall); foreach (var kv in a.spot) b.spot[kv.Key] = kv.Value;
+            var o = new Obj { id = "binh-bong", w = q.Im.w, h = q.Im.h, f = 1, x = p.x, y = p.y, deep = 6, wide = 16 }; b.obj.Add(o); imgs[o] = new[] { q.Im }; return b;
         }
 
         public static void Open(Game g, string key)
@@ -319,6 +328,7 @@ namespace Shipper
             else if (k == "xem") { TestQuiet(); foreach (var th in things) if (th.id != "host" && !th.id.StartsWith("ngoi")) { x = th.stand.x; y = th.stand.y; Use(th.id); noteT = 99; break; } } else if (k == "tranh" || k == "sau") { TestQuiet(); var tr = things.Find(z => z.id == "tranh"); if (tr != null) { x = tr.stand.x; y = tr.stand.y; } dir = TopView.UP; Use("tranh"); noteT = 99; }
             else { x = (m.c0 + m.c1) / 2f; y = m.fb - 8; dir = TopView.UP; sayT = 99; }
         }
+        public string TestLook(string id) => things.Exists(z => z.id == id) && l.Look(g, id) is string[] a && a.Length > 0 ? a[0] : null;
         public IEnumerable<string> TestIds() { foreach (var th in things) yield return th.id; } public int TestObjs => m.obj.Count;
     }
 
