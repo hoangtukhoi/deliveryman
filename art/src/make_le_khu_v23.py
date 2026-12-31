@@ -234,6 +234,51 @@ def he():
     thuong("he", hinh_chung)
 
 
+def nhac():
+    """tuần âm nhạc: sân khấu nhỏ có màn LED ở công viên thị trấn, tấm trải ngồi nghe, cây organ để ngoài trời. Cảnh trong trò (MgHat.cs) vẽ ở make_mg_le_v23.py hat()"""
+    from make_mg_le_v23 import cam_mic, hinh_tho, loa_to, om_dan
+    W, S, D = 78, 28, 58; L, R = hinh_tho("Left_Side_Stage_1"), hinh_tho("Right_Side_Stage_1"); san = Image.new("RGBA", (W, S + 14))
+    for q, x0, x1, x in ((L, 0, 40, 0), (R, 10, 48, 40)):
+        san.paste(q.crop((x0, 0, x1, S)), (x, 0)); san.paste(q.crop((x0, 80, x1, 94)), (x, S))
+    ngoai("nhac-san", san)
+    m = Image.new("RGBA", (W, D)); p = m.load()               # màn LED treo giữa hai trụ giàn
+    for y in range(17, 54):
+        for x in range(12, W - 12):
+            v = min(x - 12, W - 13 - x, y - 17, 53 - y); p[x, y] = V if v == 0 else (96, 94, 124, 255) if v == 1 else (50, 38, 84, 255) if x % 2 == 0 and y % 2 == 0 else (36, 27, 62, 255)
+    d = ImageDraw.Draw(m)
+    for x, y, w, mau in ((17, 40, 7, 0), (25, 34, 6, 0), (32, 38, 5, 0), (38, 31, 9, 1), (48, 36, 6, 1), (55, 41, 6, 1)):      # mấy vạch nốt nhạc
+        d.rectangle((x, y, x + w - 1, y + 2), fill=((255, 196, 88, 255), (146, 124, 216, 255))[mau]); d.line((x, y, x + w - 1, y), fill=((255, 232, 160, 255), (188, 168, 242, 255))[mau])
+    t = hinh_tho("Stage_Structure_Left"); t = t.crop(t.getbbox())
+    for x in (0, W - 14):
+        m.paste(t.crop((0, 0, 14, D - 24)), (x, 0)); m.paste(t.crop((0, 112, 14, 136)), (x, D - 24))
+    for i, k in enumerate(("Spotlight_Modular_Left_1", "Middle_Modular_1", "Spotlight_Modular_Right_1")):
+        q = hinh("e:bi:21_Beach_16x16_Stage_Structure_" + k); m.alpha_composite(q, (15 + i * 16, 0))
+    m.alpha_composite(hinh("e:bi:21_Beach_16x16_Stage_Structure_Middle_Modular_1").crop((0, 0, 2, 21)), (62, 0)); ngoai("nhac-xeman", m)
+    P2 = lambda k: Image.open(PHONG / f"room2-nhac-{k}.png").convert("RGBA")
+    ngoai("nhac-mic", P2("mic")); ngoai("nhac-trong", P2("trong")); ngoai("nhac-organ", P2("organ")); ngoai("nhac-tham", hinh("e:vi:Picnic_5")); ngoai("nhac-loa", loa_to())
+    dan = om_dan(); (ROOT / "art/final/anim/ped-duy-dan").mkdir(exist_ok=True)
+    for i in range(6):
+        dan[i].crop((0, 0, 32, 31)).save(ROOT / f"art/final/anim/ped-duy-dan/f{i}.png")
+    a = Image.new("RGBA", (34, 34)); dat(a, cam_mic()[0], 11, 33); a = a.crop(a.getbbox())
+    hay = Image.new("RGBA", (34, 24)); d = ImageDraw.Draw(hay); d.rectangle((0, 0, 33, 23), fill=V); d.rectangle((1, 1, 32, 22), fill=(36, 27, 62, 255))
+    for x, y, w in ((3, 16, 7), (11, 11, 6), (18, 6, 6), (25, 10, 6)):
+        d.rectangle((x, y, x + w - 1, y + 2), fill=(255, 196, 88, 255)); d.line((x, y, x + w - 1, y), fill=(255, 232, 160, 255))
+    ngh = Image.new("RGBA", (34, 32)); dat(ngh, hinh("e:vi:Picnic_1"), 17, 32); dat(ngh, nguoi("ongtam", "sit-side"), 12, 27); ngh = ngh.crop(ngh.getbbox())
+    o_so("nhac", a, hay, ngh, P2("organ"), ap_phich(), don(), fest("treo-thung-nhac"), TRO)
+
+    def hinh_chung(im):                                      # mình cầm micro, Duy ôm đàn đứng kế bên, sau lưng là màn LED
+        im.paste((36, 27, 62, 255), (0, 0, 40, 28)); q = ImageDraw.Draw(im)
+        for x, y, w, k in ((2, 9, 6, 0), (30, 8, 7, 1), (17, 7, 5, 0)):
+            q.rectangle((x, y, x + w - 1, y + 1), fill=((255, 196, 88, 255), (146, 124, 216, 255))[k])
+        im.paste(san.crop((4, 2, 44, 12)), (0, 20)); dat(im, dan[0].crop((0, 0, 32, 31)), 11, 31); dat(im, cam_mic()[0], 30, 32)
+    thuong("nhac", hinh_chung)
+
+
+def ap_phich():
+    """tấm áp phích tự dán, thu gọn cho lọt ô sổ"""
+    n = Image.open(PHONG / "lam/nhac-de1.png").convert("RGBA").crop((4, 6, 33, 38)); o = n.copy(); dat(o, PHONG / "lam/nhac-m0.png", 10, 31); dat(o, PHONG / "lam/nhac-m4.png", 22, 22); dat(o, PHONG / "lam/nhac-m5.png", 22, 30); return o
+
+
 def trai():
     T = "e:tr:"
     can = T + "Fish_Bucket_3"

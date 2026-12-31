@@ -121,6 +121,22 @@ namespace Shipper
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
             },
+            new So
+            {
+                le = "nhac", map = 0, cho = Lang.T("Công viên thị trấn Hội Phố có sân khấu của ban nhạc Duy, chơi từ 9h tới 22h."), moi = Lang.T("Công viên thị trấn Hội Phố mới dựng sân khấu, ban nhạc của Duy chơi từ 9h tới 22h."),
+                hinh = Lang.T("Hình chụp trên sân khấu"), ta = Lang.T("Mình cầm micro đứng cạnh Duy, đèn rọi muốn mở mắt không lên."), coi = Lang.T("Trong hình mình đang há miệng, chắc là khúc lên cao."), coi2 = Lang.T("Bữa đó hát xong khàn tiếng mất hai ngày, giao hàng phải nói nhỏ."),
+                v = new[]
+                {
+                    V("hat", Lang.T("Lên hát với ban nhạc"), Lang.T("Sân khấu ở thảm cỏ bên trái công viên thị trấn, Duy đang thiếu người hát.")),
+                    V("hay", Lang.T("Hát trúng gần hết bài"), Lang.T("Giữ giọng ngang với mấy vạch nốt trên màn, được ba vé trong một lượt.")),
+                    V("nghe", Lang.T("Ngồi nghe Duy đàn"), Lang.T("Có tấm trải trên cỏ bên phải công viên, ngồi nghe chừng nửa bài.")),
+                    V("thu", Lang.T("Đánh thử cây organ"), Lang.T("Đàn để ngoài công viên thị trấn, ai đi ngang cũng đánh được.")),
+                    V("lam", Lang.T("Dán áp phích"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("treo", Lang.T("Phụ bà con trang trí"), Lang.T("Coi trên bản đồ, nhà nào có hình cái đèn là đang cần người phụ.")),
+                    V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
+                }
+            },
         });
         public static So[] Tat => _Tat.V;
         public static So Cua(string le) => Array.Find(Tat, s => s.le == le);
@@ -193,10 +209,11 @@ namespace Shipper
         public const int LUOT = 3, MO = 9, DONG = 22;
         static int Choi(string id) => Life.Today("kc:" + id) ? Life.N("kcn:" + id) : 0;
         /// <summary>người giữ chỗ rủ chơi. id: việc trong sổ; gioi: việc trong sổ khi chơi được ba vé (null là không có)</summary>
-        static void Ru(Game g, string id, string gioi, string ten, string mat, string ai, string loi, string het, string nut, Func<Action<int>, IMinigame> tro)
+        static void Ru(Game g, string id, string gioi, string ten, string mat, string ai, string loi, string het, string nut, Func<Action<int>, IMinigame> tro) => Ru(g, id, gioi, ten, mat, ai, loi, het, (nut, tro));
+        static void Ru(Game g, string id, string gioi, string ten, string mat, string ai, string loi, string het, params (string nut, Func<Action<int>, IMinigame> tro)[] ds)
         {
             if (Choi(id) >= LUOT) { Life.Say(g, ten, mat, ai, het); return; }
-            Life.Ask(g, ten, mat, new[] { (ai, loi) }, (nut, () =>
+            void Vo(Func<Action<int>, IMinigame> tro)
             {
                 int n = Choi(id) + 1; Life.Mark("kc:" + id); Life.Set("kcn:" + id, n); Sfx.Play("select");
                 g.ui.minigame = tro(t =>
@@ -205,7 +222,8 @@ namespace Shipper
                     g.ui.Toast(Lang.T("Được ") + t + Lang.T(" vé hội chợ, đang có ") + Season.Tickets + Lang.T(" vé"));
                     Xong(g, id); if (gioi != null && t >= 3) Xong(g, gioi, false);
                 });
-            }), (Lang.T("Để lát nữa"), null));
+            }
+            var o = new List<(string, Action)>(); foreach (var (nut, tro) in ds) o.Add((nut, () => Vo(tro))); o.Add((Lang.T("Để lát nữa"), null)); Life.Ask(g, ten, mat, new[] { (ai, loi) }, o.ToArray());
         }
 
         // ---------- lễ ẩm thực: ba chỗ ăn thử ----------
@@ -239,7 +257,7 @@ namespace Shipper
         class Nguoi { public SpriteRenderer sr; public Sprite[] fr; public Vector2 at; public float h0, h1, noi, pha; public string[] cau; public int lan; }
         static readonly List<Nguoi> ng = new List<Nguoi>(); static float im; static World world;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { ng.Clear(); diem.Clear(); cat.Clear(); lo.Clear(); im = khoiT = 0; world = null; tuoiI = tay = beNoi = -1; }
+        static void ResetStatics() { ng.Clear(); diem.Clear(); cat.Clear(); lo.Clear(); im = khoiT = 0; world = null; tuoiI = tay = beNoi = danP = -1; }
 
         static Transform goc; static Vector2 g0; // gốc đồ lễ của phố, góc khối công viên
         static Vector2 Cho(float x, float y) => g0 + new Vector2(x, y) * World.T;
@@ -261,7 +279,7 @@ namespace Shipper
             world = w; im = 6; goc = root; g0 = new Vector2(b.ox, b.oy) * World.T;
             if (w.map.town) Don(w, 1.2f, 1.6f, 15.6f, 5.2f); // dọn cây trên hai thảm cỏ phía trên cho có chỗ bày
             if (s.le == "he") { g0.x = World.WPX; Don(w, -.4f, BIEN0, 5, BIEN1 - BIEN0); } // bãi cát ở mép phải map, ngang hàng với công viên
-            if (s.le == "trai") Trai(); else if (s.le == "an") An(); else if (s.le == "p8") P8(); else if (s.le == "hoa") Hoa(); else if (s.le == "sn") Sn(); else if (s.le == "he") He();
+            if (s.le == "trai") Trai(); else if (s.le == "an") An(); else if (s.le == "p8") P8(); else if (s.le == "hoa") Hoa(); else if (s.le == "sn") Sn(); else if (s.le == "he") He(); else if (s.le == "nhac") Nhac();
         }
         static readonly List<Vector2> lo = new List<Vector2>(); static float khoiT; static int khoiI; // chỗ bốc khói
         static readonly List<SpriteRenderer> cat = new List<SpriteRenderer>(); // cây cối đang cất tạm
@@ -436,6 +454,41 @@ namespace Shipper
             o.Add((Lang.T("Ly nước mía") + " (" + Data.K(12000) + ")", () => An(12000, 3, Lang.T("Nước mía ép với trái tắc, đá xay lạnh ngắt. Uống một hơi hết nửa ly."))));
             o.Add((Lang.T("Để lát nữa"), null)); Life.Ask(g, ten, "chu-ba", new[] { (ai, Lang.T("Nắng quá con ha. Ăn cây kem hay uống ly nước mía cho mát? Mía chú mới ép xong.")) }, o.ToArray());
         }
+        // tuần âm nhạc: bên trái là sân khấu của Duy với anh đánh trống lân, đang thiếu người hát; bên phải có tấm trải ngồi nghe với cây organ ai đánh cũng được. Lại gần sân khấu thì nhạc nền nhỏ dần, nghe tiếng đàn của Duy
+        const float SKX = 3.65f, SKY = 5.3f; static float danT; static int danI, danAm, danP = -1; // giữa mép trước sân khấu; Duy đang gảy tới tiếng thứ mấy; đã gảy sẵn mấy nốt vô bộ nhớ; ngồi xuống đánh organ lúc đã kêu bao nhiêu tiếng
+        static void Nhac()
+        {
+            Den("kl-nhac-xeman", SKX, 2.8f); var san = Dat("fest/kl-nhac-san", SKX, SKY); if (san != null) san.sortingOrder = Art.Sort(Cho(0, 2.8f).y) + 1; danT = 0; danI = danAm = 0; danP = -1;
+            N("drum", "idle-down", 4.9f, 3.35f, MO, DONG, false, Lang.T("Tui quen tay trống lân, đánh trống này phải nhịn lại cho nó nhỏ."), Lang.T("Đánh chung với nhạc khó hơn múa lân à nghen.")); Dat("fest/kl-nhac-trong", 4.9f, 4.1f); Dat("fest/kl-nhac-mic", 3.7f, 4.7f);
+            N("duy", "dan", 2.2f, 4.5f, MO, DONG, false, Lang.T("Có ai biết hát không, lên hát với tụi em cho vui!"), Lang.T("Bài này em mới tập hôm qua, sai chỗ nào bà con bỏ qua nha."), Lang.T("Anh shipper ơi, lên đây hát với em một bài đi!"));
+            Dat("fest/nhac-loa", 1.3f, 5.7f); Dat("fest/nhac-loa", 6.1f, 5.7f); N("girl", "idle", 2.4f, 6.5f, 9, 22, false, Lang.T("Em đứng sát loa quá, giờ tai còn lùng bùng.")); N("uncle", "idle", 5f, 6.5f, 9, 21, false, Lang.T("Tui đi mua ổ bánh mì mà đứng đây nghe hết ba bài rồi.")); N("long", "idle", 1.2f, 6.4f, 17, 22, false, Lang.T("Hết ca rồi, đứng nghe chút rồi về ngủ.")); N("thao", "idle", 6.2f, 6.4f, 17, 22, false, Lang.T("Tan làm về nghe được mấy bài vầy là hết mệt liền."));
+            D("hat", Lang.T("Sân khấu của Duy"), Lang.T("Lên hát"), 3.7f, 6.1f, 60, LenHat);
+            var tham = Dat("fest/kl-nhac-tham", 11.8f, 6.2f); if (tham != null) tham.sortingOrder -= 200; N("ongtam", "sit-side", 11.1f, 5.3f, 9, 21, true, Lang.T("Hồi trẻ ông cũng ôm đàn đi hát cho bà nhà ông nghe hoài."), Lang.T("Tai ông nghễnh ngãng rồi, ngồi đây nghe vừa.")); N("coba", "sit-side", 12.6f, 5.9f, 15, 22, true, Lang.T("Nhạc bây giờ cô không rành, mà nghe thằng Duy đàn cũng thấy đã."));
+            D("nghe", Lang.T("Tấm trải trên cỏ"), Lang.T("Ngồi nghe nhạc"), 11.8f, 6f, 46, NgoiNghe);
+            Dat("fest/kl-nhac-organ", 15.4f, 4.3f); N("my", "idle-side", 16.8f, 4.5f, 9, 21, true, Lang.T("Em biết đánh đúng một bài, đánh hoài tụi bạn em bỏ đi hết rồi."), Lang.T("Đàn này để đây cho ai đánh cũng được đó anh.")); N("nhoc", "idle-side", 13.9f, 4.7f, 9, 20, false, Lang.T("Con bấm có một phím mà nó kêu to quá trời."), Lang.T("Chú đánh bài gì vui vui đi chú!"));
+            D("thu", Lang.T("Cây organ công cộng"), Lang.T("Ngồi xuống đánh thử"), 15.4f, 4.9f, 44, g => { danP = Synth.played; NhacScreen.Open(g, "nhac-organ"); });
+        }
+        static void LenHat(Game g)
+        {
+            var ds = new (string, Func<Action<int>, IMinigame>)[SongStage.Bai.Length]; for (int i = 0; i < ds.Length; i++) { int k = i; ds[i] = (SongStage.Ten(k), d => new SongStage(k, false, d)); }
+            Ru(g, "hat", "hay", Lang.T("Sân khấu của Duy"), "duy", "Duy", g.Hour % 24 < 17 ? Lang.T("Anh ơi, tối nay tụi em diễn mà bạn hát chính tắt tiếng mất rồi. Anh lên hát thử với tụi em một bài nha? Anh chọn bài đi, tụi em đệm cho.") : Lang.T("Anh tới đúng lúc quá! Bạn hát chính của tụi em tắt tiếng rồi. Anh lên hát giùm một bài nha? Anh chọn bài đi, tụi em đệm cho."), Lang.T("Nay anh hát giùm tụi em ba bài rồi, nghỉ cho đỡ rát cổ đi. Mai anh rảnh thì ra hát tiếp nha."), ds);
+        }
+        static void NgoiNghe(Game g)
+        {
+            int k = Life.N("nghebai"); Life.Set("nghebai", k + 1); Sfx.Play("select"); // mỗi lần ngồi xuống là bài khác
+            g.ui.minigame = new SongStage(k, true, t => { g.ui.minigame = null; if (t <= 0) return; g.Skip(8); Needs.Buff("vui"); if (!Life.Today("ngheduy")) { Life.Mark("ngheduy"); Life.Soul(g, 1); } Xong(g, "nghe", false); });
+        }
+        /// <summary>đang ở gần sân khấu ngoài công viên, trong giờ chơi: nhạc nền nhường cho tiếng đàn của Duy (Music.cs)</summary>
+        public static bool GanSan(Game g) => Xa(g) < 1;
+        static float Xa(Game g) { if (world == null || g.world != world || g.home != null || g.ui.minigame != null || g.Hour % 24 < MO || g.Hour % 24 >= DONG || Nay?.le != "nhac") return 1; var q = Cho(SKX, SKY); return Mathf.Clamp01((Vector2.Distance(new Vector2(g.P.x, g.P.y), q) - 60) / 130); }
+        static readonly string[] DanHop = { "C", "G", "Am", "Em", "F", "C", "F", "G" }; static readonly int[] DanDay = { 0, 3, 4, 5, 4, 3, 4, 3 }; // vòng hợp âm; mỗi hợp âm rải tám tiếng, 0 là dây trầm
+        static void DanTick(Game g)
+        {
+            if (Nay?.le != "nhac") return; if (danP >= 0 && g.ui.minigame == null) { bool du = Synth.played - danP >= 8; danP = -1; if (du) Xong(g, "thu", false); } // đánh chừng tám tiếng mới tính là đã thử
+            if (danAm < DanHop.Length * 6) { var t0 = GuitarScreen.The(DanHop[danAm / 6]); if (t0[danAm % 6] > 0) Synth.Warm(Synth.GUITAR, t0[danAm % 6]); danAm++; } // tạo sẵn tiếng, mỗi khung một nốt cho khỏi khựng
+            float v = 1 - Xa(g); if (v <= 0) return; if ((danT -= Film.Dt) > 0) return; danT += .25f; if (danT < 0) danT = 0; var tab = GuitarScreen.The(DanHop[danI / 8 % DanHop.Length]); int k = DanDay[danI % 8], day = k > 0 ? k : Array.FindIndex(tab, x => x > 0);
+            if (tab[day] > 0) Synth.Note(Synth.GUITAR, tab[day], (k == 0 ? .34f : .24f) * v); if (danI % 4 == 2) Synth.Drum(8, .16f * v); if (danI % 8 == 0) Synth.Drum(2, .2f * v); danI++;
+        }
         // bãi trại bên hồ: Tít với cái nồi cơm điện, hai đứa nhỏ mê nước, ông Sáu câu cá; chiều tối thêm Duy ôm đàn với một chị ngồi quanh lửa
         static void Trai()
         {
@@ -453,7 +506,7 @@ namespace Shipper
         public static void Tick(Game g)
         {
             if (world == null || g.world != world || ng.Count == 0) return;
-            TuoiTick(g); BongTick(g); BanhTick(g); im -= Film.Dt; bool mo = g.Hour % 24 >= MO && g.Hour % 24 < DONG;
+            TuoiTick(g); BongTick(g); BanhTick(g); DanTick(g); im -= Film.Dt; bool mo = g.Hour % 24 >= MO && g.Hour % 24 < DONG;
             if (lo.Count > 0 && mo && (khoiT -= Film.Dt) <= 0) { khoiT = .34f; var k = lo[++khoiI % lo.Count]; if (Mathf.Abs(g.P.x - k.x) < 260 && Mathf.Abs(g.P.y - k.y) < 180) g.fx.Spawn(g.fx.Exhaust, k.x + Random.Range(-6f, 6f), k.y, float.NaN, 16); } // khói lò nướng
             foreach (var n in ng)
             {

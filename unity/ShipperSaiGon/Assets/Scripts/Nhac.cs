@@ -20,7 +20,7 @@ namespace Shipper
         static readonly Dictionary<string, (AudioClip c, float rate)> clips = new Dictionary<string, (AudioClip, float)>();
         static System.Random rng = new System.Random(11);
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { pool.Clear(); clips.Clear(); turn = 0; played = 0; }
+        static void ResetStatics() { pool.Clear(); clips.Clear(); turn = 0; played = 0; giong = null; gVol = gDich = 0; gKhung = -99; }
         public static int played; // bài tự thử: đã phát bao nhiêu tiếng
 
         static Voice Take(int tag)
@@ -41,7 +41,7 @@ namespace Shipper
         public static void StopAll() { foreach (var v in pool) if (v.s != null && v.s.isPlaying && v.rel < 0) { v.rel = v.relLen = .25f; v.tag = 0; } }
         public static void Tick(float dt)
         {
-            foreach (var v in pool)
+            HatTick(dt); foreach (var v in pool)
             {
                 if (v.s == null || v.rel < 0) continue;
                 v.rel -= dt; if (v.rel <= 0) { v.s.Stop(); v.s.loop = false; v.rel = -1; } else v.s.volume = v.vol * Sfx.fxVol * v.rel / v.relLen;
@@ -154,6 +154,20 @@ namespace Shipper
                 : k == "tung" ? Sweep(.75f, 170, 96, 5.5f, .25f, 55) : Sweep(.09f, 1250, 880, 48, .5f, 80);
             if (k == "tung") Add(d, 152, .35f, 9);
             Shape(d, k == "cac" ? .5f : .8f, .0008f); return d;
+        }
+
+        // ---------- giọng hát (MgHat.cs): một nguyên âm ngân liên tục, luyến lên xuống theo cao độ ----------
+        static AudioSource giong; static float gDich, gVol, gMidi = 57; static int gKhung = -99;
+        /// <summary>gọi mỗi khung lúc đang hát; vol 0, hay thôi gọi, thì tiếng tắt dần</summary>
+        public static void Hat(float midi, float vol)
+        {
+            var go = Game.I == null ? null : Game.I.gameObject; if (go == null) return; gDich = vol; gMidi = midi; gKhung = Time.frameCount; if (giong != null) return;
+            giong = go.AddComponent<AudioSource>(); giong.loop = true; giong.volume = 0; giong.clip = Wave("giong", Loop(220, new[] { (1, .8f), (2, 1f), (3, .8f), (4, .42f), (5, .34f), (6, .13f), (7, .06f), (8, .04f), (11, .05f), (12, .05f), (13, .03f) }, .008f, 5, .12f, out _));
+        }
+        static void HatTick(float dt)
+        {
+            if (giong == null) return; if (Time.frameCount - gKhung > 1) gDich = 0; gVol = Mathf.MoveTowards(gVol, gDich, dt * (gDich > gVol ? 7 : 4));
+            if (gVol <= .001f) { if (giong.isPlaying) giong.Stop(); return; } giong.pitch = Mathf.Pow(2, (gMidi - 57) / 12f); giong.volume = gVol * Sfx.fxVol; if (!giong.isPlaying) giong.Play();
         }
 
         // ---------- tiếng của mấy món khác trong phòng ----------
@@ -290,6 +304,7 @@ namespace Shipper
         /// <summary>mèo ngồi thành hàng trên nắp đàn, khách đứng kế bên; x: mép phải</summary>
         protected void Crowd(Ui u, Canvas32 c, int x, int feet, int max = 4)
         {
+            if (g.home == null) { for (int i = 0; i < Mathf.Min(max, 2); i++) { int q = x - 16 - i * 40; TopView.Shadow(c, q, feet, 9); TopView.Person(c, i == 0 ? "ped-my" : "ped-nhoc", TopView.DOWN, cheer > 0 ? (int)(T * 6) % 4 : 1, q, feet); if (cheer > 0) Toys.EmoAt(c, Toys.HEART, q, feet - 60 - (int)(T * 3 + i) % 2 * 2, T); } return; } // cây organ ngoài công viên (LeKhu.cs): người đi ngang đứng nghe
             var gs = Room.cur == 0 ? Guests.Now : null; int xx = x - 16;
             if (gs != null && (max > 1 || sayT > 0)) { TopView.Shadow(c, xx, feet, 9); TopView.Person(c, gs.kind, TopView.DOWN, cheer > 0 ? (int)(T * 6) % 4 : 1, xx, feet); if (sayT > 0) MarketUi.Speak(u, c, xx - 200, feet - 74, 172, null, say, 2, -1); xx -= 44; }
             int n = RoomCats.Row(c, xx, -40, feet, gs != null ? max - 1 : max, T);
@@ -303,7 +318,7 @@ namespace Shipper
             if (k > 1) return;
             Life.Soul(g, 1); g.ui.Toast(Lang.T("Thuộc thêm một bài: ") + name);
             int all = Songs.Known + DrumScreen.Known + GuitarScreen.Known;
-            if (all == 5) g.ui.Notify(Lang.T("Anh ơi, em nghe qua vách nè. Bài hồi nãy anh đánh không sai nốt nào luôn. Bữa nào ban nhạc em thiếu người em kêu anh nha."), "Duy");
+            if (all == 5) g.ui.Notify(g.home != null ? Lang.T("Anh ơi, em nghe qua vách nè. Bài hồi nãy anh đánh không sai nốt nào luôn. Bữa nào ban nhạc em thiếu người em kêu anh nha.") : Lang.T("Anh ơi, em đứng trên sân khấu mà nghe anh đánh bên này không sai nốt nào luôn. Bữa nào ban nhạc em thiếu người em kêu anh nha."), "Duy");
         }
     }
 
@@ -641,6 +656,8 @@ namespace Shipper
     {
         static readonly string[] Ch = { "C", "Dm", "Em", "F", "G", "Am", "E7" };
         static readonly int[][] Tab = { new[] { 0, 48, 52, 55, 60, 64 }, new[] { 0, 0, 50, 57, 62, 65 }, new[] { 40, 47, 52, 55, 59, 64 }, new[] { 41, 48, 53, 57, 60, 65 }, new[] { 43, 47, 50, 55, 59, 67 }, new[] { 0, 45, 52, 57, 60, 64 }, new[] { 40, 47, 50, 56, 59, 64 } };
+        /// <summary>sáu dây của một hợp âm (0: dây không gảy), cho Duy đệm đàn ở MgHat.cs</summary>
+        public static int[] The(string ch) { int i = Array.IndexOf(Ch, ch == "E" ? "E7" : ch); return Tab[i < 0 ? 0 : i]; }
         class Loop { public string id, name; public int[] seq; }
         static readonly Tr<Loop[]> _Loops = new Tr<Loop[]>(() => new[]
         {

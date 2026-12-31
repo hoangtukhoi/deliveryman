@@ -374,6 +374,106 @@ def chuyen():
     dan(xem, nguoi("be"), 116, 88); dan(xem, nguoi("nhoc"), 206, 88); xem.alpha_composite(l, (x0 - 16, LUOI_Y - 46)); dan(xem, nguoi("shipper", "idle-cycle"), 120, 150); dan(xem, nguoi("tit", "idle"), 206, 144); dan(xem, hinh(B + "Ball"), 150, 70); return xem
 
 
+# ---------------- hát với ban nhạc của Duy ----------------
+SAN_KHAU = (32, 90, 288, 146)              # mặt sân khấu: trái, mép sau, phải, chân mép trước
+MAN = (56, 30, 264, 92)                    # màn LED sau lưng: lòng màn
+LE_DAN = {"c8a9ac": "de414e", "d9c8c6": "e15847", "c87079": "e15847", "b57972": "f6ae9f", "bf8b78": "ffcbb0", "647e99": "de414e", "7b6562": "ece3dd"}      # tay áo, da, quần của người ôm đàn LimeZu đổi thành của Duy
+
+
+def om_dan():
+    """Duy đứng ôm đàn: tay với cây đàn lấy của người hát rong LimeZu (Subway_Busker_2), đầu là của Duy. 12 khung 32x32, chân ở hàng 30"""
+    b = Image.open(map21.ME / "Animated_16x16/Animated_sheets_16x16/Subway_Busker_2_16x16.png").convert("RGBA"); ra = []
+    for f in range(12):
+        len_ = f % 6 in (2, 3); r = 21 if len_ else 22; o = Image.new("RGBA", (32, 32)); o.paste(b.crop((f * 32, r, f * 32 + 32, 32)), (0, r)); o = doi_mau(o, LE_DAN)
+        d = Image.open(ROOT / f"art/final/anim/ped-duy-idle-down/f{f % 6}.png").convert("RGBA"); k = 14 if len_ else 15; o.paste(d.crop((0, 0, 16, k)), (8, r - k)); ra.append(o)
+    return ra
+
+
+def cam_mic():
+    """mình đứng cầm micro: micro với bàn tay lấy của ca sĩ LimeZu (Beach_Concert_Singer). 6 khung 16 x 25"""
+    g = Image.open(map21.ME / "Animated_16x16/Animated_sheets_16x16/Beach_Concert_Singer_16x16.png").convert("RGBA"); ra = []
+    DA = {(0xf0, 0xae, 0x80): (0xff, 0xcb, 0xb0, 255), (0xe6, 0x97, 0x6d): (0xf6, 0xae, 0x9f, 255)}
+    for f in range(6):
+        o = Image.open(ROOT / f"art/final/anim/shipper-idle-down/f{f}.png").convert("RGBA"); n = 1 if f in (2, 3) else 0; h = o.height
+        for y in (18, 19, 20):                               # bỏ bàn tay phải đang buông
+            for x in ((14, 15) if y < 20 else (14,)):
+                if y - n >= 0:
+                    o.putpixel((x, y - n), (0, 0, 0, 0))
+        for y, xs in ((22, (9, 10)), (23, (8, 9, 10, 11)), (24, (8, 9, 10, 11)), (25, (9, 10, 11, 12, 13, 14)), (26, (10, 11, 12, 13, 14)), (27, (12, 13, 14))):
+            for x in xs:
+                q = g.getpixel((f * 16 + x, y - n)); yy = y - 7 - n
+                if q[3] and 0 <= yy < h:
+                    o.putpixel((x, yy), DA.get(q[:3], q))
+        ra.append(o)
+    return ra
+
+
+def loa_to():
+    """dàn loa đứng ngoài trời, bỏ vệt cát dưới chân"""
+    o = hinh(B + "Big_Loudspeaker_Sand").convert("RGBA").copy(); p = o.load()
+    for y in range(o.height):
+        for x in range(o.width):
+            r, g, b, a = p[x, y]
+            if a and r > 150 and r - b > 50:
+                p[x, y] = (0, 0, 0, 0)
+    return o.crop(o.getbbox())
+
+
+def dai_khung(ks):
+    o = Image.new("RGBA", (sum(k.width for k in ks), max(k.height for k in ks))); x = 0
+    for k in ks:
+        o.paste(k, (x, o.height - k.height)); x += k.width
+    return o
+
+
+@mg
+def hat():
+    """Lễ âm nhạc: sân khấu gỗ ở công viên, giàn đèn, màn LED chạy nốt nhạc. ht-nen(-dem) 320 x 180; ht-trong, ht-mic; ht-duy: 12 khung Duy ôm đàn 32x32; ht-minh: 6 khung mình cầm micro 16x25"""
+    x0, y0, x1, y1 = SAN_KHAU; a, b, c, d = MAN; W, H = 320, 180; im = Image.new("RGBA", (W, H)); co(im); q = lambda k: hinh(B + k)
+    for h, x, y in (("m2-tree-4", 14, 66), ("m2-tree-3", 306, 64), ("m2-tree-1", 36, 82), ("m2-tree-4", 288, 84)):
+        dan(im, Image.open(PROPS / f"{h}.png").convert("RGBA"), x, y)
+    g = lambda k: Image.open(map21.ME / f"ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_{k}.png").convert("RGBA")
+    p = im.load()                                            # màn LED: nền tím than, chấm bóng đèn, viền kim loại
+    for y in range(b - 3, d + 4):
+        for x in range(a - 3, c + 3):
+            v = min(x - (a - 3), c + 2 - x, y - (b - 3), d + 3 - y); p[x, y] = INK if v == 0 else (96, 94, 124, 255) if v == 1 else (58, 56, 80, 255) if v == 2 else (50, 38, 84, 255) if x % 2 == 0 and y % 2 == 0 else (36, 27, 62, 255)
+    tru = g("Stage_Structure_Left"); tru = tru.crop(tru.getbbox()).crop((0, 0, 14, 136))
+    for x in (a - 16, c + 2):
+        o = Image.new("RGBA", (14, 90)); o.paste(tru.crop((0, 0, 14, 66)), (0, 0)); o.paste(tru.crop((0, 112, 14, 136)), (0, 66)); im.alpha_composite(o, (x, 12))
+    n = (c + 2 - (a - 2)) // 16 + 1
+    for i in range(n):
+        k = {2: "Spotlight_Modular_Left_1", 4: "Spotlight_Modular_Left_2", n - 5: "Spotlight_Modular_Right_1", n - 3: "Spotlight_Modular_Right_2"}.get(i, f"Middle_Modular_{i % 2 + 1}"); m = hinh(B + "Stage_Structure_" + k); w = min(16, c + 2 - (a - 2 + i * 16))
+        im.alpha_composite(m.crop((0, 0, w, m.height)), (a - 2 + i * 16, 4))
+    san = Image.new("RGBA", (x1 - x0, 96)); L, G, R = g("Left_Side_Stage_1"), g("Middle_Modular_Stage_1"), g("Right_Side_Stage_1")
+    san.paste(L.crop((0, 0, 64, 96)), (0, 0)); x = 64
+    while x < x1 - x0 - 48:
+        san.paste(G, (x, 0)); x += 48
+    san.paste(R.crop((0, 0, 48, 96)), (x1 - x0 - 48, 0))
+    cao = y1 - y0; go = Image.new("RGBA", (x1 - x0, cao)); go.paste(san.crop((0, 0, san.width, cao - 14)), (0, 0)); go.paste(san.crop((0, 80, san.width, 94)), (0, cao - 14)); im.alpha_composite(go, (x0, y0))
+    for x in (16, 304):
+        dan(im, loa_to(), x, 150)
+    trong, mic = (Image.open(PROPS / f"room2-nhac-{k}.png").convert("RGBA") for k in ("trong", "mic")); luu(trong, "ht-trong"); luu(mic, "ht-mic")
+    den = [(160, 110, 130, 1.0, (1.05, .95, .95)), (70, 100, 60, .8, (1.1, .84, .98)), (250, 100, 60, .8, (.92, .9, 1.12))]
+    toi = dem(im, den); p, t = im.load(), toi.load()
+    for y in range(26, 42):                                  # tối thì mặt bốn cái đèn rọi vẫn sáng
+        for x in range(a, c):
+            if min(p[x, y][:3]) > 215:
+                t[x, y] = (255, 246, 214, 255)
+    luu(im, "ht-nen"); luu(toi, "ht-nen-dem"); D = om_dan(); M_ = cam_mic(); luu(dai_khung(D), "ht-duy"); luu(dai_khung(M_), "ht-minh")
+    xem = im.copy(); xem.alpha_composite(D[0], (84, 92)); dan(xem, M_[0], 160, 126)
+    from make_le_khu_v23 import nguoi
+    dan(xem, nguoi("drum"), 232, 100); dan(xem, trong, 232, 116)
+    for i, k in enumerate(("girl", "long", "coba", "my", "uncle", "thao", "man", "rau", "phuc", "be", "tit", "nhoc")):
+        dan(xem, nguoi(k, "idle"), 24 + i * 25, 172 + i % 2 * 6)
+    for y in range(168, 180):
+        for x in range(W):
+            xem.putpixel((x, y), (180, 100, 60, 255))
+    for y in range(0, 21):
+        for x in range(W):
+            xem.putpixel((x, y), (180, 100, 60, 255))
+    return xem
+
+
 if __name__ == "__main__":
     for ten in sys.argv[1:] or list(MG):
         a = MG[ten](); a.convert("RGB").resize((a.width * 4, a.height * 4), 0).save(ROOT / f"art/work/v23/tam/xem-{ten}.png")

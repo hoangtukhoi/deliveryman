@@ -105,8 +105,8 @@ namespace Shipper
             bool fits = System.Array.IndexOf(want, song) >= 0 || ByHour(want) && (System.Array.IndexOf(Morning, song) >= 0 || System.Array.IndexOf(Noon, song) >= 0
                 || System.Array.IndexOf(Evening, song) >= 0 || System.Array.IndexOf(Night, song) >= 0 || System.Array.IndexOf(Sea, song) >= 0);
             fade = Mathf.MoveTowards(fade, fits ? 1 : 0, dt / (fits ? FADE_IN : FADE_OUT));
-            // minigame nhảy và đọc thơ có nhịp riêng: nhạc nền im
-            var mg = g.ui.minigame is MinigameTest mt ? mt.inner : g.ui.minigame; duck = Mathf.MoveTowards(duck, mg is DanceTrend || mg is PoemRhythm || mg is NhacBase ? 0 : 1, dt * 2);
+            // minigame nhảy, đọc thơ, hát có nhịp riêng, đứng gần sân khấu của tuần âm nhạc cũng vậy: nhạc nền im
+            var mg = g.ui.minigame is MinigameTest mt ? mt.inner : g.ui.minigame; duck = Mathf.MoveTowards(duck, mg is DanceTrend || mg is PoemRhythm || mg is NhacBase || mg is SongStage || LeKhu.GanSan(g) ? 0 : 1, dt * 2);
             src.volume = fade * duck * Sfx.musicVol * .55f;
             if (!fits && fade <= 0) { Drop(true); wait = .5f; return; }
             if (src.isPlaying) { at = src.time; return; }

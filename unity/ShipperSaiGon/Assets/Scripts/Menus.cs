@@ -238,6 +238,7 @@ namespace Shipper
             (Lang.T("Chụp hình giùm"), Lang.T("Mũi tên, chuột: rê máy · Enter: kêu nhìn máy · Space: chụp"), d => new FlowerPhoto(n => d(n >= 3))),
             (Lang.T("Cắt bánh"), Lang.T("← →, chuột: đưa dao · Space: cắt"), d => new CakeCut(n => d(n >= 3))),
             (Lang.T("Bóng chuyền bãi biển"), Lang.T("Mũi tên, giữ chuột: chạy tới vòng tròn · Space: nhảy đập"), d => new BeachVolley(n => d(n >= 3))),
+            (Lang.T("Lên hát với ban nhạc"), Lang.T("Giữ chuột hoặc Space: hát · rê lên xuống theo nốt"), d => new SongStage(UnityEngine.Random.Range(0, SongStage.Bai.Length), false, n => d(n >= 3))),
         });
         static readonly string[] last = new string[All.Length]; // kết quả lần thử gần nhất, không lưu ra đĩa
 

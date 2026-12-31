@@ -123,6 +123,7 @@ namespace Shipper
                 if (k % 90 == 60) fp.Keu(); if (Mathf.Abs(x0 - q.x) + Mathf.Abs(y0 - q.y) < 1 && (k > 260 ? fp.Dieu() == 15 : (fp.Dieu() & 8) == 0)) fp.Chup();
             }
             else if (m is BeachVolley bv) { bv.TestDi(bv.TestTui && k < 2400 ? bv.TestRoi : new Vector2(134, 142)); if (bv.TestTui && bv.TestCon < .15f && k % 3 == 0) bv.Key(-2); }
+            else if (m is SongStage ss) { var (a, b, mi) = ss.TestNot(0); bool co = a < .1f && b > .02f; ss.TestHat(co, mi + (k > 700 && k % 400 < 90 ? 3.4f : Mathf.Sin(k * .13f) * .5f)); } // thỉnh thoảng hát lệch một khúc
             else if (m is CakeCut cc) { if (!cc.TestCho) return; float den = cc.TestDich + (k > 900 ? 6 : 0); cc.TestDao(Mathf.MoveTowards(cc.TestDaoX, den, .25f)); if (k % 60 == 59 && Mathf.Abs(cc.TestDaoX - den) < .3f || k % 400 == 399) cc.Cat(); } // khách sau cắt lố một chút
             else if (m is FishScoop)
             {
