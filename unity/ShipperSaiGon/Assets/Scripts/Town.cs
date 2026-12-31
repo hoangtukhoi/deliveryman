@@ -251,7 +251,7 @@ namespace Shipper
         /// <summary>tủ áo trong phòng: chỉ mấy món đã có, thay tại chỗ</summary>
         public static void Wardrobe(Game g)
         {
-            var gs = new GridShop(g, Lang.T("Tủ áo của mình"), Lang.T("Ông ơi, cái chuyện đó... Tô hủ tiếu bữa trước tui còn thiếu ông đó. Mà nay tui lại quên bóp ở nhà rồi."), () => ClothItems(g, clothTab).FindAll(i => i.price < 0));
+            var gs = new GridShop(g, Lang.T("Tủ áo của mình"), Lang.T("Mặc"), () => ClothItems(g, clothTab).FindAll(i => i.price < 0));
             gs.tabs = SlotName; gs.tab = clothTab; gs.onTab = t => clothTab = t; gs.side = TryOn;
             g.ui.minigame = gs; Sfx.Play("select");
         }

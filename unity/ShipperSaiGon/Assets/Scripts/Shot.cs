@@ -460,6 +460,7 @@ namespace Shipper
                     if (scene == "household") Town.Household(g);
                     break;
                 }
+                case "tu-ao": At(g, 10f); Town.skins.Add("0:red"); Town.skins.Add("0:blue"); Wear(g, 1, 0, 0); g.EnterHome(); Town.Wardrobe(g); break; // tủ áo trong phòng
                 case "testmenu": g.ui.minigame = new TestMenu(g); break;
                 // ---- bản 1.5 ----
                 case "lift": g.ui.minigame = new LiftRush(_ => { }); break;
