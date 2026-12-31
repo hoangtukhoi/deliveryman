@@ -21,9 +21,11 @@ namespace Shipper
     {
         public const string MAP = "ho_trang_ram";
         public static bool Here => Maps.Cur.camp;
+        /// <summary>bản giờ thật, đợt cắm trại cuối hè (Le.cs, LeKhu.cs): hồ mở cả tuần, ngày đêm gì cũng có tàu, cấp nào cũng lên được</summary>
+        public static bool Trai => RealTime.On && Season.Now == Le.TRAI;
         // tàu lên hồ: đêm rằm hoặc mùa Trung Thu, từ 17h (ngắm hoàng hôn trên hồ)
-        public static bool Open(Game g) => g != null && (DoiMa.FullMoon(g) || Season.Now == Season.TT && Season.Main);
-        public static bool Train(Game g) => Open(g) && g.Hour >= 17;
+        public static bool Open(Game g) => g != null && (DoiMa.FullMoon(g) || Season.Now == Season.TT && Season.Main || Trai);
+        public static bool Train(Game g) => Open(g) && (g.Hour >= 17 || Trai);
 
         class Npc { public string id; public SpriteRenderer sr; public Sprite[] fr; public Vector2 pos; public float ph, talkT; }
         class Lantern { public SpriteRenderer sr; public Vector2 pos; public float age, life, sway, vy; }
@@ -102,6 +104,7 @@ namespace Shipper
             foreach (var (tx, ty, n) in new[] { (11.6f, 11.4f, "benched_table_1"), (14.6f, 11.6f, "benched_table_2"), (12.4f, 13.2f, "barbecue_1"), (16f, 13.4f, "stump_1"), (10.8f, 15.8f, "sleeping_bag_4") })
             {
                 if (tx > 11 && ty > 12.9f && n != "barbecue_1") continue; // chừa góc cửa ga
+                if (Trai && n == "benched_table_1") continue;             // đợt cắm trại: chỗ này kê bàn làm bảng trại (LamDo.cs)
                 Put(w, n, (b.ox + tx) * T, (b.oy + ty) * T);
                 if (n.StartsWith("benched")) launch.Add(new Vector2((b.ox + tx) * T, (b.oy + ty) * T + 14));
             }
@@ -443,7 +446,7 @@ namespace Shipper
             boating = false; g.P.boat = false;
             if (dockStop != null) Food.stops.Remove(dockStop);
             dockStop = null;
-            boatPos = dock; boatV = Vector2.zero; boatLeft = true;
+            boatPos = dock; boatV = Vector2.zero; boatLeft = true; LeKhu.Xong(g, "xuong");
             g.P.x = pierStand.x; g.P.y = pierStand.y; g.P.a = -Mathf.PI / 2;
             g.Skip(15);
             Sfx.Play("click");
@@ -548,21 +551,21 @@ namespace Shipper
                 (Lang.T("Nghe kể chuyện quanh lửa"), () =>
                 {
                     if (g.Hour < 19) { g.ui.Toast(Lang.T("Trời còn sáng, tối mới có người ngồi kể chuyện")); return; }
-                    g.Skip(15);
+                    g.Skip(15); LeKhu.Xong(g, "ke");
                     int i = Life.Add("camp_story") % Stories.Length;
                     Life.Say(g, Lang.T(CAMP), "chu-nam", Lang.T("Chú Năm Lều"), Lang.T(Stories[i]));
                 }),
                 (pal ? Lang.T("Rủ Ma Mỡ hát quanh lửa") : Lang.T("Hát một bài với cả trại"), () =>
                 {
-                    g.Skip(10); Needs.Buff("vui"); Life.Soul(g, 1);
+                    g.Skip(10); Needs.Buff("vui"); Life.Soul(g, 1); LeKhu.Xong(g, "hat");
                     if (!Life.Today("camp_sing")) { Life.Mark("camp_sing"); Life.Rep(g, 1); }
                     Life.Say(g, Lang.T(CAMP), pal ? "ma-mo" : "shipper", pal ? Lang.T("Ma Mỡ") : "", pal
                         ? Lang.T("Ma Mỡ bay vòng vòng quanh lửa hát \"Rước đèn tháng Tám\", lạc tông mà ai cũng vỗ tay. Có bé hỏi: \"Anh ơi, cái khăn trắng biết hát là đồ chơi gì vậy, mua ở đâu?\" (Vui vẻ)")
-                        : Lang.T("Ai đó ôm đàn ghi-ta, cả trại hát \"Chiếc đèn ông sao\". Bạn hát sai lời đoạn hai, không ai để ý. (Vui vẻ)"));
+                        : Trai ? Lang.T("Duy đánh đàn, cả trại hát theo, tới điệp khúc thì mạnh ai nấy hát. (Vui vẻ)") : Lang.T("Ai đó ôm đàn ghi-ta, cả trại hát \"Chiếc đèn ông sao\". Bạn hát sai lời đoạn hai, không ai để ý. (Vui vẻ)"));
                 }),
                 Bye,
             };
-            Life.Ask(g, Lang.T("Lửa trại"), "shipper", new[] { ("", g.Hour >= 19 ? Lang.T("Cả chục người ngồi quanh đống lửa, có nồi bắp luộc, có cây đàn. Trăng treo ngay trên mặt hồ.") : Lang.T("Đống lửa mới nhóm, khói thơm mùi củi thông. Mấy nhà cắm trại đang dựng lều.")) }, ch.ToArray());
+            Life.Ask(g, Lang.T("Lửa trại"), "shipper", new[] { ("", g.Hour >= 19 ? Trai ? Lang.T("Cả chục người ngồi quanh đống lửa, có nồi bắp luộc, có cây đàn. Tụi nhỏ giành nhau chỗ ngồi gần nồi bắp.") : Lang.T("Cả chục người ngồi quanh đống lửa, có nồi bắp luộc, có cây đàn. Trăng treo ngay trên mặt hồ.") : Lang.T("Đống lửa mới nhóm, khói thơm mùi củi thông. Mấy nhà cắm trại đang dựng lều.")) }, ch.ToArray());
         }
 
         static readonly string[] Stories =
@@ -586,7 +589,7 @@ namespace Shipper
 
         static void Roast(Game g, int lv)
         {
-            g.Skip(5);
+            g.Skip(5); LeKhu.Xong(g, "keo");
             float r = Random.value;
             string s;
             if (lv == 1 && r < .6f) { Needs.Eat(6, 2, "vui"); Life.Add("roast_gold"); s = Lang.T("Vàng ươm, giòn ngoài mềm trong, kéo ra thành sợi. Mấy đứa nhỏ xin công thức. (Vui vẻ)"); }
@@ -601,20 +604,20 @@ namespace Shipper
         {
             Life.Ask(g, Lang.T(CAMP), "chu-nam", new[] { (Lang.T("Chú Năm Lều"), Life.N("chief_met") == 0
                 ? Lang.T("Ủa, shipper hả? Lên đây đâu có đơn. À, lên chơi! Chú là Năm Lều, coi bãi trại này. Có lửa, có đèn, có trăng. Thiếu mỗi wifi.")
-                : Lang.T("Lại lên chơi hả con? Đêm nay trăng đẹp lắm.")) },
+                : Trai ? Lang.T("Lên chơi nữa hả con? Mấy bữa nay trại đông, có người nói chuyện chú cũng vui.") : Lang.T("Lại lên chơi hả con? Đêm nay trăng đẹp lắm.")) },
                 (Lang.T("Hỏi về cái hồ"), () =>
                 {
                     Life.Set("chief_met", 1);
-                    Life.Say(g, Lang.T(CAMP), "chu-nam", Lang.T("Chú Năm Lều"), Lang.T("Hồ này chỉ mở đêm rằm với mùa Trung Thu. Ngày thường sương từ Đồi Sương Mù tràn qua, tàu không lên được. Ra cuối cầu ván có cái ống nhòm, ngắm trăng thử coi, có khi thấy chị Hằng đang làm gì đó."));
+                    Life.Say(g, Lang.T(CAMP), "chu-nam", Lang.T("Chú Năm Lều"), Trai ? Lang.T("Thường thì đêm rằm chú mới mở. Tuần này phường mượn chỗ cho tụi nhỏ cắm trại nên chú mở suốt, con rảnh thì cứ lên.") : Lang.T("Hồ này chỉ mở đêm rằm với mùa Trung Thu. Ngày thường sương từ Đồi Sương Mù tràn qua, tàu không lên được. Ra cuối cầu ván có cái ống nhòm, ngắm trăng thử coi, có khi thấy chị Hằng đang làm gì đó."));
                 }),
                 (Lang.T("Phụ chú lượm củi (20 phút)"), () =>
                 {
                     Life.Set("chief_met", 1);
                     if (Life.Today("camp_wood")) { g.ui.Toast(Lang.T("Hôm nay lượm rồi, đủ đốt tới sáng")); return; }
-                    Life.Mark("camp_wood"); g.Skip(20); Needs.Hurt(2); Life.Pay(g, 50000); Life.Soul(g, 1);
+                    Life.Mark("camp_wood"); LeKhu.Xong(g, "cui"); g.Skip(20); Needs.Hurt(2); Life.Pay(g, 50000); Life.Soul(g, 1);
                     Life.Say(g, Lang.T(CAMP), "chu-nam", Lang.T("Chú Năm Lều"), Random.value < .35f
                         ? Lang.T("Ôm một bó củi thông về, trong đó lòi ra cái ví ai làm rớt. Trả lại cho cô bán đèn, cô nói của cô, cảm ơn rối rít. Chú Năm dúi 50k: \"Tiền công, khỏi cãi.\"")
-                        : Lang.T("Đủ củi đốt tới sáng rồi. Chú Năm dúi 50k: \"Tiền công, khỏi cãi. Rằm sau lên nữa nghen.\""));
+                        : Trai ? Lang.T("Đủ củi đốt tới sáng rồi. Chú Năm nhét tờ 50k vô tay: \"Cầm uống nước đi con, mai rảnh lên chơi.\"") : Lang.T("Đủ củi đốt tới sáng rồi. Chú Năm dúi 50k: \"Tiền công, khỏi cãi. Rằm sau lên nữa nghen.\""));
                 }),
                 (Lang.T("Thuê lều ngủ qua đêm (60k)"), () =>
                 {
@@ -623,7 +626,7 @@ namespace Shipper
                     if (g.orders.active.Count > 0) { g.ui.Toast(Lang.T("Còn đơn đang giao")); return; }
                     if (!Life.Spend(g, 60000)) return;
                     if (boating) Dock(g);
-                    campWake = true; Life.Add("camp_nights");
+                    campWake = true; Life.Add("camp_nights"); LeKhu.Xong(g, "leu");
                     g.Sleep(false, 1);
                 }),
                 (Lang.T("Hỏi chuyện đèn trời"), () =>
@@ -694,7 +697,14 @@ namespace Shipper
                 int k = i;
                 ch.Add((Lang.T("Mua đèn, ước: ") + ws[i] + " (" + Data.K(25000) + ")", () => Wish(g, k)));
             }
-            ch.Add((Lang.T("Mua bánh trung thu (30k)"), () =>
+            if (Trai) ch.Add((Lang.T("Mua trái bắp nướng (30k)"), () => // tháng 8 chưa có bánh trung thu
+            {
+                if (!Life.Spend(g, 30000)) return;
+                string err = Needs.Eat(25, 3, "nolau");
+                if (err != null) { g.ui.Toast(err); return; }
+                Life.Say(g, Lang.T("Sạp Đèn Trời"), "khach-nu", Lang.T("Cô bán đèn"), Lang.T("Bắp mới nướng quét mỡ hành nóng hổi, đứng bên hồ ăn cái vèo là hết. (No lâu)"));
+            }));
+            else ch.Add((Lang.T("Mua bánh trung thu (30k)"), () =>
             {
                 if (!Life.Spend(g, 30000)) return;
                 string err = Needs.Eat(25, 3, "nolau");
@@ -733,7 +743,7 @@ namespace Shipper
                 if (n == 5)
                 {
                     Life.Pay(g, 100000); Needs.Buff("vui"); Sfx.Play("win");
-                    Life.Say(g, Lang.T("Sạp Đèn Trời"), "khach-nu", Lang.T("Cô bán đèn"), Lang.T("Năm cái đèn rồi! Cô tặng lại 100k tiền đèn, coi như cô góp một điều ước: ước con chạy xe bình an. Rằm sau lên nữa nghen."));
+                    Life.Say(g, Lang.T("Sạp Đèn Trời"), "khach-nu", Lang.T("Cô bán đèn"), Trai ? Lang.T("Năm cái đèn rồi! Cô tặng lại 100k tiền đèn, coi như cô góp một điều ước: ước con chạy xe bình an. Mai mốt rảnh lên nữa nghen.") : Lang.T("Năm cái đèn rồi! Cô tặng lại 100k tiền đèn, coi như cô góp một điều ước: ước con chạy xe bình an. Rằm sau lên nữa nghen."));
                 }
             });
         }

@@ -48,6 +48,7 @@ namespace Shipper
                 var im = Art.Img(art); if (im.w > S || im.h > S) im = im.Sub(Mathf.Max(0, (im.w - S) / 2), 0, Mathf.Min(S, im.w), Mathf.Min(S, im.h));
                 TopView.Blit(u.c, im, x + S / 2, y + (S + im.h) / 2, 1); return;
             }
+            if (id != null && id.StartsWith("#so:")) { string art = "props/so/" + id.Substring(4); if (Art.Has(art)) { var im = Art.Img(art); TopView.Blit(u.c, im, x + S / 2, y + (S + im.h) / 2, 1); } return; }
             if (id != null && id.StartsWith("#lam:")) { Lam.Icon(u, int.Parse(id.Substring(5)), x, y); return; }
             if (id != null && id.StartsWith("#cloth")) { var pr = id.Substring(6).Split(':'); Cloth(u, int.Parse(pr[0]), Town.Skins[int.Parse(pr[1])], x, y); return; }
             if (id != null && Art.Has("icons/i-" + id)) { u.c.Blit(Art.Img("icons/i-" + id), 0, 0, S, S, x, y); return; } // icon để riêng từng file (hạt mèo, pate)
@@ -175,6 +176,7 @@ namespace Shipper
         public object tag;       // dữ liệu riêng của màn (vd: món đồ để xem thử); "plus" = ô mở rộng túi
         public string verb;      // chữ trên nút thay cho chữ chung của màn
         public string under;     // chữ dưới ô thay cho giá tiền (giá tính bằng tem...)
+        public bool moc;         // đóng con tem ở góc ô (việc đã làm trong sổ chơi lễ)
         public Func<int, string> many; // mua / bán nhiều cái một lần (có thì hiện nút - số + tối đa)
         public Func<int> most;         // nhiều nhất được bao nhiêu
         public bool Can => act != null || many != null;
@@ -453,6 +455,7 @@ namespace Shipper
                 Icons.Draw(u, it.icon, it.name, r.x + 3, r.y + 3);
                 if (it.off) c.Fill(r.x + 1, r.y + 1, r.width - 2, r.height - 2, Pal.A(WOut, 150));
                 if (it.count > 1) c.TextOutlined(u.F10, it.count.ToString(), r.xMax - 3, r.yMax - 14, Pal.White, 2);
+                if (it.moc) Le.Stamp(c, r.xMax - 15, r.yMax - 15, true);
                 if (it.price >= 0) c.TextOutlined(u.F10, Data.K(it.price), r.x + r.width / 2, r.yMax + 0, it.off || it.price > g.money ? Pal.RedLight : Pal.White, 1);
                 else if (it.under != null) c.TextOutlined(u.F10, it.under, r.x + r.width / 2, r.yMax, it.off ? Cream : Pal.WallYLight, 1);
             }

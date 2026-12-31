@@ -254,7 +254,7 @@ namespace Shipper
         /// <summary>đồ bày hai bên sạp ở công viên</summary>
         public static (string id, float dx, float dy)[] CanhSap(int f) => f == P8 ? new[] { ("p8-ke", -36f, 8f), ("p8-hong", -52f, 12f), ("p8-ke", 36f, 8f), ("p8-phan", 51f, 12f) } : f == HOA ? new[] { ("hoa-kieng", -36f, 8f), ("hoa-chau", -51f, 13f), ("hoa-kieng", 36f, 8f), ("hoa-xanh", 50f, 13f) }
             : f == SN ? new[] { ("sn-bong", -38f, 2f), ("sn-qua", -46f, 14f), ("sn-bong", 38f, 2f), ("sn-ech", 40f, 14f) } : f == HE ? new[] { ("he-hac", -44f, 12f), ("he-xo", 34f, 13f), ("he-banh", 49f, 13f) } : f == NHAC ? new[] { ("nhac-loa", -36f, 6f), ("nhac-dan", -52f, 12f), ("nhac-loa", 36f, 6f), ("nhac-trong", 52f, 12f) }
-            : f == TRAI ? new[] { ("trai-lua", -40f, 13f), ("trai-ghe", -58f, 9f), ("trai-cui", 38f, 10f), ("trai-den", 54f, 13f) } : new[] { ("an-thung", -42f, 12f), ("an-chum", 34f, 10f), ("an-gio", 50f, 13f) };
+            : f == TRAI ? new[] { ("trai-balo", -40f, 13f), ("trai-ghe", -58f, 9f), ("trai-cui", 38f, 10f), ("trai-den", 54f, 13f) } : new[] { ("an-thung", -42f, 12f), ("an-chum", 34f, 10f), ("an-gio", 50f, 13f) };
     }
 
     public static partial class Lam

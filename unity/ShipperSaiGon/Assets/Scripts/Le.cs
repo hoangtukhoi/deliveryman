@@ -76,7 +76,7 @@ namespace Shipper
                 items = new[] { ("parcel", Lang.T("Phao bơi con vịt")), ("parcel", Lang.T("Bộ đồ xúc cát")), ("cake", Lang.T("Hộp kem")) } },
             new Fest { key = "nhac", hello = Chinh("nhac"), name = Lang.T("Tuần lễ âm nhạc"), mua = Lang.T("tuần lễ âm nhạc"), open = Lang.T("Tuần này tối nào ngoài công viên cũng có đàn hát đó con. Tối nay rảnh thì ra nghe cho đỡ buồn."),
                 items = new[] { ("parcel", Lang.T("Dây đàn guitar")), ("parcel", Lang.T("Cây lightstick")), ("parcel", Lang.T("Cặp áo thun")) } },
-            new Fest { key = "trai", hello = Chinh("trai"), name = Lang.T("Cắm trại cuối hè"), mua = Lang.T("đợt cắm trại cuối hè"), open = Lang.T("Gần vô học rồi, phường cho tụi nhỏ cắm trại ngoài công viên. Thằng Tít đòi đem theo cả cái nồi cơm điện của dì."),
+            new Fest { key = "trai", hello = Chinh("trai"), name = Lang.T("Cắm trại cuối hè"), mua = Lang.T("đợt cắm trại cuối hè"), open = Lang.T("Gần vô học rồi, phường cho tụi nhỏ lên Hồ Trăng Rằm cắm trại. Thằng Tít đòi đem theo cả cái nồi cơm điện của dì."),
                 items = new[] { ("parcel", Lang.T("Đèn pin sạc")), ("parcel", Lang.T("Dây dựng lều")), ("cake", Lang.T("Bịch kẹo dẻo")) } },
             new Fest { key = "an", hello = Chinh("an"), name = Lang.T("Tuần lễ ẩm thực"), mua = Lang.T("tuần lễ ẩm thực"), open = Lang.T("Tuần này ngoài công viên toàn đồ ăn con ơi. Dì đi một vòng về khỏi nấu cơm luôn."),
                 items = new[] { ("tea", Lang.T("Ly chè thập cẩm")), ("com", Lang.T("Hộp gỏi cuốn")), ("parcel", Lang.T("Hũ mắm bà Năm")) } },
@@ -108,7 +108,7 @@ namespace Shipper
             else if (k < 0 && Life.N("lemo:" + f.key) != y)
             {
                 id = "lemo:" + f.key; t = now == Season.TET ? TetOpen(g) : f.open;
-                if (Live) then = () => g.ui.Notify(Lam.Nay is Lam.Do d ? string.Format(Lang.T("Ngoài công viên đã mở sạp đổi tem, quầy trò chơi với {0}."), Low(d.ban)) : Lang.T("Ngoài công viên đã mở sạp đổi tem với quầy trò chơi."));
+                if (Live) then = () => { g.ui.Notify(Lam.Nay is Lam.Do d ? string.Format(Lang.T("Ngoài công viên đã mở sạp đổi tem, quầy trò chơi với {0}."), Low(d.ban)) : Lang.T("Ngoài công viên đã mở sạp đổi tem với quầy trò chơi.")); if (LeKhu.Nay is LeKhu.So s) g.ui.Notify(s.moi); };
             }
             if (t == null) return;
             if (busy) { g.ui.Notify(Up(f.Mua)); return; }

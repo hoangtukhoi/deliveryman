@@ -572,6 +572,8 @@ namespace Shipper
                 else Q(id, nut, kieu == 'j' ? Jump(2) : Tap(1.5f), cau);
             }
 
+            foreach (var s in LeKhu.Tat) Q(LeKhu.Hinh(s.le), Lang.T("Coi hình"), Tap(.6f), s.coi, s.coi2); // tấm hình đủ sổ chơi lễ (LeKhu.cs)
+
             // lều: chui vô nằm một chút
             T("kv-leu", Lang.T("Chui vô nằm"), (g, it) =>
             {

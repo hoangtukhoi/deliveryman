@@ -382,7 +382,7 @@ namespace Shipper
             if (g.mapTitleT > 0 && !g.challenge) // tên map giữa màn hình sau khi qua cầu
             {
                 c.TextOutlined(F12, Maps.Cur.name, SW / 2, 70, Pal.WallYLight, 1);
-                c.TextOutlined(F10, Maps.Cur.desc, SW / 2, 90, Pal.White, 1);
+                c.TextOutlined(F10, Maps.CurDesc, SW / 2, 90, Pal.White, 1);
             }
             PhoneUI.Update(this, g, dt);
             int cardsX = PhoneUI.FullShown ? PhoneUI.X - 158 : SW - 156;
@@ -699,7 +699,7 @@ namespace Shipper
             y += 4;
             c.TextOutlined(F10, Lang.T("Đang giao"), x0 + 2, y - 3, Pal.White, 0);
             y += 12;
-            if (ord.active.Count == 0) foreach (var ln in F10.Wrap(Maps.Cur.noel ? Lang.T("Săn quà giấu quanh phố, ghé ông già Noel") : Maps.Cur.camp ? Lang.T("Ngồi quanh lửa, thả đèn, ngắm trăng") : Maps.Cur.haunt ? Lang.T("Dạo chơi, gặp chuyện lạ thì ghé") : Maps.Cur.town || RealTime.On && ord.offers.Count == 0 && (g.Hour >= RealTime.APP_CLOSE || g.Hour < Game.START_H) ? Lang.T("Đi dạo, ghé chơi thôi") : Lang.T("Click đơn mới để nhận"), cw - 2)) { c.TextOutlined(F10, ln, x0 + 2, y - 2, Pal.ConcreteLight, 0); y += 12; } // câu dài (nhất là bản tiếng Anh) thì xuống dòng
+            if (ord.active.Count == 0) foreach (var ln in F10.Wrap(Maps.Cur.noel ? Lang.T("Săn quà giấu quanh phố, ghé ông già Noel") : Maps.Cur.camp ? HoTrang.Trai ? Lang.T("Chèo xuồng, câu cá, tối ngồi quanh lửa") : Lang.T("Ngồi quanh lửa, thả đèn, ngắm trăng") : Maps.Cur.haunt ? Lang.T("Dạo chơi, gặp chuyện lạ thì ghé") : Maps.Cur.town || RealTime.On && ord.offers.Count == 0 && (g.Hour >= RealTime.APP_CLOSE || g.Hour < Game.START_H) ? Lang.T("Đi dạo, ghé chơi thôi") : Lang.T("Click đơn mới để nhận"), cw - 2)) { c.TextOutlined(F10, ln, x0 + 2, y - 2, Pal.ConcreteLight, 0); y += 12; } // câu dài (nhất là bản tiếng Anh) thì xuống dòng
             foreach (var o in ord.active)
             {
                 bool del = o.stage == Order.DELIVER;

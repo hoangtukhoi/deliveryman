@@ -48,11 +48,13 @@ namespace Shipper
         });
         public static int cur = FIRST, homeMap = FIRST;
         public static MapDef Cur => All[cur];
+        /// <summary>lời tả map đang đứng. Bản giờ thật tính rằm theo lịch âm, và hồ mở thêm đợt cắm trại</summary>
+        public static string CurDesc => RealTime.On && Cur.camp ? HoTrang.Trai ? Lang.T("Đợt cắm trại cuối hè. Lửa trại, chèo xuồng, câu cá, ngủ lều.") : Lang.T("Bãi cắm trại bên hồ trong rừng thông. Lửa trại, thả đèn trời, ngắm trăng.") : Cur.desc;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { cur = homeMap = FIRST; Level.Reset(); }
 
-        public static bool Open(int i) => i >= 0 && i < All.Length && (AllOpen || Level.lv >= All[i].needLv);
+        public static bool Open(int i) => i >= 0 && i < All.Length && (AllOpen || Level.lv >= All[i].needLv || LeKhu.Mo(i)); // mùa lễ: chỗ chơi chính của lễ mở cho mọi cấp
 
         // nút test trong Cài đặt (chỉ có khi Game.TEST_KEYS bật): qua cầu sang mọi map không cần đủ cấp (lưu PlayerPrefs)
         public static bool AllOpen

@@ -554,7 +554,7 @@ namespace Shipper
             story.Update(dt);
             Life.Tick(this, dt);
             Xom.Tick(this, dt);
-            Treo.Tick(this); Lam.Tick(this);
+            Treo.Tick(this); Lam.Tick(this); LeKhu.Tick(this);
             Quen.Tick(this);
             Market.Tick(this);
             Bag.Update(dt);

@@ -106,7 +106,7 @@ namespace Shipper
 
         static void Lai(Game g) { Season.Decorate(g.world); AddStops(); }
         /// <summary>sang ngày mà phố không phải dựng lại: treo thêm nhà mới</summary>
-        public static void NewDay(Game g, int old) { if (Co(Season.Now) && Le.Here(g.world) && RealTime.DateOf(old) != RealTime.DateOf(g.day)) Lai(g); }
+        public static void NewDay(Game g, int old) { if (Co(Season.Now) && Le.Here(g.world) && !g.world.map.Remote && RealTime.DateOf(old) != RealTime.DateOf(g.day)) Lai(g); }
 
         public static void Tick(Game g)
         {

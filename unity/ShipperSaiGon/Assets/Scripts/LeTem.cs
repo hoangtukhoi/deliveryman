@@ -1,7 +1,7 @@
 // Tem lễ, sạp lễ, sổ lễ (PLAN_LE.md mục 3), chỉ bản giờ thật.
 // Trong mùa lễ, giao đơn lễ, chơi trò, tặng quà... đều được tem, mỗi việc mỗi ngày thật chỉ tính mấy lần đầu. Tem đem ra sạp ở công viên (năm map đều có) đổi bộ đồ của lễ đó về bày phòng.
 // Không có hạn, không có quay số: tem xài chưa hết thì năm sau xài tiếp, đồ của lễ nào năm nào cũng quay lại.
-// Lưu trong Life: "tem:<lễ>" số tem đang có, "ld:<việc>" = ngày thật << 5 | số lần hôm nay, "ldt" = ngày thật << 8 | trò nào tính rồi, "lebo:<lễ>" năm gom đủ bộ.
+// Lưu trong Life: "tem:<lễ>" số tem đang có, "ld:<việc>" = ngày thật << 5 | số lần hôm nay, "ldt" = ngày thật << 16 | trò nào tính rồi, "lebo:<lễ>" năm gom đủ bộ.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,8 +18,8 @@ namespace Shipper
 
         /// <summary>đang mùa lễ có phát tem (lễ nào chưa có bộ đồ thì chưa phát)</summary>
         public static bool Live => RealTime.On && Season.Now >= 0 && Game.I != null && !Game.I.challenge && Array.Exists(Town.All, x => x.set == "le-" + Season.Cur.key);
-        /// <summary>map có sạp lễ: thị trấn và bốn khu phố (đồi, hồ, phố Noel thì không)</summary>
-        public static bool Here(World w) => RealTime.On && !w.map.Remote;
+        /// <summary>map có sạp lễ: thị trấn và bốn khu phố, đợt cắm trại thêm bãi trại bên hồ (đồi, phố Noel thì không)</summary>
+        public static bool Here(World w) => RealTime.On && (!w.map.Remote || w.map.camp && HoTrang.Trai);
         public static int Tem => Season.Now < 0 ? 0 : Life.N("tem:" + Season.Cur.key);
         /// <summary>việc này hôm nay được mấy tem rồi</summary>
         public static int Done(int k) { int v = Life.N("ld:" + Jobs[k]); return v >> 5 == RealTime.RDay ? v & 31 : 0; }
@@ -48,12 +48,13 @@ namespace Shipper
         public static void Played(Game g, string id)
         {
             if (!Live) return;
-            int bit = 1 << Mathf.Max(0, Array.IndexOf(Games, id)), v = Life.N("ldt"), had = v >> 8 == RealTime.RDay ? v & 255 : 0;
+            int bit = 1 << Mathf.Max(0, Array.IndexOf(Games, id)), v = Life.N("ldt"), had = v >> 16 == RealTime.RDay ? v & 0xffff : 0;
             if ((had & bit) != 0) return;
-            Life.Set("ldt", RealTime.RDay << 8 | had | bit);
+            Life.Set("ldt", RealTime.RDay << 16 | had | bit);
             Earn(g, TRO);
         }
-        static readonly string[] Games = { "can", "balloon", "fish", "vong", "loto", "nieu", "ro" };
+        static readonly string[] Games = { "can", "balloon", "fish", "vong", "loto", "nieu", "ro", "k0", "k1", "k2", "k3", "k4", "k5", "k6", "k7" }; // k0 tới k7: tám việc trong sổ chơi (LeKhu.cs)
+        internal static void Cho(Game g, int n) { if (Live) Give(g, n); }
         /// <summary>coi xong chuyện riêng của mùa lễ</summary>
         public static void Story(Game g)
         {
@@ -88,6 +89,7 @@ namespace Shipper
             // món tự làm ở bàn trong công viên (LamDo.cs)
             Bo("lam", D("lam-tet", 0, Lang.T("Bình bông tự cắm"), Lam.Ta("tet")));
             Bay(l, Bo, D); // bảy lễ một tuần (LeBo.cs)
+            Bo("so", LeKhu.Do()); // tấm hình thưởng khi đủ sổ chơi (LeKhu.cs)
             return l.ToArray();
         }
         public static FurnDef[] Set(Fest f) => Array.FindAll(Town.All, x => x.set == "le-" + f.key);
@@ -95,7 +97,7 @@ namespace Shipper
         public static bool Full(Fest f) { var s = Set(f); return s.Length > 0 && Array.TrueForAll(s, x => Town.Has(x.id)); }
         public static bool IsSet(string set) => set != null && set.StartsWith("le-");
         /// <summary>tên bộ, ghi trong phòng khi bấm vô món đồ</summary>
-        public static string SetName(string set) { if (set == "le-lam") return Lang.T("Đồ tự làm"); var f = Array.Find(Season.All, x => "le-" + x.key == set); return f == null ? Lang.T("Quà đổi vé") : string.Format(Lang.T("Bộ đồ {0}"), f.name); }
+        public static string SetName(string set) { if (set == "le-lam") return Lang.T("Đồ tự làm"); if (set == "le-so") return Lang.T("Hình kỷ niệm"); var f = Array.Find(Season.All, x => "le-" + x.key == set); return f == null ? Lang.T("Quà đổi vé") : string.Format(Lang.T("Bộ đồ {0}"), f.name); }
         /// <summary>ốp điện thoại thưởng khi đủ bộ</summary>
         public static string CaseOf(Fest f) => f.key == "tt" ? "chep" : f.key == "xm" ? "thong" : f.key;
 
@@ -109,9 +111,12 @@ namespace Shipper
         {
             var f = Season.Cur;
             if (f == null) return;
-            var gs = new GridShop(g, book ? string.Format(Lang.T("Bộ đồ {0}"), f.name) : f.Sap, Lang.T("Mua"), () => book || tab == 0 || f.stall == null ? SetItems(g, f, book) : Season.Buys(g, f));
-            void Panel() { bool t = book || tab == 0 || f.stall == null; gs.side = t ? (u, r, it) => Board(u, r, f) : (Action<Ui, RectInt, GridItem>)null; gs.purse = t ? () => Nt(Tem) : (Func<string>)null; }
-            if (!book && f.stall != null) { gs.tabs = new[] { Lang.T("Đổi tem"), Lang.T("Mua đồ lễ") }; gs.tab = tab; gs.onTab = i => { tab = i; Panel(); }; }
+            // tab: đổi tem, mua đồ lễ (bốn lễ lớn), sổ chơi (lễ một tuần, LeKhu.cs)
+            var ten = new List<string> { book ? Lang.T("Bộ đồ") : Lang.T("Đổi tem") }; int mua = -1, so = -1; if (!book && f.stall != null) { mua = ten.Count; ten.Add(Lang.T("Mua đồ lễ")); } if (LeKhu.Nay != null) { so = ten.Count; ten.Add(Lang.T("Sổ chơi")); }
+            if (tab >= ten.Count) tab = 0;
+            var gs = new GridShop(g, book ? string.Format(Lang.T("Bộ đồ {0}"), f.name) : f.Sap, Lang.T("Mua"), () => tab == so ? LeKhu.Trang() : tab == mua ? Season.Buys(g, f) : SetItems(g, f, book));
+            void Panel() { gs.side = tab == mua ? (Action<Ui, RectInt, GridItem>)null : tab == so ? LeKhu.Khung : (u, r, it) => Board(u, r, f); gs.purse = tab == mua ? (Func<string>)null : tab == so ? () => LeKhu.Dem(LeKhu.Nay) + "/" + LeKhu.TAM : () => Nt(Tem); }
+            if (ten.Count > 1) { gs.tabs = ten.ToArray(); gs.tab = tab; gs.onTab = i => { tab = i; Panel(); }; }
             Panel();
             g.ui.minigame = gs;
             Sfx.Play("select");

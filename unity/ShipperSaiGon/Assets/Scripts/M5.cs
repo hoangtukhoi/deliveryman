@@ -44,10 +44,10 @@ namespace Shipper
                 var m = Maps.All[i];
                 if (m.noel && Maps.Open(i) && !PhoNoel.Open(g)) { ch.Add((m.name + Lang.T(" · chỉ mở nửa đầu tháng Giáng Sinh"), () => g.ui.Toast(Lang.T("Phố Noel chỉ mở từ đầu tháng Giáng Sinh tới hết mùa lễ (ngày ") + PhoNoel.FirstDay(g) + "-" + (PhoNoel.FirstDay(g) + 13) + Lang.T(" mỗi năm). Hôm nay là ngày ") + g.day + "."))); continue; }
                 if (m.noel && Maps.Open(i) && !PhoNoel.Train(g)) { ch.Add((m.name + Lang.T(" · tàu chạy từ 16h"), () => g.ui.Toast(Lang.T("Phố Noel lên đèn lúc chiều tối, tàu chạy từ 16h.")))); continue; }
-                if (m.camp && Maps.Open(i) && !HoTrang.Open(g)) { ch.Add((m.name + Lang.T(" · chỉ mở đêm rằm và mùa Trung Thu"), () => g.ui.Toast(Lang.T("Tàu lên Hồ Trăng Rằm chỉ chạy đêm rằm (ngày 7, 14, 21...) và mùa Trung Thu. Hôm nay là ngày ") + g.day + "."))); continue; }
+                if (m.camp && Maps.Open(i) && !HoTrang.Open(g)) { ch.Add((m.name + Lang.T(" · chỉ mở đêm rằm và mùa Trung Thu"), () => g.ui.Toast(RealTime.On ? Lang.T("Tàu lên Hồ Trăng Rằm chỉ chạy đêm rằm, mùa Trung Thu với đợt cắm trại tháng 8.") : Lang.T("Tàu lên Hồ Trăng Rằm chỉ chạy đêm rằm (ngày 7, 14, 21...) và mùa Trung Thu. Hôm nay là ngày ") + g.day + "."))); continue; }
                 if (m.camp && Maps.Open(i) && !HoTrang.Train(g)) { ch.Add((m.name + Lang.T(" · đêm nay mở, tàu chạy từ 17h"), () => g.ui.Toast(Lang.T("Đêm nay hồ mở trại! Tàu chạy từ 17h, lên kịp ngắm hoàng hôn.")))); continue; }
                 if (m.haunt && Maps.Open(i) && !DoiMa.NightTrain(g)) ch.Add((m.name + Lang.T(" · chỉ có chuyến đêm, từ 18h"), () => g.ui.Toast(Lang.T("Tàu lên Đồi Sương Mù chỉ chạy ban đêm, từ 18h. Ban ngày không có chuyến đâu."))));
-                else if (Maps.Open(i)) ch.Add((m.name + (m.haunt ? Lang.T(" · chuyến đêm") : m.camp ? Lang.T(" · đêm rằm") : m.noel ? Lang.T(" · mùa Noel") : "") + " (" + Data.K(FARE) + ")", () => Ride(g, to)));
+                else if (Maps.Open(i)) ch.Add((m.name + (m.haunt ? Lang.T(" · chuyến đêm") : m.camp ? HoTrang.Trai ? Lang.T(" · cắm trại") : Lang.T(" · đêm rằm") : m.noel ? Lang.T(" · mùa Noel") : "") + " (" + Data.K(FARE) + ")", () => Ride(g, to)));
                 else ch.Add((m.name + Lang.T(" · cần cấp ") + m.needLv, () => g.ui.Toast(Lang.T("Ga đó chưa mở với bạn: lên cấp ") + m.needLv + Lang.T(" đã"))));
             }
             ch.Add((Lang.T("Thôi, chạy xe cho mát"), null));
@@ -64,7 +64,7 @@ namespace Shipper
             int n = Life.Add("metro_rides");
             if (Maps.Cur.haunt && DoiMa.FullMoon(g) && Life.N("d:moon") != g.day) { Life.Set("d:moon", g.day); g.ui.Toast(Lang.T("Đêm nay trăng tròn: ma trên đồi ra đông lắm, nhớ cầm máy chụp!")); }
             if (Maps.Cur.noel && Life.N("noel_arrive") == 0) { Life.Set("noel_arrive", 1); g.ui.Toast(Lang.T("Ga Phố Noel: chuông leng keng, đèn nhấp nháy, ba mươi hai độ mà ai cũng choàng khăn.")); return; }
-            if (Maps.Cur.camp && Life.N("camp_arrive") == 0) { Life.Set("camp_arrive", 1); g.ui.Toast(Lang.T("Ga Hồ Trăng Rằm: mùi khói củi thông, tiếng đàn ghi-ta, trăng tròn vành vạnh trên mặt hồ.")); return; }
+            if (Maps.Cur.camp && Life.N("camp_arrive") == 0) { Life.Set("camp_arrive", 1); g.ui.Toast(HoTrang.Trai ? Lang.T("Ga Hồ Trăng Rằm: mới bước xuống đã nghe mùi khói củi thông, tụi nhỏ chạy rần rần quanh mấy cái lều.") : Lang.T("Ga Hồ Trăng Rằm: mùi khói củi thông, tiếng đàn ghi-ta, trăng tròn vành vạnh trên mặt hồ.")); return; }
             if (Maps.Cur.haunt && Life.N("haunt_arrive") == 0) { Life.Set("haunt_arrive", 1); g.ui.Toast(Lang.T("Ga cuối: Đồi Sương Mù. Cửa tàu mở ra toàn sương, có ai đó vẫy tay chào...")); return; }
             g.ui.Toast(n == 1 ? Lang.T("Chuyến tàu điện đầu tiên! Mát lạnh, êm ru, xe máy chờ sẵn ở cửa ga") : Lang.T("Tới ga ") + Maps.Cur.name);
             if (Maps.Cur.Remote && !Life.Today("train_tale") && UnityEngine.Random.value < .4f) { Life.Mark("train_tale"); TrainTale(g); }

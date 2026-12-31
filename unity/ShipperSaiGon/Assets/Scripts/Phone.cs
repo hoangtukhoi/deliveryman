@@ -486,7 +486,7 @@ namespace Shipper
                 (11, Lang.T("Giờ cơm trưa: đơn nhiều hơn")),
             };
             if (Fair.Day(g.day)) l.Add((17, Lang.T("Hội chợ đêm mở")));
-            if (HoTrang.Open(g)) l.Add((17, Lang.T("Hồ Trăng Rằm mở, có tàu đêm")));
+            if (HoTrang.Open(g) && !HoTrang.Trai) l.Add((17, Lang.T("Hồ Trăng Rằm mở, có tàu đêm")));
             l.Add((18, Lang.T("Lên đèn, tàu đêm chạy")));
             l.Add((21, Lang.T("Đồi Sương Mù nổi sương, ma ra")));
             l.Add((RealTime.On ? RealTime.APP_CLOSE : 22, Lang.T("App Giao Lẹ nghỉ")));

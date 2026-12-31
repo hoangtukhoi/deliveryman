@@ -54,4 +54,6 @@
 54	Test22.cs	trái tim
 55	Test22.cs	kín
 56	Test23.cs	Anh tên Chín
-57	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được
+57	TestLe.cs	Rằm sau
+58	TestLe.cs	ánh trung thu
+59	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được

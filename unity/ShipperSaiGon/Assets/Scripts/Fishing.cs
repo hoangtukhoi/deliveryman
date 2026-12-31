@@ -198,7 +198,7 @@ namespace Shipper
             state = SHOW; t = 0;
             if (got == null) { g.ui.Toast(junk); if (dut) Sfx.Play("lose"); state = READY; return; }
             cm = FishBook.Cm(got);
-            (fresh, rec) = FishBook.Record(g, got, cm);
+            (fresh, rec) = FishBook.Record(g, got, cm); if (got.spot == FishBook.LAKE) LeKhu.Xong(g, "ca");
             Sfx.Play(got.rare >= 2 || fresh ? "win" : "coin");
             if (got.bag == null) { g.ui.Toast(Lang.T("Trời, rùa biển! Chụp tấm hình rồi thả nó về biển thôi. (Sổ ghi: đã gặp)")); return; }
             if (SongLau.Give(g, got.bag, 1) == 0) g.ui.Toast(Lang.T("Túi đầy, đành thả ") + got.name.ToLower() + Lang.T(" về nước"));

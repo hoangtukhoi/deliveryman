@@ -20,7 +20,7 @@ namespace Shipper
         {
             bad = all = 0; Shot.At(g, 10f); keep = RealTime.offsetH;
             void Part(string id, string n, Action a) { if (part != "" && part != id) return; try { Fresh(g); a(); } catch (Exception e) { Ok(n + ": loi " + e, false); } RealTime.offsetH = keep; g.day = RealTime.Day; Clear(g); }
-            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g));
+            Part("lich", "lich le", () => Calendar(g)); Part("loi", "loi Di Nga", () => Words(g)); Part("tem", "tem le", () => Stamps(g)); Part("quay", "quay bon khu", () => Corners(g)); Part("tro", "luat ba tro", () => Rules(g)); Part("treo", "phu treo do", () => Hang(g)); Part("lam", "ban cam bong", () => Vase(g)); Part("ten", "ten don rut gon", () => ShortNames(g)); Part("bo", "bay le mot tuan", () => Weeks(g)); Part("so", "so choi le", () => Books(g)); Part("trai", "cam trai o ho", () => Camp(g));
             Debug.Log("TEST XONG le " + part + " hong=" + bad + " tong=" + all);
         }
 
@@ -61,6 +61,8 @@ namespace Shipper
                     var l = g.story.TestTitles(); var lot = g.world.custLots; Order D(string id, int pay, int st) => new Order { it = Data.Items[1], shop = Data.Items[1].lot, c = lot[7], d = 900, name = Data.Names[0], ttl = 40, pay = pay, story = id, title = l.Find(x => x.id == id).title, stage = st, t = 74, cookNeed = 9 };
                     At(1); g.orders.offers.Clear(); g.orders.active.Clear(); g.orders.offerTimer = 99; g.orders.offers.Add(D("tr_khong_ai_hoi", 25000, 0)); g.orders.offers.Add(D("anh_tuan_chan_duong", 120000, 0)); g.orders.active.Add(D("con_ga_song", 45000, 0)); g.orders.active.Add(D("be_na_banh_sinh_nhat", 60000, Order.DELIVER)); break;
                 }
+                case "choi": At(p.Length > 3 ? int.Parse(p[3]) : 1); Life.Set("so:" + f.key, p.Length > 2 ? int.Parse(p[2]) : 0); if (p.Length > 4) Le.Stall(g, true); else Le.Stall(g); { var gs = (GridShop)g.ui.minigame; gs.ShotTab(gs.tabs.Length - 1); } break; // le-choi-<bit>-<map>[-dt]: trang sổ chơi ở sạp, hay mở từ điện thoại
+                case "hinh": Town.furn.Add("giuong"); Town.furn.Add(LeKhu.Hinh(f.key)); Room.AutoPlace(LeKhu.Hinh(f.key)); g.EnterHome(); g.home.TestNote(LeKhu.Hinh(f.key)); break; // tấm hình thưởng treo trong phòng
                 case "so": Have(4); Le.Earn(g, Le.DON, 3); Le.Stall(g, true); break;
                 case "phong": Town.furn.Add("giuong"); Have(99); g.EnterHome(); if (p.Length > 2) g.home.TestNote("le-" + p[2]); break; // cả bộ bày trong phòng
                 case "nay": At(1); Have(4); g.ui.phoneOpen = true; PhoneUI.app = PhoneUI.TODAY; break;
@@ -308,6 +310,41 @@ namespace Shipper
         }
 
         // ---------- tên đơn trên thẻ (TenGon trong Orders.cs) ----------
+        // ---------- sổ chơi lễ (LeKhu.cs) ----------
+        static readonly Dictionary<string, (int m, int d)> Hen = new Dictionary<string, (int, int)> { ["p8"] = (3, 4), ["hoa"] = (4, 12), ["sn"] = (5, 17), ["he"] = (6, 3), ["nhac"] = (7, 12), ["trai"] = (8, 20), ["an"] = (11, 16) };
+        static void Books(Game g)
+        {
+            string s = ""; To(g, 2027, 1, 18); LeKhu.Xong(g, "keo"); Ok("ngoai mua khong co so", LeKhu.Nay == null && Life.N("so:trai") == 0);
+            foreach (var b in LeKhu.Tat)
+            {
+                Fresh(g); var (m, d) = Hen[b.le]; To(g, 2027, m, d); if (LeKhu.Nay != b) { s += b.le + " khong thay so "; continue; }
+                var ma = new HashSet<string>(); for (int i = 0; i < b.v.Length; i++) { var v = b.v[i]; if (!ma.Add(v.id) || string.IsNullOrEmpty(v.ten) || string.IsNullOrEmpty(v.ta) || !Art.Has("props/so/" + b.le + "-" + i)) s += b.le + "-" + i + " "; }
+                if (b.v.Length != LeKhu.TAM || !Art.Has("props/room2-" + LeKhu.Hinh(b.le)) || Town.Def(LeKhu.Hinh(b.le)) == null || Toys.Of(LeKhu.Hinh(b.le)) == null || Town.Def(LeKhu.Hinh(b.le)).set != "le-so") s += b.le + " thieu mon ";
+                var im = Art.Img("props/room2-" + LeKhu.Hinh(b.le)); if (im.w > 46 || im.h > 34) s += b.le + " hinh " + im.w + "x" + im.h + " ";
+                for (int i = 0; i < 7; i++) { LeKhu.Xong(g, b.v[i].id); LeKhu.Xong(g, b.v[i].id); } int t7 = Le.Tem; if (LeKhu.Dem(b) != 7 || Town.Has(LeKhu.Hinh(b.le)) || t7 != Le.Cap[Le.TRO]) s += b.le + " bay viec: " + LeKhu.Dem(b) + "," + t7 + " ";
+                LeKhu.Xong(g, b.v[7].id, false); int t8 = Le.Tem; LeKhu.Xong(g, b.v[7].id, false); if (LeKhu.Dem(b) != 8 || !Town.Has(LeKhu.Hinh(b.le)) || t8 != t7 + Le.STORY || Le.Tem != t8) s += b.le + " du so: " + LeKhu.Dem(b) + "," + t8 + " ";
+                var ex = Life.Export(); Life.Import(null); if (LeKhu.Dem(b) != 0) s += b.le + " xoa "; Life.Import(ex); To(g, 2028, m, d); if (LeKhu.Dem(b) != 8) s += b.le + " nam sau mat dau ";
+                To(g, 2027, m, d); int lv = Level.lv; Level.lv = 1; bool mo = b.map == 0 || Maps.Open(b.map); To(g, 2027, 1, 18); bool dong = b.map < 2 || !Maps.Open(b.map); Level.lv = lv; if (!mo || !dong) s += b.le + " mo map " + mo + dong + " "; To(g, 2027, m, d);
+                foreach (bool dt in new[] { false, true }) { Clear(g); Le.Stall(g, dt); var gs = (GridShop)g.ui.minigame; gs.ShotTab(gs.tabs.Length - 1); for (int i = 0; i < 3; i++) gs.Draw(g.ui, .02f); if (LeKhu.Trang().Count != 8) s += b.le + " trang so "; gs.ShotTab(0); } Clear(g);
+            }
+            Ok("so choi: tam viec, du hinh, danh dau mot lan, du so co tam hinh", s == "", s);
+        }
+        static void Camp(Game g)
+        {
+            int back = Array.IndexOf(Maps.All, g.world.map), lv = Level.lv; Level.lv = 1; To(g, 2027, 8, 20); Pho(g, 10);
+            Ok("dot cam trai: ho mo ban ngay, cap mot cung len duoc", HoTrang.Trai && HoTrang.Open(g) && HoTrang.Train(g) && Maps.Open(6) && !DoiMa.FullMoon(g));
+            g.SwitchMap(6, 1); string s = ""; foreach (var k in new[] { "fest", "lam", "fish", "metro" }) if (!Food.stops.Exists(x => x.kind == k)) s += k + " "; if (!Food.stops.Exists(x => x.kind == "m7" && x.id == "boat") || Food.stops.Exists(x => x.kind == "fair" || x.kind == "treo")) s += "stop "; Ok("ben ho co sap, ban lam bang, xuong, cho cau", s == "", s);
+            int ngay = LeKhu.TestNguoi; Pho(g, 19.5f); LeKhu.Tick(g); int toi = LeKhu.TestNguoi; Ok("co nguoi cam trai, toi thi ngoi quanh lua", ngay >= 4 && toi >= 3, ngay + " " + toi);
+            // làm thật từng việc, sổ đánh dấu
+            var so = LeKhu.Cua("trai"); int Co(string id) => LeKhu.Co(so, Array.FindIndex(so.v, v => v.id == id)) ? 1 : 0; s = ""; void Can(string id) { if (Co(id) == 0) s += id + " "; Clear(g); }
+            HoTrang.Poke(g, "fire"); Click(g, 1); Click(g, 1); Can("keo"); HoTrang.Poke(g, "fire"); Click(g, 2); Can("ke"); HoTrang.Poke(g, "fire"); Click(g, 3); Can("hat"); HoTrang.Poke(g, "chief"); Click(g, 1); Can("cui");
+            HoTrang.Poke(g, "boat"); if (!HoTrang.boating) s += "len xuong "; HoTrang.Poke(g, "dock"); Can("xuong"); Ok("choi o ho thi so danh dau", s == "", s);
+            // tháng 8 chưa tới Trung Thu: hỏi chú Năm, ghé sạp đèn thì không ai nói chuyện rằm sau, bánh trung thu
+            s = ""; string Loi() { var m = g.ui.modal; if (m == null) return ""; string t = ""; foreach (var l in m.lines) t += l.Item2 + " "; return t + string.Join(" ", m.buttons); } void Soi(string o) { string t = Loi(); if (t == "" || t.Contains("Rằm sau") || t.Contains("ánh trung thu")) s += o + " "; Clear(g); }
+            HoTrang.Poke(g, "chief"); Soi("chu Nam"); HoTrang.Poke(g, "chief"); Click(g, 0); Soi("hoi ho"); HoTrang.Poke(g, "fire"); Soi("lua trai"); HoTrang.Enter(g, "sap_den_troi"); Soi("sap den"); Life.Set("lantern_n", 4); HoTrang.Enter(g, "sap_den_troi"); Click(g, 0); Click(g, 0); Soi("du nam den"); Ok("dot cam trai khong nhac toi ram sau, banh trung thu", s == "", s);
+            To(g, 2027, 8, 25); Pho(g, 10); Ok("het dot thi ho dong lai", !HoTrang.Trai && !HoTrang.Open(g) && !Maps.Open(6)); Level.lv = lv; g.SwitchMap(back, 1);
+        }
+
         static void ShortNames(Game g)
         {
             string s = "", la = ""; int dai = 0, ngan = 0; var co = new HashSet<string>(); const int W = 97; // chỗ còn lại trên thẻ đơn mới khi tiền ship hai số

@@ -150,7 +150,7 @@ namespace Shipper
         public static readonly List<Vector3> Lights = new List<Vector3>(); // đồ phát sáng: x, y, bán kính (khoét vào lớp phủ đêm)
         static readonly List<Vector3> mine = new List<Vector3>();          // trong đó đèn nào của đồ lễ: treo lại thì chỉ gỡ mấy cái này
 
-        static void Put(string name, float x, float y, int order = int.MinValue, bool top = false)
+        internal static void Put(string name, float x, float y, int order = int.MinValue, bool top = false)
         {
             string p = "fest/" + name;
             if (!Art.Has(p)) return;
@@ -171,7 +171,8 @@ namespace Shipper
             int f = Now;
             if (w.map.town || Le.Here(w)) Town(w, f);
             if (f < 0) return;
-            if (Le.Here(w) && Treo.Co(f)) { Treo.Build(w, f, deco); foreach (var l in Treo.Da) House(l, f); } // giờ thật: xóm treo dần từng bữa, nhà nào đang treo dở thì nhờ mình phụ (Treo.cs)
+            LeKhu.Build(w, deco); // chỗ chơi chính của lễ (LeKhu.cs)
+            if (Le.Here(w) && !w.map.Remote && Treo.Co(f)) { Treo.Build(w, f, deco); foreach (var l in Treo.Da) House(l, f); } // giờ thật: xóm treo dần từng bữa, nhà nào đang treo dở thì nhờ mình phụ (Treo.cs)
             else foreach (var l in w.lots) if (Hash(l) % 100 < 78) House(l, f);
             if (!w.map.town) foreach (var b in w.blocks) if (b.Normal) Strings(b, f);
         }
@@ -251,7 +252,7 @@ namespace Shipper
                     foreach (var (n, dx, dy) in f == TT ? new[] { ("lantern-coc-do", -34, 12), ("star-coc", -54, 15), ("trong-to", -76, 15), ("lantern-coc-vang", 30, 12), ("star-coc", 49, 15) }
                         : new[] { ("tet-mai-to", -46, 9), ("tet-dua", -29, 21), ("tet-van-tho", -60, 21), ("trong-to", -78, 15), ("tet-dao-to", 42, 9), ("tet-cuc", 27, 21), ("tet-van-tho", 53, 21) }) Put(n, p.x + dx, y + dy);
                 }
-                else if (f > TET) foreach (var (n, dx, dy) in Le.CanhSap(f)) Put(n, p.x + dx, p.y + dy);
+                else if (f > TET) { if (!w.map.camp) foreach (var (n, dx, dy) in Le.CanhSap(f)) Put(n, p.x + dx, p.y + dy); } // bên hồ chật, chỉ để cái sạp
                 else
                 {
                     string a = f == TT ? "lantern-yellow" : f == HW ? "hw-pumpkins2" : f == XM ? "xm-tree" : "tet-mai";
@@ -266,7 +267,7 @@ namespace Shipper
             string s = f >= 0 ? All[f].key + "-string" : "tt-string";
             for (int i = 0; i < 4; i++) Put(s, (b.ox + 9) * T + (i - 1.5f) * 70, (b.oy + 9.6f) * T - 78, 20003, true);
         }
-        public static Vector2 StallPos(World w) { var b = Park(w); return new Vector2((b.ox + 9) * World.T, (b.oy + 15.2f) * World.T); }
+        public static Vector2 StallPos(World w) { var b = Park(w); return w.map.camp ? new Vector2((b.ox + 5.6f) * World.T, (b.oy + 9.9f) * World.T) : new Vector2((b.ox + 9) * World.T, (b.oy + 15.2f) * World.T); }
 
         public static void AddStops(World w)
         {

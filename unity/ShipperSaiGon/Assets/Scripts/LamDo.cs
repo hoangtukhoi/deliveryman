@@ -156,7 +156,7 @@ namespace Shipper
         // ---------- cái bàn ngoài công viên ----------
         static SpriteRenderer co; static Sprite[] fr; static Vector2 at; static float noi;
         public static bool Co(World w) => Nay is Do d && !w.map.town && Le.Here(w) && Season.Park(w) != null && Art.Has("fest/ban-" + d.le);
-        public static Vector2 Cho(World w) { var b = Season.Park(w); return new Vector2((b.ox + 2.6f) * World.T, (b.oy + 9.8f) * World.T); }
+        public static Vector2 Cho(World w) { var b = Season.Park(w); return w.map.camp ? new Vector2((b.ox + 11.6f) * World.T, (b.oy + 12.05f) * World.T) : new Vector2((b.ox + 2.6f) * World.T, (b.oy + 9.8f) * World.T); }
         /// <summary>người đứng sau bàn; cái bàn thì Season.Town đặt</summary>
         public static void Build(World w, Transform root)
         {
@@ -245,7 +245,7 @@ namespace Shipper
             g.ui.minigame = null; string id = Lam.Id(d.le);
             g.ui.Toast(goi ? Lang.T("Gói xong rồi, ghé nhà người quen thì bấm Tặng món.") : string.Format(thay ? Lang.T("Đã thay {0} mới trong phòng.") : Lang.T("Đã đem {0} về phòng."), d.ngan) + (Room.Stored(id) ? Room.GiftNote(id) : ""));
             if (!Life.Today("lam")) { Life.Mark("lam"); Life.Soul(g, 1); }
-            if (Le.Earn(g, Le.LAM, 2) == 0) Needs.Buff("vui");
+            if (Le.Earn(g, Le.LAM, 2) == 0) Needs.Buff("vui"); LeKhu.Xong(g, "lam", false);
         }
 
         // ---------- chuột, ngón tay, phím ----------
