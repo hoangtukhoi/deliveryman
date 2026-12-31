@@ -149,6 +149,7 @@ namespace Shipper
             { "den-bi-ngo-lon", new Lamp(0, 12, 38, ORANGE) }, { "dau-bi", new Lamp(0, 8, 28, ORANGE) }, { "ma-bi", new Lamp(0, 9, 32, ORANGE) }, { "cay-thong", new Lamp(0, 20, 38, YELLOW) },
             { "caphe-banh", new Lamp(0, 17, 28, WARM) }, { "caphe-open", new Lamp(0, 4, 26, GREEN) }, { "kem-quay", new Lamp(0, 17, 30, COOL) }, { "mo-daytim", new Lamp(0, 7, 28, PINK) },
             { "kv-denquay", new Lamp(-6, 30, 52, 0xfff0d2) }, { "kv-dendong", new Lamp(0, 8, 40, WARM) }, { "be-ca", new Lamp(0, 24, 30, SEA) }, { "kv-hoca", new Lamp(0, 24, 34, SEA) }, { "game-thung", new Lamp(0, 22, 22, COOL) }, { "game-dua", new Lamp(0, 18, 22, COOL) },
+            { "le-den", new Lamp(0, 16, 40, RED) }, { "le-chai", new Lamp(0, 9, 34, SEA) },
         };
         // mấy món này sáng mà không có nút tắt (đang có việc khác khi bấm vào)
         static readonly HashSet<string> Always = new HashSet<string> { "be-ca", "kv-hoca", "game-thung", "game-dua", "caphe-banh", "kem-quay" };

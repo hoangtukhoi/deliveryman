@@ -706,10 +706,11 @@ namespace Shipper
         FurnDef note; float noteT; bool catIn;
         void DrawNote(Ui u, Canvas32 c)
         {
-            var f = note; bool mk = noteTx == null && f.set != null && f.set != "kv" && f.set != "st"; string line = noteTx ?? f.desc, head = f.name;
+            var f = note; bool mk = noteTx == null && Market.Sold(f); string line = noteTx ?? f.desc, head = f.name;
             if (noteTx != null) { }
             else if (mk) head += " · " + Market.Sets[Market.SetIdx(f.set)].who;
             else if (f.set == "kv") { var k = Market.Keep(f.id); head += " · " + k.who; line = f.desc; }
+            else if (Le.IsSet(f.set)) head += " · " + Le.SetName(f.set);
             const int W0 = 356; int tx = 142 + (mk ? 50 : 12); var ls = u.F10.Wrap(line, W0 - (mk ? 50 : 12) - 12); int n = Mathf.Min(3, ls.Count), h = Mathf.Max(mk ? 48 : 30, (n > 2 ? 26 : 22) + n * 13);
             int y0 = 354 - h;
             GridShop.Wood(c, 142, y0, W0, h);

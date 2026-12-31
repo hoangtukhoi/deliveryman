@@ -204,6 +204,7 @@ namespace Shipper
             Life.Mark("gift:" + f.key);
             g.ui.minigame = null;
             Add(g, f, pts);
+            if (pts > 0) Le.Earn(g, Le.TANG);
             Sfx.Play(pts > 0 ? "pick" : "lose");
             bool sad = pts < 0 && Art.Has("people/portraits/portrait-" + f.face + "-sad");
             Life.Say(g, f.name, sad ? f.face + "-sad" : f.face, f.name, say);

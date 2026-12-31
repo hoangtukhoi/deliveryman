@@ -171,6 +171,7 @@ namespace Shipper
                 if (m is CatchChicken) { Stick(); Round(K.Brake, "SPACE", 590 + q, 284, R); Round(K.Enter, "ENTER", 590 + q, 204, 26); }
                 else if (m is CrowdWeave || m is FireHose) { Stick(); Round(K.Brake, "SPACE", 596 + q, 300, R); }
                 else if (m is ChaseEscape || m is StairClimb) { Round(K.Left, "←", 48 - q, 290, R); Round(K.Right, "→", 130 - q, 290, R); Round(K.Brake, "SPACE", 592 + q, 290, R); }
+                else if (m is PotSmash ps) { if (ps.Di) { Round(K.Left, "←", 48 - q, 290, R); Round(K.Right, "→", 130 - q, 290, R); Round(K.Brake, Lang.T("Đập"), 592 + q, 290, R + 2); } }
                 else if (m is DanceTrend) // bốn mũi tên cùng bên trái, mỗi nút một ngón riêng để bấm nhanh
                 {
                     Round(K.Up, "↑", center.x, center.y - 42, 24); Round(K.Down, "↓", center.x, center.y + 42, 24);

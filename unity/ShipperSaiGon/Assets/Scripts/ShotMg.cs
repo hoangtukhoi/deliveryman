@@ -98,6 +98,22 @@ namespace Shipper
                 object b = null; foreach (var x in (System.Collections.IEnumerable)Truong(m, "bals").GetValue(m)) { float y = Lay<float>(x, "y"); if (Lay<float>(x, "pop") <= 0 && y > 110 && y < 270 && (b == null || y < Lay<float>(b, "y"))) b = x; }
                 if (b == null) return; Dat(m, "ax", Lay<float>(b, "x").ToString(CultureInfo.InvariantCulture)); Dat(m, "ay", (Lay<float>(b, "y") - 24).ToString(CultureInfo.InvariantCulture)); if (k % 40 == 39) m.Key(-2);
             }
+            else if (m is RingToss) // nhắm cổ chai còn trống, dãy trong trước; đè tới lúc bóng vòng trượt tới đúng hàng thì thả
+            {
+                if (Lay<float>(m, "fly") >= 0 || Lay<float>(m, "cho") > 0 || Lay<int>(m, "rings") == 0 || k < 40) return; object b = null; int j = 0, muon = Lay<int>(m, "rings");
+                foreach (var x in (System.Collections.IEnumerable)Truong(m, "chai").GetValue(m)) if (Lay<int>(x, "day") == (muon % 3) && ++j == 2 + muon % 3) b = x;
+                float bx = Lay<int>(b, "x"), ax = Mathf.MoveTowards(Lay<float>(m, "ax"), bx, 3); Dat(m, "ax", ax.ToString(CultureInfo.InvariantCulture)); if (Mathf.Abs(ax - bx) > 1) return;
+                float y = Mathf.Lerp(240, 112, Mathf.PingPong(Lay<float>(m, "keo") * .72f, 1)); if (!Lay<bool>(m, "de") || Mathf.Abs(y - Lay<int>(b, "y")) > 2.5f) Shot.Gia.Add(K.Brake);
+            }
+            else if (m is LotoGame lt)
+            {
+                if (k == 40) lt.Lua(1); if (k < 60 || k % 24 != 0) return; int so = lt.TestSo, o = so > 0 ? Array.IndexOf(lt.TestTo, so) : -1; // có số thì đặt hột, không thì giục hô tiếp
+                if (lt.TestNhat == 5) lt.LaKinh(); else if (o >= 0 && !Lay<bool[]>(m, "hot")[o]) lt.Dat(o); else lt.HoTiep();
+            }
+            else if (m is PotSmash ps)
+            {
+                if (!ps.Di) return; float d = ps.TestLech; if (Mathf.Abs(d) > 5) Shot.Gia.Add(d > 0 ? K.Right : K.Left); else if (k % 20 == 0) m.Key(-2);
+            }
             else if (m is FishScoop)
             {
                 if (k < 30) return; float x0 = Lay<float>(m, "ax"), y0 = Lay<float>(m, "ay"), gan = 9999, fx = 0, fy = 0; // rê vợt tới con gần nhất, nhúng xuống, nó bơi vô giữa thì nhấc

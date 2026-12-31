@@ -254,11 +254,14 @@ namespace Shipper
             foreach (var f in KeepGoods()) Add(f);
             foreach (var f in Roof.Goods()) Add(f); // sáu chậu bông trồng trên sân thượng (SanThuong.cs)
             l.AddRange(Gallery.Defs()); // tranh mình vẽ (Ve.cs)
+            foreach (var f in Le.Goods()) Add(f); // bộ đồ mỗi lễ (LeTem.cs)
             return l.ToArray();
         }
 
         public static FurnDef[] Items => _Items.V;
-        static readonly Tr<FurnDef[]> _Items = new Tr<FurnDef[]>(() => Array.FindAll(Town.All, f => f.set != null && f.set != "kv" && f.set != "st"));
+        static readonly Tr<FurnDef[]> _Items = new Tr<FurnDef[]>(() => Array.FindAll(Town.All, Sold));
+        /// <summary>đồ rao bán ở Chợ Đồ Cũ: có người bán, có bộ. Kỷ vật (kv), chậu sân thượng (st), đồ lễ (le-) thì không</summary>
+        public static bool Sold(FurnDef f) => f.set != null && f.set != "kv" && f.set != "st" && !Le.IsSet(f.set);
         public static FurnDef[] OfSet(string set) => Array.FindAll(Town.All, f => f.set == set);
         public static FurnDef Def(string id) => Town.Def(id);
         public static KeepDef Keep(string id) => Array.Find(Keeps, k => k.id == id);

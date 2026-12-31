@@ -837,6 +837,7 @@ namespace Shipper
                 case string va when va.StartsWith("va-"): TestVa.Scene(g, va); break;
                 case string s10 when s10.StartsWith("selftest10"): TestVa.Go(g, s10.Length > 11 ? s10.Substring(11) : ""); break; // việc cuối ngày ở bản giờ thật: vé số, âm tiền, màn kết (TestVa.cs)
                 case string st9 when st9.StartsWith("selftest9"): TestLe.Go(g, st9.Length > 10 ? st9.Substring(10) : ""); break; // lễ mỗi tháng (Le.cs)
+                case string le when le.StartsWith("le-"): TestLe.Scene(g, le); break; // chụp mùa lễ (TestLe.cs)
                 case "selftest8": Test25.Rest(g); break; // bản 2.1.1: nằm giường hết buồn ngủ
                 case string ng when ng.StartsWith("ngu-") || ng.StartsWith("moi-"): Test25.SleepScene(g, ng); break;
                 case string st7 when st7.StartsWith("selftest7"): Test25.Go(g, st7.Length > 10 ? st7.Substring(10) : ""); break; // bản 2.1.1: nhà hàng xóm

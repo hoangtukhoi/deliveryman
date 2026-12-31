@@ -121,7 +121,13 @@ namespace Shipper
         public static void Loi(Ui u, string s, int x, int y, int rong, int lo = 6, int hi = Ui.SW - 6)
         {
             var c = u.c; var ls = u.F10.Wrap(s, rong); for (int k = rong - 10; k >= 110; k -= 10) { var n = u.F10.Wrap(s, k); if (n.Count > ls.Count) break; ls = n; } // chia dòng cho đều
-            int w = 0; foreach (var q in ls) w = Mathf.Max(w, u.F10.Width(q)); w += 16; int h = ls.Count * 13 + 6, bx = Mathf.Clamp(x - w / 2, lo, hi - w), by = y - h - 3, tx = Mathf.Clamp(x, bx + 6, bx + w - 7);
+            Bong(u, ls, x, y, 0, lo, hi);
+        }
+
+        /// <summary>bong bóng thoại đã chia dòng sẵn, rộng ít nhất be điểm (để chữ hiện dần mà khung khỏi giật)</summary>
+        public static void Bong(Ui u, List<string> ls, int x, int y, int be = 0, int lo = 6, int hi = Ui.SW - 6)
+        {
+            var c = u.c; int w = be; foreach (var q in ls) w = Mathf.Max(w, u.F10.Width(q)); w += 16; int h = ls.Count * 13 + 6, bx = Mathf.Clamp(x - w / 2, lo, hi - w), by = y - h - 3, tx = Mathf.Clamp(x, bx + 6, bx + w - 7);
             c.Fill(bx + 1, by, w - 2, h, Pal.Outline); c.Fill(bx, by + 1, w, h - 2, Pal.Outline); c.Fill(bx + 1, by + 1, w - 2, h - 2, Pal.White);
             c.Fill(tx - 2, by + h - 1, 5, 2, Pal.Outline); c.Fill(tx - 1, by + h - 1, 3, 1, Pal.White); c.Fill(tx - 1, by + h + 1, 3, 1, Pal.Outline);
             for (int i = 0; i < ls.Count; i++) c.Text(u.F10, ls[i], bx + 8, by + 2 + i * 13, Pal.Outline);

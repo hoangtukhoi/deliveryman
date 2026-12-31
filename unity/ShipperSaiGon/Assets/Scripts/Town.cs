@@ -23,6 +23,7 @@ namespace Shipper
         public bool gift;           // không bán: được tặng hoặc tự kiếm
         public string set;          // bản 2.1: thuộc bộ nào của Chợ Đồ Cũ ("kv" = kỷ vật), null = đồ của các bản trước
         public bool wall;           // treo tường (đồ bản 2.1; đồ cũ xem Room.Wall)
+        public int tem;             // đồ lễ (set "le-..."): đổi mấy tem (LeTem.cs)
     }
 
     public static class Town

@@ -250,7 +250,7 @@ namespace Shipper
         {
             if (!Life.Has("leu")) return;
             Life.Del("leu"); Needs.Eat(12, 2, "am"); Life.Soul(g, 1);
-            g.ui.Toast(Maps.Cur.camp ? Lang.T("Ngủ lều một giấc dậy, Chú Năm rót cho ly trà nóng với trái bắp nướng. (Ấm bụng)") : Lang.T("Hồi ở trại về, Chú Năm gói theo cho trái bắp nướng, còn nóng hổi. (Ấm bụng)"));
+            g.ui.Toast(Maps.Cur.camp ? Lang.T("Ngủ một giấc dậy, Chú Năm rót cho ly trà nóng, đưa thêm trái bắp nướng. (Ấm bụng)") : Lang.T("Lúc ở trại về, Chú Năm gói cho trái bắp nướng đem theo, vẫn còn ấm. (Ấm bụng)"));
         }
 
         // ---------- rước đèn ----------

@@ -137,9 +137,9 @@ namespace Shipper
         }
 
         // ---------- ốp ----------
-        public static readonly string[] CaseIds = { "den", "xanh", "trong", "go", "trungthu", "noel" };
-        public static string CaseName(string id) => id == "xanh" ? Lang.T("Xanh Giao Lẹ") : id == "trong" ? Lang.T("Ốp trong dán sticker") : id == "go" ? Lang.T("Gỗ Sài Gòn") : id == "trungthu" ? Lang.T("Đêm Trung Thu") : id == "noel" ? Lang.T("Noel") : Lang.T("Đen trơn");
-        static string CaseHow(string id) => id == "xanh" ? Lang.T("Giao đủ 50 đơn") : id == "trong" ? Lang.T("Đặt trên app 80k") : id == "go" ? Lang.T("Đặt trên app 150k") : id == "trungthu" ? Lang.T("Quà mùa Trung Thu") : id == "noel" ? Lang.T("Quà mùa Noel") : "";
+        public static readonly string[] CaseIds = { "den", "xanh", "trong", "go", "trungthu", "noel", "tet" }; // bản lưu nhớ theo thứ tự: thêm thì nối ở cuối
+        public static string CaseName(string id) => id == "xanh" ? Lang.T("Xanh Giao Lẹ") : id == "trong" ? Lang.T("Ốp trong dán sticker") : id == "go" ? Lang.T("Gỗ Sài Gòn") : id == "trungthu" ? Lang.T("Đêm Trung Thu") : id == "noel" ? Lang.T("Noel") : id == "tet" ? Lang.T("Hoa mai") : Lang.T("Đen trơn");
+        static string CaseHow(string id) => id == "xanh" ? Lang.T("Giao đủ 50 đơn") : id == "trong" ? Lang.T("Đặt trên app 80k") : id == "go" ? Lang.T("Đặt trên app 150k") : id == "trungthu" ? Lang.T("Quà mùa Trung Thu") : id == "noel" ? Lang.T("Quà mùa Noel") : id == "tet" ? Lang.T("Đủ bộ đồ Tết") : "";
         static int CasePrice(string id) => id == "trong" ? 80000 : id == "go" ? 150000 : 0;
         public static bool Has(string id) => id == "den" || Life.N("case:" + id) > 0;
         public static string Cur { get { var s = CaseIds[Mathf.Clamp(Life.N("case_cur"), 0, CaseIds.Length - 1)]; return Has(s) ? s : "den"; } }
@@ -158,7 +158,7 @@ namespace Shipper
             if (Season.Now == Season.XM || PhoNoel.Open(g)) Give(g, "noel");
         }
 
-        static Color32 CaseCol(string id) => id == "xanh" ? C(0x2f7d55) : id == "trong" ? C(0xb9c3cf) : id == "go" ? C(0x9a5b2e) : id == "trungthu" ? C(0x2b2450) : id == "noel" ? C(0x8a1f2a) : C(0x15161a);
+        static Color32 CaseCol(string id) => id == "xanh" ? C(0x2f7d55) : id == "trong" ? C(0xb9c3cf) : id == "go" ? C(0x9a5b2e) : id == "trungthu" ? C(0x2b2450) : id == "noel" ? C(0x8a1f2a) : id == "tet" ? C(0xb3262a) : C(0x15161a);
 
         // viền máy bo góc 8 px theo kiểu pixel, họa tiết từng ốp, sticker góc
         /// <summary>màu ốp lưng đang xài (màn live, GocPhoLive.cs)</summary>
@@ -204,6 +204,11 @@ namespace Shipper
                 case "noel": // tuyết phủ mép trên + kẹo gậy ở cằm
                     for (int i = cut[0]; i < w - cut[0]; i++) { int sh = 2 + ((i * 7) % 5 == 0 ? 1 : 0) + ((i / 6) % 2); c.Fill(x + i, y + 1, 1, Mathf.Min(sh, big ? 5 : 3), Txt); }
                     if (big) { for (int j = 0; j < 8; j++) c.Fill(x + 16, cy + 3 + j, 2, 1, j % 3 == 0 ? Txt : C(0xe04040)); c.Fill(x + 18, cy + 3, 2, 2, Txt); c.Fill(x + 20, cy + 4, 1, 2, C(0xe04040)); }
+                    break;
+                case "tet": // cành mai vàng ở cằm
+                    if (!big) break;
+                    for (int i = 10; i < w - 10; i++) if (i < w / 2 - 26 || i > w / 2 + 26) c.Fill(x + i, cy + 7 + (i / 5) % 2, 1, 1, dark);
+                    foreach (int i in new[] { 16, 30, w - 31, w - 17 }) { c.Fill(x + i - 1, cy + 4, 3, 7, Gold); c.Fill(x + i - 3, cy + 6, 7, 3, Gold); c.Fill(x + i, cy + 7, 1, 1, C(0xb3262a)); }
                     break;
             }
         }
@@ -510,6 +515,14 @@ namespace Shipper
         {
             var c = u.c; int bottom = SY + SHEI - 30;
             void Head(string s) { c.Text(u.F10, s, x, y, Blue); y += 13; }
+            bool le = Le.Live; var fe = Season.Cur;
+            if (le) // đang lễ: còn mấy ngày, có mấy tem; bấm vô coi sổ
+            {
+                var ls = u.F10.Wrap(Season.Countdown(g.day), CONT - 12); int n = Mathf.Min(2, ls.Count), h = n * 12 + 18;
+                Box(c, x, y, CONT, h, Card); for (int i = 0; i < n; i++) c.Text(u.F10, ls[i], x + 6, y + 1 + i * 12, Orange);
+                c.Text(u.F10, u.Fit(u.F10, Le.Nt(Le.Tem) + " · " + Le.Own(fe) + "/" + Le.Set(fe).Length + Lang.T(" món"), CONT - 40), x + 6, y + h - 16, Txt); c.Text(u.F10, Lang.T("coi sổ"), x + CONT - 6, y + h - 16, Blue, 2);
+                Hit(new RectInt(x, y, CONT, h), () => Le.Stall(g, true)); y += h + 6;
+            }
             var lost = CatStray.All();
             if (lost.Count > 0)
             {
@@ -519,7 +532,7 @@ namespace Shipper
                 y += 4;
             }
             Head(Lang.T("LÁT NỮA CÓ GÌ"));
-            foreach (var e in Soon.List(g, lost.Count > 0 ? 3 : 5))
+            foreach (var e in Soon.List(g, lost.Count > 0 && le ? 2 : lost.Count > 0 || le ? 3 : 5))
             {
                 c.Text(u.F10, e.min <= 1 ? Lang.T("Ngay bây giờ") : string.Format(Lang.T("{0} nữa"), Soon.Span(e.min)), x, y, Gold); y += 12;
                 foreach (var l in u.F10.Wrap(Up(e.text), CONT - 8)) { c.Text(u.F10, l, x + 8, y, Txt); y += 12; }
@@ -583,13 +596,20 @@ namespace Shipper
         }
 
         // ---------- app Cài đặt: ốp ----------
+        public static int casePage;
         static void Settings(Ui u, Game g)
         {
             var c = u.c;
             int x = SX + PAD, y = Header(u, g, Lang.T("Cài đặt"));
             c.Text(u.F10, Lang.T("ỐP ĐIỆN THOẠI"), x, y, Blue);
+            const int PER = 6; int pages = (CaseIds.Length + PER - 1) / PER; casePage = Mathf.Clamp(casePage, 0, pages - 1);
+            if (pages > 1)
+            {
+                var ra = new RectInt(x + CONT - 58, y - 4, 58, 16); c.Text(u.F10, (casePage + 1) + "/" + pages, ra.x + 18, y, Sub, 1); c.Text(u.F10, Lang.T("tiếp"), ra.xMax, y, Orange, 2);
+                Hit(ra, () => { casePage = (casePage + 1) % pages; Sfx.Play("click"); });
+            }
             y += 14;
-            for (int i = 0; i < CaseIds.Length; i++)
+            for (int i = casePage * PER; i < Mathf.Min(CaseIds.Length, casePage * PER + PER); i++)
             {
                 string id = CaseIds[i];
                 bool has = Has(id), cur = Cur == id;

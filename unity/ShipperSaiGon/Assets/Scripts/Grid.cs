@@ -42,6 +42,12 @@ namespace Shipper
             if (id != null && at.TryGetValue(id, out var p)) { u.c.Blit(sheet, p.x, p.y, S, S, x, y); return; }
             if (id == "#plus") { Plus(u, x, y); return; }
             if (id != null && id.StartsWith("#paint:")) { Race.Icon(u, int.Parse(id.Substring(7)), x, y); return; }
+            if (id != null && id.StartsWith("#room:")) // món đồ phòng: nhỏ thì để nguyên cỡ đứng đáy ô, lớn hơn ô thì lấy khúc giữa
+            {
+                string art = "props/room2-" + id.Substring(6); if (!Art.Has(art)) return;
+                var im = Art.Img(art); if (im.w > S || im.h > S) im = im.Sub(Mathf.Max(0, (im.w - S) / 2), 0, Mathf.Min(S, im.w), Mathf.Min(S, im.h));
+                TopView.Blit(u.c, im, x + S / 2, y + (S + im.h) / 2, 1); return;
+            }
             if (id != null && id.StartsWith("#cloth")) { var pr = id.Substring(6).Split(':'); Cloth(u, int.Parse(pr[0]), Town.Skins[int.Parse(pr[1])], x, y); return; }
             if (id != null && Art.Has("icons/i-" + id)) { u.c.Blit(Art.Img("icons/i-" + id), 0, 0, S, S, x, y); return; } // icon để riêng từng file (hạt mèo, pate)
             u.c.Fill(x + 6, y + 6, 20, 20, Pal.Concrete);
@@ -167,6 +173,7 @@ namespace Shipper
         public Func<string> act; // trả về lỗi, null nếu xong
         public object tag;       // dữ liệu riêng của màn (vd: món đồ để xem thử); "plus" = ô mở rộng túi
         public string verb;      // chữ trên nút thay cho chữ chung của màn
+        public string under;     // chữ dưới ô thay cho giá tiền (giá tính bằng tem...)
         public Func<int, string> many; // mua / bán nhiều cái một lần (có thì hiện nút - số + tối đa)
         public Func<int> most;         // nhiều nhất được bao nhiêu
         public bool Can => act != null || many != null;
@@ -246,6 +253,7 @@ namespace Shipper
         readonly List<RectInt> tabRects = new List<RectInt>();
         // khung bên phải thay cho túi đồ (tuỳ chọn): vẽ món đang chọn, vd xem thử quần áo
         public Action<Ui, RectInt, GridItem> side;
+        public Func<string> purse; // chữ góc phải tựa thay cho số tiền (sạp lễ: số tem)
         // bán đồ trong túi ở mọi cửa hàng (bấm đồ trong khung túi, hoặc phím B): món nấu đủ giá, đồ khác 80%.
         // buyback = vựa thu mua: đồ vựa mua (cá, rau, phế liệu) trả đủ giá.
         public bool buyback;
@@ -254,6 +262,7 @@ namespace Shipper
         List<GridItem> sellList;
         const int BC = 8; // số ô mỗi hàng của khung túi
 
+        internal void ShotTab(int i) => SetTab(i);
         internal void ShotSell(int i) { bagFocus = true; bagSel = i; } // chụp ảnh kiểm tra (Shot.cs: sell)
         internal void Select(Predicate<GridItem> f) { int i = items.FindIndex(f); if (i >= 0) sel = i; } // chụp ảnh kiểm tra
 
@@ -409,7 +418,7 @@ namespace Shipper
             if (py + ph > Ui.SH - 8) py = Mathf.Max(4, (Ui.SH - ph) / 2); // bảng cao (shop quần áo có thêm bộ mùa lễ) thì kéo lên
             Wood(c, px, py, pw, ph);
             c.TextOutlined(u.F12, title, px + 12, py + 6, Pal.White, 0);
-            c.TextOutlined(u.F10, Data.K(g.money), px + pw - 12, py + 7, Pal.WallYLight, 2);
+            c.TextOutlined(u.F10, purse != null ? purse() : Data.K(g.money), px + pw - 12, py + 7, Pal.WallYLight, 2);
             c.Fill(px + 8, py + 24, pw - 16, 1, WDark);
 
             tabRects.Clear();
@@ -444,6 +453,7 @@ namespace Shipper
                 if (it.off) c.Fill(r.x + 1, r.y + 1, r.width - 2, r.height - 2, Pal.A(WOut, 150));
                 if (it.count > 1) c.TextOutlined(u.F10, it.count.ToString(), r.xMax - 3, r.yMax - 14, Pal.White, 2);
                 if (it.price >= 0) c.TextOutlined(u.F10, Data.K(it.price), r.x + r.width / 2, r.yMax + 0, it.off || it.price > g.money ? Pal.RedLight : Pal.White, 1);
+                else if (it.under != null) c.TextOutlined(u.F10, it.under, r.x + r.width / 2, r.yMax, it.off ? Cream : Pal.WallYLight, 1);
             }
 
             // ----- món đang chọn -----
@@ -559,6 +569,8 @@ namespace Shipper
         }
 
         // ô đựng đồ: khung gỗ nhỏ (vân sáng ở cạnh trên) ôm lòng ô đỏ mận lõm (bóng trên-trái, gờ sáng đáy)
+        /// <summary>đường rãnh ngang trên bảng gỗ</summary>
+        public static void Line(Canvas32 c, int x, int y, int w) => c.Fill(x, y, w, 1, WDark);
         public static void Slot(Canvas32 c, RectInt r, bool hv)
         {
             int x = r.x, y = r.y, w = r.width, h = r.height;

@@ -1,6 +1,7 @@
 // Hội chợ đêm ở công viên thị trấn (PLAN_1.3.md phần B): mở 17h–22h trong 3 ngày lễ và mỗi Chủ nhật.
 // Ba trò: ném lon, phóng phi tiêu bong bóng, vớt cá. Mỗi lượt 20k hoặc 1 vé, mỗi trò 3 lượt một tối, thắng được 1–5 vé.
 // Quầy đổi vé: gấu bông, bể cá, còi lạ, bộ áo-mũ-thùng và đồ hiếm của đúng mùa lễ đang diễn ra.
+// Bản giờ thật (PLAN_LE.md): trong mùa lễ, công viên bốn khu phố mỗi nơi có thêm một quầy riêng, mở từ sáng: ném vòng (MgVong.cs), lô tô (MgLoto.cs), đập niêu (MgNieu.cs), ném rổ. Mỗi quầy có một món quà đổi bằng vé.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -20,23 +21,33 @@ namespace Shipper
         static readonly string[] Ids = { "can", "balloon", "prize", "fish" };
         static readonly float[] LX = { 2.6f, 6f, 11.9f, 15.3f };
 
+        // quầy riêng của từng khu (chỉ số là map), món quà đổi vé ở quầy đó
+        static readonly string[] Khu = { null, "vong", "loto", "nieu", "ro" };
+        static readonly (string mon, int ve)[] Qua = { (null, 0), ("le-chai", 40), ("le-to", 40), ("le-nieu", 45), ("le-ro", 50) };
+        const int MO_SOM = 9;
+        public static bool OfTown(string id) => Array.IndexOf(Khu, id) < 1;
+
         public static bool Day(int day) => day % 7 == 0 || Season.Of(day) >= 0;
-        public static string NameOf(string id) => id == "can" ? Lang.T("Ném lon") : id == "balloon" ? Lang.T("Phi tiêu bong bóng") : id == "fish" ? Lang.T("Vớt cá") : Lang.T("Quầy đổi vé");
+        public static string NameOf(string id) => id == "vong" ? Lang.T("Ném vòng") : id == "loto" ? Lang.T("Lô tô") : id == "nieu" ? Lang.T("Đập niêu") : id == "ro" ? Lang.T("Ném rổ") : id == "can" ? Lang.T("Ném lon") : id == "balloon" ? Lang.T("Phi tiêu bong bóng") : id == "fish" ? Lang.T("Vớt cá") : Lang.T("Quầy đổi vé");
 
         public static List<(string id, Vector2 pos)> Stalls(World w)
         {
             var l = new List<(string, Vector2)>();
             var b = Season.Park(w);
             if (b == null) return l;
+            if (!w.map.town) { int m = Array.IndexOf(Maps.All, w.map); if (m > 0 && m < Khu.Length && Le.Here(w) && Season.Now >= 0) l.Add((Khu[m], new Vector2((b.ox + LX[3]) * World.T, (b.oy + 9.8f) * World.T))); return l; }
             for (int i = 0; i < 4; i++) l.Add((Ids[i], new Vector2((b.ox + LX[i]) * World.T, (b.oy + 9.8f) * World.T)));
             return l;
         }
+        /// <summary>bữa nay công viên map này có quầy trò chơi không</summary>
+        public static bool Here(World w) => w.map.town ? Day(Game.I.day) : Le.Here(w) && Season.Now >= 0;
 
         static int Played(string id) => Life.Today("hc:" + id) ? Life.N("hcn:" + id) : 0;
 
         public static void Enter(Game g, string id)
         {
             if (id == "prize") { Prizes(g); return; }
+            if (!OfTown(id)) { Corner(g, id); return; }
             if (g.Hour < OPEN || g.Hour >= CLOSE) { g.ui.Toast(Lang.T("Hội chợ mở 17h–22h, tối quay lại nha")); return; }
             int left = PLAYS - Played(id);
             string t = NameOf(id), who = Lang.T("Cô giữ trò");
@@ -51,6 +62,29 @@ namespace Shipper
             Life.Ask(g, t, "khach-nu", new[] { (who, how + " " + Lang.T("Tối nay em còn ") + left + Lang.T(" lượt.")) }, opts.ToArray());
         }
 
+        // quầy riêng của bốn khu phố
+        static void Corner(Game g, string id)
+        {
+            if (g.Hour < MO_SOM || g.Hour >= CLOSE) { g.ui.Toast(string.Format(Lang.T("Quầy mở {0}h–{1}h"), MO_SOM, CLOSE)); return; }
+            int left = PLAYS - Played(id), k = Array.IndexOf(Khu, id); var (mon, ve) = Qua[k]; var d = Town.Def(mon); bool own = Town.Has(mon);
+            string t = NameOf(id), who = id == "vong" ? Lang.T("Chú giữ trò") : id == "loto" ? Lang.T("Chị hô lô tô") : id == "nieu" ? Lang.T("Chị giữ trò") : Lang.T("Anh giữ trò"), face = id == "vong" || id == "ro" ? "khach-nam" : "khach-nu";
+            string how = left <= 0 ? id == "vong" ? Lang.T("Con chơi ba lượt rồi, nhường người khác nghen. Bữa khác ghé chơi tiếp.") : Lang.T("Em chơi ba lượt rồi, nhường người khác nha. Bữa khác ghé chơi tiếp.")
+                : id == "vong" ? Lang.T("Năm cái vòng nha con. Trúng hàng trước một điểm, hàng giữa hai, hàng trong cùng ba điểm.")
+                : id == "loto" ? Lang.T("Lựa một tờ đi em. Đủ năm số hàng ngang thì la kinh liền nha, chậm là người ta ăn trước đó.")
+                : id == "nieu" ? Lang.T("Nhắm kỹ mấy cái niêu đi rồi chị bịt mắt. Đi theo tiếng người lớn chỉ nha, đừng nghe tụi nhỏ nó chọc.")
+                : Lang.T("Năm trái banh nha em. Vô trái nào tính vé trái đó.");
+            var opts = new List<(string, Action)>();
+            if (left > 0 && g.money >= COST) opts.Add((Lang.T("Chơi một lượt") + " (" + Data.K(COST) + ")", () => { if (Life.Spend(g, COST)) { g.dayS.food += COST; Play(g, id); } }));
+            if (left > 0 && Season.Tickets > 0) opts.Add((Lang.T("Trả bằng vé") + " (" + Lang.T("1 vé") + ")", () => { Season.AddTickets(-1); Play(g, id); }));
+            if (!own && d != null) opts.Add((string.Format(Lang.T("Đổi {0} ({1} vé, đang có {2})"), d.name, ve, Season.Tickets), () =>
+            {
+                if (!Trade(ve)) { g.ui.Toast(Lang.T("Chưa đủ vé")); Corner(g, id); return; }
+                Town.furn.Add(mon); Room.AutoPlace(mon); g.ui.Toast(Lang.T("Đã chở ") + d.name + Lang.T(" về phòng trọ"));
+            }));
+            opts.Add((left > 0 ? Lang.T("Thôi, coi người ta chơi") : Lang.T("Để bữa khác"), null));
+            Life.Ask(g, t, face, new[] { (who, how) }, opts.ToArray());
+        }
+
         static void Play(Game g, string id)
         {
             int n = Played(id) + 1;
@@ -63,12 +97,13 @@ namespace Shipper
                 g.Skip(10);
                 Needs.Buff("vui");
                 g.ui.Toast(Lang.T("Được ") + t + Lang.T(" vé hội chợ, đang có ") + Season.Tickets + Lang.T(" vé"));
+                Le.Played(g, id);
                 if (n < PLAYS && g.Hour < CLOSE) Enter(g, id);
             });
             Sfx.Play("select");
         }
 
-        public static FairGame Make(string id, Action<int> done) => id == "can" ? new CanToss(done) : id == "balloon" ? new BalloonPop(done) : (FairGame)new FishScoop(done);
+        public static IMinigame Make(string id, Action<int> done) => id == "vong" ? new RingToss(done) : id == "loto" ? new LotoGame(done) : id == "nieu" ? new PotSmash(done) : id == "ro" ? new HoopShot(n => done(Mathf.Max(1, n))) : id == "can" ? new CanToss(done) : id == "balloon" ? new BalloonPop(done) : (FairGame)new FishScoop(done);
 
         // ---------- quầy đổi vé ----------
         static bool Trade(int cost)

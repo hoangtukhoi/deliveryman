@@ -182,6 +182,7 @@ namespace Shipper
             g.Skip(skip);
             Needs.Buff("vui");
             Sfx.Play("win");
+            Le.Story(g);
         }
         static Friend Fr(string key) => Array.Find(Friends.All, x => x.key == key);
 

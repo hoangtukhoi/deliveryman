@@ -62,7 +62,7 @@ namespace Shipper
         {
             [Lang.T("Chị bán vé")] = "loan", [Lang.T("Chị bán xoài")] = "thao", [Lang.T("Cô Hoa")] = "co-ut", [Lang.T("Cô dâu")] = "co-dau", [Lang.T("Cô bưu tá")] = "vy", [Lang.T("Cô Út họ")] = "co-ut",
             [Lang.T("Cô Tư Bí Đỏ")] = "co-tu", [Lang.T("Chị lễ tân")] = "ngan", [Lang.T("Cô bán đèn")] = "co-den", [Lang.T("Cô bán quà")] = "co-qua", [Lang.T("Chị chủ quán")] = "loan",
-            [Lang.T("Cô bán bánh mì")] = "co-ut", [Lang.T("Cô soát vé")] = "truc", [Lang.T("Cô giữ trò")] = "co-ba", [Lang.T("Cô kẹo kéo")] = "co-ut", [Lang.T("Chị dắt chó")] = "thao",
+            [Lang.T("Cô bán bánh mì")] = "co-ut", [Lang.T("Cô soát vé")] = "truc", [Lang.T("Cô giữ trò")] = "co-ba", [Lang.T("Chú giữ trò")] = "chu-ba", [Lang.T("Chị giữ trò")] = "thao", [Lang.T("Chị hô lô tô")] = "loan", [Lang.T("Anh giữ trò")] = "duy", [Lang.T("Cô kẹo kéo")] = "co-ut", [Lang.T("Chị dắt chó")] = "thao",
             [Lang.T("Chị trại bên")] = "loan", [Lang.T("Chú hàng xóm")] = "tu-rau", [Lang.T("Chú Năm Lều")] = "nam-leu", [Lang.T("Anh thanh niên")] = "duy", [Lang.T("Chủ shop")] = "dung",
             [Lang.T("Shipper mới")] = "bao", [Lang.T("Anh bảo vệ")] = "khoa", [Lang.T("Anh thợ điện")] = "dung", [Lang.T("Chú chở cá")] = "tu-rau", [Lang.T("Khách hồi nãy")] = "khoa",
             [Lang.T("Anh shipper khác")] = "long", [Lang.T("Anh lễ tân")] = "con-trai", [Lang.T("Đội trưởng")] = "cuu-hoa", [Lang.T("Ông Noel lạ")] = "noel", [Lang.T("Ông Noel Bảy Râu")] = "noel",

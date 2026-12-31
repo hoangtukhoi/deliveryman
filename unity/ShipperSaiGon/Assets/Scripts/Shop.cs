@@ -281,7 +281,7 @@ namespace Shipper
                     if (k == 0) { g.ui.Toast(Lang.T("Không có hàng nào cần cứu")); return; }
                     g.ui.Toast(Lang.T("Dán băng keo, thay ly mới: hàng tươi tắn hơn.")); break;
                 case "hat-meo": case "pate": if (CatPet.CanFeed(g)) { CatPet.FeedHere(g, i); return; } g.ui.Toast(Cats.Adopted > 0 ? Lang.T("Về phòng trọ, bấm vào từng con mèo để cho ăn") : Lang.T("Để dành cho mèo ngoài phố: gặp con nào thì lại gần cho nó ăn")); return;
-                case "lotto": g.ui.Toast(RealTime.On && !g.challenge ? string.Format(Lang.T("16h15 đài mới xổ, còn chừng {0} nữa."), Soon.Span(RealTime.MinutesUntil(XO))) : Lang.T("Vé số để cuối ngày mới dò được.")); return;
+                case "lotto": g.ui.Toast(RealTime.On && !g.challenge ? string.Format(Lang.T("16h15 đài mới xổ, còn {0} nữa."), Soon.Span(RealTime.MinutesUntil(XO))) : Lang.T("Vé số để cuối ngày mới dò được.")); return;
                 case "keo":
                     { string e = Needs.Eat(5, 0, "vui"); if (e != null) { g.ui.Toast(e); return; } g.ui.Toast(Lang.T("Ngậm viên kẹo cho ngọt miệng.")); break; }
                 case "xoai":

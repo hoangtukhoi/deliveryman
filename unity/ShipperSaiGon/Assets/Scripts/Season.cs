@@ -13,6 +13,7 @@ namespace Shipper
         public string hello;                       // Dì Nga nói sáng ngày đầu
         public string open, mua;                   // giờ thật (Le.cs): Dì Nga nói bữa đầu cả đợt; tên gọi cả đợt
         public string Mua => mua ?? name;
+        public string sap; public string Sap => sap ?? Lang.T("Sạp ") + name; // tên sạp
         public (string baseId, string name)[] items; // đơn lễ: mượn quán của món nào, tên món
         public (string kind, string id, int price)[] stall; // kind: furn, bag, dish
     }
@@ -106,6 +107,7 @@ namespace Shipper
             if (!o.fest) return;
             AddTickets(1);
             g.ui.Float(g.P.x, g.P.y - 50, Lang.T("+1 vé hội chợ"), Pal.OrangeLight);
+            Le.Earn(g, Le.DON);
         }
 
         // mùng Một: quán xá nghỉ, chỉ còn hàng rong, tạp hóa, nhà thuốc, cây xăng, nhà người quen
@@ -164,7 +166,7 @@ namespace Shipper
             deco.SetParent(w.root, false);
             decoWorld = w; Lights.Clear();
             int f = Now;
-            if (w.map.town) Town(w, f);
+            if (w.map.town || Le.Here(w)) Town(w, f);
             if (f < 0) return;
             foreach (var l in w.lots)
             {
@@ -224,7 +226,7 @@ namespace Shipper
             var b = Park(w);
             if (b == null) return;
             const int T = World.T;
-            if (f >= 0 && f <= TET)
+            if (f >= 0 && Art.Has("fest/stall-" + All[f].key))
             {
                 var p = StallPos(w);
                 Put("stall-" + All[f].key, p.x, p.y - 10);
@@ -241,8 +243,9 @@ namespace Shipper
                     Put(a, p.x - (xm ? 34 : 40), p.y + (xm ? 16 : -6)); Put(f == TET ? "tet-dao" : a, p.x + (xm ? 34 : 40), p.y + (xm ? 16 : -6));
                 }
             }
-            if (!Fair.Day(G.day)) return;
+            if (!Fair.Here(w)) return;
             foreach (var (id, p) in Fair.Stalls(w)) Put("fair-" + id, p.x, p.y - 12);
+            if (!w.map.town) return;
             string s = f == HW ? "hw-string" : f == XM ? "xm-string" : f == TET ? "tet-string" : "tt-string";
             for (int i = 0; i < 4; i++) Put(s, (b.ox + 9) * T + (i - 1.5f) * 70, (b.oy + 9.6f) * T - 78, 20003, true);
         }
@@ -250,9 +253,9 @@ namespace Shipper
 
         public static void AddStops(World w)
         {
-            if (!w.map.town || G == null || G.challenge || Park(w) == null) return;
-            if (Now >= 0 && Cur.stall != null) { var p = StallPos(w); Food.stops.Add(new Stop { kind = "fest", name = Lang.T("Sạp ") + Cur.name, pos = p, labelY = p.y - 62 }); }
-            if (Fair.Day(G.day))
+            if (!w.map.town && !Le.Here(w) || G == null || G.challenge || Park(w) == null) return;
+            if (Now >= 0 && Art.Has("fest/stall-" + Cur.key)) { var p = StallPos(w); Food.stops.Add(new Stop { kind = "fest", name = Cur.Sap, pos = p, labelY = p.y - 62 }); }
+            if (Fair.Here(w))
                 foreach (var (id, p) in Fair.Stalls(w)) Food.stops.Add(new Stop { kind = "fair", id = id, name = Fair.NameOf(id), pos = p, labelY = p.y - 62 });
         }
 
@@ -261,8 +264,13 @@ namespace Shipper
         {
             var f = Cur;
             if (f == null) return;
-            g.ui.minigame = new GridShop(g, Lang.T("Sạp ") + f.name, Lang.T("Mua"), () =>
-            {
+            if (RealTime.On) { Le.Stall(g); return; }
+            g.ui.minigame = new GridShop(g, f.Sap, Lang.T("Mua"), () => Buys(g, f));
+            Sfx.Play("select");
+        }
+        /// <summary>đồ lễ bán bằng tiền: món trang trí cũ, nguyên liệu, món làm sẵn</summary>
+        public static List<GridItem> Buys(Game g, Fest f)
+        {
                 var l = new List<GridItem>();
                 foreach (var (kind, id, price) in f.stall)
                 {
@@ -307,8 +315,6 @@ namespace Shipper
                     }
                 }
                 return l;
-            });
-            Sfx.Play("select");
         }
         static string Recipe(Recipe r)
         {
@@ -350,7 +356,7 @@ namespace Shipper
             int i = Array.IndexOf(Friends.All, f), v = 20000 + 10000 * f.Hearts;
             Life.Say(g, Lang.T("Chúc Tết"), f.face, f.name, t[Mathf.Clamp(i, 0, t.Length - 1)], () =>
             {
-                Life.Pay(g, v); Needs.Buff("vui"); Friends.Add(g, f, 5);
+                Life.Pay(g, v); Needs.Buff("vui"); Friends.Add(g, f, 5); Le.Earn(g, Le.TANG);
                 g.ui.Toast(f.name + Lang.T(" lì xì ") + Data.K(v));
             });
         }

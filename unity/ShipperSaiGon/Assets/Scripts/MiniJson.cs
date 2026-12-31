@@ -25,7 +25,7 @@ namespace Shipper
             catch (Exception e)
             {
                 int a = Mathf.Clamp(i - 30, 0, s?.Length ?? 0), b = Mathf.Clamp(i + 30, 0, s?.Length ?? 0);
-                Debug.LogError("JSON hỏng ở ký tự " + i + ": " + e.Message + (b > a ? " · gần chỗ: " + s.Substring(a, b - a) : ""));
+                Debug.LogError("JSON hong o ky tu " + i + ": " + e.Message + (b > a ? " · gan cho: " + s.Substring(a, b - a) : ""));
                 return null;
             }
         }

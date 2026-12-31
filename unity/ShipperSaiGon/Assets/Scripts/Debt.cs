@@ -64,7 +64,7 @@ namespace Shipper
         public static Modal Rescue(Game g, Action next)
         {
             var m = new Modal { title = Lang.T("Âm tiền: ") + Data.K(g.money), portrait = "people/portraits/portrait-shipper-sad" };
-            m.lines.Add(("", RealTime.On ? Lang.T("Phạt với đền hết sạch túi rồi. Không sao, vẫn chạy tiếp được, nhưng tính sao với khoản này đây?") : Lang.T("Phạt với đền hết sạch túi rồi. Không sao, mai chạy tiếp được, nhưng tính sao với khoản này đây?")));
+            m.lines.Add(("", RealTime.On ? Lang.T("Đóng phạt với đền đơn hết sạch tiền rồi. Giờ âm một mớ, tính sao đây ta?") : Lang.T("Phạt với đền hết sạch túi rồi. Không sao, mai chạy tiếp được, nhưng tính sao với khoản này đây?")));
             if (g.loan > 0) m.lines.Add(("", Lang.T("Đang nợ chị Hai ") + Data.K(g.loan) + "."));
             var acts = new List<Action>();
             void Opt(string label, Action a) { acts.Add(a); m.buttons.Add(acts.Count + ". " + label); }

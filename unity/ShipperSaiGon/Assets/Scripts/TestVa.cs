@@ -132,7 +132,7 @@ namespace Shipper
         static void Tent(Game g)
         {
             int trai = Array.FindIndex(Maps.All, m => m.camp); To(g, 22); Clear(g); g.SwitchMap(trai, 1); Clear(g); Needs.full = 40; HoTrang.campWake = true; g.Sleep(false, 1); Ok("ngu leu: hop thoai chuc ngu ngon", g.ui.modal != null && Life.Has("leu") && !HoTrang.campWake);
-            float f = Needs.full; Click(g, 1); Ok("ngoi day thi co tra voi bap nuong", Needs.full >= f + 11.9f && !Life.Has("leu") && g.ui.TestToast == Lang.T("Ngủ lều một giấc dậy, Chú Năm rót cho ly trà nóng với trái bắp nướng. (Ấm bụng)"), f + " " + Needs.full + " " + g.ui.TestToast); Ok("van o ben ho", Maps.Cur.camp);
+            float f = Needs.full; Click(g, 1); Ok("ngoi day thi co tra voi bap nuong", Needs.full >= f + 11.9f && !Life.Has("leu") && g.ui.TestToast == Lang.T("Ngủ một giấc dậy, Chú Năm rót cho ly trà nóng, đưa thêm trái bắp nướng. (Ấm bụng)"), f + " " + Needs.full + " " + g.ui.TestToast); Ok("van o ben ho", Maps.Cur.camp);
             HoTrang.campWake = true; g.Sleep(false, 1); Ok("tat game thi con nho", Life.Has("leu")); Clear(g); Test21.Reopen(g, 8); Ok("mo len da an roi, khong an hai lan", !Life.Has("leu") && !Maps.Cur.camp && g.home != null); Clear(g);
             g.Sleep(false); Ok("ngu o phong thi khong co phan do", !Life.Has("leu")); Clear(g);
         }
