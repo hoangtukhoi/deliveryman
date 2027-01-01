@@ -27,18 +27,18 @@ namespace Shipper
         {
             new Khach { ai = "ped-girl", hay = Lang.T("Anh hát hay ghê!"), duoc = Lang.T("Hát nữa đi anh!"), chua = Lang.T("Anh cứ hát lớn lên, tụi em hát theo cho.") },
             new Khach { ai = "ped-long", hay = Lang.T("Trời, ông hát được dữ ta!"), duoc = Lang.T("Cũng được đó chớ, hát tiếp đi ông."), chua = Lang.T("Kệ, trật thì trật, hát tiếp đi ông!") },
-            new Khach { ai = "ped-coba", hay = Lang.T("Giọng con ấm ghê, cô nghe mà nổi da gà."), duoc = Lang.T("Nghe được lắm nghen con."), chua = Lang.T("Từ từ thôi con, khỏi run.") },
-            new Khach { ai = "ped-my", hay = Lang.T("Anh hát khúc này hay quá à."), duoc = Lang.T("Em quay lại rồi nha anh!"), chua = Lang.T("Không sao đâu anh, bài này khó mà.") },
-            new Khach { ai = "ped-uncle", hay = Lang.T("Đó, hát vầy mới ra bài chớ!"), duoc = Lang.T("Khúc sau lấy hơi dài hơn chút nghen con."), chua = Lang.T("Con hát lên cao chút nữa coi.") },
+            new Khach { ai = "ped-coba", hay = Lang.T("Giọng con ấm ghê, nghe đã quá trời."), duoc = Lang.T("Nghe được lắm đó con."), chua = Lang.T("Từ từ thôi con, đừng run.") },
+            new Khach { ai = "ped-my", hay = Lang.T("Anh hát khúc này hay quá trời!"), duoc = Lang.T("Em quay lại hết rồi đó!"), chua = Lang.T("Không sao đâu anh, bài này khó mà.") },
+            new Khach { ai = "ped-uncle", hay = Lang.T("Đó, hát vầy mới hay chớ!"), duoc = Lang.T("Khúc sau lấy hơi kỹ chút nha con."), chua = Lang.T("Lên giọng chút nữa con ơi.") },
             new Khach { ai = "ped-thao", hay = Lang.T("Hay quá em ơi!"), duoc = Lang.T("Bài này hồi nhỏ chị cũng hay hát nè."), chua = Lang.T("Em nghe tiếng đàn rồi hát theo, từ từ thôi.") },
             new Khach { ai = "ped-man", hay = Lang.T("Bữa sau lên hát nữa nha em!"), duoc = Lang.T("Được đó em, tiếp đi."), chua = Lang.T("Hồi nãy anh lên hát còn trật hơn em nữa.") },
             new Khach { ai = "ped-be", hay = Lang.T("Chú hát hay hơn ba con luôn á!"), duoc = Lang.T("Bài này cô giáo có dạy tụi con nè."), chua = Lang.T("Khúc đó con cũng hay hát trật lắm chú.") },
-            new Khach { ai = "ped-phuc", hay = Lang.T("Đứng yên đó, để anh chụp một tấm!"), duoc = Lang.T("Ổn đó em, cứ vậy đi."), chua = Lang.T("Hát đi em, không ai để ý đâu.") },
+            new Khach { ai = "ped-phuc", hay = Lang.T("Cứ hát đi, để anh chụp cho một tấm!"), duoc = Lang.T("Ổn đó em, cứ vậy đi."), chua = Lang.T("Cứ hát tiếp đi em, không sao đâu.") },
             new Khach { ai = "ped-tit", hay = Lang.T("Hay quá anh ơi!"), duoc = Lang.T("Hát tiếp đi anh, em vỗ tay cho."), chua = Lang.T("Ráng lên anh ơi, sắp hết bài rồi!") },
             new Khach { ai = "ped-nhoc", hay = Lang.T("Chú hát nữa đi chú!"), duoc = Lang.T("Con thuộc bài này luôn đó."), chua = Lang.T("Chú hát giống con hồi mới tập ghê.") },
             new Khach { ai = "ped-rau", hay = Lang.T("Nghe đã lỗ tai thiệt chớ!"), duoc = Lang.T("Ừ, vô nhịp rồi đó con."), chua = Lang.T("Con nghe tiếng trống mà vô, đừng gấp.") },
         });
-        static readonly Tr<string[]> _Nghe = new Tr<string[]>(() => new[] { Lang.T("Bài này hồi nhỏ chú nghe hoài."), Lang.T("Ngồi gió mát vầy mà nghe đàn, khỏi muốn về."), Lang.T("Thằng nhỏ này đàn có hồn ghê."), Lang.T("Để em bật đèn điện thoại lên cho sáng.") }); // lúc ngồi nghe: chú, cô, chú, em gái
+        static readonly Tr<string[]> _Nghe = new Tr<string[]>(() => new[] { Lang.T("Bài này hồi nhỏ chú nghe hoài."), Lang.T("Ngồi gió mát vầy mà nghe đàn, khỏi muốn về."), Lang.T("Thằng nhỏ này đàn có hồn ghê."), Lang.T("Để em bật đèn điện thoại quơ theo nhịp.") }); // lúc ngồi nghe: chú, cô, chú, em gái
         static readonly int[] _NgheAi = { 4, 2, 11, 0 };
 
         public SongStage(int bai, bool nghe, Action<int> done) : base(Songs.All[TimBai(bai)].name, "", done)

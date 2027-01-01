@@ -16,18 +16,18 @@ namespace Shipper
         public class Ai { public string hinh, xin, xin2, ung, to, nho, be; } // người lớn: ung vừa dĩa, to dư ra ngoài, nho còn trống. Tụi nhỏ (be khác null): xin một trái tim, xin2 hai trái, to dư, nho thiếu, be cắt trúng trái tim
         static readonly Tr<Ai[]> _Lon = new Tr<Ai[]>(() => new[]
         {
-            new Ai { hinh = "ped-long", xin = Lang.T("Bên app tui không có bánh nên tui qua ăn ké. Cắt miếng vừa cái dĩa này nha ông."), ung = Lang.T("Vừa khít luôn, tay ông cắt ngọt ghê."), to = Lang.T("Bự dữ, thôi tui gói theo ăn dọc đường."), nho = Lang.T("Có chút xíu vậy ông? Tui nhai cái là hết.") },
+            new Ai { hinh = "ped-long", xin = Lang.T("Bên app tui không có bánh nên tui qua ăn ké. Cắt miếng vừa cái dĩa này nha ông."), ung = Lang.T("Vừa khít luôn, ông cắt khéo ghê."), to = Lang.T("Bự dữ, thôi tui gói đem theo ăn dọc đường."), nho = Lang.T("Có chút xíu vậy ông? Tui nhai cái là hết.") },
             new Ai { hinh = "ped-thao", xin = Lang.T("Em cắt cho chị miếng vừa cái dĩa này thôi, lát chị còn họp."), ung = Lang.T("Vừa y luôn, cảm ơn em nha."), to = Lang.T("Nhiều quá em ơi, tràn ra ngoài dĩa rồi."), nho = Lang.T("Hơi nhỏ đó em. Mà thôi, chị ăn cũng ít.") },
             new Ai { hinh = "ped-uncle", xin = Lang.T("Cho chú một miếng, vừa cái dĩa này là được rồi con."), ung = Lang.T("Rồi, vừa ăn. Cảm ơn con."), to = Lang.T("Miếng này chắc chú phải kiếm người ăn phụ."), nho = Lang.T("Con sợ hết bánh hay sao mà cắt mỏng vậy?") },
-            new Ai { hinh = "ped-nonla", xin = Lang.T("Cô xin một miếng vừa cái dĩa này, đem về cho thằng nhỏ ở nhà."), ung = Lang.T("Khéo quá, cầm về là vừa."), to = Lang.T("Bự quá, đi đường sợ rớt hết con ơi."), nho = Lang.T("Nhỏ vậy về nó giận cô chết.") },
-            new Ai { hinh = "ped-boss", xin = Lang.T("Em cắt cho anh miếng vừa cái dĩa này, để anh đứng chụp hình với bánh."), ung = Lang.T("Đẹp, lên hình coi được đó."), to = Lang.T("To vậy người ta tưởng anh tham ăn."), nho = Lang.T("Nhỏ quá, lên hình không thấy gì hết em ơi.") },
+            new Ai { hinh = "ped-nonla", xin = Lang.T("Cô xin một miếng vừa cái dĩa này, đem về cho thằng nhỏ ở nhà."), ung = Lang.T("Khéo quá, để vầy đem về là vừa."), to = Lang.T("Bự quá, đi đường sợ rớt hết con ơi."), nho = Lang.T("Nhỏ vậy về nó giận cô chết.") },
+            new Ai { hinh = "ped-boss", xin = Lang.T("Em cắt cho anh miếng vừa cái dĩa này nha, chụp tấm hình cho đẹp."), ung = Lang.T("Đẹp, lên hình coi được đó."), to = Lang.T("Bự vậy người ta tưởng anh tham ăn."), nho = Lang.T("Nhỏ quá, lên hình không thấy gì hết em ơi.") },
             new Ai { hinh = "ped-duy", xin = Lang.T("Em lấy miếng vừa cái dĩa này nha anh, ăn xong em còn đi tập đàn."), ung = Lang.T("Dạ đúng rồi, em cảm ơn anh."), to = Lang.T("Trời, nhiêu đây em ăn tới mai luôn á."), nho = Lang.T("Ủa, còn trống nửa cái dĩa nè anh.") },
         });
         static readonly Tr<Ai[]> _Nho = new Tr<Ai[]>(() => new[]
         {
             new Ai { hinh = "ped-be", xin = Lang.T("Con muốn miếng có một trái tim thôi chú."), xin2 = Lang.T("Chú cắt cho con miếng có hai trái tim nha."), ung = Lang.T("Có trái tim nè! Con cảm ơn chú."), nho = Lang.T("Thiếu trái tim rồi chú ơi."), to = Lang.T("Dư trái tim rồi, để con chia cho bạn con."), be = Lang.T("Trái tim bị cắt đôi rồi chú ơi.") },
-            new Ai { hinh = "ped-nhoc", xin = Lang.T("Con ăn miếng có một trái tim thôi, mẹ dặn ăn ít."), xin2 = Lang.T("Con lấy hai trái tim, một trái con để dành cho em con."), ung = Lang.T("Đúng rồi chú, con cảm ơn chú!"), nho = Lang.T("Con đếm chưa đủ trái tim chú ơi."), to = Lang.T("Nhiều trái tim quá, mẹ con la chết."), be = Lang.T("Ủa, trái tim của con đâu mất một nửa rồi?") },
-            new Ai { hinh = "ped-tit", xin = Lang.T("Cho em miếng có một trái tim đi anh."), xin2 = Lang.T("Em xin hai trái tim nha anh, em với nhỏ bạn mỗi đứa một trái."), ung = Lang.T("Đã quá, cảm ơn anh nha!"), nho = Lang.T("Anh ơi, đâu có đủ trái tim đâu."), to = Lang.T("Trời, nhiều vậy em ăn sâu răng luôn á."), be = Lang.T("Trái tim bể đôi rồi anh ơi. Mà thôi, ăn cũng vậy.") },
+            new Ai { hinh = "ped-nhoc", xin = Lang.T("Con ăn miếng có một trái tim thôi, mẹ dặn ăn ít."), xin2 = Lang.T("Con lấy hai trái tim, một trái con để dành cho em con."), ung = Lang.T("Đúng rồi chú, con cảm ơn chú!"), nho = Lang.T("Con đếm chưa đủ trái tim chú ơi."), to = Lang.T("Nhiều trái tim quá, mẹ con la chết."), be = Lang.T("Ủa, trái tim của con mất hết một nửa rồi chú ơi.") },
+            new Ai { hinh = "ped-tit", xin = Lang.T("Cho em miếng có một trái tim đi anh."), xin2 = Lang.T("Em xin hai trái tim nha anh, em với nhỏ bạn mỗi đứa một trái."), ung = Lang.T("Đã quá, cảm ơn anh nha!"), nho = Lang.T("Anh ơi, đâu có đủ trái tim đâu."), to = Lang.T("Trời, nhiều vậy ăn sao hết anh."), be = Lang.T("Trái tim bể đôi rồi anh ơi. Mà thôi, ăn cũng vậy.") },
         });
 
         class Khach { public Ai ai; public int rong, tim, pha, diem; public float t; public string noi; public Img mieng; public int tu; } // rong: bề ngang cái dĩa; tim: xin mấy trái tim (0 là người lớn); tu: mép trái của miếng đã cắt
@@ -110,7 +110,7 @@ namespace Shipper
             }
             if (cho) { for (int y = 172; y < 276; y += 12) c.Fill(dx - 2, y, 4, 6, Pal.White); TopView.Blit(c, Mg.Hinh("bk-dao"), dx + 14, 168 + (int)(veT * 2.2f) % 2 * 4, Z); } // đường dao sắp cắt
             if (kh != null && kh.pha == 1) Mg.Loi(u, kh.tim == 2 ? kh.ai.xin2 : kh.ai.xin, 52, 130, 176, 6, 330); else if (kh != null && kh.pha == 2 && kh.t > .5f) Mg.Loi(u, kh.noi, 52, 130, 176, 6, 330);
-            if (chuT > 0 && !over) Mg.Loi(u, Lang.T("Khách đưa dĩa cỡ nào thì em cắt miếng cỡ đó nha. Tụi nhỏ thì nó xin trái tim."), 588, 92, 230, 330);
+            if (chuT > 0 && !over) Mg.Loi(u, Lang.T("Khách đưa dĩa cỡ nào em cắt cỡ đó nha. Tụi nhỏ thì nhớ lựa chỗ có trái tim."), 588, 92, 230, 330);
             Mg.Bang(u, title, over ? null : string.Format(Lang.T("Khách {0}/{1}"), Mathf.Min(KHACH, xong + (kh != null && kh.pha >= 2 ? 0 : 1)), KHACH));
             if (!over) u.HintBar(Lang.T("← →, chuột: đưa dao · Space: cắt"), Ui.SH - 24);
             if (over && KetThuc(u)) Xong();

@@ -71,11 +71,11 @@ namespace Shipper
             {
                 if (tuiTit) { QuaKia(tit); return; }
                 if (Mathf.Abs(me.x - b.x) <= TX && Mathf.Abs(me.y - b.y) <= TY) { QuaKia(me); return; }
-                rot++; Rot(); Noi(rot >= ROT ? tit : rot == 1 ? be[1] : tit, rot >= ROT ? Lang.T("Thôi nghỉ uống nước đi anh, mệt quá.") : rot == 1 ? Lang.T("Hụt rồi chú ơi!") : Lang.T("Không sao, trái sau anh đứng lùi lại chút."));
+                rot++; Rot(); Noi(rot >= ROT ? tit : rot == 1 ? be[1] : tit, rot >= ROT ? Lang.T("Thôi nghỉ uống nước đi anh, mệt quá.") : rot == 1 ? Lang.T("Hụt rồi chú ơi!") : Lang.T("Không sao, trái sau anh đứng lui lại chút."));
                 return;
             }
             if (qua >= NGHI) { pha = 3; cho = 1.7f; rot = ROT; Noi(be[ai], Lang.T("Con mỏi tay quá rồi, nghỉ đi chú!")); return; }
-            if (hut) { hut = false; qua++; Rot(); Sfx.Play("coin"); Noi(be[ai], ai == 0 ? Lang.T("Mạnh quá, con đỡ không nổi!") : Lang.T("Ui, chú đập ghê vậy!")); return; }
+            if (hut) { hut = false; qua++; Rot(); Sfx.Play("coin"); Noi(be[ai], ai == 0 ? Lang.T("Mạnh quá, con đỡ không nổi!") : Lang.T("Trời ơi, chú đập ghê vậy!")); return; }
             Phat();
         }
         void Rot() { pha = 3; cho = 1.7f; Sfx.Play("pick", .7f, .6f); for (int i = 0; i < 7; i++) cat.Add((b.x + Random.Range(-6f, 6f), b.y + Random.Range(-2f, 2f), .5f)); }

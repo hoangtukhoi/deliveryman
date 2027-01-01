@@ -28,17 +28,17 @@ namespace Shipper
             new So
             {
                 le = "trai", map = 6, cho = Lang.T("Hồ Trăng Rằm mở suốt đợt này, ngày đêm gì cũng có tàu điện lên."), moi = Lang.T("Hồ Trăng Rằm mở suốt đợt cắm trại, đi tàu điện lên là tới."),
-                hinh = Lang.T("Hình chụp ở trại"), ta = Lang.T("Mình với Tít ngồi cạnh đống lửa, chú Năm chụp giùm."), coi = Lang.T("Chú Năm bấm máy ngay lúc mình chưa kịp cười."), coi2 = Lang.T("Hình chụp gần đống lửa quá, coi lại còn nhớ nóng mặt."),
+                hinh = Lang.T("Hình chụp ở trại"), ta = Lang.T("Mình với Tít ngồi cạnh đống lửa, chú Năm chụp giùm."), coi = Lang.T("Chú Năm bấm máy ngay lúc mình chưa kịp cười."), coi2 = Lang.T("Hình chụp gần đống lửa quá, nhớ lại vẫn thấy nóng mặt."),
                 v = new[]
                 {
-                    V("keo", Lang.T("Nướng kẹo dẻo"), Lang.T("Ngồi vô lửa trại bên hồ, ghim cục kẹo vô que rồi hơ.")),
+                    V("keo", Lang.T("Nướng kẹo dẻo"), Lang.T("Ngồi bên lửa trại ở hồ, ghim cục kẹo vô que rồi hơ.")),
                     V("hat", Lang.T("Hát bên lửa trại"), Lang.T("Ngồi quanh lửa, hát với cả trại một bài.")),
-                    V("ke", Lang.T("Nghe chú Năm kể chuyện"), Lang.T("Sau 19h chú mới ra ngồi kể, ra lửa trại mà nghe.")),
-                    V("xuong", Lang.T("Chèo xuồng"), Lang.T("Xuồng buộc ở cầu ván. Chèo một vòng rồi về cập bờ.")),
+                    V("ke", Lang.T("Nghe chú Năm kể chuyện"), Lang.T("Sau 19h chú mới kể, ra chỗ lửa trại nghe.")),
+                    V("xuong", Lang.T("Chèo xuồng"), Lang.T("Xuồng cột ở cầu ván, chèo một vòng rồi quay lại.")),
                     V("ca", Lang.T("Câu cá ở hồ"), Lang.T("Đứng trên cầu ván quăng câu, dính con gì cũng được.")),
                     V("cui", Lang.T("Lượm củi"), Lang.T("Hỏi chú Năm, chú đang cần người phụ.")),
                     V("leu", Lang.T("Ngủ lều"), Lang.T("Sau 20h ghé chú Năm thuê lều, ngủ lại một đêm.")),
-                    V("lam", Lang.T("Làm bảng tên trại"), Lang.T("Bàn làm bảng kê ở bãi trại, công viên trong phố cũng có.")),
+                    V("lam", Lang.T("Làm bảng tên trại"), Lang.T("Bàn làm bảng đặt ở bãi trại, công viên trong phố cũng có.")),
                 }
             },
             new So
@@ -51,9 +51,9 @@ namespace Shipper
                     V("gioi", Lang.T("Nướng khéo như cô Út"), Lang.T("Nướng xiên được ba vé trong một lượt.")),
                     V("nem", Lang.T("Ăn thử ba món"), Lang.T("Bánh xèo, hủ tiếu với tàu hũ, bán quanh lò nướng.")),
                     V("lam", Lang.T("Bày mâm cơm đất sét"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
-                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, coi tên món là biết.")),
                     V("treo", Lang.T("Phụ bà con trang trí"), Lang.T("Coi trên bản đồ, nhà nào có hình cái đèn là đang cần người phụ.")),
-                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen, đem theo món gì đó tặng họ.")),
+                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen rồi tặng một món quà.")),
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
             },
@@ -67,8 +67,8 @@ namespace Shipper
                     V("y", Lang.T("Gói đúng ý cả ba khách"), Lang.T("Khách dặn sao thì gói vậy, trong một lượt ai cũng ưng.")),
                     V("chon", Lang.T("Chọn quà giùm Tít"), Lang.T("Tít đứng ở xe quà bên phải công viên thị trấn.")),
                     V("lam", Lang.T("Cắm giỏ bông"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
-                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen, đem theo món gì đó tặng họ.")),
-                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen rồi tặng một món quà.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, coi tên món là biết.")),
                     V("treo", Lang.T("Phụ bà con trang trí"), Lang.T("Coi trên bản đồ, nhà nào có hình cái đèn là đang cần người phụ.")),
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
@@ -76,32 +76,32 @@ namespace Shipper
             new So
             {
                 le = "hoa", map = 0, cho = Lang.T("Công viên thị trấn Hội Phố có cổng bông với góc chụp hình, mở từ 9h tới 22h."), moi = Lang.T("Công viên thị trấn Hội Phố mới dựng cổng bông, có góc chụp hình, mở từ 9h tới 22h."),
-                hinh = Lang.T("Hình chụp dưới cổng bông"), ta = Lang.T("Mình với Dì Nga đứng dưới cổng bông, anh Phúc bấm giùm."), coi = Lang.T("Dì Nga bắt chụp lại ba lần, tấm nào dì cũng nói dì nhắm mắt."), coi2 = Lang.T("Chụp giùm người ta cả buổi, tới lượt mình lại không biết đứng sao."),
+                hinh = Lang.T("Hình chụp dưới cổng bông"), ta = Lang.T("Mình với Dì Nga đứng dưới cổng bông, anh Phúc bấm giùm."), coi = Lang.T("Dì Nga bắt chụp lại ba lần, tấm nào cũng kêu bị nhắm mắt."), coi2 = Lang.T("Chụp giùm người ta cả buổi, tới lượt mình lại không biết đứng sao."),
                 v = new[]
                 {
                     V("chup", Lang.T("Chụp hình giùm bà con"), Lang.T("Anh Phúc đứng ở cổng bông bên trái công viên thị trấn.")),
                     V("dep", Lang.T("Chụp ba nhóm đều đẹp"), Lang.T("Đủ người, đủ cảnh, không ai đi ngang, ai cũng nhìn máy.")),
                     V("tuoi", Lang.T("Tưới ba bồn bông"), Lang.T("Bồn bông bên phải công viên thị trấn, Dì Nga đang cần người phụ.")),
                     V("lam", Lang.T("Làm tiểu cảnh"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
-                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, coi tên món là biết.")),
                     V("treo", Lang.T("Phụ bà con trang trí"), Lang.T("Coi trên bản đồ, nhà nào có hình cái đèn là đang cần người phụ.")),
-                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen, đem theo món gì đó tặng họ.")),
+                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen rồi tặng một món quà.")),
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
             },
             new So
             {
                 le = "sn", map = 0, cho = Lang.T("Công viên thị trấn Hội Phố có bàn bánh với xe bong bóng của app, mở từ 9h tới 22h."), moi = Lang.T("Công viên thị trấn Hội Phố đang có tiệc sinh nhật app, mở từ 9h tới 22h."),
-                hinh = Lang.T("Hình chụp bữa sinh nhật"), ta = Lang.T("Mình với một đứa nhỏ đứng cạnh ổ bánh kem, bong bóng đầy sau lưng."), coi = Lang.T("Chụp xong tấm này là tụi nhỏ bu vô, ổ bánh hết sạch trong năm phút."), coi2 = Lang.T("Cắt bánh cả buổi, tới lượt mình thì còn đúng miếng kem dính dao."),
+                hinh = Lang.T("Hình chụp bữa sinh nhật"), ta = Lang.T("Mình với một đứa nhỏ đứng cạnh ổ bánh kem, bong bóng đầy sau lưng."), coi = Lang.T("Chụp xong tấm này là tụi nhỏ bu vô, loáng cái hết sạch ổ bánh."), coi2 = Lang.T("Cắt bánh cả buổi, tới lượt mình thì hết sạch."),
                 v = new[]
                 {
                     V("cat", Lang.T("Cắt bánh mời bà con"), Lang.T("Bàn bánh dài ở thảm cỏ bên trái công viên thị trấn.")),
                     V("deu", Lang.T("Cắt miếng nào cũng vừa"), Lang.T("Vừa cái dĩa khách đưa, đủ số trái tim tụi nhỏ xin, được ba vé.")),
                     V("bong", Lang.T("Đem bong bóng cho ba đứa nhỏ"), Lang.T("Lấy ở xe bong bóng bên phải công viên, đứa nào thích màu nào thì hỏi nó.")),
                     V("lam", Lang.T("Làm bánh kem đất sét"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
-                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, coi tên món là biết.")),
                     V("treo", Lang.T("Phụ bà con trang trí"), Lang.T("Coi trên bản đồ, nhà nào có hình cái đèn là đang cần người phụ.")),
-                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen, đem theo món gì đó tặng họ.")),
+                    V("tang", Lang.T("Tặng quà người quen"), Lang.T("Ghé nhà người quen rồi tặng một món quà.")),
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
             },
@@ -112,27 +112,27 @@ namespace Shipper
                 v = new[]
                 {
                     V("banh", Lang.T("Đánh bóng chuyền bãi biển"), Lang.T("Sân ở bãi cát Biển Hạnh Phúc, chạy qua khỏi công viên là thấy.")),
-                    V("lau", Lang.T("Giữ banh không rớt"), Lang.T("Đánh qua lưới thật nhiều cái, được ba vé trong một lượt.")),
+                    V("lau", Lang.T("Giữ banh không rớt"), Lang.T("Đánh qua lại càng nhiều càng tốt, gom đủ ba vé trong một lượt.")),
                     V("mat", Lang.T("Ăn kem ngoài biển"), Lang.T("Quầy tre trên bãi cát, có kem với nước mía.")),
-                    V("so", Lang.T("Lượm vỏ sò"), Lang.T("Dọc bãi cát Biển Hạnh Phúc, ngày nào cũng có mấy cái mới.")),
+                    V("so", Lang.T("Lượm vỏ sò"), Lang.T("Dọc bãi cát Biển Hạnh Phúc, ngày nào cũng có vỏ mới.")),
                     V("bien", Lang.T("Câu cá biển"), Lang.T("Chỗ câu ở bãi cát, phía trên cầu vượt biển.")),
                     V("lam", Lang.T("Xây lâu đài cát"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
-                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, coi tên món là biết.")),
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
             },
             new So
             {
                 le = "nhac", map = 0, cho = Lang.T("Công viên thị trấn Hội Phố có sân khấu của ban nhạc Duy, chơi từ 9h tới 22h."), moi = Lang.T("Công viên thị trấn Hội Phố mới dựng sân khấu, ban nhạc của Duy chơi từ 9h tới 22h."),
-                hinh = Lang.T("Hình chụp trên sân khấu"), ta = Lang.T("Mình cầm micro đứng cạnh Duy, đèn rọi muốn mở mắt không lên."), coi = Lang.T("Trong hình mình đang há miệng, chắc là khúc lên cao."), coi2 = Lang.T("Bữa đó hát xong khàn tiếng mất hai ngày, giao hàng phải nói nhỏ."),
+                hinh = Lang.T("Hình chụp trên sân khấu"), ta = Lang.T("Mình cầm micro đứng cạnh Duy, đèn rọi chói muốn mở mắt không ra."), coi = Lang.T("Trong hình mình đang há miệng, chắc là khúc lên cao."), coi2 = Lang.T("Hát xong khàn tiếng hết hai bữa, đi giao hàng nói muốn không ra hơi."),
                 v = new[]
                 {
                     V("hat", Lang.T("Lên hát với ban nhạc"), Lang.T("Sân khấu ở thảm cỏ bên trái công viên thị trấn, Duy đang thiếu người hát.")),
-                    V("hay", Lang.T("Hát trúng gần hết bài"), Lang.T("Giữ giọng ngang với mấy vạch nốt trên màn, được ba vé trong một lượt.")),
-                    V("nghe", Lang.T("Ngồi nghe Duy đàn"), Lang.T("Có tấm trải trên cỏ bên phải công viên, ngồi nghe chừng nửa bài.")),
+                    V("hay", Lang.T("Hát trúng gần hết bài"), Lang.T("Giữ giọng theo mấy vạch nhạc trên màn hình, gom đủ ba vé trong một lượt.")),
+                    V("nghe", Lang.T("Ngồi nghe Duy đàn"), Lang.T("Có tấm bạt trải trên cỏ bên phải công viên, ngồi nghe chừng nửa bài.")),
                     V("thu", Lang.T("Đánh thử cây organ"), Lang.T("Đàn để ngoài công viên thị trấn, ai đi ngang cũng đánh được.")),
                     V("lam", Lang.T("Dán áp phích"), Lang.T("Bàn làm đồ ở công viên bốn khu phố.")),
-                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, tên món khác ngày thường.")),
+                    V("don", Lang.T("Giao một đơn lễ"), Lang.T("Đơn lễ hiện chung với đơn thường, coi tên món là biết.")),
                     V("treo", Lang.T("Phụ bà con trang trí"), Lang.T("Coi trên bản đồ, nhà nào có hình cái đèn là đang cần người phụ.")),
                     V("tro", Lang.T("Chơi một quầy trò chơi"), Lang.T("Quầy nào cũng được, thị trấn hay bốn khu phố đều có.")),
                 }
@@ -230,10 +230,10 @@ namespace Shipper
         class Mon { public string id, ai, mat, ten, nut, chao, an, nem; public int gia; public float no; public string kem; }
         static readonly Tr<Mon[]> _An = new Tr<Mon[]>(() => new[]
         {
-            new Mon { id = "xeo", ai = Lang.T("Dì Tám"), mat = "co-qua", ten = Lang.T("Xe bánh xèo"), nut = Lang.T("Ăn bánh xèo"), gia = 35000, no = 45, kem = "nolau", chao = Lang.T("Bánh mới đổ xong nè con. Lấy cải xanh cuốn lại, chấm nước mắm rồi ăn liền cho nóng."),
-                an = Lang.T("Vỏ bánh giòn rụm, trong có tôm với giá. Cuốn cải xanh ăn hồi nào hết sạch dĩa."), nem = Lang.T("Dì Tám bẻ cho miếng rìa bánh, giòn rụm, thơm mùi nước cốt dừa.") },
+            new Mon { id = "xeo", ai = Lang.T("Dì Tám"), mat = "co-qua", ten = Lang.T("Xe bánh xèo"), nut = Lang.T("Ăn bánh xèo"), gia = 35000, no = 45, kem = "nolau", chao = Lang.T("Bánh mới đổ xong nè con, ăn liền cho nóng."),
+                an = Lang.T("Vỏ bánh giòn rụm, nhân tôm với giá. Cuốn cải xanh ăn loáng cái hết sạch dĩa."), nem = Lang.T("Dì Tám bẻ cho miếng rìa bánh, giòn rụm, thơm mùi nước cốt dừa.") },
             new Mon { id = "tieu", ai = Lang.T("Anh Bảy"), mat = "khoa", ten = Lang.T("Xe hủ tiếu"), nut = Lang.T("Ăn hủ tiếu"), gia = 40000, no = 50, kem = "am", chao = Lang.T("Em ăn khô hay ăn nước? Nồi nước lèo này anh hầm từ ba giờ sáng tới giờ."),
-                an = Lang.T("Nước lèo ngọt xương, có thêm mấy miếng tóp mỡ. Húp một hơi cạn tô."), nem = Lang.T("Anh Bảy múc cho chén nước lèo với ít cọng hủ tiếu, nóng hổi.") },
+                an = Lang.T("Nước lèo ngọt xương, có thêm mấy miếng tóp mỡ. Ăn sạch tô, không chừa miếng nước."), nem = Lang.T("Anh Bảy múc cho chén nước lèo với chút hủ tiếu, nóng hổi.") },
             new Mon { id = "hu", ai = Lang.T("Cô Mười"), mat = "co-tu", ten = Lang.T("Gánh tàu hũ"), nut = Lang.T("Ăn tàu hũ"), gia = 15000, no = 14, kem = "vui", chao = Lang.T("Tàu hũ nóng đây con. Nước đường cô thắng với gừng, ăn vô ấm bụng lắm."),
                 an = Lang.T("Tàu hũ mềm, nước đường thơm mùi gừng. Ăn xong muốn kêu thêm chén nữa."), nem = Lang.T("Cô Mười hớt cho một miếng mỏng, chan chút nước đường. Bỏ vô miệng là tan.") },
         });
@@ -295,15 +295,15 @@ namespace Shipper
         // công viên ẩm thực: bên trái là lò nướng của cô Út, bên phải xe bánh xèo với xe hủ tiếu, gánh tàu hũ ở giữa, khách ngồi ăn dưới dù
         static void An()
         {
-            Den("kl-an-lo0", 2.7f, 5.1f); Den("kl-an-lo1", 4.4f, 5.1f); lo.Add(Cho(2.7f, 3.5f)); lo.Add(Cho(4.4f, 3.5f)); N("ut", "idle-down", 3.55f, 4.5f, MO, DONG, false, Lang.T("Ai rảnh vô phụ cô nướng một tay đi!"), Lang.T("Xiên này cô ướp từ tối qua, thơm lắm nghen."));
+            Den("kl-an-lo0", 2.7f, 5.1f); Den("kl-an-lo1", 4.4f, 5.1f); lo.Add(Cho(2.7f, 3.5f)); lo.Add(Cho(4.4f, 3.5f)); N("ut", "idle-down", 3.55f, 4.5f, MO, DONG, false, Lang.T("Con rảnh không, vô phụ cô nướng một tay với!"), Lang.T("Xiên này cô ướp từ tối qua, thơm lắm nghen."));
             Dat("fest/an-thung", 1.7f, 3.9f); Dat("fest/an-chum", 5.5f, 4.2f);
             N("uncle", "idle-side", 1.5f, 6.2f, 10, 21, false, Lang.T("Đứng đây nãy giờ, ngửi mùi thôi cũng đói."), Lang.T("Cho chú hai xiên, đừng để khét nghen Út."));
             N("be", "idle-down", 5.7f, 6.1f, 10, 20, false, Lang.T("Con ăn được năm xiên lận đó!"), Lang.T("Mẹ ơi, con muốn ăn xiên nữa."));
-            D("nuong", Lang.T("Lò nướng của cô Út"), Lang.T("Phụ nướng xiên"), 3.6f, 6f, 56, g => Ru(g, "nuong", "gioi", Lang.T("Lò nướng của cô Út"), "co-ut", Lang.T("Cô Út"), Lang.T("Khách đông quá, con phụ cô canh hai cái lò này nghen. Người thì ăn vàng đều, người thích cháy cạnh, nghe họ dặn rồi hãy nướng."), Lang.T("Nay con phụ cô nhiều rồi, đi vòng vòng chơi đi. Mai quay lại nghen."), Lang.T("Dạ, để con nướng cho"), d => new SkewerGrill(d)));
-            Den("kl-an-xe0", 12.1f, 3.8f); N("nonla", "idle-down", 10.5f, 4f, MO, DONG, false, Lang.T("Bánh xèo nóng giòn đây con ơi!"), Lang.T("Đổ bánh phải nghe nó kêu cái xèo mới đúng điệu."));
-            Den("kl-an-xe1", 15.1f, 3.8f); N("man", "idle-down", 16.7f, 4f, MO, DONG, false, Lang.T("Hủ tiếu đây, tô nào cũng đầy nha!"), Lang.T("Hết tóp mỡ rồi, để anh chạy về lấy thêm."));
+            D("nuong", Lang.T("Lò nướng của cô Út"), Lang.T("Phụ nướng xiên"), 3.6f, 6f, 56, g => Ru(g, "nuong", "gioi", Lang.T("Lò nướng của cô Út"), "co-ut", Lang.T("Cô Út"), Lang.T("Khách đông quá, con phụ cô canh hai cái lò này nghen. Khách dặn nướng sao thì mình làm vậy."), Lang.T("Nay con phụ cô nhiều rồi, đi vòng vòng chơi đi. Mai quay lại nghen."), Lang.T("Dạ, để con nướng cho"), d => new SkewerGrill(d)));
+            Den("kl-an-xe0", 12.1f, 3.8f); N("nonla", "idle-down", 10.5f, 4f, MO, DONG, false, Lang.T("Bánh xèo nóng giòn đây bà con ơi!"), Lang.T("Đổ bánh phải nghe nó kêu xèo xèo mới ngon."));
+            Den("kl-an-xe1", 15.1f, 3.8f); N("man", "idle-down", 16.7f, 4f, MO, DONG, false, Lang.T("Hủ tiếu nóng đây, ghé ăn đi em ơi!"), Lang.T("Hết tóp mỡ rồi, để anh chạy về lấy thêm."));
             D("xeo", _An.V[0].ten, _An.V[0].nut, 11.8f, 4.6f, 44, g => Quan(g, 0)); D("tieu", _An.V[1].ten, _An.V[1].nut, 15f, 4.6f, 44, g => Quan(g, 1));
-            Dat("fest/kl-an-ban0", 12.2f, 6.8f); Dat("fest/kl-an-ban0", 15.4f, 6.8f); N("girl", "sit-down", 11.7f, 5.35f, 10, 22, false, Lang.T("Bánh xèo ở đây cuốn được mười mấy loại rau lận."), Lang.T("No quá rồi mà thấy tàu hũ vẫn muốn ăn thêm."));
+            Dat("fest/kl-an-ban0", 12.2f, 6.8f); Dat("fest/kl-an-ban0", 15.4f, 6.8f); N("girl", "sit-down", 11.7f, 5.35f, 10, 22, false, Lang.T("Bánh xèo ở đây có tới mười mấy loại rau lận."), Lang.T("No quá rồi mà thấy tàu hũ vẫn muốn ăn thêm."));
             N("long", "sit-down", 12.75f, 5.35f, 11, 21, false, Lang.T("Ăn từ đầu dãy tới cuối dãy là khỏi ăn cơm luôn.")); N("coba", "sit-down", 15.4f, 5.35f, 9, 20, false, Lang.T("Tô hủ tiếu này nước ngọt xương thiệt, không phải bột ngọt."));
             N("vendor", "idle-down", 7.2f, 6.2f, MO, DONG, false, Lang.T("Ai tàu hũ nước đường hông?"), Lang.T("Gánh này cô gánh hơn hai chục năm rồi đó con.")); D("hu", _An.V[2].ten, _An.V[2].nut, 7.3f, 6.7f, 48, g => Quan(g, 2));
         }
@@ -311,13 +311,13 @@ namespace Shipper
         static void P8()
         {
             Den("kl-p8-xe0", 2.9f, 3.9f); Dat("fest/kl-p8-ke0", 5.9f, 4.1f); for (int i = 0; i < 6; i++) Dat("fest/kl-p8-xo" + i, i < 3 ? 1.7f + i * 1.15f : 5.2f + (i - 3) * 1.15f, i < 3 ? 4.85f : 5.05f);
-            N("thao", "idle-down", 4.6f, 4.2f, MO, DONG, false, Lang.T("Ai lựa bông thì cứ lựa nha, chưa mua cũng không sao."), Lang.T("Nhỏ bạn chị đi chợ đầu mối từ hai giờ sáng mới có bông tươi vầy đó."));
+            N("thao", "idle-down", 4.6f, 4.2f, MO, DONG, false, Lang.T("Ai lựa bông cứ coi thoải mái nha, không mua cũng không sao."), Lang.T("Nhỏ bạn chị đi chợ đầu mối từ hai giờ sáng mới có bông tươi vầy đó."));
             N("man", "idle-side", 2f, 6.3f, 9, 21, false, Lang.T("Cưới bảy năm rồi mà anh không nhớ vợ thích bông gì. Chết thiệt."), Lang.T("Năm ngoái tặng bông rồi, năm nay chẳng lẽ tặng bông nữa ta."));
             N("girl", "idle-side", 7.3f, 6.3f, 10, 22, true, Lang.T("Mua tặng mình luôn chớ đợi ai tặng."), Lang.T("Em lấy bó này nha chị Thảo, khỏi gói cũng được."));
-            D("goi", Lang.T("Quầy bông của chị Thảo"), Lang.T("Phụ gói bông"), 4.6f, 5.9f, 66, g => Ru(g, "goi", "y", Lang.T("Quầy bông của chị Thảo"), "thao", Lang.T("Chị Thảo"), Lang.T("Quầy này của nhỏ bạn chị, mấy bữa nay đông quá nên chị ra phụ. Em gói giùm chị mấy bó nha? Khách dặn sao thì mình gói vậy."), Lang.T("Nay em gói giùm chị nhiều rồi đó, đi chơi đi. Mai rảnh lại ra nha."), Lang.T("Dạ, để em gói cho"), d => new BouquetWrap(d)));
-            Den("kl-p8-xe1", 12.3f, 3.9f); Dat("fest/kl-p8-ke1", 15.7f, 3.6f); N("chimai", "idle-down", 10.6f, 4.1f, MO, DONG, false, Lang.T("Quà đây, mấy đứa nhỏ lại lựa tặng mẹ nè!"), Lang.T("Gấu bông còn đúng một con thôi đó."));
+            D("goi", Lang.T("Quầy bông của chị Thảo"), Lang.T("Phụ gói bông"), 4.6f, 5.9f, 66, g => Ru(g, "goi", "y", Lang.T("Quầy bông của chị Thảo"), "thao", Lang.T("Chị Thảo"), Lang.T("Quầy này của nhỏ bạn chị, mấy bữa nay đông quá nên chị ra phụ. Em phụ chị gói mấy bó nha?"), Lang.T("Nay em phụ chị nhiều rồi, đi chơi đi. Mai rảnh ghé nữa nha."), Lang.T("Dạ, để em gói cho"), d => new BouquetWrap(d)));
+            Den("kl-p8-xe1", 12.3f, 3.9f); Dat("fest/kl-p8-ke1", 15.7f, 3.6f); N("chimai", "idle-down", 10.6f, 4.1f, MO, DONG, false, Lang.T("Quà 8 tháng 3 đây, ghé lựa đi mấy đứa ơi!"), Lang.T("Gấu bông còn đúng một con thôi đó."));
             N("tit", "idle-down", 13.9f, 5f, 9, 22, false, Lang.T("Mua gì giờ ta..."), Lang.T("Anh ơi, lại đây chỉ em cái này với!")); D("chon", Lang.T("Xe quà"), Lang.T("Lựa quà giùm Tít"), 13.7f, 5.6f, 38, QuaTit);
-            Dat("fest/kl-p8-ghe", 15.7f, 6.5f); N("ongtam", "sit-down", 15.4f, 6.55f, 9, 20, false, Lang.T("Bà nhà ông lựa bông nãy giờ chưa xong. Ông ngồi đây chờ, quen rồi."), Lang.T("Ngồi đây coi người ta mua bông cũng vui."));
+            Dat("fest/kl-p8-ghe", 15.7f, 6.5f); N("ongtam", "sit-down", 15.4f, 6.55f, 9, 20, false, Lang.T("Bà xã ông lựa bông nãy giờ chưa xong. Ông ngồi đây chờ, quen rồi."), Lang.T("Ngồi đây coi người ta mua bông cũng vui."));
             N("be", "idle-side", 11.2f, 5.9f, 9, 20, false, Lang.T("Con mua cho bà ngoại một bông thôi, mà phải là bông bự nhất."));
         }
         // Tít để dành tiền mua quà cho mẹ, mỗi năm mẹ nó cần một thứ khác. Mình chỉ giùm một lần, sau đó nó khoe đã mua rồi
@@ -329,7 +329,7 @@ namespace Shipper
             void Lay(int c)
             {
                 Life.Set("qua_tit", nam); Sfx.Play("select"); Needs.Buff("vui");
-                string s = c != k ? Lang.T("Cái này hả anh? Dạ, em cũng thấy đẹp. Mẹ em nói em tặng gì mẹ cũng thích hết.") : k == 0 ? Lang.T("Ừ ha! Vậy mà nãy giờ em không nghĩ ra. Mẹ em chắc bất ngờ lắm.") : k == 1 ? Lang.T("Đúng rồi! Có cây kẹp này là mẹ em khỏi cột cọng thun nữa.") : Lang.T("Bó này vừa đủ tiền luôn nè! Tối em để lên bàn ăn cho mẹ thấy.");
+                string s = c != k ? Lang.T("Cái này hả anh? Dạ, em cũng thấy đẹp. Mẹ em nói em tặng gì mẹ cũng thích hết.") : k == 0 ? Lang.T("Ừ ha! Vậy mà nãy giờ em không nghĩ ra. Chắc mẹ em thích lắm.") : k == 1 ? Lang.T("Đúng rồi! Có cây kẹp này là mẹ em khỏi cột cọng thun nữa.") : Lang.T("Bó này vừa đủ tiền luôn nè! Tối em để lên bàn ăn cho mẹ thấy.");
                 Life.Say(g, ten, "tit", ai, s, () => Xong(g, "chon", false));
             }
             Life.Ask(g, ten, "tit", new[] { (ai, Lang.T("Anh ơi, em để dành được bốn chục ngàn, tính mua quà cho mẹ mà không biết lựa cái nào. ") + can) }, (Lang.T("Tuýp kem thoa tay"), () => Lay(0)), (Lang.T("Cây kẹp tóc"), () => Lay(1)), (Lang.T("Bó cúc nhỏ"), () => Lay(2)), (Lang.T("Để lát nữa"), null));
@@ -338,10 +338,10 @@ namespace Shipper
         static readonly SpriteRenderer[] bon = new SpriteRenderer[3]; static SpriteRenderer binh; static int tuoiI = -1; static float tuoiT;
         static void Hoa()
         {
-            Den("kl-hoa-xecong", 3.7f, 5f); N("my", "idle-down", 3.1f, 5.4f, 9, 21, false, Lang.T("Khoan chụp nha, để em vuốt lại tóc đã."), Lang.T("Đứng bên nào cho đẹp ta?")); N("girl", "idle-down", 4.4f, 5.4f, 9, 21, false, Lang.T("Chụp lẹ đi, em cười mỏi miệng rồi nè."));
+            Den("kl-hoa-xecong", 3.7f, 5f); N("my", "idle-down", 3.1f, 5.4f, 9, 21, false, Lang.T("Khoan chụp nha, để em vuốt lại tóc cái."), Lang.T("Đứng bên nào cho đẹp ta?")); N("girl", "idle-down", 4.4f, 5.4f, 9, 21, false, Lang.T("Chụp lẹ đi, em cười mỏi miệng rồi nè."));
             N("phuc", "idle-side", 6.2f, 6.2f, MO, DONG, true, Lang.T("Sáng giờ chụp mấy trăm tấm, toàn hình người ta không à."), Lang.T("Chờ nắng xiên xiên chụp bông mới lên màu."));
-            D("chup", Lang.T("Góc chụp hình"), Lang.T("Chụp hình giùm"), 5.2f, 6.3f, 46, g => Ru(g, "chup", "dep", Lang.T("Góc chụp hình"), "phuc", Lang.T("Anh Phúc"), Lang.T("Ai đi ngang cũng nhờ chụp giùm, anh đứng từ sáng tới giờ rồi. Em bấm giùm anh mấy tấm nha? Đợi không có ai đi ngang, ai cũng nhìn máy rồi hẵng bấm."), Lang.T("Nay em chụp giùm anh nhiều rồi đó. Đi coi bông đi, mai rảnh ghé lại nha."), Lang.T("Dạ, để em chụp cho"), d => new FlowerPhoto(d)));
-            Dat("fest/kl-hoa-voi", 13.4f, 3.5f); Dat("fest/kl-hoa-gau", 10.7f, 3.4f); Dat("fest/kl-hoa-gau", 16.2f, 3.2f); N("dinga", "idle-down", 16.8f, 4.6f, MO, DONG, false, Lang.T("Con ơi, phụ dì tưới mấy bồn bông này nghen. Nắng quá nó héo hết trơn."), Lang.T("Bông này phường giao cho xóm mình chăm đó."));
+            D("chup", Lang.T("Góc chụp hình"), Lang.T("Chụp hình giùm"), 5.2f, 6.3f, 46, g => Ru(g, "chup", "dep", Lang.T("Góc chụp hình"), "phuc", Lang.T("Anh Phúc"), Lang.T("Ai đi ngang cũng nhờ chụp giùm, anh đứng từ sáng tới giờ rồi. Em bấm phụ anh mấy tấm nha?"), Lang.T("Nay em chụp giùm anh nhiều rồi đó. Đi coi bông đi, mai rảnh ghé lại nha."), Lang.T("Dạ, để em chụp cho"), d => new FlowerPhoto(d)));
+            Dat("fest/kl-hoa-voi", 13.4f, 3.5f); Dat("fest/kl-hoa-gau", 10.7f, 3.4f); Dat("fest/kl-hoa-gau", 16.2f, 3.2f); N("dinga", "idle-down", 16.8f, 4.6f, MO, DONG, false, Lang.T("Con ơi, phụ dì tưới mấy bồn bông này nghen. Nắng quá nó héo hết trơn."), Lang.T("Bông này phường giao cho xóm mình lo đó."));
             for (int i = 0; i < 3; i++) { int k = i; float x = 11.3f + i * 2.1f; bon[i] = Dat("fest/kl-hoa-bon" + ((TuoiRoi >> i & 1) != 0 ? i + 1 : 0), x, 5.2f); D("tuoi" + i, Lang.T("Bồn bông"), Lang.T("Tưới bông"), x, 5.9f, 42, g => Tuoi(g, k)); }
             binh = Dat("fest/kl-hoa-binh", 11.3f, 4f); if (binh != null) { binh.enabled = false; binh.sortingOrder += 40; } tuoiI = -1; tuoiT = 0;
             N("be", "idle-side", 11.9f, 3.9f, 9, 20, false, Lang.T("Con voi này làm bằng cây thiệt luôn hả cô?")); N("uncle", "idle-side", 9.9f, 5.9f, 9, 21, false, Lang.T("Đi coi bông mà coi người nhiều hơn coi bông."));
@@ -368,9 +368,9 @@ namespace Shipper
             new Be { hinh = "be", x = 14.6f, y = 5.2f, xin = Lang.T("Con thích trái màu {0} đó chú."), lac = Lang.T("Trái này cũng đẹp, mà con thích màu {0} hơn."), ung = Lang.T("Đúng màu con thích nè! Con cảm ơn chú."),
                 doi = new[] { Lang.T("Con cũng muốn một trái mà đông quá, con chen không nổi."), Lang.T("Bong bóng kìa chú!") }, co = new[] { Lang.T("Chú coi nè, nó kéo tay con lên luôn á."), Lang.T("Tối nay con cột nó ở đầu giường.") } },
             new Be { hinh = "nhoc", x = 7.3f, y = 6.1f, xin = Lang.T("Cho con trái màu {0} nha chú, lần này con cột vô tay."), lac = Lang.T("Không phải màu này chú ơi, màu {0} mới đúng."), ung = Lang.T("A, đúng rồi! Con cảm ơn chú."),
-                doi = new[] { Lang.T("Hồi nãy con làm bay mất một trái rồi."), Lang.T("Trái của con bay lên ngọn cây luôn rồi chú ơi.") }, co = new[] { Lang.T("Con cột hai vòng rồi, hết bay được luôn.") } },
+                doi = new[] { Lang.T("Hồi nãy con làm bay mất một trái rồi."), Lang.T("Trái của con bay lên ngọn cây luôn rồi chú ơi.") }, co = new[] { Lang.T("Con cột hai vòng rồi, khỏi bay luôn.") } },
             new Be { hinh = "tit", x = 16.4f, y = 6.3f, xin = Lang.T("Em lấy trái màu {0} nha anh, để em cột vô ba lô."), lac = Lang.T("Màu này nhỏ bạn em có rồi, anh đổi giùm em trái màu {0} đi."), ung = Lang.T("Trái này đó! Cảm ơn anh nha."),
-                doi = new[] { Lang.T("Em lớn rồi mà xin bong bóng có kỳ không anh?"), Lang.T("Anh ơi, xin giùm em một trái đi!") }, co = new[] { Lang.T("Cột vô ba lô rồi nè anh, đi đâu tụi bạn cũng thấy em liền."), Lang.T("Em ăn hai miếng bánh rồi, hết nổi luôn.") } },
+                doi = new[] { Lang.T("Em lớn rồi mà xin bong bóng có kỳ không anh?"), Lang.T("Anh ơi, xin giùm em một trái đi!") }, co = new[] { Lang.T("Cột vô ba lô rồi nè anh, đi đâu tụi bạn cũng thấy em liền."), Lang.T("Em ăn hai miếng bánh rồi, no quá trời luôn.") } },
         });
         static readonly Tr<string[]> _Mau = new Tr<string[]>(() => new[] { Lang.T("đỏ"), Lang.T("hồng"), Lang.T("xanh"), Lang.T("trắng") }); // cùng thứ tự với fest/kl-sn-bong0..3
         static readonly Nguoi[] beNg = new Nguoi[3]; static readonly SpriteRenderer[] beBong = new SpriteRenderer[3]; static SpriteRenderer tayBong; static int tay = -1; static float nghieng, tayX; // tay: đang cầm trái màu nào
@@ -378,10 +378,10 @@ namespace Shipper
         static int MauBe(int i) => (RealTime.Now.Year + i) % 4;
         static void Sn()
         {
-            Den("kl-sn-xebanh", 3.7f, 5.2f); Dat("fest/sn-qua", 1.5f, 4.1f); Dat("fest/sn-ech", 6.5f, 5.2f); N("girl", "idle-down", 5.3f, 4.2f, MO, DONG, false, Lang.T("Ai chưa có bánh thì lại đây nha, còn nhiều lắm."), Lang.T("Ổ bánh này đặt từ tuần trước, chở tới bằng hai chiếc xe lận."));
+            Den("kl-sn-xebanh", 3.7f, 5.2f); Dat("fest/sn-qua", 1.5f, 4.1f); Dat("fest/sn-ech", 6.5f, 5.2f); N("girl", "idle-down", 5.3f, 4.2f, MO, DONG, false, Lang.T("Ai chưa có bánh thì lại đây nha, còn nhiều lắm."), Lang.T("Ổ bánh này đặt từ tuần trước, phải kêu xe tải chở tới lận."));
             N("long", "idle-side", 1.5f, 6.3f, 9, 21, false, Lang.T("Tui bên app kia mà nghe có bánh là tui qua liền."), Lang.T("Năm sau bên tui cũng làm tiệc, ông nhớ qua ăn nha.")); N("thao", "idle-side", 5.9f, 6.4f, 10, 21, true, Lang.T("Chị tính ăn một miếng thôi mà giờ miếng thứ ba rồi."), Lang.T("Trái tim trên bánh là sô cô la hả em? Chị để dành ăn sau cùng."));
-            D("cat", Lang.T("Bàn bánh sinh nhật"), Lang.T("Phụ cắt bánh"), 3.7f, 6.1f, 56, g => Ru(g, "cat", "deu", Lang.T("Bàn bánh sinh nhật"), "khach-nu", Lang.T("Chị văn phòng"), Lang.T("Bánh dài vầy mà nãy giờ chưa ai dám cắt, ai cũng sợ cắt lệch. Em cắt giùm chị nha? Khách đưa dĩa cỡ nào thì mình cắt miếng cỡ đó."), Lang.T("Nay em cắt giùm chị nhiều rồi đó, đi ăn bánh đi. Mai rảnh lại ghé nha."), Lang.T("Dạ, để em cắt cho"), d => new CakeCut(d)));
-            Den("kl-sn-xebong", 12f, 4.4f); N("man", "idle-down", 10.2f, 4.7f, MO, DONG, false, Lang.T("Bong bóng app phát, khỏi trả tiền nha mấy đứa!"), Lang.T("Anh bơm từ sáng tới giờ, hai má tê rần luôn.")); D("bong", Lang.T("Xe bong bóng"), Lang.T("Lấy bong bóng"), 11.8f, 5.2f, 60, LayBong);
+            D("cat", Lang.T("Bàn bánh sinh nhật"), Lang.T("Phụ cắt bánh"), 3.7f, 6.1f, 56, g => Ru(g, "cat", "deu", Lang.T("Bàn bánh sinh nhật"), "khach-nu", Lang.T("Chị văn phòng"), Lang.T("Bánh dài vầy mà nãy giờ chưa ai dám cắt. Em phụ chị cắt mời bà con nha?"), Lang.T("Nay em cắt giùm chị nhiều rồi đó, đi ăn bánh đi. Mai rảnh lại ghé nha."), Lang.T("Dạ, để em cắt cho"), d => new CakeCut(d)));
+            Den("kl-sn-xebong", 12f, 4.4f); N("man", "idle-down", 10.2f, 4.7f, MO, DONG, false, Lang.T("Bong bóng phát miễn phí nha mấy đứa!"), Lang.T("Anh bơm bong bóng từ sáng tới giờ, mỏi tay muốn chết.")); D("bong", Lang.T("Xe bong bóng"), Lang.T("Lấy bong bóng"), 11.8f, 5.2f, 60, LayBong);
             Dat("fest/kl-sn-ghe", 12.6f, 6.7f); N("dinga", "sit-down", 12.2f, 6.75f, 9, 21, false, Lang.T("Tụi nhỏ cầm bong bóng chạy vòng vòng, dì ngó theo mà chóng mặt."), Lang.T("Con cắt bánh chưa? Nhớ chừa cho dì một miếng nghen."));
             tay = -1; nghieng = 0; for (int i = 0; i < 3; i++)
             {
@@ -395,7 +395,7 @@ namespace Shipper
             string ten = Lang.T("Xe bong bóng"), ai = Lang.T("Anh văn phòng"); var o = new List<(string, Action)>(); var mau = new[] { Lang.T("Trái đỏ"), Lang.T("Trái hồng"), Lang.T("Trái xanh"), Lang.T("Trái trắng") };
             for (int i = 0; i < 4; i++) { int k = i; if (k != tay) o.Add((mau[i], () => { tay = k; Sfx.Play("pick"); })); }
             o.Add((Lang.T("Để lát nữa"), null));
-            Life.Ask(g, ten, "khoa", new[] { (ai, BongRoi == 7 ? Lang.T("Đứa nào cũng có bong bóng rồi, cảm ơn em nha. Còn dư mấy trái nè, em thích thì lấy một trái cầm chơi.") : tay >= 0 ? string.Format(Lang.T("Em đang cầm trái màu {0} đó. Muốn đổi trái khác hả?"), _Mau.V[tay]) : Lang.T("Còn ba đứa nhỏ chưa có bong bóng mà anh kẹt ở đây hoài. Em đem qua cho tụi nó giùm anh nha? Đứa nào cũng đòi đúng màu nó thích, em hỏi nó trước rồi hãy lấy.")) }, o.ToArray());
+            Life.Ask(g, ten, "khoa", new[] { (ai, BongRoi == 7 ? Lang.T("Đứa nào cũng có bong bóng rồi, cảm ơn em nha. Còn dư mấy trái nè, em thích thì lấy một trái cầm chơi.") : tay >= 0 ? string.Format(Lang.T("Em đang cầm trái màu {0} đó. Muốn đổi trái khác hả?"), _Mau.V[tay]) : Lang.T("Còn ba đứa nhỏ chưa có bong bóng mà anh kẹt ở đây hoài. Em đem qua giùm anh nha? Nhớ hỏi màu trước, hồi nãy anh đưa trật màu là nó bắt đổi.")) }, o.ToArray());
         }
         static void DuaBong(Game g, int i)
         {
@@ -423,14 +423,14 @@ namespace Shipper
         static SpriteRenderer banh, banhBong; static float banhT; static int banhTu, banhToi; static readonly Vector2[] banhCho = { new Vector2(.8f, 7.6f), new Vector2(2.3f, 7.5f), new Vector2(2.3f, 11.1f), new Vector2(.7f, 11.2f) }; // bé gái, thằng nhỏ, Tít; chỗ trống cạnh Tít là của mình
         static void He()
         {
-            Den("kl-he-xequay", 1.6f, 4.9f); N("uncle", "idle-down", 1.7f, 4.1f, MO, DONG, false, Lang.T("Kem đây, nước mía đây! Nắng vầy mà không ăn là uổng nghen!"), Lang.T("Nước đá chở ra từ sáng mà giờ chảy gần hết rồi."));
+            Den("kl-he-xequay", 1.6f, 4.9f); N("uncle", "idle-down", 1.7f, 4.1f, MO, DONG, false, Lang.T("Kem đây, nước mía đây! Nắng vầy làm một ly cho đã bà con ơi!"), Lang.T("Nước đá chở ra từ sáng mà giờ chảy gần hết rồi."));
             D("mat", Lang.T("Quầy kem bãi biển"), Lang.T("Ăn kem"), -.3f, 3.4f, 40, Kem); // chỗ ghé hơi lệch lên trên: đứng ở mép phải map thì mấy thẻ đơn che góc trên màn hình
-            Dat("fest/kl-he-luoi", 1.6f, 9.6f); N("be", "idle-down", banhCho[0].x, banhCho[0].y, MO, DONG, false, Lang.T("Chú vô chơi với tụi con đi, đang thiếu một người!"), Lang.T("Banh rớt xuống nước là đứa đó phải đi lượm nha!")); N("nhoc", "idle-down", banhCho[1].x, banhCho[1].y, MO, DONG, false, Lang.T("Con đỡ giỏi lắm đó, chú chơi thử là biết."), Lang.T("Hồi nãy sóng cuốn trái banh ra xa thiệt xa luôn.")); N("tit", "idle", banhCho[2].x, banhCho[2].y, MO, DONG, false, Lang.T("Anh đứng bên trái đi, em canh bên phải cho."), Lang.T("Cát nóng quá, phải chạy hoài mới chịu nổi."));
+            Dat("fest/kl-he-luoi", 1.6f, 9.6f); N("be", "idle-down", banhCho[0].x, banhCho[0].y, MO, DONG, false, Lang.T("Chú vô chơi với tụi con đi, đang thiếu một người!"), Lang.T("Ai làm rớt banh xuống nước là phải đi lượm đó!")); N("nhoc", "idle-down", banhCho[1].x, banhCho[1].y, MO, DONG, false, Lang.T("Con đỡ giỏi lắm đó, chú chơi thử là biết."), Lang.T("Hồi nãy sóng cuốn trái banh ra xa thiệt xa luôn.")); N("tit", "idle", banhCho[2].x, banhCho[2].y, MO, DONG, false, Lang.T("Anh đứng bên trái đi, em canh bên phải cho."), Lang.T("Cát nóng quá, phải chạy hoài mới chịu nổi."));
             D("banh", Lang.T("Sân bóng chuyền"), Lang.T("Chơi bóng chuyền"), -.3f, 8.4f, 40, g => Ru(g, "banh", "lau", Lang.T("Sân bóng chuyền"), "tit", Lang.T("Tít"), Lang.T("Anh ơi, bên em thiếu một người nè! Anh vô đứng với em đi. Hai đứa kia nhỏ vậy chớ đánh dữ lắm đó."), Lang.T("Thôi em mỏi tay quá rồi. Mai mình chơi tiếp nha anh."), Lang.T("Vô chơi"), d => new BeachVolley(d)));
             banhBong = Dat("fest/kl-he-banh", 1, 8); banh = Dat("fest/kl-he-banh", 1, 8); if (banhBong != null) banhBong.color = new Color(.1f, .08f, .16f, .3f); banhTu = 0; banhToi = 2; banhT = 0;
             N("long", "sit-side", .6f, 12.9f, 10, 20, false, Lang.T("Tui giao đơn xuống đây rồi ngồi luôn từ nãy giờ. Ông đừng nói ai nghe nha."), Lang.T("Bữa nay sóng êm, ngồi nhìn hoài không chán."));
             Dat("fest/kl-he-du", 2.5f, 16.1f); var khan = Dat("fest/kl-he-khan", 1.1f, 17); if (khan != null) khan.sortingOrder -= 200; N("thao", "sit-down", 1.1f, 16.7f, 9, 18, false, Lang.T("Chị đem theo ba cuốn sách mà từ sáng tới giờ mới đọc được hai trang."), Lang.T("Gió mát quá, đọc một chút là buồn ngủ."));
-            Dat("fest/kl-he-dai", 2.2f, 19.7f); Dat("fest/kl-he-xo", 3.6f, 19.9f); N("ongtam", "idle-side", .5f, 18.9f, 6, 19, false, Lang.T("Ông dắt bà nhà ông ra đây hóng gió, bả thở dễ hơn trong phố nhiều."), Lang.T("Bà nhà ông đi dọc bãi kiếm vỏ sò rồi, ông đứng đây chờ."));
+            Dat("fest/kl-he-dai", 2.2f, 19.7f); Dat("fest/kl-he-xo", 3.6f, 19.9f); N("ongtam", "idle-side", .5f, 18.9f, 6, 19, false, Lang.T("Ông dắt bà xã ra đây hóng gió, ngoài này bả dễ thở hơn."), Lang.T("Bả đi dọc bãi kiếm vỏ sò rồi, ông đứng đây chờ."));
         }
         /// <summary>ba đứa nhỏ chuyền trái banh qua lại trên lưới</summary>
         static void BanhTick(Game g)
@@ -459,19 +459,19 @@ namespace Shipper
         static void Nhac()
         {
             Den("kl-nhac-xeman", SKX, 2.8f); var san = Dat("fest/kl-nhac-san", SKX, SKY); if (san != null) san.sortingOrder = Art.Sort(Cho(0, 2.8f).y) + 1; danT = 0; danI = danAm = 0; danP = -1;
-            N("drum", "idle-down", 4.9f, 3.35f, MO, DONG, false, Lang.T("Tui quen tay trống lân, đánh trống này phải nhịn lại cho nó nhỏ."), Lang.T("Đánh chung với nhạc khó hơn múa lân à nghen.")); Dat("fest/kl-nhac-trong", 4.9f, 4.1f); Dat("fest/kl-nhac-mic", 3.7f, 4.7f);
+            N("drum", "idle-down", 4.9f, 3.35f, MO, DONG, false, Lang.T("Tui quen tay trống lân, đánh trống này phải nhẹ tay lại."), Lang.T("Đánh chung với ban nhạc khó hơn đánh trống lân nhiều.")); Dat("fest/kl-nhac-trong", 4.9f, 4.1f); Dat("fest/kl-nhac-mic", 3.7f, 4.7f);
             N("duy", "dan", 2.2f, 4.5f, MO, DONG, false, Lang.T("Có ai biết hát không, lên hát với tụi em cho vui!"), Lang.T("Bài này em mới tập hôm qua, sai chỗ nào bà con bỏ qua nha."), Lang.T("Anh shipper ơi, lên đây hát với em một bài đi!"));
             Dat("fest/nhac-loa", 1.3f, 5.7f); Dat("fest/nhac-loa", 6.1f, 5.7f); N("girl", "idle", 2.4f, 6.5f, 9, 22, false, Lang.T("Em đứng sát loa quá, giờ tai còn lùng bùng.")); N("uncle", "idle", 5f, 6.5f, 9, 21, false, Lang.T("Tui đi mua ổ bánh mì mà đứng đây nghe hết ba bài rồi.")); N("long", "idle", 1.2f, 6.4f, 17, 22, false, Lang.T("Hết ca rồi, đứng nghe chút rồi về ngủ.")); N("thao", "idle", 6.2f, 6.4f, 17, 22, false, Lang.T("Tan làm về nghe được mấy bài vầy là hết mệt liền."));
             D("hat", Lang.T("Sân khấu của Duy"), Lang.T("Lên hát"), 3.7f, 6.1f, 60, LenHat);
-            var tham = Dat("fest/kl-nhac-tham", 11.8f, 6.2f); if (tham != null) tham.sortingOrder -= 200; N("ongtam", "sit-side", 11.1f, 5.3f, 9, 21, true, Lang.T("Hồi trẻ ông cũng ôm đàn đi hát cho bà nhà ông nghe hoài."), Lang.T("Tai ông nghễnh ngãng rồi, ngồi đây nghe vừa.")); N("coba", "sit-side", 12.6f, 5.9f, 15, 22, true, Lang.T("Nhạc bây giờ cô không rành, mà nghe thằng Duy đàn cũng thấy đã."));
-            D("nghe", Lang.T("Tấm trải trên cỏ"), Lang.T("Ngồi nghe nhạc"), 11.8f, 6f, 46, NgoiNghe);
-            Dat("fest/kl-nhac-organ", 15.4f, 4.3f); N("my", "idle-side", 16.8f, 4.5f, 9, 21, true, Lang.T("Em biết đánh đúng một bài, đánh hoài tụi bạn em bỏ đi hết rồi."), Lang.T("Đàn này để đây cho ai đánh cũng được đó anh.")); N("nhoc", "idle-side", 13.9f, 4.7f, 9, 20, false, Lang.T("Con bấm có một phím mà nó kêu to quá trời."), Lang.T("Chú đánh bài gì vui vui đi chú!"));
+            var tham = Dat("fest/kl-nhac-tham", 11.8f, 6.2f); if (tham != null) tham.sortingOrder -= 200; N("ongtam", "sit-side", 11.1f, 5.3f, 9, 21, true, Lang.T("Hồi trẻ ông cũng ôm đàn hát cho bà xã nghe hoài."), Lang.T("Tai ông hơi lãng rồi, ngồi đây nghe là vừa.")); N("coba", "sit-side", 12.6f, 5.9f, 15, 22, true, Lang.T("Nhạc bây giờ cô không rành, mà nghe thằng Duy đàn cũng thấy đã."));
+            D("nghe", Lang.T("Tấm bạt trên cỏ"), Lang.T("Ngồi nghe nhạc"), 11.8f, 6f, 46, NgoiNghe);
+            Dat("fest/kl-nhac-organ", 15.4f, 4.3f); N("my", "idle-side", 16.8f, 4.5f, 9, 21, true, Lang.T("Em biết đánh đúng một bài, đánh hoài tụi bạn em bỏ đi hết rồi."), Lang.T("Đàn này để đây cho ai đánh cũng được đó anh.")); N("nhoc", "idle-side", 13.9f, 4.7f, 9, 20, false, Lang.T("Con bấm có một phím mà nó kêu lớn quá trời."), Lang.T("Chú đánh bài gì vui vui đi chú!"));
             D("thu", Lang.T("Cây organ công cộng"), Lang.T("Ngồi xuống đánh thử"), 15.4f, 4.9f, 44, g => { danP = Synth.played; NhacScreen.Open(g, "nhac-organ"); });
         }
         static void LenHat(Game g)
         {
             var ds = new (string, Func<Action<int>, IMinigame>)[SongStage.Bai.Length]; for (int i = 0; i < ds.Length; i++) { int k = i; ds[i] = (SongStage.Ten(k), d => new SongStage(k, false, d)); }
-            Ru(g, "hat", "hay", Lang.T("Sân khấu của Duy"), "duy", "Duy", g.Hour % 24 < 17 ? Lang.T("Anh ơi, tối nay tụi em diễn mà bạn hát chính tắt tiếng mất rồi. Anh lên hát thử với tụi em một bài nha? Anh chọn bài đi, tụi em đệm cho.") : Lang.T("Anh tới đúng lúc quá! Bạn hát chính của tụi em tắt tiếng rồi. Anh lên hát giùm một bài nha? Anh chọn bài đi, tụi em đệm cho."), Lang.T("Nay anh hát giùm tụi em ba bài rồi, nghỉ cho đỡ rát cổ đi. Mai anh rảnh thì ra hát tiếp nha."), ds);
+            Ru(g, "hat", "hay", Lang.T("Sân khấu của Duy"), "duy", "Duy", g.Hour % 24 < 17 ? Lang.T("Anh ơi, tối nay tụi em diễn mà đứa hát chính bị khàn tiếng rồi. Anh lên hát thử với tụi em một bài nha, chọn bài nào tụi em đệm cho.") : Lang.T("Anh tới đúng lúc quá! Đứa hát chính bên em bị khàn tiếng rồi. Anh lên hát giùm một bài nha, chọn bài nào tụi em đệm cho."), Lang.T("Nay anh hát giùm tụi em ba bài rồi, nghỉ cho đỡ rát cổ đi. Mai anh rảnh thì ra hát tiếp nha."), ds);
         }
         static void NgoiNghe(Game g)
         {

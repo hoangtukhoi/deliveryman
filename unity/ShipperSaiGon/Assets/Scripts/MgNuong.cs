@@ -45,11 +45,11 @@ namespace Shipper
         public class Ai { public string hinh, vang, sem, ngon, tam, khet; }
         static readonly Tr<Ai[]> _Ds = new Tr<Ai[]>(() => new[]
         {
-            new Ai { hinh = "ped-chimai", vang = Lang.T("Cho chị hai xiên chín vàng nha em."), sem = Lang.T("Của chị em nướng cháy cạnh chút nha."), ngon = Lang.T("Ngon quá, lát chị mua thêm đem về."), tam = Lang.T("Ăn cũng được đó em."), khet = Lang.T("Khét quá em ơi, để chị gỡ bớt ra.") },
-            new Ai { hinh = "ped-uncle", vang = Lang.T("Vàng đều hai mặt cho chú nghen con."), sem = Lang.T("Để lửa lâu chút nghen, chú thích cháy cạnh."), ngon = Lang.T("Đúng ý chú rồi đó con."), tam = Lang.T("Được rồi, bữa sau canh kỹ hơn chút nghen."), khet = Lang.T("Đen thui rồi con ơi.") },
-            new Ai { hinh = "ped-girl", vang = Lang.T("Em ăn chín vàng thôi nha, đừng để khét."), sem = Lang.T("Anh nướng hơi cháy cháy cho em nha."), ngon = Lang.T("Thơm quá trời, cảm ơn anh nha!"), tam = Lang.T("Dạ được rồi anh, em ăn luôn cho nóng."), khet = Lang.T("Trời, khét hết rồi anh ơi.") },
-            new Ai { hinh = "ped-nonla", vang = Lang.T("Cô ăn vàng đều thôi, đừng để khét nghen con."), sem = Lang.T("Nướng kỹ kỹ cho cô, cháy cạnh ăn mới thơm."), ngon = Lang.T("Khéo tay dữ ha, ngon lắm con."), tam = Lang.T("Được rồi con, cô ăn hết mà."), khet = Lang.T("Thôi để cô lột lớp cháy ra, bỏ thì uổng.") },
-            new Ai { hinh = "ped-man", vang = Lang.T("Anh lấy một phần, chín vàng nha em."), sem = Lang.T("Nướng già lửa giùm anh nha."), ngon = Lang.T("Ngon đó em, để anh kêu mấy đứa kia ra ăn."), tam = Lang.T("Ổn rồi em."), khet = Lang.T("Hơi khét rồi em ơi.") },
+            new Ai { hinh = "ped-chimai", vang = Lang.T("Cho chị hai xiên chín vàng nha em."), sem = Lang.T("Của chị em nướng hơi xém chút nha."), ngon = Lang.T("Ngon quá, lát chị mua thêm đem về."), tam = Lang.T("Ăn cũng được đó em."), khet = Lang.T("Khét quá em ơi, để chị gỡ bớt ra.") },
+            new Ai { hinh = "ped-uncle", vang = Lang.T("Vàng đều hai mặt cho chú nghen con."), sem = Lang.T("Nướng kỹ chút nghen con, chú thích ăn hơi xém."), ngon = Lang.T("Đúng ý chú rồi đó con."), tam = Lang.T("Được rồi, bữa sau canh kỹ hơn chút nghen."), khet = Lang.T("Đen thui rồi con ơi.") },
+            new Ai { hinh = "ped-girl", vang = Lang.T("Em ăn chín vàng thôi nha, đừng để khét."), sem = Lang.T("Anh nướng hơi xém xém cho em nha."), ngon = Lang.T("Thơm quá trời, cảm ơn anh nha!"), tam = Lang.T("Dạ được rồi anh, em ăn luôn cho nóng."), khet = Lang.T("Trời, khét hết rồi anh ơi.") },
+            new Ai { hinh = "ped-nonla", vang = Lang.T("Cô ăn vàng đều thôi, đừng để khét nghen con."), sem = Lang.T("Nướng kỹ kỹ cho cô, hơi xém ăn mới thơm."), ngon = Lang.T("Khéo tay dữ ha, ngon lắm con."), tam = Lang.T("Được rồi con, cô ăn hết mà."), khet = Lang.T("Thôi để cô gỡ chỗ khét ra, bỏ thì uổng.") },
+            new Ai { hinh = "ped-man", vang = Lang.T("Anh lấy một phần, chín vàng nha em."), sem = Lang.T("Của anh thì nướng xém xém nha em."), ngon = Lang.T("Ngon đó em, để anh kêu mấy đứa kia ra ăn."), tam = Lang.T("Ổn rồi em."), khet = Lang.T("Hơi khét rồi em ơi.") },
         });
 
         readonly Khach[] kh = new Khach[2]; readonly List<Khach> hang = new List<Khach>(); readonly float[] nong = new float[4];
@@ -60,7 +60,7 @@ namespace Shipper
             toiDa = 3;             var ds = new List<Ai>(_Ds.V); int s0 = Random.Range(0, 2);
             for (int i = 0; i < KHACH; i++) { int k = Random.Range(0, ds.Count); hang.Add(new Khach { ai = ds[k], sem = (i + s0) % 2 == 1 }); ds.RemoveAt(k); }
             for (int i = 0; i < 4; i++) nong[i] = Random.Range(.88f, 1.14f); // than chỗ nóng chỗ nguội
-            hang[1].t = -1.6f; Ut(Lang.T("Mặt dưới vàng thì con lật lại. Hai mặt vàng rồi thì gắp ra cho khách nghen."), 6);
+            hang[1].t = -1.6f; Ut(Lang.T("Thấy mặt dưới vàng thì con trở mặt, chín đều rồi gắp ra nghen."), 6);
             kh[0] = hang[0]; kh[1] = hang[1]; hang.RemoveRange(0, 2);
         }
 
@@ -176,7 +176,7 @@ namespace Shipper
 
         protected override void Step(float dt)
         {
-            if (xongLa >= 0) { cao = Mathf.MoveTowards(cao, 1.25f, dt * 1.6f); if ((xongLa += dt) > .7f) { int m = Muc(chin); ketQua = m == 5 ? Lang.T("Vàng đều rồi!") : m == 1 ? Lang.T("Còn trắng bóc") : m == 2 ? Lang.T("Mới ngả màu") : m == 3 ? Lang.T("Hơi quá lửa") : Lang.T("Cháy đen thui"); End(m); } return; }
+            if (xongLa >= 0) { cao = Mathf.MoveTowards(cao, 1.25f, dt * 1.6f); if ((xongLa += dt) > .7f) { int m = Muc(chin); ketQua = m == 5 ? Lang.T("Vàng đều rồi!") : m == 1 ? Lang.T("Còn trắng bóc") : m == 2 ? Lang.T("Mới hơi vàng") : m == 3 ? Lang.T("Hơi quá lửa") : Lang.T("Cháy đen thui"); End(m); } return; }
             if (enter || Inp.ClickIn(Nut)) { LayRa(); return; }
             de = t > .3f && (Inp.Held(K.Brake) || Inp.MouseHeld && !Nut.Contains(Inp.Mouse2)); cao = Mathf.Clamp(cao + (de ? -.95f : .8f) * dt, SAT, XA);
             if (bung > 0) bung -= dt; else if ((bungT -= dt) <= 0) { bung = .9f; bungT = Random.Range(3.4f, 6f); Synth.Xeo(.4f); }
@@ -198,7 +198,7 @@ namespace Shipper
             int muc = chin < .4f ? 0 : chin < .85f ? 1 : chin <= Chin.SEM ? 2 : chin < Chin.KHET ? 3 : 4; TopView.Blit(c, Mg.Hinh("kd-keo-" + muc), kx, ky + 18, Z);
             if (chay > 0) TopView.Blit(c, Mg.Khung("props/m7-campfire", 16, (int)(veT * 12) % KH).Sub(2, 0, 12, 14), kx, ky + 14, Z); // kẹo bắt lửa
             else Chin.Khoi(c, kx, ky - 14, chin < .85f ? 0 : chin <= Chin.SEM ? 1 : chin < Chin.KHET ? 2 : 3, veT);
-            if (t < 4.6f && !over) Mg.Loi(u, noi, 196, 224, 170); else if (chay > 0 && !over) Mg.Loi(u, Lang.T("Cháy kìa anh, nhấc lên, thổi đi!"), 196, 224, 170);
+            if (t < 4.6f && !over) Mg.Loi(u, noi, 196, 224, 170); else if (chay > 0 && !over) Mg.Loi(u, Lang.T("Cháy kìa anh, rút ra thổi lẹ đi!"), 196, 224, 170);
             Mg.Bang(u, title); if (!over) { u.c.TextOutlined(u.F10, Lang.T("Độ chín"), 392, 13, Pal.White, 2); Chin.Thanh(c, 510, 18, 220, chin, .85f, Chin.SEM); }
             if (!over && xongLa < 0) { GridShop.WoodBtn(c, Nut, Inp.Over(Nut)); c.TextOutlined(u.F12, Pad.On ? Lang.T("Lấy ra") : Lang.T("Lấy ra (Enter)"), Nut.x + Nut.width / 2, Nut.y + 6, Pal.White); u.HintBar(Lang.T("Đè Space: hạ que xuống gần lửa · thả ra: nhấc lên"), Ui.SH - 24); }
             if (over && KetThuc(u)) Xong();
