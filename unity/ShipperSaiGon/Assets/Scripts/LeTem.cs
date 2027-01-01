@@ -91,6 +91,7 @@ namespace Shipper
             Bo("lam", D("lam-tet", 0, Lang.T("Bình bông tự cắm"), Lam.Ta("tet")));
             Bay(l, Bo, D); // bảy lễ một tuần (LeBo.cs)
             Bo("so", LeKhu.Do()); // tấm hình thưởng khi đủ sổ chơi (LeKhu.cs)
+            Bo("ky", LeKhu.DoKy()); // món để dành sau mỗi chuyện lễ (LeChuyen.cs)
             return l.ToArray();
         }
         public static FurnDef[] Set(Fest f) => Array.FindAll(Town.All, x => x.set == "le-" + f.key);
@@ -98,7 +99,7 @@ namespace Shipper
         public static bool Full(Fest f) { var s = Set(f); return s.Length > 0 && Array.TrueForAll(s, x => Town.Has(x.id)); }
         public static bool IsSet(string set) => set != null && set.StartsWith("le-");
         /// <summary>tên bộ, ghi trong phòng khi bấm vô món đồ</summary>
-        public static string SetName(string set) { if (set == "le-lam") return Lang.T("Đồ tự làm"); if (set == "le-so") return Lang.T("Hình kỷ niệm"); var f = Array.Find(Season.All, x => "le-" + x.key == set); return f == null ? Lang.T("Quà đổi vé") : string.Format(Lang.T("Bộ đồ {0}"), f.name); }
+        public static string SetName(string set) { if (set == "le-lam") return Lang.T("Đồ tự làm"); if (set == "le-ky") return Lang.T("Đồ kỷ niệm"); if (set == "le-so") return Lang.T("Hình kỷ niệm"); var f = Array.Find(Season.All, x => "le-" + x.key == set); return f == null ? Lang.T("Quà đổi vé") : string.Format(Lang.T("Bộ đồ {0}"), f.name); }
         /// <summary>ốp điện thoại thưởng khi đủ bộ</summary>
         public static string CaseOf(Fest f) => f.key == "tt" ? "chep" : f.key == "xm" ? "thong" : f.key;
 

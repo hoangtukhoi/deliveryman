@@ -15,45 +15,57 @@
 15	Bot.cs	về từ nhà 
 16	Bot.cs	nằm giường
 17	Bot.cs	mời khách
-18	Orders.cs	Người chặn đầu xe
-19	Orders.cs	Phở for Grandma
-20	Orders.cs	Grandma Tư again
-21	Orders.cs	Bánh kem của bé Na
-22	Orders.cs	Mẹ bé Na cảm ơn
-23	Orders.cs	Hàng không được mở
-24	Orders.cs	Chị ơi, chị ở đâu?
-25	Orders.cs	Pizza không ai đặt
-26	Orders.cs	Leo bộ lên lầu 25
-27	Orders.cs	Chè Cầu Nguyệt
-28	Orders.cs	Giao con gà sống
-29	Orders.cs	Mời lên phường
-30	Orders.cs	Vé số của cô Sáu
-31	Orders.cs	Thuốc gấp trong mưa
-32	Orders.cs	Đồ người yêu cũ
-33	Orders.cs	Tập thơ trong hộc
-34	Orders.cs	120 chữ ký
-35	Orders.cs	Không ai hỏi
-36	Orders.cs	Trái xoài dán mã
-37	Orders.cs	Kết ấn cầu tài
-38	Orders.cs	2016 nhắn 2026
-39	Orders.cs	Chụp hình lồng đèn
-40	Orders.cs	Hóa trang shipper
-41	Shot.cs	35 phút
-42	Shot.cs	Chiều mưa nhớ mang áo mưa nha con.
-43	Shot.cs	Sáng nay chợ có cá lóc giá hời.
-44	Shot.cs	Còn 3 ngày nữa tới hạn tiền trọ.
-45	Test21.cs	TEST xong bản 2.1, hỏng 
-46	Test21.cs	Dì nhắc trước
-47	Test21.cs	quên cho
-48	Test22.cs	Bữa nay uống rồi
-49	Test22.cs	con vẽ đó hả
-50	Test22.cs	đi kiếm cây đinh
-51	Test22.cs	bảng nội quy
-52	Test22.cs	đàn piano cũ
-53	Test22.cs	lùi lại
-54	Test22.cs	trái tim
-55	Test22.cs	kín
-56	Test23.cs	Anh tên Chín
-57	TestLe.cs	Rằm sau
-58	TestLe.cs	ánh trung thu
-59	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được
+18	ChuyenLe.cs	mười hai
+19	ChuyenLe.cs	một
+20	ChuyenLe.cs	bốn
+21	ChuyenLe.cs	năm
+22	ChuyenLe.cs	sáu
+23	ChuyenLe.cs	bảy
+24	ChuyenLe.cs	tám
+25	ChuyenLe.cs	chín
+26	ChuyenLe.cs	mười
+27	ChuyenLe.cs	mười một
+28	ChuyenLe.cs	 rưỡi
+29	ChuyenLe.cs	 giờ
+30	Orders.cs	Người chặn đầu xe
+31	Orders.cs	Phở for Grandma
+32	Orders.cs	Grandma Tư again
+33	Orders.cs	Bánh kem của bé Na
+34	Orders.cs	Mẹ bé Na cảm ơn
+35	Orders.cs	Hàng không được mở
+36	Orders.cs	Chị ơi, chị ở đâu?
+37	Orders.cs	Pizza không ai đặt
+38	Orders.cs	Leo bộ lên lầu 25
+39	Orders.cs	Chè Cầu Nguyệt
+40	Orders.cs	Giao con gà sống
+41	Orders.cs	Mời lên phường
+42	Orders.cs	Vé số của cô Sáu
+43	Orders.cs	Thuốc gấp trong mưa
+44	Orders.cs	Đồ người yêu cũ
+45	Orders.cs	Tập thơ trong hộc
+46	Orders.cs	120 chữ ký
+47	Orders.cs	Không ai hỏi
+48	Orders.cs	Trái xoài dán mã
+49	Orders.cs	Kết ấn cầu tài
+50	Orders.cs	2016 nhắn 2026
+51	Orders.cs	Chụp hình lồng đèn
+52	Orders.cs	Hóa trang shipper
+53	Shot.cs	35 phút
+54	Shot.cs	Chiều mưa nhớ mang áo mưa nha con.
+55	Shot.cs	Sáng nay chợ có cá lóc giá hời.
+56	Shot.cs	Còn 3 ngày nữa tới hạn tiền trọ.
+57	Test21.cs	TEST xong bản 2.1, hỏng 
+58	Test21.cs	Dì nhắc trước
+59	Test21.cs	quên cho
+60	Test22.cs	Bữa nay uống rồi
+61	Test22.cs	con vẽ đó hả
+62	Test22.cs	đi kiếm cây đinh
+63	Test22.cs	bảng nội quy
+64	Test22.cs	đàn piano cũ
+65	Test22.cs	lùi lại
+66	Test22.cs	trái tim
+67	Test22.cs	kín
+68	Test23.cs	Anh tên Chín
+69	TestLe.cs	Rằm sau
+70	TestLe.cs	ánh trung thu
+71	events.json	Riêng loại delivery: khách phải là một trong các loại này (nut nữ trẻ, nat nam trẻ, chi, anh, co, chu, ong - xem Data.Customers) để mặt, tên và lời thoại khớp nhau. Không ghi = ai cũng được

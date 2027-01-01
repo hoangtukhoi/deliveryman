@@ -562,7 +562,8 @@ namespace Shipper
             Q("le-to", Lang.T("Dò lại"), null, Lang.T("Dò lại lần nữa. Đủ năm số thiệt."));
             Q("le-ro", Lang.T("Nhồi banh"), (g, it) => { for (int i = 0; i < 5; i++) After(i * .32f, () => { Hop("le-ro", 3, .26f); Sfx.Play("drum", .3f, 1.9f); }); RoomCats.Watch(it.Pos, 4, 2); }, Lang.T("Nhồi được mấy cái thì nhớ dưới lầu có người đang ngủ."), Lang.T("Bốn trái mà có một trái xì hơi, nhồi không lên."));
             Q("le-lam-tet", Lang.T("Thay nước"), (g, it) => { Hop(it.key, 1, .2f); Sfx.Play("splash", .4f, 1.6f); }, Lang.T("Thay nước mới rồi cắt xéo gốc cành một chút cho bông dễ hút nước."), Lang.T("Mấy cánh bông rụng xuống sàn, lượm bỏ vô chậu cây."));
-            foreach (var (id, nut, kieu, cau) in Le.Choi()) // bộ đồ bảy lễ một tuần (LeBo.cs)
+            var choi = new List<(string, string, char, string)>(Le.Choi()); choi.AddRange(LeKhu.ChoiKy()); // món để dành sau chuyện lễ (LeChuyen.cs)
+            foreach (var (id, nut, kieu, cau) in choi) // bộ đồ bảy lễ một tuần (LeBo.cs)
             {
                 if (kieu == 'h') Hug(id, cau);
                 else if (kieu == 'g') Sit(id, nut, 0, id == "le-ghecuuho" ? 13 : id == "le-ghebo" ? 5 : 4, id == "le-tuingu" || id == "le-ghenam" ? -1 : TopView.DOWN, cau);

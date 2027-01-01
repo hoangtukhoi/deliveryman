@@ -19,7 +19,7 @@ namespace Shipper
         class Not { public float a, b, dung; public int midi, cau; public bool cuoi; public readonly List<Vector2> an = new List<Vector2>(); } // từ giây a tới giây b; ngân đúng được mấy giây; câu thứ mấy, có phải nốt cuối câu; mấy khúc ngân đúng
         readonly List<Not> nots = new List<Not>(); readonly List<(float t, int loai, int midi, float vol)> tieng = new List<(float, int, int, float)>(); // tiếng đàn, tiếng trống xếp sẵn theo giờ (loai từ 100: trống)
         readonly List<(float t, float midi, bool dung)> vet = new List<(float, float, bool)>(); // vệt giọng trên màn
-        readonly bool nghe; readonly float lo, hi, nhip; float T, cao, keu, phim, vui = .5f, vetT, diem, tong, cauD, cauT; int ti, ni; bool hat, chuot, keo, dich, dichHat; Vector2Int chuotCu; float keoY, keoCao; // cao: cao độ tay đang chỉ; keu: cao độ nghe được
+        public bool chuyen; readonly bool nghe; readonly float lo, hi, nhip; float T, cao, keu, phim, vui = .5f, vetT, diem, tong, cauD, cauT; int ti, ni; bool hat, chuot, keo, dich, dichHat; Vector2Int chuotCu; float keoY, keoCao; // cao: cao độ tay đang chỉ; keu: cao độ nghe được
         string noi; int noiAi; float noiT; readonly int khac = Random.Range(0, 99);
 
         class Khach { public string ai, hay, duoc, chua; } // khách đứng dưới: câu nói sau một câu hát hay, hát được, hát trật
@@ -152,6 +152,7 @@ namespace Shipper
             Mg.Bang(g, title, over || nghe || tong < .1f ? null : string.Format(Lang.T("Đúng tông {0}%"), Mathf.RoundToInt(diem / tong * 100)));
             if (!over) g.HintBar(nghe ? Lang.T("Space: đứng dậy") : Lang.T("Giữ chuột hoặc Space: hát · rê lên xuống theo nốt"), Ui.SH - 24);
             if (nghe && !over && Inp.Click && t > .6f) space = true;
+            if (over && chuyen) { if (xongT > 1.8f) Xong(); return true; } // hát trong chuyện lễ thì không có vé, hết bài là chuyện đi tiếp
             if (over && !nghe && KetThuc(g)) Xong();
             return true;
         }

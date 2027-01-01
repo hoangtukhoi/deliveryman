@@ -48,6 +48,9 @@ V = {
     "be-gai": ("be-na", "be-na-sad", {"f7f4ee": "f6c6d2", "c3ccd3": "d98ea2", "e9e6df": "f6c6d2", "ec6a50": "f6df92"}, 52, {}, {}),
     "ninja-lead": ("an-danh", "an-danh-sad", {}, 0, {}, {"2e2c35": "7fb4d8", "2a2026": "5a8fb8", "45434d": "a9d3ec", "5e5c66": "cfe8f5"}),
     "cau-ba": ("sau-ky", "sau-ky-sad", {"4a4859": "f7f4ee", "23222c": "c3ccd3", "1f1e28": "a3a1a8", "3a3846": "e9e6df", "292834": "c3ccd3", "2f2d3a": "c3ccd3", "14141b": "7d7b84", "181820": "7d7b84", "262530": "a3a1a8"}, 50, {}, {}),
+    # bản 2.1.2, chuyện đường hoa với chuyện âm nhạc (ChuyenLe.cs)
+    "ba-tam": ("me-ngoc", "me-ngoc-sad", {"7c48a8": "8a6ab8", "b8607a": "f7f4ee", "4a2a66": "55407c"}, 50, {"45434d": "a3a1a8", "2e2c35": "7d7b84", "5e5c66": "c3ccd3", "2a2026": "5e5c66"}, {}),
+    "ba-duy": ("con-trai", "con-trai-sad", {"f7f4ee": "9c7a5c", "c3ccd3": "745840", "e9e6df": "9c7a5c", "7d7b84": "523c2c", "a3a1a8": "745840", "8996a1": "745840"}, 50, {"45434d": "8996a1", "5e5c66": "a3a1a8", "2e2c35": "54606b", "2a2026": "45434d"}, {}),
 }
 
 

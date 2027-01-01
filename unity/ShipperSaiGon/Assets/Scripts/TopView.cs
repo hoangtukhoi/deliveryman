@@ -38,10 +38,10 @@ namespace Shipper
         }
 
         /// <summary>ngồi, có chân (hình: art/src/make_dang_v22.py): nhìn ngang thì chân duỗi ra trước, nhìn thẳng thì chân thòng xuống trước ghế. (x, feet): chỗ gót chân chạm đất</summary>
-        public static void Sit(Canvas32 c, string kind, int dir, int x, int feet)
+        public static void Sit(Canvas32 c, string kind, int dir, int x, int feet, int s = 2)
         {
             idlePhase = (x * 7 + feet * 3) % 6; string p = "anim/" + kind + (dir == DOWN ? "-sit-down/f" : "-sit-side/f") + Art.IdleF(6, idlePhase);
-            Blit(c, dir != UP && Art.Has(p) ? Art.Img(p) : Frame(kind, dir, 1), x, feet, 2, dir == LEFT);
+            Blit(c, dir != UP && Art.Has(p) ? Art.Img(p) : Frame(kind, dir, 1), x, feet, s, dir == LEFT);
         }
 
         /// <summary>mình nằm ngửa, đầu bên trái, lâu lâu chớp mắt. (x, bottom): giữa cạnh dưới của người</summary>

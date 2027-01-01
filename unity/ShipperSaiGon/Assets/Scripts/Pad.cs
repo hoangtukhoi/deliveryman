@@ -192,6 +192,7 @@ namespace Shipper
                 else if (m is FlowerPhoto fp) { if (fp.TestCho) { Round(K.Brake, Lang.T("Chụp"), 592 + q, 290, R + 2); Round(K.Enter, Lang.T("Kêu"), 606 + q, 214, 25); } }
                 else if (m is BeachVolley) { Stick(); Round(K.Brake, Lang.T("Đập"), 592 + q, 290, R + 2); }
                 else if (m is CakeCut cc) { if (cc.TestCho) Round(K.Brake, Lang.T("Cắt"), 592 + q, 296, R); }
+                else if (m is FestScene fs) { if (fs.PadNgang) { Round(K.Left, "←", 48 - q, 290, R); Round(K.Right, "→", 130 - q, 290, R); } if (fs.PadNut != null) Round(K.Brake, fs.PadNut, 592 + q, 290, R + 2); } // chuyện lễ: chỉ lúc đang chơi trò nhỏ mới cần nút
                 else if (m is StealthPhoto) Round(K.Brake, "SPACE", 592 + q, 290, R);
                 else if (m is HauntHouse hh) { Stick(); if (hh.PadVerb is string v) Round(K.E, v, 594 + q, 300, 36); } // nhà ma, nhà nguyện: đi lại, xem đồ
                 else if (m is NhaScene ns) { if (ns.viec == null || !ns.viec.Lock) Stick(); if (ns.PadVerb is string v2) Round(K.E, v2, 594 + q, 300, 36); Round(K.Esc, ns.viec != null ? Lang.T("Thôi") : Lang.T("Về"), 608 + q, 224, 25); } // nhà hàng xóm: đi lại, xem đồ, ngồi chơi
@@ -242,7 +243,7 @@ namespace Shipper
         static int badge, ripe; // số mèo đang đói, hiện ở góc nút Cho mèo ăn; số chậu cây chín, ở góc nút Sân thượng
 
         // trò chỉ cần Space: chạm đâu cũng được
-        public static bool TapIsSpace(IMinigame m) => (m is MinigameTest t ? t.inner : m) is IMinigame k && (k is BrickStack || k is PoemRhythm || k is CanToss || k is FestScene || k is HoopShot);
+        public static bool TapIsSpace(IMinigame m) => (m is MinigameTest t ? t.inner : m) is IMinigame k && (k is BrickStack || k is PoemRhythm || k is CanToss || k is FestScene f && !f.TrongTro && !f.PadNgang || k is HoopShot);
 
         // minigame đã xong, chờ bấm "Tiếp tục": cất nút để chạm được vào bảng kết quả
         static bool Done(IMinigame m) => m is IPadDone d && d.PadDone;

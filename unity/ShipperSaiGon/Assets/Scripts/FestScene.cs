@@ -10,7 +10,7 @@ using Random = UnityEngine.Random;
 
 namespace Shipper
 {
-    public class FestScene : IMinigame
+    public partial class FestScene : IMinigame // bảy chuyện của bảy lễ một tuần nằm ở ChuyenLe.cs
     {
         const int SW = Ui.SW, SH = Ui.SH;
         readonly Game g;
@@ -25,23 +25,23 @@ namespace Shipper
 
         class Act
         {
-            public string kind; public float x, y, tx, ty, sp = 70, anim; public int dir = TopView.DOWN, face = -1; public string carry; public bool hide, sit, kid;
+            public string kind; public float x, y, tx, ty, sp = 70, anim; public int dir = TopView.DOWN, face = -1, z = 2, cao; public string carry, img, sau; public bool hide, sit, kid, di; // z: phóng mấy lần; cao: món đồ nằm cao hơn chỗ đứng mấy điểm (đồ trên bàn); img: là món đồ chứ không phải người; sau: món giấu sau lưng; di: đang bước (trò nhỏ tự dời chỗ)
             public bool Moving => Mathf.Abs(x - tx) > 1 || Mathf.Abs(y - ty) > 1;
         }
         readonly List<Act> acts = new List<Act>();
 
         public const int SOLAR = 99; // 31/12 dương lịch (bản 2.0)
-        public static string TitleOf(int f) => f == SOLAR ? Lang.T("Pháo bông đầu năm") : f == Season.TT ? Lang.T("Rước đèn với Bé Na") : f == Season.HW ? Lang.T("Con ma trên mái nhà") : f == Season.XM ? Lang.T("Quà bí mật ở chung cư") : Lang.T("Đêm giao thừa");
+        public static string TitleOf(int f) => f > Season.TET && f != SOLAR ? TenMoi(f) : f == SOLAR ? Lang.T("Pháo bông đầu năm") : f == Season.TT ? Lang.T("Rước đèn với Bé Na") : f == Season.HW ? Lang.T("Con ma trên mái nhà") : f == Season.XM ? Lang.T("Quà bí mật ở chung cư") : Lang.T("Đêm giao thừa");
 
         public static void Play(Game g, int f, Action then = null) { g.ui.minigame = new FestScene(g, f, then); Sfx.Play("select"); }
 
         FestScene(Game g, int f, Action then)
         {
             this.g = g; fest = f; this.then = then;
-            run = f == SOLAR ? SolarEve() : f == Season.TT ? MidAutumn() : f == Season.HW ? Ghost() : f == Season.XM ? Secret() : NewYearEve();
+            run = f > Season.TET && f != SOLAR ? Moi7(f) : f == SOLAR ? SolarEve() : f == Season.TT ? MidAutumn() : f == Season.HW ? Ghost() : f == Season.XM ? Secret() : NewYearEve();
         }
 
-        public void Key(int n) { if (n == -2 || n == -1 || n == 0) space = true; }
+        public void Key(int n) { if (trong != null) { trong.Key(n); return; } if (n == -2 || n == -1 || n == 0) space = true; if (n >= 0) so = n + 1; }
 
         // ---------- máy chạy kịch bản ----------
         void Step(float dt)
@@ -50,7 +50,8 @@ namespace Shipper
             fade = Mathf.MoveTowards(fade, fadeTo, dt * 2.5f);
             foreach (var a in acts)
             {
-                if (!a.Moving) { a.anim = 0; continue; }
+                if (!a.Moving) { if (!a.di) a.anim = 0; continue; }
+                if (dung > 0 && !a.di) { a.anim = 0; continue; }
                 a.anim += dt;
                 var d = new Vector2(a.tx - a.x, a.ty - a.y);
                 a.dir = TopView.Dir(d.x, d.y);
@@ -61,12 +62,14 @@ namespace Shipper
             foreach (var s in sparks) { s.t += dt; s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 1 - s.drag * dt; if (s.drag > 1) s.vy *= 1 - (s.drag - 1) * dt; }
             sparks.RemoveAll(s => s.t > s.life);
             if (g.ui.modal != null || closing) return;
+            if (choNoi.lam != null && t >= choNoi.luc) { var l = choNoi.lam; choNoi.lam = null; l(); }
+            tick?.Invoke(dt); if (dung > 0) { dung -= dt; space = false; so = 0; return; }
             if (wait > 0) { wait -= dt; return; }
             if (until != null) { if (!until()) return; until = null; }
             if (!run.MoveNext()) { closing = true; End(); return; }
             if (run.Current is float f) wait = f;
             else if (run.Current is Func<bool> u) until = u;
-            space = false;
+            space = false; so = 0;
         }
 
         void End()
@@ -107,13 +110,14 @@ namespace Shipper
 
         // ---------- vẽ ----------
         Action<Canvas32> back, front, hud; // phông nền; lớp đè lên người (đèn, hiệu ứng); đồ ghim trên màn hình, không nhích theo cảnh
-        string note;
+        string note; int noteY = 318;
         static bool Moi => RealTime.On && Art.Has("props/le/hanh-lang"); // hình lễ vẽ lại ở bản 2.1.1
         int lift;      // có hộp thoại thì nhích cảnh lên bấy nhiêu cho khỏi che người
         public void Draw(Ui u, float dt)
         {
+            if (trong != null) { trong.Draw(u, dt); return; } // đang chơi một trò có sẵn ở giữa chuyện
             Step(dt);
-            if (g.ui.minigame != this) return;
+            if (g.ui.minigame != this || trong != null) return;
             var c = u.c;
             if (back != null) back(c); else c.Fill(0, 0, SW, SH, Pal.Outline);
             acts.Sort((a, b) => a.y.CompareTo(b.y));
@@ -126,26 +130,29 @@ namespace Shipper
             front?.Invoke(c);
             if (lampsRoom) c.ShiftUp(62, Pal.Outline); // kéo phòng lên cho khung thoại khỏi che mâm cơm
             if (RealTime.On) { rise = Mathf.MoveTowards(rise, g.ui.modal == null ? 0 : plain ? 82 : lift, dt * 280); if (rise >= 1) c.ShiftUp((int)rise / 2 * 2, Pal.Outline); }
-            hud?.Invoke(c);
+            hud?.Invoke(c); tro?.Invoke(u); if (g.ui.modal == null) VeNoi(u);
             if (note != null && g.ui.modal == null)
             {
                 int w = u.F10.Width(note) + 28;
-                GridShop.Wood(c, SW / 2 - w / 2, 318, w, 24);
-                c.TextOutlined(u.F10, note, SW / 2, 323, Pal.White);
+                GridShop.Wood(c, SW / 2 - w / 2, noteY, w, 24);
+                c.TextOutlined(u.F10, note, SW / 2, noteY + 5, Pal.White);
             }
-            if (fade > 0) c.Fill(0, 0, SW, SH, Pal.A(Pal.Outline, (byte)(255 * Mathf.Clamp01(fade))));
+            if (fade > 0) c.Fill(0, 0, SW, SH, Pal.A(Pal.Outline, (byte)(255 * Mathf.Clamp01(fade)))); if (chu != null && fade > .9f) c.TextOutlined(u.F12, chu, SW / 2, 170, Pal.White);
         }
 
         int camX, camY; float rise;
         void Person(Canvas32 c, Act a)
         {
             int x = Mathf.RoundToInt(a.x) - camX, y = Mathf.RoundToInt(a.y) - camY;
-            if (x < -40 || x > SW + 40) return;
+            if (x < -40 * a.z / 2 || x > SW + 40 * a.z / 2) return;
+            if (a.img != null) { TopView.Blit(c, Art.Img(a.img), x, y - a.cao, a.z, a.dir == TopView.LEFT); return; }
+            if (a.sau != null && a.dir != TopView.DOWN) TopView.Blit(c, Art.Img(a.sau), x + (a.dir == TopView.LEFT ? 7 : -7) * a.z, y - 2 * a.z, a.z);
             if (a.kid && cheer) y -= Mathf.RoundToInt(Mathf.Abs(Mathf.Sin(t * 5 + a.x)) * 4) * 2; // con nít coi pháo bông thì nhảy cà tưng
-            if (a.sit && !a.Moving) TopView.Sit(c, a.kind, a.dir, x, y);
-            else TopView.Person(c, a.kind, a.dir, a.Moving ? (int)(a.anim * 8) % 4 : 1, x, y);
+            if (a.sit && !a.Moving) TopView.Sit(c, a.kind, a.dir, x, y, a.z);
+            else TopView.Person(c, a.kind, a.dir, a.Moving && dung <= 0 || a.di ? (int)(a.anim * 8) % 4 : 1, x, y, a.z);
             if (a.carry == null) return;
             var im = Art.Img(a.carry);
+            if (a.z == 4) { TopView.Blit(c, im, x + (a.dir == TopView.LEFT ? -1 : a.dir == TopView.DOWN ? 0 : 1) * 28, y - 20, 4); return; }
             int s = im.h > 20 && !Moi ? 1 : 2, side = a.dir == TopView.LEFT ? -1 : 1, off = !Moi || im.h > 14 ? 20 : a.dir == TopView.DOWN ? 0 : 14, bob = a.Moving ? (int)(a.anim * 8) % 2 : 0;
             if (Moi && windOn) x += Mathf.RoundToInt(Mathf.Sin(windT * 1.9f) * 6) * 2; // gió giật thì cây đèn chao, chao xa nhất là lúc phải che
             TopView.Blit(c, im, x + side * off, y - (Moi && off == 0 ? 6 : 14) + (Moi ? bob * 2 : bob), s); // ôm trước ngực thì hạ xuống cho khỏi che cằm

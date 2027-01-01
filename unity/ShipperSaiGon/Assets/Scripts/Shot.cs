@@ -258,6 +258,7 @@ namespace Shipper
                 Photo.openAfter = true; Photo.RequestLater(g, 25); return;
             }
             if (scene == "mgs") { ShotMg.Begin(g, file); return; }
+            if (scene.StartsWith("chuyen-")) { ShotChuyen.Begin(g, scene, file); return; }
             if (scene == "mini2-raise") { StealthPhoto.ShotRaise = true; MinigameMenu.Launch(g, 2); return; } // chụp lén: ép giơ máy để xem đoạn chụp
             if (scene.StartsWith("mini") && int.TryParse(scene.Substring(4), out int mk)) { MinigameMenu.Launch(g, mk); return; } // mini0..mini16
             switch (scene)
@@ -1213,6 +1214,7 @@ namespace Shipper
         {
             if (Film.On || Bot.On || scene == null) return;
             if (scene == "mgs") { ShotMg.Tick(g); return; }
+            if (scene.StartsWith("chuyen-")) { ShotChuyen.Tick(g); return; }
             frame++;
             if (scene == "music") // nghe thử bộ phát nhạc, xem log "Nhạc:": ngoài phố -> tua gần hết bài -> bài kế -> vào nhà -> ra lại
             {
