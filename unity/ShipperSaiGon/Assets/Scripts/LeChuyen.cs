@@ -33,7 +33,7 @@ namespace Shipper
             dangHen = null; var c = ChuyenNay; if (!ChuaCoi(c)) return; dangHen = c; foreach (var n in ng) if (c.f == Le.HE && n.ten == "tit" || c.f == Le.SN && n.ten == "long") { n.b0 = c.h0; n.b1 = c.h1; } // một người không đứng hai chỗ
             Vector2 O(Vector2 p) => (p - g0) / World.T; // từ điểm trên map ra ô tính theo góc công viên
             if (c.f == Le.P8) { var p = O(w.home.door); N("duy", "idle-down", p.x + 1.5f, p.y + .35f, c.h0, c.h1, false, Lang.T("Anh ơi, lại đây em nói cái này!"), Lang.T("Dì đang ở trong nhà, nói nhỏ thôi nha anh.")); Hen(c, p.x + 1.7f, p.y + .7f, 40); }
-            else if (c.f == Le.HOA) { N("ongtam", "idle-side", 7.5f, 7.1f, c.h0, c.h1, false, Lang.T("Bà đứng bên kia kìa, hồi đó bà đứng bên kia mà."), Lang.T("Ai rảnh chụp giùm ông tấm hình coi.")); N("batam", "idle-side", 8.6f, 7.1f, c.h0, c.h1, true, Lang.T("Ông coi lại tóc tui có rối không."), Lang.T("Sáng sớm vầy mới vắng, lát nữa đông khỏi chụp.")); Hen(c, 8f, 7.6f, 44); }
+            else if (c.f == Le.HOA) { N("ongtam", "idle-side", 7.5f, 7.1f, c.h0, c.h1, false, Lang.T("Bà đứng bên kia kìa, hồi đó bà đứng bên kia mà."), Lang.T("Con ơi, lại đây ông nhờ chút.")); N("batam", "idle-side", 8.6f, 7.1f, c.h0, c.h1, true, Lang.T("Ông coi lại tóc tui có rối không."), Lang.T("Sáng sớm vầy mới vắng, lát nữa đông khỏi chụp.")); Hen(c, 8f, 7.6f, 44); }
             else if (c.f == Le.SN) { N("long", "idle-side", 11.2f, 16.6f, c.h0, c.h1, true, Lang.T("Trời ơi, sao cán đinh ngay lúc này vậy trời."), Lang.T("Ông ơi, ghé lại tui nhờ chút!")); Dat("props/cl/xe-long", 9.4f, 16.9f); Hen(c, 11f, 17f, 44); }
             else if (c.f == Le.HE) { N("tit", "sit-down", 1.7f, 21.3f, c.h0, c.h1, false, Lang.T("Đôi nào của đứa nào em nhớ hết á."), Lang.T("Sóng lên tới đây là em phải dời dép nữa.")); for (int i = 0; i < 5; i++) Dat("props/cl/dep" + i, .5f + i * .8f, 22.2f); Hen(c, -.3f, 21.8f, 40); }
             else if (c.f == Le.NHAC) { N("baduy", "idle-side", 7.9f, 6.5f, c.h0, c.h1, true, Lang.T("Đứng đây nghe được rồi, lên gần chi cho nó thấy."), Lang.T("Thằng ôm đàn đó đàn được quá chớ.")); Hen(c, 7.9f, 7.1f, 44); }
@@ -72,8 +72,8 @@ namespace Shipper
         public static (string, string, char, string)[] ChoiKy() => new[]
         {
             ("le-ky-p8", Lang.T("Thay nước"), 'n', Lang.T("Thay nước xong bông tươi lại được chút.")),
-            ("le-ky-hoa", Lang.T("Coi hình"), 't', Lang.T("Mặt sau ông Tám ghi tên chợ bông với năm nay, chữ y chang tấm cũ.")),
-            ("le-ky-sn", Lang.T("Coi hình"), 't', Lang.T("Nhìn tấm này là nhớ cái bánh suýt rớt giữa đường.")),
+            ("le-ky-hoa", Lang.T("Coi hình"), 't', Lang.T("Mặt sau ông Tám ghi tên chợ bông với năm chụp, chữ y chang tấm cũ.")),
+            ("le-ky-sn", Lang.T("Coi hình"), 't', Lang.T("Nhìn tấm này là nhớ cái bánh xém rớt giữa đường.")),
             ("le-ky-he", Lang.T("Cầm lên coi"), 't', Lang.T("Hỏi hết sáu đứa, đứa nào cũng nói không phải dép con.")),
             ("le-ky-nhac", Lang.T("Đọc lại"), 't', Lang.T("Chữ nắn nót quá trời, chắc chú viết đi viết lại mấy lần.")),
             ("le-ky-trai", Lang.T("Ngửi thử"), 't', Lang.T("Kẹo cứng ngắc rồi, mà ngửi còn thơm mùi khói.")),

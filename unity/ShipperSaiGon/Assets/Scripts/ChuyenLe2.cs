@@ -55,7 +55,7 @@ namespace Shipper
                 bool sat = huong == 1 && cong < 404;
                 if (Bam(bot == 2 ? yen <= 0 : sat && cong < 384) && yen <= 0)
                 {
-                    yen = .5f; if (sat) { huong = 2; xong++; Sfx.Play("whistle", .25f, 1.6f); Noi(tit, xong == 1 ? Lang.T("Nó chạy rồi kìa!") : Lang.T("Còng sợ anh luôn."), 1.6f); } else Nut(Lang.T("Đừng nhúc nhích mà anh!"));
+                    yen = .5f; if (sat) { huong = 2; xong++; Sfx.Play("whistle", .25f, 1.6f); Noi(tit, xong == 1 ? Lang.T("Nó chạy rồi kìa!") : Lang.T("Còng nó sợ anh luôn kìa."), 1.6f); } else Nut(Lang.T("Đừng nhúc nhích mà anh!"));
                 }
                 if (huong == 1 && cong < 356) { huong = 2; Nut(Lang.T("Trời, nó kẹp anh hả? Để em đắp lại.")); }
                 void Nut(string s) { dap = Mathf.Max(0, dap - .35f / ++lam); /* càng nứt nhiều lần thì càng bể ít, bấm bậy hoài cũng đắp xong */ nut = 1.3f; yen = 2.2f; Sfx.Play("bump", .4f); Noi(tit, s, 1.8f); }
@@ -146,7 +146,7 @@ namespace Shipper
             yield return Ask("me-be-na", mn, Lang.T("A lô, em hả? Chị gọi chú Năm hoài không được. Em có thấy bé Na đâu không?"), Lang.T("Dạ, nó đang nướng kẹo"), Lang.T("Để em vô kêu nó ra nghe"));
             yield return Say("me-be-na", mn, pick == 0 ? Lang.T("Vậy em hỏi giùm chị nó ăn cơm chưa, với có mặc áo khoác không.") : Lang.T("Thôi khỏi, để nó chơi. Em hỏi giùm chị nó ăn cơm chưa, với có mặc áo khoác không."));
             foreach (var y in Di(true)) yield return y;
-            string hoi = Lang.T("Mẹ nó dặn nói gì ta?"), noiLai = Lang.T("Sao em, nó nói gì?"), trat = Lang.T("Mẹ con đâu có hỏi cái đó."), nghi = Lang.T("Thiệt không đó? Em nhớ lại coi.");
+            string hoi = Lang.T("Mẹ nó dặn nói gì ta?"), noiLai = Lang.T("Sao em, nó nói gì?"), trat = Lang.T("Mẹ con nói vậy hả? Chú nhớ lộn rồi đó."), nghi = Lang.T("Thiệt không đó? Em nhớ lại coi.");
             do { yield return Ask("shipper", "", hoi, Lang.T("Con đánh răng chưa?"), Lang.T("Con ăn cơm chưa, có mặc áo khoác không?"), Lang.T("Mai mấy giờ con về?")); if (auto) pick = 1; if (pick != 1) yield return Say("be-na", bn, trat); } while (pick != 1);
             yield return Say("be-na", bn, Lang.T("Con ăn hai chén luôn. Còn áo khoác con cho bạn mượn rồi."));
             foreach (var y in Di(false)) yield return y;

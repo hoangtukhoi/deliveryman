@@ -264,7 +264,7 @@ namespace Shipper
             }
             else if (thoc.Count > 0)
             {
-                if (den == null || !thoc.Contains(den)) { den = null; float bd = 1e9f; foreach (var n in thoc) { float d = Vector2.Distance(n.at, p); if (n.bay >= .6f && d < bd) { bd = d; den = n; } } if (den == null) return; way = Vector2.Distance(den.at, p) < 7 ? null : s.Duong(p, den.at) ?? new List<Vector2> { den.at }; wi = 0; speed = 56; }
+                if (den == null || !thoc.Contains(den)) { den = null; float bd = 1e9f; foreach (var n in thoc) { float d = Vector2.Distance(n.at, p); if (n.bay >= .6f && d < bd) { bd = d; den = n; } } if (den == null) return; way = ToiThoc(s, den); wi = 0; speed = 56; }
                 if (way == null) { if (Mathf.Abs(den.at.x - p.x) > 2) left = den.at.x < p.x; mo = 1; go += dt; den.con -= dt / 1.15f; if (den.con <= 0) { thoc.Remove(den); den = null; an++; mo = 0; wait = 1.4f; Sfx.Play("cluck", .3f, 1.2f); } return; }
             }
             else
@@ -274,6 +274,13 @@ namespace Shipper
             }
             var v = way[wi] - p; go += dt; if (v.magnitude < 1.5f) { if (++wi >= way.Count) { way = null; mo = 0; wait = Random.Range(2.5f, 6f); } return; }
             if (Mathf.Abs(v.x) > .6f) left = v.x < 0; p += v.normalized * Mathf.Min(speed * dt, v.magnitude);
+        }
+        /// <summary>đường tới nắm thóc; thóc rớt chỗ gà không chen vô được thì dời nắm thóc qua chỗ trống gần nhất, cùng lắm là tới tận chân gà (đừng cho gà đi xuyên đồ)</summary>
+        List<Vector2> ToiThoc(NhaScene s, Nam n)
+        {
+            if (Vector2.Distance(n.at, p) < 7) return null; var w = s.Duong(p, n.at); if (w != null && w.Count > 0) return w;
+            for (int i = 0; i < 24; i++) { float a = i % 8 * Mathf.PI / 4, r = 8 + i / 8 * 8; var q = n.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * .7f) * r; if (s.Di(q) && (w = s.Duong(p, q)) != null && w.Count > 0) { n.at = q; return w; } }
+            n.at = p; return null;
         }
         // đứng yên thì lâu lâu cúi xuống mổ mấy cái
         void Mo(float dt) { go += dt; if (mo > 0) mo -= dt; else if ((moNgh -= dt) <= 0) { moNgh = Random.Range(1.6f, 4f); mo = Random.Range(.5f, 1.1f); } }
